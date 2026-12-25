@@ -169,6 +169,12 @@ Performance and RAM consumption are core priorities in every change:
 
 ## Git workflow
 
+Agents develop on the `dev` branch of this repository and of each brick
+repository. Do not commit or push to `main`. The owner merges `dev` into `main`
+from time to time; a push on `main` runs the complete WPT suite and creates the
+release. If `dev` does not exist, create it from `main`; if it exists, work on
+it and do not recreate it.
+
 Before starting, inspect the current branch, `git status` and existing
 uncommitted changes. Never overwrite or discard another agent's work.
 
@@ -179,7 +185,7 @@ After a logical task:
    for format, clippy and the affected scopes.
 3. Run the remaining relevant tests.
 4. Commit in this repository with a Conventional Commits message.
-5. Push validated commits. Never force push.
+5. Push validated commits to `dev`. Never force push.
 6. When the engine change must reach the browser, update the
    `third-party/raiton-engine` submodule pointer in the Zip repository.
 

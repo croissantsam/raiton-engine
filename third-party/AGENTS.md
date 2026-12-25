@@ -55,6 +55,9 @@ the rules that every brick shares.
   never force push or overwrite another agent's work.
 - After a brick commit, update the brick's submodule pointer in the Raiton
   repository.
+- Agents work on the `dev` branch of the brick repository. Do not commit or
+  push to `main`; the owner merges `dev` into `main`, and a push on `main`
+  starts the brick's release.
 
 ## Adding a brick
 
