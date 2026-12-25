@@ -1,3 +1,0 @@
-== dump comparison ==
-basic.html: identical element tree
-implied.html: identical element tree

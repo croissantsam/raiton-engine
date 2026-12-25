@@ -1,3 +1,0 @@
-== source lines ==
-rust host total (main.rs + blood_ffi.rs + build.rs): 600 lines (includes the workloads copied from rust-baseline)
-blood static library sources: 6502 lines (parser + driver + tests + export)

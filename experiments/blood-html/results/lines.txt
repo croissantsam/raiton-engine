@@ -1,3 +1,0 @@
-== source lines ==
-blood parser + driver: 6354 lines
-rust baseline (driver + sink + workloads): 720 lines (html5lib-parser brick itself: 7977 lines)

@@ -1,4 +1,0 @@
-== fuzz (same generated inputs, compare sheet dump hashes) ==
-seed 1: MATCH fuzz: iterations 2000 hash 563647132 checksum 119409127
-seed 2: MATCH fuzz: iterations 2000 hash 460539385 checksum 816128514
-seed 3: MATCH fuzz: iterations 2000 hash 75118258 checksum 447151313

@@ -1,4 +1,0 @@
-== binary size ==
-rust host + blood: 58873600 bytes
-rust host only:    58452128 bytes
-added by linking:  421472 bytes (stripped: 365448 bytes)

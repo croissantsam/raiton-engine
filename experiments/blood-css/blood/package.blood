@@ -1,6 +1,0 @@
-Package {
-    name: "blood-css"
-    version: "0.1.0"
-    entry: "css.main"
-    caps: [.Fs, .Env, .Stdio]
-}

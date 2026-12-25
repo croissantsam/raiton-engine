@@ -1,4 +1,0 @@
-== Blood static library ==
-blood build html.cabi --emit staticlib (cache state as on this machine): 0.34 s
-libblood_html.a: 1089120 bytes
-rust host with Blood (release, zip-dom + v8 linked): 25.30 s

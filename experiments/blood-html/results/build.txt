@@ -1,3 +1,0 @@
-== compile time ==
-rust-baseline (fresh release build, html5lib-parser + driver): 5.52 s
-blood-html (blood build, cache state as on this machine): 0.57 s
