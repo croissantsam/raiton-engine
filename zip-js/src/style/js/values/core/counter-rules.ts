@@ -23,6 +23,8 @@ export interface ParsedRule {
   prelude?: string;
   mediaText?: string;
   cssText?: string;
+  children?: ParsedRule[];
+  __zipNestedDeclarations?: boolean;
   __zipCounter?: unknown;
   [key: string]: unknown;
 }
@@ -326,6 +328,376 @@ export var COUNTER_DESCRIPTORS = [
   ['speakAs', 'speak-as'],
 ];
 
+function skipStyleTrivia(source: string, index: number): number {
+  while (index < source.length) {
+    var ch = source.charAt(index);
+    if (ch === ' ' || ch === '\t' || ch === '\n' || ch === '\r' || ch === '\f') {
+      index++;
+    } else if (source.slice(index, index + 2) === '/*') {
+      var close = source.indexOf('*/', index + 2);
+      index = close === -1 ? source.length : close + 2;
+    } else {
+      break;
+    }
+  }
+  return index;
+}
+
+interface StyleBlockResult {
+  items: StyleItem[];
+  children: ParsedRule[];
+}
+
+// Parses a style rule body into its own declarations and its nested rules and
+// nested declaration groups. Declarations after a nested rule live in a
+// CSSNestedDeclarations child.
+function parseStyleBlock(source: string): StyleBlockResult {
+  var items: StyleItem[] = [];
+  var children: ParsedRule[] = [];
+  var declarationTexts: string[] = [];
+  var seenChild = false;
+  var index = 0;
+
+  function flushDeclarations(): void {
+    if (declarationTexts.length === 0) return;
+    var parsed = parse(declarationTexts.join(';'));
+    declarationTexts = [];
+    if (parsed.length === 0) return;
+    if (!seenChild) {
+      for (var pi = 0; pi < parsed.length; pi++) items.push(parsed[pi]!);
+    } else {
+      children.push({ __zipNestedDeclarations: true, declarations: parsed });
+    }
+  }
+
+  while (index < source.length) {
+    index = skipStyleTrivia(source, index);
+    if (index >= source.length) break;
+    var start = index;
+    var nameMatch = /^(--[A-Za-z0-9_-]+|-?[A-Za-z][A-Za-z0-9-]*)/.exec(source.slice(start));
+    var isDeclaration = false;
+    var isCustom = false;
+    var afterName = -1;
+    if (nameMatch !== null) {
+      afterName = skipStyleTrivia(source, start + nameMatch[1]!.length);
+      if (source.charAt(afterName) === ':') {
+        isDeclaration = true;
+        isCustom = nameMatch[1]!.slice(0, 2) === '--';
+      }
+    }
+    if (isDeclaration && !isCustom) {
+      // A standard property cannot hold a top-level block, so a prelude with
+      // a block (such as `color:hover {}`) is a nested style rule instead.
+      // A single leading block that contains the whole value, such as
+      // `color: { var(--x) }`, stays a declaration.
+      var probe = afterName + 1;
+      var probeQuote = '';
+      var probeParens = 0;
+      while (probe < source.length) {
+        var probeCh = source.charAt(probe);
+        if (probeQuote !== '') {
+          if (probeCh === '\\') probe++;
+          else if (probeCh === probeQuote) probeQuote = '';
+          probe++;
+          continue;
+        }
+        if (source.slice(probe, probe + 2) === '/*') {
+          var probeClose = source.indexOf('*/', probe + 2);
+          probe = probeClose === -1 ? source.length : probeClose + 2;
+          continue;
+        }
+        if (probeCh === '"' || probeCh === "'") probeQuote = probeCh;
+        else if (probeCh === '(') probeParens++;
+        else if (probeCh === ')') probeParens = Math.max(0, probeParens - 1);
+        if (probeParens === 0 && probeCh === ';') break;
+        if (probeParens === 0 && probeCh === '{') {
+          // A block followed by `;` ends a declaration (valid only when the
+          // whole value is a block or var()). Otherwise this is a nested rule
+          // such as `color:hover {}`.
+          var leadCursor = probe;
+          var leadDepth = 0;
+          var leadQuote = '';
+          while (leadCursor < source.length) {
+            var leadCh = source.charAt(leadCursor);
+            if (leadQuote !== '') {
+              if (leadCh === '\\') {
+                leadCursor += 2;
+                continue;
+              }
+              if (leadCh === leadQuote) leadQuote = '';
+              leadCursor++;
+              continue;
+            }
+            if (leadCh === '"' || leadCh === "'") {
+              leadQuote = leadCh;
+              leadCursor++;
+              continue;
+            }
+            if (leadCh === '{') leadDepth++;
+            else if (leadCh === '}') {
+              leadDepth--;
+              if (leadDepth === 0) {
+                leadCursor++;
+                break;
+              }
+            }
+            leadCursor++;
+          }
+          var afterLead = skipStyleTrivia(source, leadCursor);
+          if (source.charAt(afterLead) !== ';') isDeclaration = false;
+          break;
+        }
+        probe++;
+      }
+    }
+    if (isDeclaration) {
+      var valueStart = source.indexOf(':', afterName) + 1;
+      var cursor = valueStart;
+      var quote = '';
+      var parens = 0;
+      var brackets = 0;
+      var braces = 0;
+      var invalid = false;
+      while (cursor < source.length) {
+        var ch = source.charAt(cursor);
+        if (quote !== '') {
+          if (ch === '\\') {
+            cursor += 2;
+            continue;
+          }
+          if (ch === quote) quote = '';
+          cursor++;
+          continue;
+        }
+        if (source.slice(cursor, cursor + 2) === '/*') {
+          var commentClose = source.indexOf('*/', cursor + 2);
+          cursor = commentClose === -1 ? source.length : commentClose + 2;
+          continue;
+        }
+        if (ch === '"' || ch === "'") {
+          quote = ch;
+          cursor++;
+          continue;
+        }
+        if (ch === '(') parens++;
+        else if (ch === ')') {
+          if (parens === 0) invalid = true;
+          else parens--;
+        } else if (ch === '[') brackets++;
+        else if (ch === ']') {
+          if (brackets === 0) invalid = true;
+          else brackets--;
+        } else if (ch === '{') braces++;
+        else if (ch === '}') {
+          if (braces === 0) invalid = true;
+          else braces--;
+        }
+        if (isCustom && invalid) break;
+        if (ch === ';' && parens === 0 && brackets === 0 && braces === 0) break;
+        cursor++;
+      }
+      if (isCustom && invalid) {
+        // Consume the rest of the block after a bad custom declaration.
+        break;
+      }
+      declarationTexts.push(source.slice(start, cursor));
+      index = source.charAt(cursor) === ';' ? cursor + 1 : cursor;
+      if (cursor >= source.length) break;
+      continue;
+    }
+    if (source.charAt(start) === '@') {
+      var atCursor = start + 1;
+      var atQuote = '';
+      var atParens = 0;
+      var atBrackets = 0;
+      var atBraces = 0;
+      var atBrace = -1;
+      while (atCursor < source.length) {
+        var atCh = source.charAt(atCursor);
+        if (atQuote !== '') {
+          if (atCh === '\\') {
+            atCursor += 2;
+            continue;
+          }
+          if (atCh === atQuote) atQuote = '';
+          atCursor++;
+          continue;
+        }
+        if (source.slice(atCursor, atCursor + 2) === '/*') {
+          var atComment = source.indexOf('*/', atCursor + 2);
+          atCursor = atComment === -1 ? source.length : atComment + 2;
+          continue;
+        }
+        if (atCh === '"' || atCh === "'") {
+          atQuote = atCh;
+          atCursor++;
+          continue;
+        }
+        if (atCh === '(') atParens++;
+        else if (atCh === ')') atParens = Math.max(0, atParens - 1);
+        else if (atCh === '[') atBrackets++;
+        else if (atCh === ']') atBrackets = Math.max(0, atBrackets - 1);
+        else if (atCh === '{') {
+          if (atBraces === 0) atBrace = atCursor;
+          atBraces++;
+        } else if (atCh === '}') {
+          if (atBraces > 0) atBraces--;
+          atCursor++;
+          if (atBraces === 0 && atParens === 0 && atBrackets === 0) break;
+          continue;
+        } else if (atCh === ';' && atParens === 0 && atBrackets === 0 && atBraces === 0) {
+          atCursor++;
+          break;
+        }
+        atCursor++;
+      }
+      var atPrelude = source.slice(start, atCursor).trim();
+      var atNameMatch = /^@([a-z-]+)/i.exec(atPrelude);
+      var atName = atNameMatch === null ? '' : atNameMatch[1]!.toLowerCase();
+      var nestedGroup = false;
+      if (
+        atName === 'media' ||
+        atName === 'supports' ||
+        atName === 'container' ||
+        atName === 'scope' ||
+        atName === 'layer' ||
+        atName === 'starting-style'
+      ) {
+        nestedGroup = true;
+      }
+      if (!nestedGroup) {
+        index = atCursor;
+        continue;
+      }
+      flushDeclarations();
+      var atHasBlock = atBrace !== -1;
+      if (atHasBlock) {
+        var innerEnd = atCursor - 1;
+        var nestedAtBody = source.slice(atBrace + 1, innerEnd);
+        var nestedAtPrelude = source.slice(start, atBrace).trim();
+        var nestedAtParsed = parseStyleBlock(nestedAtBody);
+        children.push({
+          atPrelude: nestedAtPrelude,
+          atBody: nestedAtBody,
+          cssText: nestedAtPrelude + ' {' + nestedAtBody + '}',
+          declarations: nestedAtParsed.items,
+          children: nestedAtParsed.children,
+        });
+        seenChild = true;
+      } else {
+        children.push({
+          atPrelude: atPrelude.replace(/;$/, '').trim(),
+          cssText: atPrelude,
+        });
+        seenChild = true;
+      }
+      index = atCursor;
+      continue;
+    }
+    // Nested style rule: scan the prelude up to its block.
+    var preludeCursor = start;
+    var preludeQuote = '';
+    var preludeParens = 0;
+    var preludeBrackets = 0;
+    while (preludeCursor < source.length) {
+      var preludeCh = source.charAt(preludeCursor);
+      if (preludeQuote !== '') {
+        if (preludeCh === '\\') {
+          preludeCursor += 2;
+          continue;
+        }
+        if (preludeCh === preludeQuote) preludeQuote = '';
+        preludeCursor++;
+        continue;
+      }
+      if (source.slice(preludeCursor, preludeCursor + 2) === '/*') {
+        var preludeClose = source.indexOf('*/', preludeCursor + 2);
+        preludeCursor = preludeClose === -1 ? source.length : preludeClose + 2;
+        continue;
+      }
+      if (preludeCh === '"' || preludeCh === "'") {
+        preludeQuote = preludeCh;
+        preludeCursor++;
+        continue;
+      }
+      if (preludeCh === '(') preludeParens++;
+      else if (preludeCh === ')') preludeParens = Math.max(0, preludeParens - 1);
+      else if (preludeCh === '[') preludeBrackets++;
+      else if (preludeCh === ']') preludeBrackets = Math.max(0, preludeBrackets - 1);
+      if (preludeParens === 0 && preludeBrackets === 0 && preludeCh === '{') break;
+      if (preludeParens === 0 && preludeBrackets === 0 && preludeCh === ';') break;
+      preludeCursor++;
+    }
+    if (preludeCursor >= source.length || source.charAt(preludeCursor) !== '{') {
+      index = preludeCursor < source.length ? preludeCursor + 1 : source.length;
+      continue;
+    }
+    var blockCursor = preludeCursor;
+    var blockDepth = 0;
+    var blockQuote = '';
+    while (blockCursor < source.length) {
+      var blockCh = source.charAt(blockCursor);
+      if (blockQuote !== '') {
+        if (blockCh === '\\') {
+          blockCursor += 2;
+          continue;
+        }
+        if (blockCh === blockQuote) blockQuote = '';
+        blockCursor++;
+        continue;
+      }
+      if (source.slice(blockCursor, blockCursor + 2) === '/*') {
+        var blockComment = source.indexOf('*/', blockCursor + 2);
+        blockCursor = blockComment === -1 ? source.length : blockComment + 2;
+        continue;
+      }
+      if (blockCh === '"' || blockCh === "'") {
+        blockQuote = blockCh;
+        blockCursor++;
+        continue;
+      }
+      if (blockCh === '{') blockDepth++;
+      else if (blockCh === '}') {
+        blockDepth--;
+        if (blockDepth === 0) break;
+      }
+      blockCursor++;
+    }
+    var afterBlock = blockCursor < source.length ? blockCursor + 1 : source.length;
+    var nestedPrelude = source.slice(start, preludeCursor).trim();
+    var nestedBody = source.slice(preludeCursor + 1, blockCursor);
+    var canonicalNested = canonicalSelector(nestedPrelude);
+    if (canonicalNested === null && nestedPrelude.charAt(0) === '&') {
+      var placeholderCanonical = canonicalSelector('x' + nestedPrelude.slice(1));
+      if (placeholderCanonical !== null && placeholderCanonical.charAt(0) === 'x') {
+        canonicalNested = '&' + placeholderCanonical.slice(1);
+      }
+    }
+    if (canonicalNested === null) {
+      index = afterBlock;
+      continue;
+    }
+    canonicalNested = canonicalNested.trim();
+    if (canonicalNested === '') {
+      index = afterBlock;
+      continue;
+    }
+    if (canonicalNested.charAt(0) !== '&') canonicalNested = '& ' + canonicalNested;
+    flushDeclarations();
+    var innerParsed = parseStyleBlock(nestedBody);
+    children.push({
+      selectorText: canonicalNested,
+      cssText: canonicalNested + ' {' + nestedBody + '}',
+      declarations: innerParsed.items,
+      children: innerParsed.children,
+    });
+    seenChild = true;
+    index = afterBlock;
+  }
+  flushDeclarations();
+  return { items: items, children: children };
+}
+
 export function parseRules(text: unknown, validateSelectors = true): ParsedRule[] {
   var source = String(text);
   var rules = [];
@@ -339,6 +711,10 @@ export function parseRules(text: unknown, validateSelectors = true): ParsedRule[
       } else if (source.slice(index, index + 2) === '/*') {
         var closeComment = source.indexOf('*/', index + 2);
         index = closeComment === -1 ? length : closeComment + 2;
+      } else if (source.slice(index, index + 4) === '<!--') {
+        index += 4;
+      } else if (source.slice(index, index + 3) === '-->') {
+        index += 3;
       } else {
         break;
       }
@@ -377,6 +753,10 @@ export function parseRules(text: unknown, validateSelectors = true): ParsedRule[
     if (index >= length) break;
     if (source.charAt(index) === ';') {
       var semiPrelude = source.slice(start, index).trim();
+      if (/^@charset\b/i.test(semiPrelude)) {
+        index++;
+        continue;
+      }
       if (/^@import\b/i.test(semiPrelude)) {
         rules.push({ importPrelude: semiPrelude, cssText: semiPrelude + ';' });
       } else if (/^@[a-z-]+/i.test(semiPrelude)) {
@@ -426,19 +806,26 @@ export function parseRules(text: unknown, validateSelectors = true): ParsedRule[
       rules.push(makeCounterStyleRule(counterMatch[1], body));
     } else if (prelude !== '' && prelude.charAt(0) !== '@') {
       if (validateSelectors) {
+        // A top-level rule that looks like a custom property declaration is
+        // ignored instead of parsed as a style rule.
+        if (/^--[A-Za-z0-9_-]+\s*:/.test(prelude.trim())) continue;
         var canonical = canonicalSelector(prelude);
         // An invalid selector drops the whole style rule, as CSS requires.
         if (canonical === null) continue;
+        var styleBlock = parseStyleBlock(body);
         rules.push({
           selectorText: canonical,
           cssText: canonical + ' {' + body + '}',
-          declarations: parse(body),
+          declarations: styleBlock.items,
+          children: styleBlock.children,
         });
       } else {
+        var unvalidatedBlock = parseStyleBlock(body);
         rules.push({
           selectorText: prelude,
           cssText: prelude + ' {' + body + '}',
-          declarations: parse(body),
+          declarations: unvalidatedBlock.items,
+          children: unvalidatedBlock.children,
         });
       }
     } else if (/^@[a-z-]+/i.test(prelude)) {

@@ -19,6 +19,7 @@ import {
   CSSLayerStatementRule,
   CSSMarginRule,
   CSSMediaRule,
+  CSSNestedDeclarations,
   CSSNamespaceRule,
   CSSPageRule,
   CSSPropertyRule,
@@ -48,7 +49,8 @@ export function installRulePrototypesAndAccessors(): void {
     S.CSSOM_EPOCH += 1;
   };
 
-  Object.setPrototypeOf(CSSStyleRule.prototype, CSSRule.prototype);
+  Object.setPrototypeOf(CSSStyleRule.prototype, CSSGroupingRule.prototype);
+  Object.setPrototypeOf(CSSNestedDeclarations.prototype, CSSRule.prototype);
   Object.setPrototypeOf(CSSGroupingRule.prototype, CSSRule.prototype);
   Object.setPrototypeOf(CSSConditionRule.prototype, CSSGroupingRule.prototype);
   Object.setPrototypeOf(CSSMediaRule.prototype, CSSConditionRule.prototype);
@@ -168,7 +170,12 @@ export function installRulePrototypesAndAccessors(): void {
     return parts.state.items!;
   });
   defineAccessor(CSSStyleRule.prototype, 'cssRules', function () {
-    return makeRuleList([]);
+    var state = ruleState(this);
+    if (state.childList === undefined) state.childList = makeRuleList(childRules(this));
+    return state.childList;
+  });
+  defineAccessor(CSSNestedDeclarations.prototype, 'style', function () {
+    return ownDeclaration(this).decl;
   });
 
   defineAccessor(CSSGroupingRule.prototype, 'cssRules', function () {

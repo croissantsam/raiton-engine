@@ -15,6 +15,7 @@ export {
   CSSLayerStatementRule,
   CSSMarginRule,
   CSSMediaRule,
+  CSSNestedDeclarations,
   CSSNamespaceRule,
   CSSPageRule,
   CSSPropertyRule,

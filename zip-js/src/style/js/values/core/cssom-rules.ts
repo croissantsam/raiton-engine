@@ -10,6 +10,7 @@ import {
   CSSFontFaceRule,
   CSSGroupingRule,
   CSSMarginRule,
+  CSSNestedDeclarations,
   CSSRuleList,
   MediaList,
   CSSKeyframeRule,
@@ -159,6 +160,20 @@ export function makeRule(
       extra: { media: parsedImport.media, importRule: importRule },
     });
     return importRule;
+  }
+  if (raw.__zipNestedDeclarations === true) {
+    var nestedDeclarations = Object.create(CSSNestedDeclarations.prototype);
+    RULE_STATE.set(nestedDeclarations, {
+      kind: 'nested-declarations',
+      type: 0,
+      rawCss: raw.cssText || '',
+      prelude: '',
+      body: '',
+      items: raw.declarations ? raw.declarations.slice() : parse(''),
+      parentRule: parentRule,
+      parentStyleSheet: parentSheet,
+    });
+    return nestedDeclarations;
   }
   if (raw.atPrelude !== undefined) {
     var prelude = raw.atPrelude;
@@ -399,7 +414,14 @@ export function makeRule(
     items: raw.declarations ? raw.declarations.slice() : parse(''),
     parentRule: parentRule,
     parentStyleSheet: parentSheet,
+    children: [],
   });
+  if (raw.children !== undefined) {
+    var styleRuleState = ruleState(styleRule);
+    for (var childIndex = 0; childIndex < raw.children.length; childIndex++) {
+      styleRuleState.children!.push(makeRule(raw.children[childIndex]!, styleRule, parentSheet));
+    }
+  }
   return styleRule;
 }
 
@@ -421,6 +443,7 @@ function fillGroupingChildren(
 export var CSSOM_NAMES: { name: string; ctor: unknown }[] = [
   { name: 'CSSRule', ctor: CSSRule },
   { name: 'CSSStyleRule', ctor: CSSStyleRule },
+  { name: 'CSSNestedDeclarations', ctor: CSSNestedDeclarations },
   { name: 'CSSGroupingRule', ctor: CSSGroupingRule },
   { name: 'CSSConditionRule', ctor: CSSConditionRule },
   { name: 'CSSMediaRule', ctor: CSSMediaRule },

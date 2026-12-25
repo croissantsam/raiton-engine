@@ -29,6 +29,12 @@ export function ruleCssText(rule: object): string {
     if (bodyText === '') return (state.selectorText || '') + ' { }';
     return (state.selectorText || '') + ' { ' + bodyText + ' }';
   }
+  if (state.kind === 'nested-declarations') {
+    var nestedText = serialize(declItemsFor(rule, state, state.body));
+    return nestedText === ''
+      ? ''
+      : nestedText + (nestedText.charAt(nestedText.length - 1) === ';' ? '' : ';');
+  }
   if (state.kind === 'keyframe') {
     var items = declItemsFor(rule, state, state.body);
     var keyBody = serialize(items);

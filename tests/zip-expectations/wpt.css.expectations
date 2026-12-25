@@ -3366,7 +3366,6 @@ fail css/css-nesting/nested-declarations-matching.html @wpt.css 11 tests, 0 pass
 fail css/css-nesting/nested-error-recovery.html @wpt.css 4 tests, 1 passed, 3 failed, 0 timed out, 0.2s
 fail css/css-nesting/nested-media-in-layer.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
 fail css/css-nesting/nested-rule-cssom-invalidation.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
-fail css/css-nesting/nesting-braces-in-strings.html @wpt.css 8 tests, 0 passed, 8 failed, 0 timed out, 0.2s
 fail css/css-nesting/nesting-layer.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
 fail css/css-nesting/nesting-revert-rule.html @wpt.css 4 tests, 0 passed, 4 failed, 0 timed out, 0.2s
 fail css/css-nesting/parsing.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
@@ -4738,11 +4737,9 @@ fail css/css-syntax/charset/page-windows-1251-css-no-decl.html @wpt.css 1 tests,
 fail css/css-syntax/charset/page-windows-1251-css-utf8-bom.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
 fail css/css-syntax/charset/page-windows-1252-http-windows-1251-css-utf8-bom.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
 fail css/css-syntax/charset/xml-stylesheet-page-windows-1251-charset-attribute-windows-1250.xhtml @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
-fail css/css-syntax/custom-property-rule-ambiguity.html @wpt.css 4 tests, 0 passed, 4 failed, 0 timed out, 0.2s
 fail css/css-syntax/decimal-point-before-exponent.html @wpt.css 36 tests, 24 passed, 12 failed, 0 timed out, 0.2s
 fail css/css-syntax/decimal-points-in-numbers.html @wpt.css 6 tests, 0 passed, 6 failed, 0 timed out, 0.2s
 fail css/css-syntax/escaped-eof.html @wpt.css 5 tests, 1 passed, 4 failed, 0 timed out, 0.2s
-fail css/css-syntax/invalid-nested-rules.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
 fail css/css-syntax/parse-invalid-input.html @wpt.css 8 tests, 4 passed, 4 failed, 0 timed out, 0.2s
 fail css/css-syntax/serialize-consecutive-tokens.html @wpt.css 72 tests, 1 passed, 71 failed, 0 timed out, 0.4s
 fail css/css-syntax/trailing-braces.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s

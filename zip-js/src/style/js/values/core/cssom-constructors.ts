@@ -9,6 +9,10 @@ export function CSSStyleRule(): void {
   throw new TypeError('Illegal constructor');
 }
 
+export function CSSNestedDeclarations(): void {
+  throw new TypeError('Illegal constructor');
+}
+
 export function CSSGroupingRule(): void {
   throw new TypeError('Illegal constructor');
 }
