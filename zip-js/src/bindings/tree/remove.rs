@@ -26,6 +26,7 @@ pub(crate) fn node_remove_child(
     };
     crate::custom_elements::disconnect_before(scope, &[child]);
     crate::frame::disconnect_before(scope, &[child]);
+    crate::interfaces::form_before_remove(scope, child);
     match with_session_mut(|session| session.document.remove_child(parent, child)) {
         Some(Ok(())) => {
             crate::frame::disconnect_after(scope);
@@ -64,6 +65,7 @@ pub(crate) fn node_remove(
     };
     crate::custom_elements::disconnect_before(scope, &[node]);
     crate::frame::disconnect_before(scope, &[node]);
+    crate::interfaces::form_before_remove(scope, node);
     match with_session_mut(|session| dom::remove(&mut session.document, node)) {
         Some(Ok(())) => {
             crate::frame::disconnect_after(scope);

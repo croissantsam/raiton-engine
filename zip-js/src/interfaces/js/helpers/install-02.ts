@@ -153,8 +153,16 @@ getter(Element.prototype, 'form', function () {
   }
   if (this.localName === 'option') {
     var node = this.parentNode;
-    while (node !== null && node !== undefined) {
-      if (node.localName === 'select') return formOwner(node);
+    var seenOptgroup = false;
+    while (node !== null && node !== undefined && node.nodeType === 1) {
+      var tag = String(node.localName || '').toLowerCase();
+      if (tag === 'select') return formOwner(node);
+      if (tag === 'option' || tag === 'hr' || tag === 'datalist' || tag === 'selectedcontent')
+        return null;
+      if (tag === 'optgroup') {
+        if (seenOptgroup) return null;
+        seenOptgroup = true;
+      }
       node = node.parentNode;
     }
     return null;

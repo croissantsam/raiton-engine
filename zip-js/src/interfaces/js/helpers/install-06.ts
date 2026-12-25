@@ -58,9 +58,19 @@ zipHost.__zipFormControlAttributeChanged = function (node: El | null | undefined
   if (node.localName === 'option' && attribute === 'selected') {
     optionSelectedAttributeChanged(node, plainHas(node, 'selected'));
   }
-  if (node.localName === 'select' && attribute === 'multiple') {
-    SELECT_NONE_STATE.delete(node);
+  if (node.localName === 'select' && (attribute === 'multiple' || attribute === 'size')) {
+    if (attribute === 'multiple') {
+      if (plainHas(node, 'multiple')) return;
+      SELECT_NONE_STATE.delete(node);
+    }
     syncSelectedContent(node);
+  }
+  if ((node.localName === 'option' || node.localName === 'optgroup') && attribute === 'disabled') {
+    var owner = node.parentNode;
+    while (owner !== null && owner !== undefined && owner.localName !== 'select') {
+      owner = owner.parentNode;
+    }
+    if (owner !== null && owner !== undefined) syncSelectedContent(owner);
   }
   if (attribute === 'form') {
     PARSER_FORMS.delete(node);

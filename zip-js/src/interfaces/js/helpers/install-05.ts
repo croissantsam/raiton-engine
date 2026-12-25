@@ -39,7 +39,7 @@ import {
 } from './focus-helpers';
 import { isInput, isTextControl, storeValue } from './form-controls';
 import { fixupFocusForChange } from './focusreset';
-import { isHtmlTag, selectOptionsInserted } from './select-tables';
+import { isHtmlTag, selectOptionsInserted, syncSelectedContent } from './select-tables';
 import { OPTION_SELECTED, OPTION_SELECTED_DIRTY } from './form-state';
 import {
   hasDatalistAncestor,
@@ -319,6 +319,24 @@ zipHost.__zipFormInserted = function (nodes: unknown) {
     selectInsertBatch = prior;
   }
   selectOptionsInserted(nodes as El[]);
+} as unknown as (...args: unknown[]) => unknown;
+
+zipHost.__zipFormBeforeRemove = function (node: FormNode | null | undefined) {
+  if (node === null || typeof node !== 'object' || node.nodeType !== 1) return;
+  if (node.localName === 'select') return;
+  var parent = node.parentNode;
+  while (parent !== null && parent !== undefined && parent.nodeType === 1) {
+    if (parent.localName === 'select') {
+      var select = parent as unknown as El;
+      var run = function () {
+        syncSelectedContent(select, false);
+      };
+      if (typeof globalThis.queueMicrotask === 'function') globalThis.queueMicrotask(run);
+      else Promise.resolve().then(run);
+      return;
+    }
+    parent = parent.parentNode;
+  }
 } as unknown as (...args: unknown[]) => unknown;
 
 zipHost.__zipFormTreeChanged = function (node: FormNode | null | undefined) {

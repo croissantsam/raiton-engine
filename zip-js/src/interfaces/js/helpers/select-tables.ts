@@ -190,9 +190,19 @@ export function directionalityOf(element: El): string | null {
 export function optionDisabled(option: El) {
   if (plainHas(option, 'disabled')) return true;
   var parent = option.parentNode;
-  while (parent !== null && parent !== undefined) {
-    if (parent.localName === 'optgroup' && plainHas(parent, 'disabled')) return true;
-    if (parent.localName === 'select') break;
+  var seenOptgroup = false;
+  while (parent !== null && parent !== undefined && parent.nodeType === 1) {
+    var name = String(parent.localName || '').toLowerCase();
+    if (name === 'optgroup') {
+      if (seenOptgroup) break;
+      seenOptgroup = true;
+      if (plainHas(parent, 'disabled')) return true;
+    } else if (name === 'select') {
+      if (plainHas(parent, 'disabled')) return true;
+      break;
+    } else if (name === 'option' || name === 'hr' || name === 'datalist' || name === 'selectedcontent') {
+      break;
+    }
     parent = parent.parentNode;
   }
   return false;
@@ -323,6 +333,7 @@ function selectedContentsOf(select: El) {
 var SELECTED_CONTENT_SOURCE = new WeakMap<El, El | null>();
 
 export function syncSelectedContent(select: El, force?: boolean) {
+  if (plainHas(select, 'multiple')) return;
   var contents = selectedContentsOf(select);
   if (contents.length === 0) return;
   var chosen = selectedOptionsFor(select);
@@ -546,6 +557,8 @@ export function selectOptionsInserted(nodes: El[] | El | null | undefined) {
       syncSelectedContent(target, false);
     }
   }
+  if ((zipHost as unknown as { __zipSuppressConnection?: boolean }).__zipSuppressConnection === true)
+    return;
   for (var nodeIndex = 0; nodeIndex < list.length; nodeIndex++) {
     var insertedNode = list[nodeIndex]!;
     if (insertedNode === null || insertedNode === undefined || insertedNode.nodeType !== 1) continue;

@@ -127,17 +127,49 @@ pub(super) fn is_disabled<F: ElementFacts>(facts: &F, node: F::Node) -> bool {
     if facts.attribute(node, "disabled").is_some() {
         return true;
     }
-    if facts
-        .local_name(node)
-        .is_some_and(|name| name.eq_ignore_ascii_case("option"))
-        && facts.parent(node).is_some_and(|parent| {
-            facts
-                .local_name(parent)
-                .is_some_and(|name| name.eq_ignore_ascii_case("optgroup"))
-                && facts.attribute(parent, "disabled").is_some()
-        })
-    {
-        return true;
+    let own_name = facts.local_name(node).map(str::to_ascii_lowercase);
+    if own_name.as_deref() == Some("option") {
+        let mut seen_optgroup = false;
+        let mut ancestor = facts.parent(node);
+        while let Some(current) = ancestor {
+            let name = facts.local_name(current).map(str::to_ascii_lowercase);
+            match name.as_deref() {
+                Some("optgroup") => {
+                    if seen_optgroup {
+                        break;
+                    }
+                    seen_optgroup = true;
+                    if facts.attribute(current, "disabled").is_some() {
+                        return true;
+                    }
+                }
+                Some("select") => {
+                    if facts.attribute(current, "disabled").is_some() {
+                        return true;
+                    }
+                    break;
+                }
+                Some("option" | "hr" | "datalist" | "selectedcontent") => break,
+                _ => {}
+            }
+            ancestor = facts.parent(current);
+        }
+    } else if own_name.as_deref() == Some("optgroup") {
+        let mut ancestor = facts.parent(node);
+        while let Some(current) = ancestor {
+            let name = facts.local_name(current).map(str::to_ascii_lowercase);
+            match name.as_deref() {
+                Some("select") => {
+                    if facts.attribute(current, "disabled").is_some() {
+                        return true;
+                    }
+                    break;
+                }
+                Some("optgroup" | "option" | "hr" | "datalist" | "selectedcontent") => break,
+                _ => {}
+            }
+            ancestor = facts.parent(current);
+        }
     }
     let mut ancestor = facts.parent(node);
     while let Some(current) = ancestor {

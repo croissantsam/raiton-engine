@@ -6462,9 +6462,6 @@ fail html/semantics/forms/the-select-element/customizable-select/checkmark-anima
 skip html/semantics/forms/the-select-element/customizable-select/closed-listbox-rendering.html @wpt.html 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
 skip html/semantics/forms/the-select-element/customizable-select/focus-ring-rendering.html @wpt.html 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
 skip html/semantics/forms/the-select-element/customizable-select/nested-select-crash.html @wpt.html 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
-fail html/semantics/forms/the-select-element/customizable-select/option-disabled-optgroup-wrapper.html @wpt.html 3 tests, 1 passed, 2 failed, 0 timed out, 0.6s
-fail html/semantics/forms/the-select-element/customizable-select/option-disabled-optgroup.html @wpt.html 6 tests, 3 passed, 3 failed, 0 timed out, 0.6s
-fail html/semantics/forms/the-select-element/customizable-select/option-form-ancestor-select.html @wpt.html 2 tests, 1 passed, 1 failed, 0 timed out, 0.5s
 skip html/semantics/forms/the-select-element/customizable-select/option-label-in-shadow-tree.html @wpt.html 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
 skip html/semantics/forms/the-select-element/customizable-select/picker-and-slotted-invalidation.html @wpt.html 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
 skip html/semantics/forms/the-select-element/customizable-select/picker-and-slotted.html @wpt.html 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
@@ -6594,7 +6591,6 @@ skip html/semantics/forms/the-select-element/customizable-select/select-text-onl
 fail html/semantics/forms/the-select-element/customizable-select/select-type-to-search.tentative.html @wpt.html 1 tests, 0 passed, 1 failed, 0 timed out, 2.0s
 fail html/semantics/forms/the-select-element/customizable-select/select-vertical-writing-mode-navigation.optional.html @wpt.html 8 tests, 0 passed, 8 failed, 0 timed out, 14.3s
 skip html/semantics/forms/the-select-element/customizable-select/selected-option-parser-crash.html @wpt.html 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
-fail html/semantics/forms/the-select-element/customizable-select/selectedcontent-attribute-change.html @wpt.html 7 tests, 3 passed, 4 failed, 0 timed out, 0.6s
 skip html/semantics/forms/the-select-element/customizable-select/selectedcontent-color.html @wpt.html 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
 fail html/semantics/forms/the-select-element/customizable-select/selectedcontent-custom-element-reactions.html @wpt.html 6 tests, 0 passed, 6 failed, 0 timed out, 0.9s
 fail html/semantics/forms/the-select-element/customizable-select/selectedcontent-custom-element-registry.html @wpt.html 1 tests, 0 passed, 1 failed, 0 timed out, 0.4s
@@ -6611,7 +6607,6 @@ fail html/semantics/forms/the-select-element/customizable-select/selectedcontent
 fail html/semantics/forms/the-select-element/customizable-select/selectedcontent-parser-script-csp-strict-dynamic.html @wpt.html 1 tests, 0 passed, 1 failed, 0 timed out, 0.5s
 fail html/semantics/forms/the-select-element/customizable-select/selectedcontent-queued-update.html @wpt.html 11 tests, 1 passed, 10 failed, 0 timed out, 1.2s
 fail html/semantics/forms/the-select-element/customizable-select/selectedcontent-restore.optional.html @wpt.html 2 tests, 0 passed, 0 failed, 2 timed out, 1.9s
-fail html/semantics/forms/the-select-element/customizable-select/selectedcontent-subtree-mutations.html @wpt.html 3 tests, 1 passed, 2 failed, 0 timed out, 0.5s
 fail html/semantics/forms/the-select-element/customizable-select/selectedcontent.html @wpt.html 11 tests, 0 passed, 11 failed, 0 timed out, 5.0s
 fail html/semantics/forms/the-select-element/customizable-select/selectedcontentelement-attr.tentative.html @wpt.html 1 tests, 0 passed, 1 failed, 0 timed out, 0.4s
 skip html/semantics/forms/the-select-element/customizable-select/standalone-optgroup-no-shadow-tree-after-select.html @wpt.html 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
