@@ -1,0 +1,402 @@
+[
+  {
+    "out": "src/geometry.js",
+    "entry": "src/geometry.ts"
+  },
+  {
+    "out": "src/animations/js/core.js",
+    "entry": "src/animations/js/core/index.ts"
+  },
+  {
+    "out": "src/attrs/js/core.js",
+    "entry": "src/attrs/js/core/index.ts"
+  },
+  {
+    "out": "src/audio/core/helpers.js",
+    "entry": "src/audio/core/helpers/index.ts"
+  },
+  {
+    "out": "src/bindings/classes/core.js",
+    "entry": "src/bindings/classes/core/index.ts"
+  },
+  {
+    "out": "src/bindings/document/js/core.js",
+    "entry": "src/bindings/document/js/core/index.ts"
+  },
+  {
+    "out": "src/canvas/color.js",
+    "entry": "src/canvas/color/index.ts"
+  },
+  {
+    "out": "src/collections/js/header.js",
+    "entry": "src/collections/js/header/index.ts"
+  },
+  {
+    "out": "src/connection/image_source/00-intro.js",
+    "entry": "src/connection/image_source/00-intro/index.ts"
+  },
+  {
+    "out": "src/connection/js/current-script.js",
+    "entry": "src/connection/js/current-script/index.ts"
+  },
+  {
+    "out": "src/crypto.js",
+    "entry": "src/crypto.ts"
+  },
+  {
+    "out": "src/csp/js/parse.js",
+    "entry": "src/csp/js/parse/index.ts"
+  },
+  {
+    "out": "src/custom_elements/js/header.js",
+    "entry": "src/custom_elements/js/header/index.ts"
+  },
+  {
+    "out": "src/events/js/listeners.js",
+    "entry": "src/events/js/listeners/index.ts"
+  },
+  {
+    "out": "src/form_data/js/header.js",
+    "entry": "src/form_data/js/header/index.ts"
+  },
+  {
+    "out": "src/frame/js/helpers.js",
+    "entry": "src/frame/js/helpers/index.ts"
+  },
+  {
+    "out": "src/history/history.js",
+    "entry": "src/history/history.ts"
+  },
+  {
+    "out": "src/interfaces/inner_text/js/css.js",
+    "entry": "src/interfaces/inner_text/js/css/index.ts"
+  },
+  {
+    "out": "src/interfaces/js/helpers.js",
+    "entry": "src/interfaces/js/helpers/index.ts"
+  },
+  {
+    "out": "src/interfaces/reflect/js/engine.js",
+    "entry": "src/interfaces/reflect/js/engine/index.ts"
+  },
+  {
+    "out": "src/iterator/classes.js",
+    "entry": "src/iterator/classes.ts"
+  },
+  {
+    "out": "src/iterator/wrappers.js",
+    "entry": "src/iterator/wrappers.ts"
+  },
+  {
+    "out": "src/media.js",
+    "entry": "src/media.ts"
+  },
+  {
+    "out": "src/webrtc.js",
+    "entry": "src/webrtc/index.ts"
+  },
+  {
+    "out": "src/webvtt.js",
+    "entry": "src/webvtt/index.ts"
+  },
+  {
+    "out": "src/mixed.js",
+    "entry": "src/mixed.ts"
+  },
+  {
+    "out": "src/mutation/js/observer.js",
+    "entry": "src/mutation/js/observer.ts"
+  },
+  {
+    "out": "src/namespaces/classes.js",
+    "entry": "src/namespaces/classes.ts"
+  },
+  {
+    "out": "src/navigation/js/core.js",
+    "entry": "src/navigation/js/core/index.ts"
+  },
+  {
+    "out": "src/net/js/intro.js",
+    "entry": "src/net/js/intro/index.ts"
+  },
+  {
+    "out": "src/net/js/stream/preamble.js",
+    "entry": "src/net/js/stream/preamble/index.ts"
+  },
+  {
+    "out": "src/observable/observable.js",
+    "entry": "src/observable/index.ts"
+  },
+  {
+    "out": "src/positional/classes.js",
+    "entry": "src/positional/classes.ts"
+  },
+  {
+    "out": "src/processing/classes.js",
+    "entry": "src/processing/classes.ts"
+  },
+  {
+    "out": "src/processing/wrapper.js",
+    "entry": "src/processing/wrapper.ts"
+  },
+  {
+    "out": "src/range/js/helpers.js",
+    "entry": "src/range/js/helpers/index.ts"
+  },
+  {
+    "out": "src/range/js/live.js",
+    "entry": "src/range/js/live.ts"
+  },
+  {
+    "out": "src/range/js/opaque.js",
+    "entry": "src/range/js/opaque.ts"
+  },
+  {
+    "out": "src/serializer/classes.js",
+    "entry": "src/serializer/classes.ts"
+  },
+  {
+    "out": "src/shadow/js/core.js",
+    "entry": "src/shadow/js/core/index.ts"
+  },
+  {
+    "out": "src/smil/js/timeline-state.js",
+    "entry": "src/smil/js/timeline-state/index.ts"
+  },
+  {
+    "out": "src/streaming/classes.js",
+    "entry": "src/streaming/classes/index.ts"
+  },
+  {
+    "out": "src/style/js/values/core.js",
+    "entry": "src/style/js/values/core/index.ts"
+  },
+  {
+    "out": "src/svg/elements/js/interfaces.js",
+    "entry": "src/svg/elements/js/interfaces/index.ts"
+  },
+  {
+    "out": "src/svg/geometry_clip.js",
+    "entry": "src/svg/geometry_clip.ts"
+  },
+  {
+    "out": "src/svg/geometry_content/style-font.js",
+    "entry": "src/svg/geometry_content/style-font/index.ts"
+  },
+  {
+    "out": "src/svg/geometry_ctm.js",
+    "entry": "src/svg/geometry_ctm.ts"
+  },
+  {
+    "out": "src/svg/geometry_hit_stroke.js",
+    "entry": "src/svg/geometry_hit_stroke.ts"
+  },
+  {
+    "out": "src/svg/geometry_hit/fill.js",
+    "entry": "src/svg/geometry_hit/fill/index.ts"
+  },
+  {
+    "out": "src/svg/geometry_layout/box-helpers.js",
+    "entry": "src/svg/geometry_layout/box-helpers/index.ts"
+  },
+  {
+    "out": "src/svg/geometry_length.js",
+    "entry": "src/svg/geometry_length/index.ts"
+  },
+  {
+    "out": "src/svg/geometry_metrics.js",
+    "entry": "src/svg/geometry_metrics/index.ts"
+  },
+  {
+    "out": "src/svg/geometry_path.js",
+    "entry": "src/svg/geometry_path.ts"
+  },
+  {
+    "out": "src/svg/geometry_shapes.js",
+    "entry": "src/svg/geometry_shapes.ts"
+  },
+  {
+    "out": "src/svg/geometry_stroke.js",
+    "entry": "src/svg/geometry_stroke.ts"
+  },
+  {
+    "out": "src/svg/geometry.js",
+    "entry": "src/svg/geometry.ts"
+  },
+  {
+    "out": "src/svg/lists/classes.js",
+    "entry": "src/svg/lists/classes.ts"
+  },
+  {
+    "out": "src/svg/types/js/numbers-length.js",
+    "entry": "src/svg/types/js/numbers-length/index.ts"
+  },
+  {
+    "out": "src/sw/js/00-intro.js",
+    "entry": "src/sw/js/00-intro.ts"
+  },
+  {
+    "out": "src/sw/js/10-container.js",
+    "entry": "src/sw/js/10-container.ts"
+  },
+  {
+    "out": "src/sw/js/20-global.js",
+    "entry": "src/sw/js/20-global.ts"
+  },
+  {
+    "out": "src/sw/js/30-push.js",
+    "entry": "src/sw/js/30-push.ts"
+  },
+  {
+    "out": "src/eyedropper.js",
+    "entry": "src/eyedropper.ts"
+  },
+  {
+    "out": "src/virtual_keyboard.js",
+    "entry": "src/virtual_keyboard.ts"
+  },
+  {
+    "out": "src/web_install.js",
+    "entry": "src/web_install.ts"
+  },
+  {
+    "out": "src/delegated_ink.js",
+    "entry": "src/delegated_ink.ts"
+  },
+  {
+    "out": "src/payment.js",
+    "entry": "src/payment.ts"
+  },
+  {
+    "out": "src/region_capture.js",
+    "entry": "src/region_capture.ts"
+  },
+  {
+    "out": "src/netinfo.js",
+    "entry": "src/netinfo.ts"
+  },
+  {
+    "out": "src/gpc.js",
+    "entry": "src/gpc.ts"
+  },
+  {
+    "out": "src/beacon.js",
+    "entry": "src/beacon.ts"
+  },
+  {
+    "out": "src/badging.js",
+    "entry": "src/badging.ts"
+  },
+  {
+    "out": "src/media_capabilities.js",
+    "entry": "src/media_capabilities/index.ts"
+  },
+  {
+    "out": "src/audio_session.js",
+    "entry": "src/audio_session.ts"
+  },
+  {
+    "out": "src/device_posture.js",
+    "entry": "src/device_posture.ts"
+  },
+  {
+    "out": "src/fenced_frame.js",
+    "entry": "src/fenced_frame.ts"
+  },
+  {
+    "out": "src/intersection_observer.js",
+    "entry": "src/intersection_observer.ts"
+  },
+  {
+    "out": "src/captured_mouse.js",
+    "entry": "src/captured_mouse.ts"
+  },
+  {
+    "out": "src/autoplay.js",
+    "entry": "src/autoplay.ts"
+  },
+  {
+    "out": "src/sensors.js",
+    "entry": "src/sensors.ts"
+  },
+  {
+    "out": "src/accessibility.js",
+    "entry": "src/accessibility/index.ts"
+  },
+  {
+    "out": "src/input.js",
+    "entry": "src/input.ts"
+  },
+  {
+    "out": "src/bluetooth.js",
+    "entry": "src/bluetooth/index.ts"
+  },
+  {
+    "out": "src/webhid.js",
+    "entry": "src/webhid.ts"
+  },
+  {
+    "out": "src/permissions.js",
+    "entry": "src/permissions.ts"
+  },
+  {
+    "out": "src/storage.js",
+    "entry": "src/storage.ts"
+  },
+  {
+    "out": "src/storage_access.js",
+    "entry": "src/storage_access.ts"
+  },
+  {
+    "out": "src/storage_manager.js",
+    "entry": "src/storage_manager.ts"
+  },
+  {
+    "out": "src/tokens/classes.js",
+    "entry": "src/tokens/classes.ts"
+  },
+  {
+    "out": "src/viewport/js/core.js",
+    "entry": "src/viewport/js/core/index.ts"
+  },
+  {
+    "out": "src/wasm.js",
+    "entry": "src/wasm.ts"
+  },
+  {
+    "out": "src/window/js/events.js",
+    "entry": "src/window/js/events.ts"
+  },
+  {
+    "out": "src/worker/js/page.js",
+    "entry": "src/worker/js/page.ts"
+  },
+  {
+    "out": "src/worker/js/preamble.js",
+    "entry": "src/worker/js/preamble.ts"
+  },
+  {
+    "out": "src/worker/js/surface.js",
+    "entry": "src/worker/js/surface.ts"
+  },
+  {
+    "out": "src/xhr/js/helpers.js",
+    "entry": "src/xhr/js/helpers/index.ts"
+  },
+  {
+    "out": "src/xpath/js/preamble.js",
+    "entry": "src/xpath/js/preamble/index.ts"
+  },
+  {
+    "out": "src/window/js/receivers.js",
+    "entry": "src/window/js/receivers.ts"
+  },
+  {
+    "out": "src/bindings/dom-receivers.js",
+    "entry": "src/bindings/dom-receivers.ts"
+  },
+  {
+    "out": "src/window_management.js",
+    "entry": "src/window_management.ts"
+  }
+]

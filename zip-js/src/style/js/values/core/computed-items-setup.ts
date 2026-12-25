@@ -1,0 +1,125 @@
+import { presentationalHints } from './mathml';
+import { cascadePut, find, put } from './properties';
+import { inlineItemsFor, stylesheetItems } from './trees';
+import { resolveEnvFunctions, resolveVariableFunctions } from './env';
+import {
+  expandMarginShorthand,
+  initialComputedValue,
+  isInheritedProperty,
+} from './computed-keywords';
+import { expandShorthandItems } from './shorthands';
+import { textCombineUprightValue, textOrientationValue, writingModeValue } from './writing-modes';
+import type { StyleItem } from './computed-values-types';
+
+export function setupComputedItems(
+  element: Element,
+  parentValue: (name: string) => string | null,
+): { items: StyleItem[]; inline: StyleItem[] } {
+  var items: StyleItem[] = [];
+  var hints = presentationalHints(element);
+  for (var hint = 0; hint < hints.length; hint++) {
+    put(items, hints[hint]![0], hints[hint]![1] as string, false);
+  }
+  var sheetItems = stylesheetItems(element);
+  for (var sheet = 0; sheet < sheetItems.length; sheet++) {
+    cascadePut(
+      items,
+      sheetItems[sheet]!.name,
+      sheetItems[sheet]!.value,
+      sheetItems[sheet]!.important,
+    );
+  }
+  var inline = inlineItemsFor(element);
+  for (var at = 0; at < inline.length; at++) {
+    cascadePut(items, inline[at]!.name, inline[at]!.value, inline[at]!.important);
+  }
+  // Resolve `env()` values from the viewport segments, then substitute
+  // `var()` references from the custom properties declared on the element.
+  for (var envIndex = 0; envIndex < items.length; envIndex++) {
+    if (/env\(/i.test(items[envIndex]!.value)) {
+      items[envIndex]!.value = resolveEnvFunctions(items[envIndex]!.value, globalThis);
+    }
+  }
+  var customValues: Record<string, string> = Object.create(null);
+  for (var customIndex = 0; customIndex < items.length; customIndex++) {
+    var customName = items[customIndex]!.name;
+    if (customName.slice(0, 2) === '--') {
+      customValues[customName] = String(items[customIndex]!.value);
+    }
+  }
+  if (Object.keys(customValues).length > 0) {
+    for (var varIndex = 0; varIndex < items.length;) {
+      var varItem = items[varIndex]!;
+      if (varItem.name.slice(0, 2) === '--' || !/var\(/i.test(varItem.value)) {
+        varIndex++;
+        continue;
+      }
+      var resolvedValue = resolveVariableFunctions(String(varItem.value), function (name) {
+        return customValues[name] === undefined ? null : customValues[name]!;
+      });
+      if (resolvedValue === null) {
+        items.splice(varIndex, 1);
+        continue;
+      }
+      varItem.value = resolvedValue;
+      varIndex++;
+    }
+  }
+  expandMarginShorthand(items);
+  expandShorthandItems(items);
+  // Resolve the CSS-wide keywords on every declared property. `inherit` and
+  // `unset` on an inherited property take the parent's computed value;
+  // `initial`, `revert` and the other keywords take the initial value.
+  for (var wideIndex = 0; wideIndex < items.length; wideIndex++) {
+    var wideItem = items[wideIndex]!;
+    var wideLower = String(wideItem.value).trim().toLowerCase();
+    if (
+      wideLower !== 'inherit' &&
+      wideLower !== 'initial' &&
+      wideLower !== 'unset' &&
+      wideLower !== 'revert' &&
+      wideLower !== 'revert-layer'
+    ) {
+      continue;
+    }
+    if (wideLower !== 'initial' && wideLower !== 'revert' && wideLower !== 'revert-layer') {
+      if (wideLower === 'inherit' || isInheritedProperty(wideItem.name)) {
+        var wideParent = parentValue(wideItem.name);
+        if (
+          wideParent !== null &&
+          !/^(?:inherit|initial|unset|revert|revert-layer)$/i.test(wideParent.trim())
+        ) {
+          wideItem.value = wideParent;
+          continue;
+        }
+      }
+    }
+    wideItem.value = initialComputedValue(wideItem.name, wideLower);
+  }
+  // Canonicalize the writing modes keyword values that came from a stylesheet
+  // or an inline attribute, and drop an invalid one so the property inherits
+  // or falls back to its initial value.
+  for (var wmIndex = 0; wmIndex < items.length;) {
+    var wmItem = items[wmIndex]!;
+    var wmName = wmItem.name;
+    if (
+      wmName === 'writing-mode' ||
+      wmName === 'text-orientation' ||
+      wmName === 'text-combine-upright'
+    ) {
+      var wmValue =
+        wmName === 'writing-mode'
+          ? writingModeValue(wmItem.value)
+          : wmName === 'text-orientation'
+            ? textOrientationValue(wmItem.value)
+            : textCombineUprightValue(wmItem.value);
+      if (wmValue === null) {
+        items.splice(wmIndex, 1);
+        continue;
+      }
+      wmItem.value = wmValue;
+    }
+    wmIndex++;
+  }
+  return { items: items, inline: inline };
+}

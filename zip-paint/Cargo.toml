@@ -1,0 +1,17 @@
+[package]
+name = "zip-paint"
+description = "The canvas and the painter of layout boxes of the Zip web engine."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+zip-base = { path = "../zip-base" }
+zip-gfx = { path = "../zip-gfx" }
+zip-layout = { path = "../zip-layout" }
+png = "0.17"
+zune-jpeg = "0.5.15"
+heifer = { version = "1.9.0", default-features = false, features = ["avif"] }
+
+[lints]
+workspace = true

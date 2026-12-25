@@ -1,0 +1,40 @@
+import { S } from './state';
+import type { StyleItem } from './computed-values-types';
+import { setupComputedItems } from './computed-items-setup';
+import { parentComputedValue } from './computed-items-lookup';
+import { applyBaseComputedValues } from './computed-items-base';
+import { applyAppearanceValues } from './computed-items-appearance';
+import { applyMathmlTextValues } from './computed-items-mathml';
+import { applyLogicalSizes } from './computed-items-sizes';
+import { applyAnimatedPropertyValues, applySvgValues } from './computed-items-svg';
+import { finalizeComputedItems } from './computed-items-final';
+
+export function computedItemsInner(element: Element, pseudo: string): StyleItem[] {
+  if (pseudo !== '') {
+    if (pseudo === '::backdrop') {
+      return [{ name: 'overlay', value: 'none', important: false }];
+    }
+    return [];
+  }
+  var setup = setupComputedItems(element, function (name: string): string | null {
+    return parentComputedValue(element, name);
+  });
+  var items = setup.items;
+  var inline = setup.inline;
+  var base = applyBaseComputedValues(element, items);
+  var appearance = applyAppearanceValues(element, items, base.dialogElement);
+  applyMathmlTextValues(element, items, appearance.preFontSize, appearance.preRootFontSize);
+  applyLogicalSizes(element, items, appearance.preFontSize, appearance.preRootFontSize);
+  applyAnimatedPropertyValues(element, items);
+  applySvgValues(
+    element,
+    items,
+    inline,
+    appearance.preFontSize,
+    appearance.preRootFontSize,
+    appearance.computedColor,
+  );
+  finalizeComputedItems(element, items, appearance.flexCtx);
+  if (S.SNAPSHOT_SHEETS !== null) S.SNAPSHOT_SHEETS.set(element, items);
+  return items;
+}

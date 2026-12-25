@@ -1,0 +1,8 @@
+# Compiler cache. Every rustc call goes through sccache, which keys each
+# compilation on its inputs and keeps the result. Install it once with
+# `cargo install sccache` or `brew install sccache`.
+#
+# sccache refuses to run with incremental compilation, so it is off here.
+[build]
+rustc-wrapper = "sccache"
+incremental = false

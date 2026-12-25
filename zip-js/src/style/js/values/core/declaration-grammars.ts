@@ -1,0 +1,317 @@
+import { normalizeColor } from './normalize-color';
+import { normalizeLength } from './normalize-length';
+import { canonicalMathValue, mathValueKind } from './math-canonical';
+
+var KEYWORD_PROPERTIES: Record<string, string> = {
+  'animation-composition': 'replace add accumulate',
+  'animation-fill-mode': 'none forwards backwards both',
+  'animation-play-state': 'running paused',
+  'border-collapse': 'separate collapse',
+  'break-after':
+    'auto avoid avoid-page page left right recto verso avoid-column column avoid-region region',
+  'break-before':
+    'auto avoid avoid-page page left right recto verso avoid-column column avoid-region region',
+  'break-inside': 'auto avoid avoid-page avoid-column avoid-region',
+  'box-decoration-break': 'slice clone',
+  'box-sizing': 'content-box border-box',
+  'caption-side': 'top bottom',
+  clear: 'none left right both inline-start inline-end',
+  'column-span': 'none all auto',
+  direction: 'ltr rtl',
+  'empty-cells': 'show hide',
+  'flex-direction': 'row row-reverse column column-reverse',
+  'flex-wrap': 'nowrap wrap wrap-reverse',
+  float: 'none left right inline-start inline-end',
+  isolation: 'auto isolate',
+  'list-style-position': 'inside outside',
+  'mix-blend-mode':
+    'normal multiply screen overlay darken lighten color-dodge color-burn hard-light soft-light difference exclusion hue saturation color luminosity plus-darker plus-lighter',
+  'object-fit': 'fill contain cover none scale-down',
+  'reading-flow': 'normal source-order flex-visual flex-flow grid-rows grid-columns grid-order',
+  'overflow-wrap': 'normal break-word anywhere',
+  'table-layout': 'auto fixed',
+  'transform-box': 'content-box border-box fill-box stroke-box view-box',
+  'unicode-bidi': 'normal embed isolate bidi-override isolate-override plaintext',
+  'user-select': 'auto text none contain all',
+  visibility: 'visible hidden collapse',
+  'word-break': 'normal break-all keep-all break-word keep-hangul manual auto-phrase',
+  'word-wrap': 'normal break-word anywhere',
+};
+
+// Color properties. `single` takes one color, `list` takes one to four
+// colors for the border sides, and `caret` also takes the two-value form
+// `<color> [auto | <color>]?` plus a lone `auto`.
+var COLOR_PROPERTIES: Record<string, string> = {
+  color: 'single',
+  'background-color': 'single',
+  'border-bottom-color': 'list',
+  'border-color': 'list',
+  'border-left-color': 'list',
+  'border-right-color': 'list',
+  'border-top-color': 'list',
+  'caret-color': 'caret',
+  'column-rule-color': 'single',
+};
+
+var MODERN_COLOR_FUNCTION = /^(?:lab|lch|oklab|oklch|color|color-mix|light-dark|device-cmyk)\(/i;
+
+// Size properties. Each accepts a non-negative length, percentage, calc() or
+// a content keyword. `allowAuto` adds `auto`, `allowNone` adds `none`,
+// `allowBox` adds one `content-box` or `border-box` word, and
+// `allowAvailable` adds the `available` and bare `fit-content` keywords.
+var SIZE_PROPERTIES: Record<
+  string,
+  { allowAuto: boolean; allowNone: boolean; allowBox: boolean; allowAvailable: boolean }
+> = {
+  width: { allowAuto: true, allowNone: false, allowBox: false, allowAvailable: true },
+  height: { allowAuto: true, allowNone: false, allowBox: false, allowAvailable: true },
+  'block-size': { allowAuto: true, allowNone: false, allowBox: false, allowAvailable: false },
+  'inline-size': { allowAuto: true, allowNone: false, allowBox: false, allowAvailable: false },
+  'min-block-size': { allowAuto: true, allowNone: false, allowBox: false, allowAvailable: false },
+  'min-inline-size': { allowAuto: true, allowNone: false, allowBox: false, allowAvailable: false },
+  'min-height': { allowAuto: true, allowNone: false, allowBox: false, allowAvailable: false },
+  'min-width': { allowAuto: true, allowNone: false, allowBox: false, allowAvailable: false },
+  'max-block-size': { allowAuto: false, allowNone: true, allowBox: false, allowAvailable: false },
+  'max-inline-size': { allowAuto: false, allowNone: true, allowBox: false, allowAvailable: false },
+  'max-height': { allowAuto: false, allowNone: true, allowBox: true, allowAvailable: true },
+  'max-width': { allowAuto: false, allowNone: true, allowBox: true, allowAvailable: true },
+};
+
+var SIZE_LENGTH = {
+  kind: 'length',
+  allowUnitlessZero: true,
+  allowPercent: true,
+  nonneg: true,
+  initial: 'auto',
+} as const;
+
+export function isSizeProperty(name: string): boolean {
+  return SIZE_PROPERTIES[name] !== undefined;
+}
+
+export var WIDE_KEYWORDS: Record<string, boolean> = {
+  inherit: true,
+  initial: true,
+  unset: true,
+  revert: true,
+  'revert-layer': true,
+};
+
+// Grammars of number properties. `integer` rejects fractional values;
+// `allowAuto` accepts the `auto` keyword; `minOne` rejects zero and negatives.
+var NUMBER_PROPERTIES: Record<string, { integer: boolean; allowAuto: boolean; minOne: boolean }> = {
+  'column-count': { integer: true, allowAuto: true, minOne: true },
+  'flex-grow': { integer: false, allowAuto: false, minOne: false },
+  'flex-shrink': { integer: false, allowAuto: false, minOne: false },
+  order: { integer: true, allowAuto: false, minOne: false },
+  orphans: { integer: true, allowAuto: false, minOne: true },
+  widows: { integer: true, allowAuto: false, minOne: true },
+  'z-index': { integer: true, allowAuto: true, minOne: false },
+};
+
+var NUMBER_SYNTAX = /^[+]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?$/;
+var INTEGER_SYNTAX = /^[+-]?\d+$/;
+export var MATH_FUNCTION =
+  /^(?:calc|min|max|clamp|progress|round|mod|rem|abs|sign|pow|sqrt|hypot|log|exp|sin|cos|tan|asin|acos|atan|atan2)\(.*\)$/;
+
+// Length properties that accept a math function in their value. The table
+// records whether a percentage is allowed and leaves non-math values to the
+// later passes.
+export var LENGTH_MATH_PROPERTIES: Record<string, { allowPercent: boolean }> = {
+  'margin-top': { allowPercent: true },
+  'margin-right': { allowPercent: true },
+  'margin-bottom': { allowPercent: true },
+  'margin-left': { allowPercent: true },
+  'padding-top': { allowPercent: true },
+  'padding-right': { allowPercent: true },
+  'padding-bottom': { allowPercent: true },
+  'padding-left': { allowPercent: true },
+  'border-top-width': { allowPercent: false },
+  'border-right-width': { allowPercent: false },
+  'border-bottom-width': { allowPercent: false },
+  'border-left-width': { allowPercent: false },
+  'text-indent': { allowPercent: true },
+  'word-spacing': { allowPercent: true },
+};
+
+export function checkKeyword(name: string, text: string): string | null | undefined {
+  var allowed = KEYWORD_PROPERTIES[name];
+  if (allowed === undefined) return undefined;
+  var lower = text.toLowerCase();
+  if (WIDE_KEYWORDS[lower] === true) return lower;
+  if (/var\(|env\(|attr\(/.test(lower)) return text;
+  var words = allowed.split(' ');
+  for (var index = 0; index < words.length; index++) {
+    if (words[index] === lower) return lower;
+  }
+  return null;
+}
+
+export function balanced(text: string): boolean {
+  var depth = 0;
+  for (var index = 0; index < text.length; index++) {
+    var ch = text.charAt(index);
+    if (ch === '(') depth++;
+    else if (ch === ')') {
+      depth--;
+      if (depth < 0) return false;
+    }
+  }
+  return depth === 0;
+}
+
+export function colorTokens(text: string): string[] {
+  var parts: string[] = [];
+  var current = '';
+  var depth = 0;
+  for (var index = 0; index < text.length; index++) {
+    var ch = text.charAt(index);
+    if (ch === '(') depth++;
+    else if (ch === ')' && depth > 0) depth--;
+    if (depth === 0 && /\s/.test(ch)) {
+      if (current !== '') {
+        parts.push(current);
+        current = '';
+      }
+      continue;
+    }
+    current += ch;
+  }
+  if (current !== '') parts.push(current);
+  return parts;
+}
+
+export function checkColorToken(token: string): string | null {
+  if (!balanced(token)) return null;
+  var normalized = normalizeColor(token);
+  if (normalized !== null) return normalized;
+  if (/^(?:rgba?|hsla?)\(/i.test(token)) {
+    if (/^(?:rgba?|hsla?)\(\s*from\b/i.test(token)) return token;
+    return null;
+  }
+  if (MODERN_COLOR_FUNCTION.test(token)) return token;
+  if (/^contrast-color\(/i.test(token)) {
+    return /^contrast-color\(\s*(?!(?:max|min)\b)(?:#[0-9a-fA-F]{3,8}|[a-zA-Z]+(?:\([^()]*\))?)\s*\)$/.test(
+      token,
+    )
+      ? token
+      : null;
+  }
+  if (/^[a-z-]+\(/i.test(token)) return token;
+  return null;
+}
+
+export function checkColor(name: string, text: string): string | null | undefined {
+  var mode = COLOR_PROPERTIES[name];
+  if (mode === undefined) return undefined;
+  var lower = text.toLowerCase();
+  if (WIDE_KEYWORDS[lower] === true) return lower;
+  if (/var\(|env\(|attr\(/.test(lower)) return text;
+  if (mode === 'single') return checkColorToken(text);
+  var tokens = colorTokens(text);
+  if (tokens.length === 0) return null;
+  if (mode === 'caret') {
+    if (tokens.length > 2) return null;
+    if (tokens[0]!.toLowerCase() === 'auto') {
+      return tokens.length === 1 ? 'auto' : null;
+    }
+    var first = checkColorToken(tokens[0]!);
+    if (first === null) return null;
+    if (tokens.length === 1) return first;
+    if (tokens[1]!.toLowerCase() === 'auto') return first + ' auto';
+    var second = checkColorToken(tokens[1]!);
+    return second === null ? null : first + ' ' + second;
+  }
+  if (tokens.length > 4) return null;
+  var parts: string[] = [];
+  for (var index = 0; index < tokens.length; index++) {
+    var value = checkColorToken(tokens[index]!);
+    if (value === null) return null;
+    parts.push(value);
+  }
+  return parts.join(' ');
+}
+
+export function checkSizeToken(
+  token: string,
+  grammar: { allowAuto: boolean; allowNone: boolean; allowBox: boolean; allowAvailable: boolean },
+): string | null {
+  if (token === 'content-box' || token === 'border-box') {
+    return grammar.allowBox ? token : null;
+  }
+  if (token === 'auto') return grammar.allowAuto ? token : null;
+  if (token === 'none') return grammar.allowNone ? token : null;
+  if (token === 'min-content' || token === 'max-content') return token;
+  if (token === 'fit-content') return grammar.allowAvailable ? token : null;
+  if (token === 'available') return grammar.allowAvailable ? token : null;
+  if (token.slice(0, 12) === 'fit-content(' && token.charAt(token.length - 1) === ')') {
+    var inner = token.slice(12, -1).trim();
+    var normalizedInner = normalizeLength(SIZE_LENGTH, inner, 'specified');
+    return normalizedInner === null ? null : 'fit-content(' + normalizedInner + ')';
+  }
+  if (/^(?:calc|min|max|clamp|progress)\(/i.test(token)) {
+    if (!balanced(token) || token.charAt(token.length - 1) !== ')') return null;
+    var mathKind = mathValueKind(token);
+    if (mathKind !== 'length' && mathKind !== 'percentage' && mathKind !== 'mixed') return null;
+    return canonicalMathValue(token);
+  }
+  return normalizeLength(SIZE_LENGTH, token, 'specified');
+}
+
+export function checkSize(name: string, text: string): string | null | undefined {
+  var grammar = SIZE_PROPERTIES[name];
+  if (grammar === undefined) return undefined;
+  var lower = text.toLowerCase();
+  if (WIDE_KEYWORDS[lower] === true) return lower;
+  if (/var\(|env\(|attr\(/.test(lower)) return text;
+  var tokens = colorTokens(lower);
+  if (tokens.length === 0 || tokens.length > 2) return null;
+  var size: string | null = null;
+  var box: string | null = null;
+  for (var index = 0; index < tokens.length; index++) {
+    var token = tokens[index]!;
+    if (token === 'content-box' || token === 'border-box') {
+      if (box !== null || !grammar.allowBox) return null;
+      box = token;
+      continue;
+    }
+    if (size !== null) return null;
+    size = checkSizeToken(token, grammar);
+    if (size === null) return null;
+  }
+  if (size === null) return null;
+  return box === null ? size : size + ' ' + box;
+}
+
+export function checkNumber(name: string, text: string): string | null | undefined {
+  var grammar = NUMBER_PROPERTIES[name];
+  if (grammar === undefined) return undefined;
+  var lower = text.toLowerCase();
+  if (WIDE_KEYWORDS[lower] === true) return lower;
+  if (/var\(|env\(|attr\(/.test(lower)) return text;
+  if (MATH_FUNCTION.test(lower)) {
+    var closed = text;
+    var openParens = 0;
+    for (var charIndex = 0; charIndex < closed.length; charIndex++) {
+      if (closed.charAt(charIndex) === '(') openParens++;
+      else if (closed.charAt(charIndex) === ')') openParens--;
+    }
+    while (openParens-- > 0) closed += ')';
+    if (!balanced(closed)) return null;
+    var numberKind = mathValueKind(closed);
+    if (numberKind !== 'number') return null;
+    return canonicalMathValue(closed);
+  }
+  if (lower === 'auto') return grammar.allowAuto ? lower : null;
+  if (grammar.integer) {
+    if (!INTEGER_SYNTAX.test(lower)) return null;
+    var whole = parseInt(lower, 10);
+    if (grammar.minOne && whole < 1) return null;
+    return String(whole);
+  }
+  if (!NUMBER_SYNTAX.test(lower)) return null;
+  var parsed = Number(lower);
+  return isFinite(parsed) ? String(parsed) : null;
+}
+
+// `opacity` takes a number or percentage, and a `calc()` of one of those.

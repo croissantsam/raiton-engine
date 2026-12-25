@@ -1,0 +1,41 @@
+import type { EffectInstance } from './effect';
+import type { AnimationTimelineInstance } from './timeline';
+
+export interface AnimationInternal {
+  _effect: EffectInstance | null;
+  _timeline: AnimationTimelineInstance | null;
+  _startTime: number | null;
+  _holdTime: number | null;
+  _playbackRate: number;
+  _state: string;
+  _pending: boolean;
+  _pendingKind: string | null;
+  _pendingPlaybackRate: number | null;
+  _finishTimer?: unknown;
+  _finishNotifyToken?: unknown;
+  _didSeek?: boolean;
+  _listeners?: Record<string, Array<(event: unknown) => void>>;
+  _readyResolve: (() => void) | null;
+  _readyReject: ((error: unknown) => void) | null;
+  _finishedResolve: ((value: unknown) => void) | null;
+  _finishedReject: ((error: unknown) => void) | null;
+  _finishedSettled: boolean;
+  _readyPromise: Promise<unknown>;
+  _finishedPromise: Promise<unknown>;
+  _onTargetChange: (oldTarget: unknown, newTarget: unknown) => void;
+  _id?: string;
+  currentTime: number | null;
+  startTime: number | null;
+  playbackRate: number;
+  pending: boolean;
+  playState: string;
+  ready: Promise<unknown>;
+  finished: Promise<unknown>;
+  id: string;
+  play(): void;
+  pause(): void;
+  cancel(): void;
+  finish(): void;
+  reverse(): void;
+  updatePlaybackRate(rate: unknown): void;
+}

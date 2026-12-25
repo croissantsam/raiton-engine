@@ -1,0 +1,11 @@
+[package]
+name = "zip-gfx"
+description = "The display list and GPU renderer of the Zip web engine."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+
+[lints]
+workspace = true

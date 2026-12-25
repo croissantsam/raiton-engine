@@ -1,0 +1,316 @@
+import {
+  calcExpression,
+  fmtNum,
+  isLengthUnit,
+  lengthFactor,
+  numericToken,
+} from './normalize-length';
+import { canonicalMathValue, mathValueKind } from './math-canonical';
+import { isValidLengthMath, simplifyMathNumberText } from './zoom-value';
+import { mathType } from './shorthands';
+import { MATH_FUNCTION, WIDE_KEYWORDS, balanced, colorTokens } from './declaration-grammars';
+
+export function checkOpacity(text: string): string | null {
+  var lower = text.toLowerCase();
+  if (WIDE_KEYWORDS[lower] === true) return lower;
+  if (/var\(|env\(|attr\(/.test(lower)) return text;
+  if (MATH_FUNCTION.test(lower)) {
+    var closed = text;
+    var openParens = 0;
+    for (var charIndex = 0; charIndex < closed.length; charIndex++) {
+      if (closed.charAt(charIndex) === '(') openParens++;
+      else if (closed.charAt(charIndex) === ')') openParens--;
+    }
+    while (openParens-- > 0) closed += ')';
+    if (!balanced(closed)) return null;
+    var opacityKind = mathValueKind(closed);
+    if (opacityKind !== 'number' && opacityKind !== 'percentage') return null;
+    return canonicalMathValue(closed);
+  }
+  if (!/^[+]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?%?$/i.test(lower)) return null;
+  return text;
+}
+
+// `tab-size` takes a non-negative number or length, and a `calc()` of one of
+// those. A percentage and a mixed sum are invalid.
+export function checkTabSize(text: string): string | null {
+  var lower = text.toLowerCase();
+  if (WIDE_KEYWORDS[lower] === true) return lower;
+  if (/var\(|env\(|attr\(/.test(lower)) return text;
+  if (lower.slice(0, 5) === 'calc(' && text.charAt(text.length - 1) === ')') {
+    if (!balanced(lower)) return null;
+    var tabExpr = calcExpression(text.slice(5, -1), true, { fontSize: 16 });
+    if (tabExpr === null) return null;
+    if (!tabExpr.length) return text;
+    return tabExpr.pct !== 0 ? null : text;
+  }
+  var match = /^([+]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?)(%?|[a-z]*)$/i.exec(lower);
+  if (match === null) return null;
+  var number = Number(match[1]);
+  if (!isFinite(number) || number < 0) return null;
+  var unit = match[2]!;
+  if (unit === '%') return null;
+  if (unit !== '' && lengthFactor(unit, { fontSize: 16 }) === null) return null;
+  return text;
+}
+
+// `letter-spacing` takes `normal`, a length, a percentage or a `calc()` of a
+// length or percentage. A mixed sum with a number is invalid.
+export function checkLetterSpacing(text: string): string | null {
+  var lower = text.toLowerCase();
+  if (WIDE_KEYWORDS[lower] === true) return lower;
+  if (/var\(|env\(|attr\(/.test(lower)) return text;
+  if (lower === 'normal') return lower;
+  if (lower.slice(0, 5) === 'calc(' && text.charAt(text.length - 1) === ')') {
+    if (!balanced(lower)) return null;
+    if (
+      /(?:min|max|clamp|progress|abs|sign|round|mod|rem|pow|sqrt|hypot|log|exp|sin|cos|tan)\(/i.test(
+        lower,
+      )
+    ) {
+      var calcSpacingKind = mathValueKind(text);
+      if (
+        calcSpacingKind !== 'length' &&
+        calcSpacingKind !== 'percentage' &&
+        calcSpacingKind !== 'mixed'
+      ) {
+        return null;
+      }
+      return canonicalMathValue(text);
+    }
+    var spacingExpr = calcExpression(text.slice(5, -1), true, { fontSize: 16 });
+    if (spacingExpr === null || !spacingExpr.length) return null;
+    return text;
+  }
+  if (MATH_FUNCTION.test(lower)) {
+    if (!balanced(text)) return null;
+    var spacingType = mathValueKind(text);
+    if (spacingType === 'length' || spacingType === 'percentage' || spacingType === 'mixed') {
+      return canonicalMathValue(text);
+    }
+    return null;
+  }
+  var spacingMatch = /^([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?)(%?|[a-z]*)$/i.exec(lower);
+  if (spacingMatch === null) return null;
+  var spacingNumber = Number(spacingMatch[1]);
+  if (!isFinite(spacingNumber)) return null;
+  var spacingUnit = spacingMatch[2]!;
+  if (spacingUnit === '') return spacingNumber === 0 ? text : null;
+  if (spacingUnit !== '%' && lengthFactor(spacingUnit, { fontSize: 16 }) === null) return null;
+  return text;
+}
+
+// `outline-offset` takes one length, a `calc()` or a math function. A
+// percentage, a mixed type and an invalid math call are rejected.
+export function checkOutlineOffset(text: string): string | null {
+  var lower = text.toLowerCase();
+  if (WIDE_KEYWORDS[lower] === true) return lower;
+  if (/var\(|env\(|attr\(/i.test(lower)) return text;
+  if (MATH_FUNCTION.test(lower)) {
+    if (!balanced(text)) return null;
+    if (mathType(text) !== 'length') return null;
+    if (!isValidLengthMath(text, { fontSize: 16 })) return null;
+    return text;
+  }
+  var match = numericToken(text);
+  if (match === null) return null;
+  var number = Number(match[1]);
+  var unit = match[2]!.toLowerCase();
+  if (!isFinite(number)) return null;
+  if (unit === '') return number === 0 ? text : null;
+  if (unit === '%') return null;
+  if (unit !== 'px' && lengthFactor(unit, { fontSize: 16 }) === null) return null;
+  return text;
+}
+
+// `scale` takes `none`, one to three numbers or percentages. A math function
+// with constant arguments folds to its numeric value in `calc()`.
+function translateComponent(token: string, allowPercent: boolean): string | null {
+  if (/^(?:calc|min|max|clamp)\(/i.test(token)) {
+    if (!balanced(token) || token.charAt(token.length - 1) !== ')') return null;
+    var kind = mathValueKind(token);
+    if (kind === 'length' || (allowPercent && (kind === 'percentage' || kind === 'mixed'))) {
+      return canonicalMathValue(token);
+    }
+    return null;
+  }
+  var match = numericToken(token);
+  if (match === null) return null;
+  var number = Number(match[1]);
+  if (!isFinite(number)) return null;
+  var unit = match[2]!.toLowerCase();
+  if (unit === '') return number === 0 ? '0px' : null;
+  if (unit === '%') return allowPercent ? fmtNum(number) + '%' : null;
+  if (!isLengthUnit(unit)) return null;
+  return fmtNum(number) + unit;
+}
+
+// `translate` takes `none` or one to three length-percentage values, with a
+// length-only third value. A trailing zero px value is omitted in serialization.
+export function checkTranslate(text: string): string | null {
+  var lower = text.toLowerCase();
+  if (WIDE_KEYWORDS[lower] === true) return lower;
+  if (lower === 'none') return 'none';
+  if (/var\(|env\(|attr\(/i.test(lower)) return text;
+  var tokens = colorTokens(text);
+  if (tokens.length < 1 || tokens.length > 3) return null;
+  var x = translateComponent(tokens[0]!, true);
+  if (x === null) return null;
+  if (tokens.length === 1) return x;
+  var y = translateComponent(tokens[1]!, true);
+  if (y === null) return null;
+  if (tokens.length === 2) return y === '0px' ? x : x + ' ' + y;
+  var z = translateComponent(tokens[2]!, false);
+  if (z === null) return null;
+  if (z === '0px') return y === '0px' ? x : x + ' ' + y;
+  return x + ' ' + y + ' ' + z;
+}
+
+// Positional offsets take `auto` or a length-percentage value; `calc()`
+// nesting folds to its canonical form.
+export function checkInsetOffset(text: string): string | null {
+  var lower = text.toLowerCase();
+  if (WIDE_KEYWORDS[lower] === true) return lower;
+  if (/var\(|env\(|attr\(/.test(lower)) return text;
+  if (lower === 'auto') return 'auto';
+  if (/^(?:calc|min|max|clamp|progress)\(/i.test(text)) {
+    if (!balanced(text) || text.charAt(text.length - 1) !== ')') return null;
+    var kind = mathValueKind(text);
+    if (kind !== 'length' && kind !== 'percentage' && kind !== 'mixed') return null;
+    return canonicalMathValue(text);
+  }
+  var match = numericToken(text);
+  if (match === null) return null;
+  var number = Number(match[1]);
+  if (!isFinite(number)) return null;
+  var unit = match[2]!.toLowerCase();
+  if (unit === '') return number === 0 ? '0px' : null;
+  if (unit !== '%' && !isLengthUnit(unit)) return null;
+  return fmtNum(number) + unit;
+}
+
+// Time properties accept a time or a math function of time. Only a math value
+// is normalized here; other values keep the previous pass-through behavior.
+export function checkTimeMath(text: string): string | null {
+  var lower = text.toLowerCase();
+  if (WIDE_KEYWORDS[lower] === true) return lower;
+  if (/var\(|env\(|attr\(/.test(lower)) return text;
+  if (!/(?:calc|min|max|clamp)\(/i.test(text)) return text;
+  var closed = text;
+  var openParens = 0;
+  for (var charIndex = 0; charIndex < closed.length; charIndex++) {
+    if (closed.charAt(charIndex) === '(') openParens++;
+    else if (closed.charAt(charIndex) === ')') openParens--;
+    if (openParens < 0) return null;
+  }
+  while (openParens-- > 0) closed += ')';
+  if (mathValueKind(closed) !== 'time') return null;
+  return canonicalMathValue(closed);
+}
+
+function rewriteResolutionMath(text: string): string | null {
+  var out = '';
+  var index = 0;
+  while (index < text.length) {
+    var ch = text.charAt(index);
+    if (ch === '"' || ch === "'") {
+      var end = index + 1;
+      while (end < text.length && text.charAt(end) !== ch) {
+        if (text.charAt(end) === '\\') end++;
+        end++;
+      }
+      if (end < text.length) end++;
+      out += text.slice(index, end);
+      index = end;
+      continue;
+    }
+    if (/[a-z-]/i.test(ch) && (index === 0 || !/[a-z0-9-]/i.test(text.charAt(index - 1)))) {
+      var nameMatch = /^[a-z][a-z0-9-]*/i.exec(text.slice(index));
+      if (nameMatch !== null && text.charAt(index + nameMatch[0].length) === '(') {
+        var lowerName = nameMatch[0].toLowerCase();
+        if (
+          lowerName === 'calc' ||
+          lowerName === 'min' ||
+          lowerName === 'max' ||
+          lowerName === 'clamp'
+        ) {
+          var depth = 0;
+          var close = index + nameMatch[0].length;
+          for (; close < text.length; close++) {
+            var symbol = text.charAt(close);
+            if (symbol === '(') depth++;
+            else if (symbol === ')') {
+              depth--;
+              if (depth === 0) break;
+            }
+          }
+          if (close < text.length) {
+            var token = text.slice(index, close + 1);
+            if (balanced(token) && mathType(token) === 'resolution') {
+              var canonical = canonicalMathValue(token);
+              if (canonical === null) return null;
+              out += canonical;
+              index = close + 1;
+              continue;
+            }
+          }
+        }
+      }
+      if (nameMatch === null) {
+        out += ch;
+        index++;
+      } else {
+        out += nameMatch[0];
+        index += nameMatch[0].length;
+      }
+      continue;
+    }
+    out += ch;
+    index++;
+  }
+  return out;
+}
+
+// `background-image` keeps its written value, but a resolution math function
+// inside `image-set()` serializes in canonical form.
+export function prepareBackgroundImage(text: string): string | null {
+  if (!/(?:calc|min|max|clamp)\(/i.test(text)) return text;
+  return rewriteResolutionMath(text);
+}
+
+export function checkScale(text: string): string | null {
+  var lower = text.toLowerCase();
+  if (WIDE_KEYWORDS[lower] === true) return lower;
+  if (/var\(|env\(|attr\(/i.test(lower)) return text;
+  if (lower === 'none') return lower;
+  if (MATH_FUNCTION.test(lower)) {
+    var closed = text;
+    var openParens = 0;
+    for (var charIndex = 0; charIndex < closed.length; charIndex++) {
+      if (closed.charAt(charIndex) === '(') openParens++;
+      else if (closed.charAt(charIndex) === ')') openParens--;
+    }
+    while (openParens-- > 0) closed += ')';
+    if (!balanced(closed)) return null;
+    var simplifiedScale = simplifyMathNumberText(closed);
+    if (simplifiedScale !== null) return simplifiedScale;
+    var scaleKind = mathType(closed);
+    if (scaleKind === 'percentage' || scaleKind === 'number') {
+      return canonicalMathValue(closed);
+    }
+    return null;
+  }
+  return text;
+}
+
+// `zoom` takes `normal`, a non-negative number or a non-negative percentage.
+// Negative values and other keywords are invalid.
+export function checkZoom(text: string): string | null {
+  var lower = text.toLowerCase();
+  if (WIDE_KEYWORDS[lower] === true) return lower;
+  if (/var\(|env\(|attr\(/.test(lower)) return text;
+  if (lower === 'normal') return lower;
+  if (MATH_FUNCTION.test(lower)) return balanced(lower) ? text : null;
+  var match = /^(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?%?$/.exec(lower);
+  return match === null ? null : lower;
+}

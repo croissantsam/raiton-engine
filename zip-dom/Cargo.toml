@@ -1,0 +1,16 @@
+[package]
+name = "zip-dom"
+description = "Arena-based document object model for the Zip engine."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+dom-tree = { path = "../../dom-tree" }
+
+[dev-dependencies]
+html5lib-parser = { path = "../../html5lib-parser" }
+zip-net = { path = "../zip-net" }
+
+[lints]
+workspace = true

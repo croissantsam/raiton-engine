@@ -1,0 +1,9 @@
+[package]
+name = "zip-base"
+description = "Common types, units, identifiers, arenas and interned strings for the Zip engine."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true

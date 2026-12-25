@@ -1,0 +1,174 @@
+import { S, SVG_NS } from './state';
+import { host as zipHost } from 'zip:host';
+import { absolutizeCssUrls } from './computed-values';
+import { find } from './properties';
+import { splitValueTokens } from './env';
+import { parseTransformList } from './normalize-svg';
+import { fmtComputedNumber, fmtNum, numericToken } from './normalize-length';
+import { canonicalMathValue, mathValueKind } from './math-canonical';
+import {
+  evaluateAngleDegrees,
+  evaluateFlexNumber,
+  evaluateLengthText,
+  evaluateMathNumberText,
+  evaluateResolutionDpi,
+  evaluateTimeSeconds,
+} from './zoom-value';
+import { WIDE_COMPUTED_LOWER } from './computed-items-helpers';
+import type { StyleItem } from './computed-values-types';
+
+export function finalizeComputedItems(
+  element: Element,
+  items: StyleItem[],
+  flexCtx: {
+    fontSize: number;
+    rootFontSize: number;
+    lineHeight: number;
+    rootLineHeight: number;
+    viewport: { width: number; height: number };
+  },
+): void {
+  var marginLeftPosition = find(items, 'margin-left');
+  if (marginLeftPosition !== -1) {
+    var marginLeftRaw = String(items[marginLeftPosition]!.value).trim();
+    var marginLeftLower = marginLeftRaw.toLowerCase();
+    if (marginLeftLower !== 'auto' && WIDE_COMPUTED_LOWER[marginLeftLower] !== true) {
+      var marginLeftValue = evaluateLengthText(marginLeftRaw, flexCtx, element);
+      if (marginLeftValue !== null) {
+        items[marginLeftPosition]!.value = fmtComputedNumber(marginLeftValue) + 'px';
+      }
+    }
+  }
+  var rotatePosition = find(items, 'rotate');
+  if (rotatePosition !== -1) {
+    var rotateRaw = String(items[rotatePosition]!.value).trim();
+    var rotateLower = rotateRaw.toLowerCase();
+    if (rotateLower !== 'none' && WIDE_COMPUTED_LOWER[rotateLower] !== true) {
+      var rotateDegrees = evaluateAngleDegrees(rotateRaw, flexCtx, element);
+      if (rotateDegrees !== null) {
+        items[rotatePosition]!.value = fmtNum(rotateDegrees) + 'deg';
+      }
+    }
+  }
+  var delayPosition = find(items, 'transition-delay');
+  if (delayPosition !== -1) {
+    var delayRaw = String(items[delayPosition]!.value).trim();
+    var delayLower = delayRaw.toLowerCase();
+    if (WIDE_COMPUTED_LOWER[delayLower] !== true) {
+      var delaySeconds = evaluateTimeSeconds(delayRaw, flexCtx, element);
+      if (delaySeconds !== null) {
+        items[delayPosition]!.value = fmtComputedNumber(delaySeconds) + 's';
+      }
+    }
+  }
+  var animationDurationNames = ['animation-duration', 'animation-delay', 'transition-duration'];
+  for (var adIndex = 0; adIndex < animationDurationNames.length; adIndex++) {
+    var adName = animationDurationNames[adIndex]!;
+    var adPosition = find(items, adName);
+    if (adPosition === -1) continue;
+    var adRaw = String(items[adPosition]!.value).trim();
+    if (WIDE_COMPUTED_LOWER[adRaw.toLowerCase()] === true) continue;
+    var adSeconds = evaluateTimeSeconds(adRaw, flexCtx, element);
+    if (adSeconds !== null) {
+      items[adPosition]!.value = fmtComputedNumber(adSeconds) + 's';
+    }
+  }
+  var resolutionPosition = find(items, 'image-resolution');
+  if (resolutionPosition !== -1) {
+    var resolutionRaw = String(items[resolutionPosition]!.value).trim();
+    var resolutionDpi = evaluateResolutionDpi(resolutionRaw, flexCtx, element);
+    if (resolutionDpi !== null) {
+      items[resolutionPosition]!.value = fmtNum(resolutionDpi) + 'dpi';
+    }
+  }
+  var scalePosition = find(items, 'scale');
+  if (scalePosition !== -1) {
+    var scaleRaw = String(items[scalePosition]!.value).trim();
+    var scaleLower = scaleRaw.toLowerCase();
+    if (scaleLower !== 'none') {
+      var scaleNumber = evaluateMathNumberText(scaleRaw, flexCtx, element, true);
+      if (scaleNumber !== null) {
+        items[scalePosition]!.value = !isFinite(scaleNumber)
+          ? fmtComputedNumber(scaleNumber)
+          : fmtNum(scaleNumber);
+      }
+    }
+  }
+  var translatePosition = find(items, 'translate');
+  if (translatePosition !== -1) {
+    var translateRaw = String(items[translatePosition]!.value).trim();
+    var translateLower = translateRaw.toLowerCase();
+    if (translateLower !== 'none' && WIDE_COMPUTED_LOWER[translateLower] !== true) {
+      var translateTokens = splitValueTokens(translateRaw);
+      if (translateTokens.length === 1) {
+        var translateMath = evaluateMathNumberText(translateTokens[0]!, flexCtx, element, true);
+        if (translateMath !== null && !isFinite(translateMath)) {
+          items[translatePosition]!.value = fmtComputedNumber(translateMath) + 'px';
+          translateTokens = [];
+        }
+      }
+      if (translateTokens.length > 0) {
+        var computedParts: string[] = [];
+        for (var trIndex = 0; trIndex < translateTokens.length; trIndex++) {
+          var trToken = translateTokens[trIndex]!;
+          var trPart: string | null = null;
+          if (/^(?:calc|min|max|clamp)\(/i.test(trToken)) {
+            var trKind = mathValueKind(trToken);
+            if (trKind === 'length') {
+              var trLength = evaluateLengthText(trToken, flexCtx, element);
+              trPart = trLength === null ? null : fmtComputedNumber(trLength) + 'px';
+            } else {
+              trPart = canonicalMathValue(trToken);
+            }
+          } else {
+            var trNumeric = numericToken(trToken);
+            if (trNumeric !== null) {
+              var trNumber = Number(trNumeric[1]);
+              var trUnit = trNumeric[2]!.toLowerCase();
+              if (trUnit === '%') trPart = fmtNum(trNumber) + '%';
+              else {
+                var trPx = evaluateLengthText(trToken, flexCtx, element);
+                trPart = trPx === null ? null : fmtComputedNumber(trPx) + 'px';
+              }
+            }
+          }
+          if (trPart === null) {
+            computedParts = [];
+            break;
+          }
+          computedParts.push(trPart);
+        }
+        if (computedParts.length === translateTokens.length && computedParts.length > 0) {
+          var computedTranslate = computedParts[0]!;
+          if (computedParts.length === 2) {
+            if (computedParts[1] !== '0px') computedTranslate += ' ' + computedParts[1];
+          } else if (computedParts.length === 3) {
+            if (computedParts[2] === '0px') {
+              if (computedParts[1] !== '0px') computedTranslate += ' ' + computedParts[1];
+            } else {
+              computedTranslate += ' ' + computedParts[1] + ' ' + computedParts[2];
+            }
+          }
+          items[translatePosition]!.value = computedTranslate;
+        }
+      }
+    }
+  }
+  var gridRowsPosition = find(items, 'grid-template-rows');
+  if (gridRowsPosition !== -1) {
+    var gridRowsRaw = String(items[gridRowsPosition]!.value).trim();
+    var gridRowsFlex = evaluateFlexNumber(gridRowsRaw, flexCtx, element);
+    if (gridRowsFlex !== null) {
+      items[gridRowsPosition]!.value = fmtNum(gridRowsFlex) + 'fr';
+    }
+  }
+  var transformPosition = find(items, 'transform');
+  if (transformPosition !== -1 && element.namespaceURI !== SVG_NS) {
+    var computedTransform = parseTransformList(items[transformPosition]!.value, 'computed');
+    if (computedTransform !== null) items[transformPosition]!.value = computedTransform;
+  }
+  var resolvedBgImage = find(items, 'background-image');
+  if (resolvedBgImage !== -1) {
+    items[resolvedBgImage]!.value = absolutizeCssUrls(items[resolvedBgImage]!.value, element);
+  }
+}

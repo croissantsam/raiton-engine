@@ -1,0 +1,18 @@
+[package]
+name = "zip-engine"
+description = "Embedding API and lifecycle core of the Zip web engine."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+zip-base = { path = "../zip-base" }
+zip-css = { path = "../zip-css" }
+zip-dom = { path = "../zip-dom" }
+zip-js = { path = "../zip-js" }
+zip-layout = { path = "../zip-layout" }
+zip-net = { path = "../zip-net" }
+zip-paint = { path = "../zip-paint" }
+
+[lints]
+workspace = true

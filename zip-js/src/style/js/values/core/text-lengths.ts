@@ -1,0 +1,121 @@
+// Computed values of the text lengths under the element's font size and
+// inherited line height: `line-height`, `text-indent`, `word-spacing`,
+// `letter-spacing` and `tab-size`. `lh` and `rlh` read the element and root
+// line heights; `inherit` and `initial` resolve through `parentValue`.
+
+import { calcExpression, fmtNum, normalizeLength } from './normalize-length';
+import { find, put } from './properties';
+import type { SvgDef } from './state';
+import { lineHeightPx } from './computed-values';
+import type { StyleItem } from './computed-values';
+
+export function pxValue(value: string | null): number | null {
+  if (value === null) return null;
+  var match = /^(-?\d+(?:\.\d+)?)px$/.exec(value.trim());
+  return match === null ? null : Number(match[1]);
+}
+
+export function computedTextLengths(
+  items: StyleItem[],
+  fontSize: number,
+  rootFontSize: number,
+  parentValue: (name: string) => string | null,
+  rootLineHeight: number,
+): void {
+  var textCtx = {
+    fontSize: fontSize,
+    rootFontSize: rootFontSize,
+    lineHeight: pxValue(parentValue('line-height')) ?? fontSize * 1.2,
+    rootLineHeight: rootLineHeight,
+    viewport: {
+      width: globalThis.innerWidth || 1024,
+      height: globalThis.innerHeight || 768,
+    },
+    resolvePercent: false,
+  };
+  function resolved(raw: string | null, name: string, initial: string): string | null {
+    if (raw === null) {
+      var inheritedValue = parentValue(name);
+      return inheritedValue === null ? initial : inheritedValue;
+    }
+    var lower = raw.trim().toLowerCase();
+    if (lower === 'inherit' || lower === 'unset') {
+      return parentValue(name) ?? initial;
+    }
+    if (lower === 'initial' || lower === 'revert' || lower === 'revert-layer') return initial;
+    return raw;
+  }
+  var linePosition = find(items, 'line-height');
+  var lineRaw = resolved(
+    linePosition === -1 ? null : items[linePosition]!.value,
+    'line-height',
+    'normal',
+  );
+  if (lineRaw !== null) {
+    var lowerLine = lineRaw.trim().toLowerCase();
+    if (lowerLine === 'normal') {
+      put(items, 'line-height', 'normal', false);
+    } else {
+      var linePx = lineHeightPx(lineRaw, fontSize, textCtx.lineHeight, textCtx.rootLineHeight);
+      if (linePx !== null) put(items, 'line-height', fmtNum(linePx) + 'px', false);
+      else if (/^[+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(lowerLine)) {
+        put(items, 'line-height', fmtNum(Number(lowerLine)), false);
+      }
+    }
+  }
+  var ownLinePosition = find(items, 'line-height');
+  var ownLinePx = ownLinePosition === -1 ? null : pxValue(items[ownLinePosition]!.value);
+  if (ownLinePx !== null) textCtx.lineHeight = ownLinePx;
+  var textLengthNames: Array<{ name: string; initial: string; allowNormal: boolean }> = [
+    { name: 'text-indent', initial: '0px', allowNormal: false },
+    { name: 'word-spacing', initial: '0px', allowNormal: true },
+    { name: 'letter-spacing', initial: 'normal', allowNormal: true },
+  ];
+  for (var tl = 0; tl < textLengthNames.length; tl++) {
+    var entry = textLengthNames[tl]!;
+    var position = find(items, entry.name);
+    var rawLength = resolved(
+      position === -1 ? null : items[position]!.value,
+      entry.name,
+      entry.initial,
+    );
+    if (rawLength === null) continue;
+    var lowerLength = rawLength.trim().toLowerCase();
+    if (lowerLength === 'normal' && entry.allowNormal) {
+      put(items, entry.name, 'normal', false);
+      continue;
+    }
+    var def: SvgDef = {
+      kind: 'length',
+      initial: entry.initial,
+      allowUnitlessZero: true,
+      allowPercent: entry.name !== 'letter-spacing' && entry.name !== 'word-spacing',
+    };
+    var normalizedLength = normalizeLength(def, rawLength, 'computed', textCtx);
+    if (normalizedLength !== null) put(items, entry.name, normalizedLength, false);
+  }
+  var tabPosition = find(items, 'tab-size');
+  if (tabPosition !== -1) {
+    var tabRaw = resolved(items[tabPosition]!.value, 'tab-size', '8');
+    if (tabRaw !== null) {
+      var lowerTab = tabRaw.trim().toLowerCase();
+      if (/^[+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(lowerTab)) {
+        put(items, 'tab-size', fmtNum(Number(lowerTab)), false);
+      } else {
+        var tabCalc = /^calc\(([\s\S]*)\)$/i.exec(lowerTab);
+        var tabValue = tabCalc === null ? null : calcExpression(tabCalc[1]!, true, textCtx);
+        if (tabValue !== null && !tabValue.length) {
+          put(items, 'tab-size', fmtNum(Math.max(0, tabValue.num!)), false);
+        } else {
+          var tabLength = normalizeLength(
+            { kind: 'length', initial: '8', allowUnitlessZero: true },
+            tabRaw,
+            'computed',
+            textCtx,
+          );
+          if (tabLength !== null) put(items, 'tab-size', tabLength, false);
+        }
+      }
+    }
+  }
+}

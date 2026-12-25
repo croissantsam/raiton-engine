@@ -1,0 +1,581 @@
+import { host as zipHost } from 'zip:host';
+import { windowState } from '../../../../shared/window-state';
+import { ensureSmilLazy } from '../../../../shared/smil-lazy';
+import {
+  COMPUTED,
+  LINK_SHEETS,
+  SHEETS,
+  LINK_STATE,
+  PREFETCH_STARTED,
+  RULE_DECL_RULES,
+  S,
+} from './state';
+import {
+  dashedName,
+  declarationElement,
+  find,
+  isName,
+  parse,
+  put,
+  serialize,
+  toUnsignedLong,
+} from './properties';
+import {
+  CSSStyleSheet,
+  isAlternateLink,
+  isStylesheetLink,
+  linkCssText,
+  makeSheet,
+  relTokens,
+  setDefaultStyleTitle,
+} from './stylesheets';
+import {
+  cssPageInfo,
+  cssResolve,
+  dispatchLinkEvent,
+  dispatchLinkLoad,
+  decodeXmlEntities,
+  dispatchStyleEvent,
+  loadCssSheet,
+  loadCssSheetSync,
+  triggerCssText,
+  triggerStyleAttribute,
+} from './sheet-loading';
+import type { StyleElement, StyleProcessingInstruction } from './sheet-loading';
+import { documentHasAnimations, previousAttributeSet, previousAttributeSetNS } from './trees';
+import { commit, computedFallbackValue, itemsOf } from './computed-items';
+import {
+  CSSStyleDeclaration,
+  accessor,
+  assignDeclaration,
+  markerFromItems,
+  method,
+} from './declaration';
+import { canonicalProperty, isShorthand, shorthandFromValues } from './shorthands';
+
+export function installPart2(): void {
+  (
+    zipHost as unknown as {
+      __zipSetDefaultStyleTitle?: (document_: object, title: string) => void;
+    }
+  ).__zipSetDefaultStyleTitle = function (document_: object, title: string) {
+    setDefaultStyleTitle(document_, title);
+  };
+  zipHost.__zipProcessLink = function (link: StyleElement) {
+    if (
+      link === null ||
+      typeof link !== 'object' ||
+      link.nodeType !== 1 ||
+      link.localName !== 'link' ||
+      link.isConnected !== true
+    ) {
+      return;
+    }
+    if (isStylesheetLink(link) && isAlternateLink(link)) {
+      var alternateTitle = link.getAttribute('title');
+      if (
+        alternateTitle === null ||
+        alternateTitle === undefined ||
+        String(alternateTitle).trim() === ''
+      ) {
+        return;
+      }
+    }
+    if (!isStylesheetLink(link)) {
+      var rel = relTokens(link);
+      if (rel.indexOf('prefetch') !== -1) {
+        var prefetchOwner = link.ownerDocument;
+        if (
+          prefetchOwner === null ||
+          prefetchOwner === undefined ||
+          prefetchOwner.defaultView === null ||
+          prefetchOwner.defaultView === undefined
+        ) {
+          return;
+        }
+        if (PREFETCH_STARTED.has(link)) {
+          return;
+        }
+        PREFETCH_STARTED.add(link);
+        var prefetchHref =
+          typeof link.getAttribute === 'function' ? link.getAttribute('href') : null;
+        var prefetchInfo = cssPageInfo(link);
+        var prefetchUrl =
+          prefetchHref === null || prefetchHref === undefined
+            ? ''
+            : cssResolve(prefetchHref, prefetchInfo.base);
+        if (prefetchUrl === null || prefetchUrl === '' || typeof globalThis.fetch !== 'function') {
+          void Promise.resolve().then(function () {
+            dispatchLinkEvent(link, 'error');
+          });
+          return;
+        }
+        Promise.resolve()
+          .then(function () {
+            return globalThis.fetch(prefetchUrl as string, {
+              method: 'GET',
+              mode: 'no-cors',
+              credentials: 'omit',
+            });
+          })
+          .then(
+            function () {
+              dispatchLinkEvent(link, 'load');
+            },
+            function () {
+              dispatchLinkEvent(link, 'error');
+            },
+          );
+        return;
+      }
+      if (rel.indexOf('preload') !== -1) {
+        var asValue = typeof link.getAttribute === 'function' ? link.getAttribute('as') : null;
+        if (asValue !== null && asValue !== undefined) {
+          var asName = String(asValue).trim().toLowerCase();
+          var preloadDirective =
+            asName === 'font'
+              ? 'font-src'
+              : asName === 'image'
+                ? 'img-src'
+                : asName === 'script'
+                  ? 'script-src'
+                  : asName === 'style'
+                    ? 'style-src'
+                    : asName === 'audio' || asName === 'video' || asName === 'track'
+                      ? 'media-src'
+                      : asName === 'document' || asName === 'iframe'
+                        ? 'frame-src'
+                        : asName === 'fetch'
+                          ? 'connect-src'
+                          : asName === 'manifest'
+                            ? 'manifest-src'
+                            : 'default-src';
+          var preloadOwner = link.ownerDocument;
+          var preloadInfo = cssPageInfo(link);
+          var preloadHref =
+            typeof link.getAttribute === 'function' ? link.getAttribute('href') : null;
+          var preloadUrl =
+            preloadHref === null || preloadHref === undefined
+              ? ''
+              : cssResolve(preloadHref, preloadInfo.base);
+          var preloadAllowed = true;
+          if (
+            preloadUrl !== null &&
+            preloadUrl !== '' &&
+            preloadOwner !== null &&
+            preloadOwner !== undefined &&
+            typeof zipHost.__zipCSPAllowFetch === 'function'
+          ) {
+            preloadAllowed =
+              zipHost.__zipCSPAllowFetch(preloadOwner, preloadDirective, preloadUrl, {
+                element: link,
+                effective: preloadDirective,
+              }) !== false;
+          }
+          if (
+            preloadAllowed &&
+            preloadUrl !== null &&
+            preloadUrl !== '' &&
+            typeof globalThis.fetch === 'function'
+          ) {
+            // The preload request follows the same cross-origin rules as the
+            // request of the resource it names, so a blocked one fails here.
+            try {
+              void globalThis.fetch(preloadUrl, { mode: 'no-cors', credentials: 'omit' }).then(
+                function () {
+                  dispatchLinkEvent(link, 'load');
+                },
+                function () {
+                  dispatchLinkEvent(link, 'error');
+                },
+              );
+            } catch (error) {
+              void Promise.resolve().then(function () {
+                dispatchLinkEvent(link, 'error');
+              });
+            }
+            return;
+          }
+          void Promise.resolve().then(function () {
+            dispatchLinkEvent(link, preloadAllowed ? 'load' : 'error');
+          });
+        }
+      }
+      return;
+    }
+    var owner = link.ownerDocument;
+    if (
+      owner === null ||
+      owner === undefined ||
+      owner.defaultView === null ||
+      owner.defaultView === undefined
+    ) {
+      return;
+    }
+    if (LINK_STATE.has(link)) {
+      return;
+    }
+    var state: { scheduled: boolean; sheet: CSSStyleSheet | null; done: boolean } = {
+      scheduled: true,
+      sheet: null,
+      done: false,
+    };
+    LINK_STATE.set(link, state);
+    var info = cssPageInfo(link);
+    var href = typeof link.getAttribute === 'function' ? link.getAttribute('href') : null;
+    var url = href === null || href === undefined ? '' : cssResolve(href, info.base);
+    if (url === null) url = '';
+    var policy = info.policy;
+    if (typeof zipHost.__zipReferrerPolicyOf === 'function') {
+      var own = zipHost.__zipReferrerPolicyOf(link);
+      if (typeof own === 'string' && own !== '') policy = own;
+    }
+    if (
+      url !== '' &&
+      typeof zipHost.__zipCSPAllowStyle === 'function' &&
+      zipHost.__zipCSPAllowStyle(link, url, null) === false
+    ) {
+      state.done = true;
+      var emptySheet = makeSheet('');
+      state.sheet = emptySheet;
+      LINK_SHEETS.set(link, emptySheet);
+      var linkedState = SHEETS.get(emptySheet);
+      if (linkedState !== undefined) {
+        linkedState.ownerNode = link;
+        linkedState.href = link.getAttribute('href') || null;
+        linkedState.title = link.getAttribute('title') || '';
+        linkedState.mediaValue = link.getAttribute('media') || 'all';
+      }
+      S.LINK_EPOCH += 1;
+      try {
+        var denied = new Event('error');
+        if (typeof link.dispatchEvent === 'function') link.dispatchEvent(denied);
+      } catch (error) {}
+      return;
+    }
+    var finish = function (text: unknown, finalUrl: string, sheetPolicy: string) {
+      if (state.done) return;
+      state.done = true;
+      if (link.isConnected !== true) return;
+      var sheet = makeSheet(text);
+      state.sheet = sheet;
+      LINK_SHEETS.set(link, sheet);
+      var linkedState = SHEETS.get(sheet);
+      if (linkedState !== undefined) {
+        linkedState.ownerNode = link;
+        linkedState.href = link.getAttribute('href') || null;
+        linkedState.title = link.getAttribute('title') || '';
+        linkedState.mediaValue = link.getAttribute('media') || 'all';
+      }
+      S.LINK_EPOCH += 1;
+      void triggerCssText(text, finalUrl, finalUrl, sheetPolicy, 0).then(function () {
+        if (link.isConnected === true) dispatchLinkLoad(link);
+      });
+    };
+    if (
+      url === '' ||
+      (href !== null && String(href).trim().slice(0, 5).toLowerCase() === 'data:')
+    ) {
+      if (link.__zipParserInserted === true) {
+        finish(linkCssText(link), info.base, info.policy);
+        return;
+      }
+      void Promise.resolve().then(function () {
+        finish(linkCssText(link), info.base, info.policy);
+      });
+      return;
+    }
+    var parsingNow =
+      typeof zipHost.__zipIsParsing === 'function' && zipHost.__zipIsParsing() === true;
+    if (
+      (link.__zipParserInserted === true || parsingNow) &&
+      typeof zipHost.__zipFetchSync === 'function'
+    ) {
+      var syncLoaded = loadCssSheetSync(url, info.page, policy, link);
+      if (syncLoaded !== null) {
+        finish(syncLoaded.text, syncLoaded.url, syncLoaded.policy);
+        return;
+      }
+      state.done = true;
+      var syncFailed = makeSheet('');
+      state.sheet = syncFailed;
+      LINK_SHEETS.set(link, syncFailed);
+      var linkedState = SHEETS.get(syncFailed);
+      if (linkedState !== undefined) {
+        linkedState.ownerNode = link;
+        linkedState.href = link.getAttribute('href') || null;
+        linkedState.title = link.getAttribute('title') || '';
+        linkedState.mediaValue = link.getAttribute('media') || 'all';
+      }
+      S.LINK_EPOCH += 1;
+      try {
+        var syncError = new Event('error');
+        if (typeof link.dispatchEvent === 'function') link.dispatchEvent(syncError);
+      } catch (error) {}
+      return;
+    }
+    void loadCssSheet(url, info.page, policy, link).then(function (loaded) {
+      if (loaded !== null) {
+        finish(loaded.text, loaded.url, loaded.policy);
+        return;
+      }
+      if (state.done) return;
+      state.done = true;
+      var failedSheet = makeSheet('');
+      state.sheet = failedSheet;
+      LINK_SHEETS.set(link, failedSheet);
+      var linkedState = SHEETS.get(failedSheet);
+      if (linkedState !== undefined) {
+        linkedState.ownerNode = link;
+        linkedState.href = link.getAttribute('href') || null;
+        linkedState.title = link.getAttribute('title') || '';
+        linkedState.mediaValue = link.getAttribute('media') || 'all';
+      }
+      S.LINK_EPOCH += 1;
+      try {
+        var failure = new Event('error');
+        if (typeof link.dispatchEvent === 'function') link.dispatchEvent(failure);
+      } catch (error) {}
+    });
+  } as unknown as (...args: unknown[]) => unknown;
+
+  zipHost.__zipTriggerInlineStyle = function (element: StyleElement, text: string) {
+    if (element === null || typeof element !== 'object') return;
+    var info = cssPageInfo(element);
+    void triggerCssText(String(text), info.base, info.page, info.policy, 0);
+  } as unknown as (...args: unknown[]) => unknown;
+
+  zipHost.__zipProcessStyle = function (element: StyleElement) {
+    if (
+      element === null ||
+      typeof element !== 'object' ||
+      element.nodeType !== 1 ||
+      element.localName !== 'style' ||
+      element.isConnected !== true
+    ) {
+      return;
+    }
+    var text = typeof element.textContent === 'string' ? element.textContent : '';
+    if (
+      typeof zipHost.__zipCSPAllowStyle === 'function' &&
+      element.__zipCSPInlineChecked !== text
+    ) {
+      element.__zipCSPInlineChecked = text;
+      if (zipHost.__zipCSPAllowStyle(element, null, text) === false) {
+        element.__zipCSPBlockedStyle = true;
+        setTimeout(function () {
+          dispatchStyleEvent(element, 'error');
+        }, 0);
+        return;
+      }
+      element.__zipCSPBlockedStyle = false;
+      zipHost.__zipTriggerInlineStyle(element, text);
+      setTimeout(function () {
+        dispatchStyleEvent(element, 'load');
+      }, 0);
+      return;
+    }
+    zipHost.__zipTriggerInlineStyle(element, text);
+  } as unknown as (...args: unknown[]) => unknown;
+
+  zipHost.__zipProcessStylesheetPI = function (node: StyleProcessingInstruction) {
+    if (
+      node === null ||
+      typeof node !== 'object' ||
+      node.nodeType !== 7 ||
+      node.target !== 'xml-stylesheet'
+    ) {
+      return;
+    }
+    var data =
+      node.nodeValue === null || node.nodeValue === undefined ? '' : String(node.nodeValue);
+    var hrefMatch = /href\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s]+))/i.exec(data);
+    if (hrefMatch === null) return;
+    var href = decodeXmlEntities(
+      hrefMatch[1] !== undefined
+        ? hrefMatch[1]
+        : hrefMatch[2] !== undefined
+          ? hrefMatch[2]
+          : hrefMatch[3],
+    );
+    var info = cssPageInfo(node.ownerDocument || globalThis.document);
+    var url = cssResolve(href, info.base);
+    if (url === null) return;
+    void loadCssSheet(url, info.page, info.policy).then(function (loaded) {
+      if (loaded === null) return;
+      void triggerCssText(loaded.text, loaded.url, loaded.url, loaded.policy, 0);
+    });
+  } as unknown as (...args: unknown[]) => unknown;
+
+  windowState(globalThis)['processDocumentStylesheets'] = function (document_: unknown) {
+    if (document_ === null || document_ === undefined || typeof document_ !== 'object') {
+      return;
+    }
+    function walk(node: Node): void {
+      if (node === null || node === undefined || typeof node !== 'object') {
+        return;
+      }
+      if (node.nodeType === 7) {
+        zipHost.__zipProcessStylesheetPI(node);
+        return;
+      }
+      if (node.nodeType === 1) {
+        if ((node as Element).localName === 'style') {
+          zipHost.__zipProcessStyle(node);
+        } else if ((node as Element).localName === 'link' && isStylesheetLink(node as Element)) {
+          zipHost.__zipProcessLink(node);
+        }
+      }
+      for (
+        var child = node.firstChild;
+        child !== null && child !== undefined;
+        child = child.nextSibling
+      ) {
+        walk(child);
+      }
+    }
+    walk(document_ as Node);
+  };
+
+  function isSmilElement(element: Element | null | undefined): boolean {
+    if (element === null || element === undefined || typeof element !== 'object') return false;
+    if ((element as { nodeType?: unknown }).nodeType !== 1) return false;
+    var name = element.localName;
+    return (
+      name === 'animate' ||
+      name === 'set' ||
+      name === 'animateMotion' ||
+      name === 'animateTransform' ||
+      name === 'animateColor'
+    );
+  }
+
+  (zipHost as unknown as { __zipDocumentHasAnimations: unknown }).__zipDocumentHasAnimations =
+    documentHasAnimations;
+  zipHost.__zipStyleAttributeSet = triggerStyleAttribute as unknown as (
+    ...args: unknown[]
+  ) => unknown;
+  if (typeof previousAttributeSet === 'function') {
+    zipHost.__zipAttributeSet = function (element, name, value) {
+      if (isSmilElement(element as Element | null | undefined)) ensureSmilLazy();
+      var result = previousAttributeSet.apply(this, arguments as unknown as unknown[]);
+      try {
+        triggerStyleAttribute(element as Element | null | undefined, name, value);
+      } catch (error) {}
+      return result;
+    };
+  }
+  if (typeof previousAttributeSetNS === 'function') {
+    zipHost.__zipAttributeSetNS = function (element, namespace, prefix, localName, value) {
+      if (isSmilElement(element as Element | null | undefined)) ensureSmilLazy();
+      var result = previousAttributeSetNS.apply(this, arguments as unknown as unknown[]);
+      try {
+        triggerStyleAttribute(element as Element | null | undefined, localName, value);
+      } catch (error) {}
+      return result;
+    };
+  }
+
+  Object.defineProperty(CSSStyleDeclaration.prototype, Symbol.toStringTag, {
+    value: 'CSSStyleDeclaration',
+    configurable: true,
+  });
+
+  accessor(
+    'cssText',
+    function () {
+      return serialize(itemsOf(this));
+    },
+    function (text) {
+      declarationElement(this);
+      if (COMPUTED.has(this)) return;
+      commit(this, parse(String(text)));
+    },
+  );
+  accessor('length', function () {
+    return itemsOf(this).length;
+  });
+  accessor('parentRule', function () {
+    declarationElement(this);
+    var owner = RULE_DECL_RULES.get(this);
+    return owner === undefined ? null : owner;
+  });
+  accessor(
+    'overlay',
+    function () {
+      return this.getPropertyValue('overlay');
+    },
+    function (value) {
+      this.setProperty('overlay', value as string | null);
+    },
+  );
+
+  // The standard returns the property name here, not the serialized
+  // declaration, and the empty string when the index is out of range.
+  method('item', function (index) {
+    var items = itemsOf(this);
+    var position = toUnsignedLong(index);
+    return position >= items.length ? '' : items[position]!.name;
+  });
+
+  method('getPropertyValue', function (name) {
+    var items = itemsOf(this);
+    var key = String(name);
+    if (/[A-Z]/.test(key)) key = dashedName(key);
+    key = canonicalProperty(key.toLowerCase());
+    if (isShorthand(key)) {
+      var pendingPosition = find(items, key);
+      if (pendingPosition !== -1) return items[pendingPosition]!.value;
+      if (COMPUTED.has(this)) {
+        var shorthandElement = declarationElement(this);
+        if (shorthandElement !== null) return computedFallbackValue(shorthandElement, key);
+      }
+      return shorthandFromValues(key, function (longhand) {
+        var position = find(items, longhand);
+        return position === -1 ? '' : items[position]!.value;
+      });
+    }
+    var position = find(items, key);
+    if (position === -1) {
+      if (COMPUTED.has(this)) {
+        var computedElement = declarationElement(this);
+        if (computedElement !== null) return computedFallbackValue(computedElement, key);
+      }
+      if (key === 'marker') return markerFromItems(items);
+      return '';
+    }
+    return items[position]!.value;
+  });
+
+  method('getPropertyPriority', function (name) {
+    var items = itemsOf(this);
+    var position = find(items, canonicalProperty(String(name).toLowerCase()));
+    return position !== -1 && items[position]!.important ? 'important' : '';
+  });
+
+  method('setProperty', function (name, value, priority) {
+    var property = String(name).toLowerCase();
+    if (!isName(property)) {
+      return;
+    }
+    if (COMPUTED.has(this)) {
+      return;
+    }
+    var element = declarationElement(this);
+    var rawText = value === null || value === undefined ? '' : String(value).trim();
+    var items = itemsOf(this);
+    var wanted = priority === undefined || priority === null ? '' : String(priority);
+    if (rawText === '') {
+      assignDeclaration(items, property, '', false, element);
+      commit(this, items);
+      return;
+    }
+    if (wanted !== '' && wanted !== 'important') {
+      return;
+    }
+    if (!assignDeclaration(items, property, rawText, wanted === 'important', element)) {
+      return;
+    }
+    commit(this, items);
+  });
+}

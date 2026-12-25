@@ -1,0 +1,13 @@
+[package]
+name = "zip-style"
+description = "CSS selector matching, the cascade and computed styles for the Zip engine."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+zip-css = { path = "../zip-css" }
+zip-dom = { path = "../zip-dom" }
+
+[lints]
+workspace = true

@@ -1,0 +1,441 @@
+import { SHEETS } from './state';
+import { parseRules } from './counter-rules';
+import type { ParsedRule } from './counter-rules';
+import { parse } from './properties';
+import type { StyleItem } from './computed-values';
+import { CSSImportRule, CSSStyleSheet } from './stylesheets';
+import {
+  CSSConditionRule,
+  CSSContainerRule,
+  CSSFontFaceRule,
+  CSSGroupingRule,
+  CSSMarginRule,
+  CSSRuleList,
+  MediaList,
+  CSSKeyframeRule,
+  CSSKeyframesRule,
+  CSSLayerBlockRule,
+  CSSLayerStatementRule,
+  CSSMediaRule,
+  CSSNamespaceRule,
+  CSSPageRule,
+  CSSPropertyRule,
+  CSSRule,
+  CSSScopeRule,
+  CSSStyleRule,
+  CSSSupportsRule,
+  RULE_STATE,
+  mediaList,
+  ruleState,
+} from './cssom';
+import type { RuleState } from './cssom';
+
+function parseImportPrelude(prelude: string): { href: string; media: string; rest: string } | null {
+  var match = /^@import\s+(?:url\(\s*(['"]?)([^'")]+)\1\s*\)|(['"])([^'"]+)\3)\s*([\s\S]*)$/i.exec(
+    prelude.trim(),
+  );
+  if (match === null) return null;
+  var href = match[2] !== undefined ? match[2]! : match[4]!;
+  var rest = (match[5] || '').trim();
+  var layer = '';
+  var supports = '';
+  var media = rest;
+  if (/^layer\b/i.test(media)) {
+    var layerMatch = /^layer(?:\(\s*([^)]*)\))?\s*/i.exec(media);
+    layer = layerMatch && layerMatch[1] ? layerMatch[1].trim() : '';
+    media = media.slice(layerMatch ? layerMatch[0].length : 0).trim();
+  }
+  if (/^supports\(/i.test(media)) {
+    var depth = 0;
+    var end = 0;
+    for (var index = 8; index < media.length; index++) {
+      if (media.charAt(index) === '(') depth++;
+      else if (media.charAt(index) === ')') {
+        depth--;
+        if (depth === 0) {
+          end = index + 1;
+          break;
+        }
+      }
+    }
+    if (end > 0) {
+      supports = media.slice(9, end - 1).trim();
+      media = media.slice(end).trim();
+    }
+  }
+  return { href: href, media: media, rest: rest };
+}
+
+function atNameOf(prelude: string): string {
+  var match = /^@([a-z-]+)/i.exec(prelude.trim());
+  return match === null ? '' : match[1]!.toLowerCase();
+}
+
+function parseNamespace(prelude: string): { prefix: string; uri: string } {
+  var rest = prelude.replace(/^@namespace\b/i, '').trim();
+  var match = /^([A-Za-z_][A-Za-z0-9_-]*)?\s*(?:url\(\s*)?(['"]?)([^'")\s]+)\2\s*\)?$/.exec(rest);
+  if (match === null) return { prefix: '', uri: '' };
+  return { prefix: match[1] || '', uri: match[3] || '' };
+}
+
+function parseKeyframesBody(
+  body: string,
+  parentRule: object,
+  parentSheet: object | null,
+): object[] {
+  var raw = parseRules(body, false);
+  var result: object[] = [];
+  for (var index = 0; index < raw.length; index++) {
+    var entry = raw[index]!;
+    if (entry.selectorText === undefined) continue;
+    var rule = Object.create(CSSKeyframeRule.prototype);
+    RULE_STATE.set(rule, {
+      kind: 'keyframe',
+      type: 8,
+      rawCss: entry.cssText || entry.selectorText + ' { }',
+      prelude: entry.selectorText,
+      body: '',
+      selectorText: entry.selectorText,
+      parentRule: parentRule,
+      parentStyleSheet: parentSheet,
+    });
+    result.push(rule);
+  }
+  return result;
+}
+
+export function makeRule(
+  raw: ParsedRule,
+  parentRule: object | null,
+  parentSheet: object | null,
+): object {
+  if (raw.__zipCounter !== undefined) {
+    var counter = raw as unknown as object;
+    RULE_STATE.set(counter, {
+      kind: 'counter-style',
+      type: 11,
+      rawCss: '',
+      prelude: '',
+      body: '',
+      parentRule: parentRule,
+      parentStyleSheet: parentSheet,
+    });
+    Object.defineProperty(counter, '__zipSheet', {
+      value: parentSheet,
+      configurable: true,
+    });
+    return counter;
+  }
+  if (raw.importPrelude !== undefined) {
+    var parsedImport = parseImportPrelude(raw.importPrelude)!;
+    var importRule = Object.create(CSSImportRule.prototype);
+    var innerSheet = Object.create(CSSStyleSheet.prototype);
+    SHEETS.set(innerSheet, {
+      rules: [],
+      disabled: false,
+      ownerNode: null,
+      href: parsedImport.href,
+      title: null,
+      mediaValue: parsedImport.media === '' ? 'all' : parsedImport.media,
+      parentStyleSheet: parentSheet,
+      ownerRule: importRule,
+    });
+    Object.defineProperty(importRule, '__zipImportSheet', {
+      value: innerSheet,
+      configurable: true,
+    });
+    Object.defineProperty(importRule, '__zipImportHref', {
+      value: parsedImport.href,
+      configurable: true,
+    });
+    RULE_STATE.set(importRule, {
+      kind: 'import',
+      type: 3,
+      rawCss: raw.cssText || raw.importPrelude + ';',
+      prelude: raw.importPrelude,
+      body: '',
+      parentRule: parentRule,
+      parentStyleSheet: parentSheet,
+      extra: { media: parsedImport.media, importRule: importRule },
+    });
+    return importRule;
+  }
+  if (raw.atPrelude !== undefined) {
+    var prelude = raw.atPrelude;
+    var body = raw.atBody === undefined ? '' : raw.atBody;
+    var name = atNameOf(prelude);
+    if (name === 'media') {
+      var mediaRule = Object.create(CSSMediaRule.prototype);
+      var mediaCondition = prelude.replace(/^@media\b/i, '').trim();
+      RULE_STATE.set(mediaRule, {
+        kind: 'media',
+        type: 4,
+        rawCss: raw.cssText || prelude + ' { ' + body + ' }',
+        prelude: prelude,
+        body: body,
+        parentRule: parentRule,
+        parentStyleSheet: parentSheet,
+        children: [],
+        extra: { condition: mediaCondition, mediaList: mediaList(mediaCondition) },
+      });
+      fillGroupingChildren(mediaRule, parseRules(body), parentSheet, 'normal');
+      return mediaRule;
+    }
+    if (name === 'supports') {
+      var supportsRule = Object.create(CSSSupportsRule.prototype);
+      var supportsCondition = prelude.replace(/^@supports\b/i, '').trim();
+      RULE_STATE.set(supportsRule, {
+        kind: 'supports',
+        type: 12,
+        rawCss: raw.cssText || prelude + ' { ' + body + ' }',
+        prelude: prelude,
+        body: body,
+        parentRule: parentRule,
+        parentStyleSheet: parentSheet,
+        children: [],
+        extra: { condition: supportsCondition },
+      });
+      fillGroupingChildren(supportsRule, parseRules(body), parentSheet, 'normal');
+      return supportsRule;
+    }
+    if (name === 'container') {
+      var containerRule = Object.create(CSSContainerRule.prototype);
+      var containerRest = prelude.replace(/^@container\b/i, '').trim();
+      var containerName = '';
+      var containerQuery = containerRest;
+      var nameMatch = /^([A-Za-z_][A-Za-z0-9_-]*)\s+([\s\S]+)$/.exec(containerRest);
+      if (nameMatch !== null && !/^\(/.test(nameMatch[2]!)) {
+        containerName = nameMatch[1]!;
+        containerQuery = nameMatch[2]!.trim();
+      }
+      RULE_STATE.set(containerRule, {
+        kind: 'container',
+        type: 0,
+        rawCss: raw.cssText || prelude + ' { ' + body + ' }',
+        prelude: prelude,
+        body: body,
+        parentRule: parentRule,
+        parentStyleSheet: parentSheet,
+        children: [],
+        extra: {
+          condition: containerQuery,
+          containerName: containerName,
+          containerQuery: containerQuery,
+        },
+      });
+      fillGroupingChildren(containerRule, parseRules(body), parentSheet, 'normal');
+      return containerRule;
+    }
+    if (name === 'namespace') {
+      var namespaceRule = Object.create(CSSNamespaceRule.prototype);
+      var ns = parseNamespace(prelude);
+      RULE_STATE.set(namespaceRule, {
+        kind: 'namespace',
+        type: 10,
+        rawCss: raw.cssText || prelude + ';',
+        prelude: prelude,
+        body: '',
+        parentRule: parentRule,
+        parentStyleSheet: parentSheet,
+        extra: { prefix: ns.prefix, uri: ns.uri },
+      });
+      return namespaceRule;
+    }
+    if (name === 'font-face') {
+      var fontRule = Object.create(CSSFontFaceRule.prototype);
+      RULE_STATE.set(fontRule, {
+        kind: 'font-face',
+        type: 5,
+        rawCss: raw.cssText || prelude + ' {' + body + '}',
+        prelude: prelude,
+        body: body,
+        parentRule: parentRule,
+        parentStyleSheet: parentSheet,
+      });
+      return fontRule;
+    }
+    if (name === 'page') {
+      var pageRule = Object.create(CSSPageRule.prototype);
+      RULE_STATE.set(pageRule, {
+        kind: 'page',
+        type: 6,
+        rawCss: raw.cssText || prelude + ' {' + body + '}',
+        prelude: prelude,
+        body: body,
+        selectorText: prelude.replace(/^@page\b/i, '').trim(),
+        parentRule: parentRule,
+        parentStyleSheet: parentSheet,
+      });
+      return pageRule;
+    }
+    if (name === 'keyframes' || name === '-webkit-keyframes') {
+      var keyframes = Object.create(CSSKeyframesRule.prototype);
+      var keyName = prelude.replace(/^@[a-z-]*keyframes\b/i, '').trim();
+      RULE_STATE.set(keyframes, {
+        kind: 'keyframes',
+        type: 7,
+        rawCss: raw.cssText || prelude + ' {' + body + '}',
+        prelude: prelude,
+        body: body,
+        parentRule: parentRule,
+        parentStyleSheet: parentSheet,
+        children: [],
+        extra: { name: keyName },
+      });
+      var kfRuleState = ruleState(keyframes);
+      kfRuleState.children = parseKeyframesBody(body, keyframes, parentSheet);
+      return keyframes;
+    }
+    if (name === 'layer') {
+      if (raw.atBody === undefined) {
+        var statement = Object.create(CSSLayerStatementRule.prototype);
+        RULE_STATE.set(statement, {
+          kind: 'layer-statement',
+          type: 0,
+          rawCss: raw.cssText || prelude + ';',
+          prelude: prelude,
+          body: '',
+          parentRule: parentRule,
+          parentStyleSheet: parentSheet,
+          extra: {
+            names: prelude
+              .replace(/^@layer\b/i, '')
+              .split(',')
+              .map(function (part) {
+                return part.trim();
+              })
+              .filter(function (part) {
+                return part !== '';
+              }),
+          },
+        });
+        return statement;
+      }
+      var layerRule = Object.create(CSSLayerBlockRule.prototype);
+      RULE_STATE.set(layerRule, {
+        kind: 'layer-block',
+        type: 0,
+        rawCss: raw.cssText || prelude + ' {' + body + '}',
+        prelude: prelude,
+        body: body,
+        parentRule: parentRule,
+        parentStyleSheet: parentSheet,
+        children: [],
+        extra: { name: prelude.replace(/^@layer\b/i, '').trim() },
+      });
+      fillGroupingChildren(layerRule, parseRules(body), parentSheet, 'normal');
+      return layerRule;
+    }
+    if (name === 'scope') {
+      var scopeRule = Object.create(CSSScopeRule.prototype);
+      var scopeRest = prelude.replace(/^@scope\b/i, '').trim();
+      var start = '';
+      var end = '';
+      var toMatch = /^(.*?)\bto\s+(.*)$/i.exec(scopeRest);
+      if (toMatch !== null) {
+        start = toMatch[1]!.trim();
+        end = toMatch[2]!.trim();
+      } else {
+        start = scopeRest;
+      }
+      RULE_STATE.set(scopeRule, {
+        kind: 'scope',
+        type: 0,
+        rawCss: raw.cssText || prelude + ' {' + body + '}',
+        prelude: prelude,
+        body: body,
+        parentRule: parentRule,
+        parentStyleSheet: parentSheet,
+        children: [],
+        extra: { start: start, end: end },
+      });
+      fillGroupingChildren(scopeRule, parseRules(body), parentSheet, 'normal');
+      return scopeRule;
+    }
+    if (name === 'property') {
+      var propertyRule = Object.create(CSSPropertyRule.prototype);
+      var items = parse(body);
+      var declarations: Record<string, string> = {};
+      for (var pi = 0; pi < items.length; pi++) {
+        declarations[items[pi]!.name] = items[pi]!.value;
+      }
+      RULE_STATE.set(propertyRule, {
+        kind: 'property',
+        type: 0,
+        rawCss: raw.cssText || prelude + ' {' + body + '}',
+        prelude: prelude,
+        body: body,
+        parentRule: parentRule,
+        parentStyleSheet: parentSheet,
+        extra: {
+          name: prelude.replace(/^@property\b/i, '').trim(),
+          syntax: declarations['syntax'] || '',
+          inherits: declarations['inherits'] || '',
+          initialValue: declarations['initial-value'] || '',
+        },
+      });
+      return propertyRule;
+    }
+    var other = Object.create(CSSRule.prototype);
+    RULE_STATE.set(other, {
+      kind: 'at-rule',
+      type: 0,
+      rawCss: raw.cssText || prelude + ' {' + body + '}',
+      prelude: prelude,
+      body: body,
+      parentRule: parentRule,
+      parentStyleSheet: parentSheet,
+    });
+    return other;
+  }
+  var styleRule = Object.create(CSSStyleRule.prototype);
+  RULE_STATE.set(styleRule, {
+    kind: 'style',
+    type: 1,
+    rawCss: raw.cssText || '',
+    prelude: raw.selectorText || '',
+    body: '',
+    selectorText: raw.selectorText || '',
+    items: raw.declarations ? raw.declarations.slice() : parse(''),
+    parentRule: parentRule,
+    parentStyleSheet: parentSheet,
+  });
+  return styleRule;
+}
+
+function fillGroupingChildren(
+  rule: object,
+  rawRules: ParsedRule[],
+  parentSheet: object | null,
+  mode: string,
+): void {
+  void mode;
+  var state = ruleState(rule);
+  if (state.children === undefined) state.children = [];
+  for (var index = 0; index < rawRules.length; index++) {
+    var child = makeRule(rawRules[index]!, rule, parentSheet);
+    state.children.push(child);
+  }
+}
+
+export var CSSOM_NAMES: { name: string; ctor: unknown }[] = [
+  { name: 'CSSRule', ctor: CSSRule },
+  { name: 'CSSStyleRule', ctor: CSSStyleRule },
+  { name: 'CSSGroupingRule', ctor: CSSGroupingRule },
+  { name: 'CSSConditionRule', ctor: CSSConditionRule },
+  { name: 'CSSMediaRule', ctor: CSSMediaRule },
+  { name: 'CSSSupportsRule', ctor: CSSSupportsRule },
+  { name: 'CSSContainerRule', ctor: CSSContainerRule },
+  { name: 'CSSNamespaceRule', ctor: CSSNamespaceRule },
+  { name: 'CSSFontFaceRule', ctor: CSSFontFaceRule },
+  { name: 'CSSPageRule', ctor: CSSPageRule },
+  { name: 'CSSMarginRule', ctor: CSSMarginRule },
+  { name: 'CSSKeyframesRule', ctor: CSSKeyframesRule },
+  { name: 'CSSKeyframeRule', ctor: CSSKeyframeRule },
+  { name: 'CSSLayerBlockRule', ctor: CSSLayerBlockRule },
+  { name: 'CSSLayerStatementRule', ctor: CSSLayerStatementRule },
+  { name: 'CSSScopeRule', ctor: CSSScopeRule },
+  { name: 'CSSPropertyRule', ctor: CSSPropertyRule },
+  { name: 'CSSRuleList', ctor: CSSRuleList },
+  { name: 'MediaList', ctor: MediaList },
+];

@@ -1,0 +1,111 @@
+import { host as zipHost } from 'zip:host';
+import { COMPUTED, COMPUTED_ITEMS, RULE_DECLS, RULE_DECL_RULES, SVG_DEFS } from './state';
+import { elementOf, find, parse, serialize, textOf } from './properties';
+import { INITIAL_VALUES } from './css-initials';
+import type { CSSStyleDeclaration } from './declaration';
+import { isInheritedProperty } from './computed-keywords';
+import { canonicalProperty, isShorthand, shorthandFromValues } from './shorthands';
+import { computedCacheKey } from './computed-items-cache';
+import { computedItems } from './computed-items';
+import type { StyleItem } from './computed-values-types';
+
+// Initial and inherited computed values of the writing modes properties when
+// the element has no declaration for them.
+var FALLBACK_NAMES: Record<string, boolean> = {
+  'writing-mode': true,
+  'text-orientation': true,
+  'unicode-bidi': true,
+  'text-combine-upright': true,
+};
+
+export function computedFallbackValue(element: Element, name: string): string {
+  var canonical = canonicalProperty(name);
+  if (canonical !== name && !isShorthand(canonical)) {
+    return computedFallbackValue(element, canonical);
+  }
+  if (isShorthand(canonical)) {
+    return shorthandFromValues(canonical, function (longhand: string): string {
+      var elementItems = computedItems(element, '');
+      var longhandPosition = find(elementItems, longhand);
+      if (longhandPosition !== -1) return String(elementItems[longhandPosition]!.value);
+      return computedFallbackValue(element, longhand);
+    });
+  }
+  var known =
+    FALLBACK_NAMES[name] === true ||
+    INITIAL_VALUES[name] !== undefined ||
+    SVG_DEFS[name] !== undefined;
+  if (!known) return '';
+  var def = SVG_DEFS[name];
+  var exclusiveInitial = INITIAL_VALUES[name];
+  var inherited = isInheritedProperty(name);
+  if (inherited || name === 'justify-items') {
+    var parent: Node | null =
+      element.assignedSlot !== null && element.assignedSlot !== undefined
+        ? element.assignedSlot
+        : element.parentNode;
+    if (parent !== null && parent !== undefined && parent.nodeType === 11) {
+      var host = (parent as ShadowRoot).host;
+      if (host !== null && host !== undefined) parent = host;
+    }
+    if (parent !== null && parent !== undefined && parent.nodeType === 1) {
+      var parentItems = computedItems(parent as Element, '');
+      var parentPosition = find(parentItems, name);
+      var parentValue =
+        parentPosition !== -1
+          ? parentItems[parentPosition]!.value
+          : computedFallbackValue(parent as Element, name);
+      if (inherited || parentValue.trim().toLowerCase().startsWith('legacy')) {
+        if (parentValue !== '') return parentValue;
+      }
+    }
+  }
+  if (exclusiveInitial !== undefined) return exclusiveInitial;
+  if (def === undefined) return '';
+  return def.initial;
+}
+
+export function itemsOf(target: CSSStyleDeclaration): StyleItem[] {
+  if (COMPUTED.has(target)) {
+    var element = elementOf(target);
+    var key = computedCacheKey(element);
+    var cached = COMPUTED_ITEMS.get(target);
+    if (cached !== undefined && cached.key === key) {
+      return cached.items;
+    }
+    var items = computedItems(element, COMPUTED.get(target));
+    COMPUTED_ITEMS.set(target, { key: key, items: items });
+    return items;
+  }
+  var ruleItems = RULE_DECLS.get(target);
+  if (ruleItems !== undefined) return ruleItems;
+  return parse(textOf(elementOf(target)));
+}
+
+export function commit(target: CSSStyleDeclaration, items: StyleItem[]): void {
+  // A computed declaration is read-only: a write does nothing.
+  if (COMPUTED.has(target)) return;
+  var stored = RULE_DECLS.get(target);
+  if (stored !== undefined) {
+    if (stored !== items) {
+      stored.splice(0, stored.length);
+      for (var index = 0; index < items.length; index++) stored.push(items[index]!);
+    }
+    var rule = RULE_DECL_RULES.get(target);
+    if (rule !== undefined && typeof zipHost.__zipRuleDeclarationChanged === 'function') {
+      zipHost.__zipRuleDeclarationChanged(rule);
+    }
+    return;
+  }
+  var element = elementOf(target);
+  var serialized = serialize(items);
+  (zipHost as unknown as { __zipCSPBypassStyleAttribute: boolean }).__zipCSPBypassStyleAttribute =
+    true;
+  try {
+    zipHost.__zipAttributeSet(element, 'style', serialized);
+  } finally {
+    (zipHost as unknown as { __zipCSPBypassStyleAttribute: boolean }).__zipCSPBypassStyleAttribute =
+      false;
+  }
+  (element as unknown as { __zipCSSOMStyleAttr?: string }).__zipCSSOMStyleAttr = serialized;
+}

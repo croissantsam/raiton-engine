@@ -1,0 +1,7 @@
+/target
+.DS_Store
+/zip-js/node_modules
+/zip-js/src/**/*.js
+/zip-js/src/generated/
+/zip-js/generated-types
+/zip-js/tsconfig.tsbuildinfo

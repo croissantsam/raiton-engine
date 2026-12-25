@@ -1,0 +1,9 @@
+[package]
+name = "zip-css"
+description = "CSS tokenizer and parser for the Zip engine."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true

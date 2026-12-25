@@ -1,0 +1,20 @@
+[package]
+name = "zip-net"
+description = "URL and HTML encoding foundations for the Zip engine."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+brotli = "8"
+flate2 = "1"
+ruzstd = "0.9"
+qpack = "0.1"
+quinn = { version = "0.11", default-features = false, features = ["runtime-tokio", "rustls-aws-lc-rs"] }
+rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "std", "tls12"] }
+tokio = { version = "1", features = ["rt-multi-thread", "net", "time", "sync", "io-util", "macros"] }
+webpki-roots = "1"
+whatwg-url-parser = { path = "../../whatwg-url-parser" }
+
+[lints]
+workspace = true

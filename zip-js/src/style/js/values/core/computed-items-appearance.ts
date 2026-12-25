@@ -1,0 +1,162 @@
+import { MATHML_NS } from './state';
+import { canvasDimension, find, hiddenUntilFound, put } from './properties';
+import {
+  backgroundShorthandImage,
+  canvasColor,
+  computedBackgroundColor,
+  computedColorOf,
+  computedFontSizeFor,
+} from './computed-values';
+import { evaluateCalcNumber, evaluateMathNumberText } from './zoom-value';
+import { fmtNum } from './normalize-length';
+import { backgroundShorthandColor, normalizeFlexBasisComputed } from './computed-items-helpers';
+import type { StyleItem } from './computed-values-types';
+
+export function applyAppearanceValues(
+  element: Element,
+  items: StyleItem[],
+  dialogElement: boolean,
+): {
+  flexCtx: {
+    fontSize: number;
+    rootFontSize: number;
+    lineHeight: number;
+    rootLineHeight: number;
+    viewport: { width: number; height: number };
+  };
+  preFontSize: number;
+  preRootFontSize: number;
+  computedColor: string;
+} {
+  if (find(items, 'color-scheme') === -1) {
+    put(items, 'color-scheme', 'normal', false);
+  }
+  var computedColor = computedColorOf(element, 0);
+  put(items, 'color', computedColor, false);
+  var colorPosition = find(items, 'color');
+  if (colorPosition !== -1) {
+    var colorMatch =
+      /^rgba\(\s*([0-9]+)\s*,\s*([0-9]+)\s*,\s*([0-9]+)\s*(?:,\s*1(?:\.0+)?\s*)?\)$/i.exec(
+        items[colorPosition]!.value,
+      );
+    if (colorMatch !== null) {
+      items[colorPosition]!.value =
+        'rgb(' + colorMatch[1] + ', ' + colorMatch[2] + ', ' + colorMatch[3] + ')';
+    }
+  }
+  if (find(items, 'background-color') === -1 && find(items, 'background') === -1) {
+    var defaultBackground = 'rgba(0, 0, 0, 0)';
+    if (
+      element.namespaceURI === MATHML_NS &&
+      String(element.localName || '').toLowerCase() === 'merror'
+    ) {
+      defaultBackground = 'rgb(255, 255, 224)';
+    }
+    put(items, 'background-color', dialogElement ? 'Canvas' : defaultBackground, false);
+  }
+  var bgColorPosition = find(items, 'background-color');
+  var bgPosition = find(items, 'background');
+  if (bgPosition !== -1 && (bgColorPosition === -1 || bgPosition > bgColorPosition)) {
+    var bgColor = backgroundShorthandColor(items[bgPosition]!.value);
+    if (bgColor !== null) {
+      put(items, 'background-color', bgColor, false);
+      bgColorPosition = find(items, 'background-color');
+    }
+  }
+  if (bgColorPosition !== -1) {
+    var rawBg = String(items[bgColorPosition]!.value).trim().toLowerCase();
+    if (rawBg === 'canvas') {
+      items[bgColorPosition]!.value = canvasColor(element);
+    } else {
+      var normalizedBg = computedBackgroundColor(items[bgColorPosition]!.value);
+      if (normalizedBg !== null) items[bgColorPosition]!.value = normalizedBg;
+    }
+  }
+  if (find(items, 'background-image') === -1) {
+    var shorthandPos = find(items, 'background');
+    var shorthandImage =
+      shorthandPos !== -1 ? backgroundShorthandImage(items[shorthandPos]!.value) : 'none';
+    put(items, 'background-image', shorthandImage, false);
+  }
+  if (find(items, 'content-visibility') === -1) {
+    put(items, 'content-visibility', hiddenUntilFound(element) ? 'hidden' : 'visible', false);
+  }
+  if (element.namespaceURI === 'http://www.w3.org/1999/xhtml' && element.localName === 'canvas') {
+    if (find(items, 'width') === -1) {
+      put(items, 'width', canvasDimension(element, 'width', 300) + 'px', false);
+    }
+    if (find(items, 'height') === -1) {
+      put(items, 'height', canvasDimension(element, 'height', 150) + 'px', false);
+    }
+  }
+  var preFontSize = computedFontSizeFor(element);
+  var rootElement = element.ownerDocument && element.ownerDocument.documentElement;
+  var preRootFontSize = rootElement ? computedFontSizeFor(rootElement) : 16;
+  put(items, 'font-size', fmtNum(preFontSize) + 'px', false);
+  var flexCtx = {
+    fontSize: preFontSize,
+    rootFontSize: preRootFontSize,
+    lineHeight: preFontSize * 1.2,
+    rootLineHeight: preRootFontSize * 1.2,
+    viewport: { width: globalThis.innerWidth || 1024, height: globalThis.innerHeight || 768 },
+  };
+  var flexBasisPosition = find(items, 'flex-basis');
+  if (flexBasisPosition !== -1) {
+    var computedFlexBasis = normalizeFlexBasisComputed(
+      String(items[flexBasisPosition]!.value),
+      flexCtx,
+      element,
+    );
+    if (computedFlexBasis !== null) items[flexBasisPosition]!.value = computedFlexBasis;
+  }
+  var zIndexPosition = find(items, 'z-index');
+  if (zIndexPosition !== -1) {
+    var zIndexRaw = String(items[zIndexPosition]!.value).trim();
+    if (/^[a-z-]+\(/i.test(zIndexRaw) && zIndexRaw.charAt(zIndexRaw.length - 1) === ')') {
+      var zIndexValue = evaluateMathNumberText(zIndexRaw, flexCtx, element);
+      if (zIndexValue !== null && isFinite(zIndexValue)) {
+        items[zIndexPosition]!.value = String(Math.round(zIndexValue));
+      }
+    }
+  }
+  var orderPosition = find(items, 'order');
+  if (orderPosition !== -1) {
+    var orderRaw = String(items[orderPosition]!.value).trim();
+    if (/^[a-z-]+\(/i.test(orderRaw) && orderRaw.charAt(orderRaw.length - 1) === ')') {
+      var orderValue = evaluateMathNumberText(orderRaw, flexCtx, element);
+      if (orderValue !== null && isFinite(orderValue)) {
+        items[orderPosition]!.value = String(Math.round(orderValue));
+      }
+    }
+  }
+  var integerMinOneNames = ['column-count', 'orphans', 'widows'];
+  for (var integerIndex = 0; integerIndex < integerMinOneNames.length; integerIndex++) {
+    var integerName = integerMinOneNames[integerIndex]!;
+    var integerPosition = find(items, integerName);
+    if (integerPosition === -1) continue;
+    var integerRaw = String(items[integerPosition]!.value).trim();
+    if (!/^calc\(/i.test(integerRaw)) continue;
+    var integerValue = evaluateCalcNumber(integerRaw, flexCtx, element);
+    if (integerValue !== null) {
+      items[integerPosition]!.value = String(Math.max(1, Math.round(integerValue)));
+    }
+  }
+  var flexNumberNames = ['flex-grow', 'flex-shrink'];
+  for (var flexNumberIndex = 0; flexNumberIndex < flexNumberNames.length; flexNumberIndex++) {
+    var flexNumberName = flexNumberNames[flexNumberIndex]!;
+    var flexNumberPosition = find(items, flexNumberName);
+    if (flexNumberPosition === -1) continue;
+    var flexNumberRaw = String(items[flexNumberPosition]!.value).trim();
+    if (!/^calc\(/i.test(flexNumberRaw)) continue;
+    var flexNumberValue = evaluateCalcNumber(flexNumberRaw, flexCtx, element);
+    if (flexNumberValue !== null) {
+      items[flexNumberPosition]!.value = fmtNum(Math.max(0, flexNumberValue));
+    }
+  }
+  return {
+    flexCtx: flexCtx,
+    preFontSize: preFontSize,
+    preRootFontSize: preRootFontSize,
+    computedColor: computedColor,
+  };
+}

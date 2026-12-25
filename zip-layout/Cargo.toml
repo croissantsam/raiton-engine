@@ -1,0 +1,18 @@
+[package]
+name = "zip-layout"
+description = "Block layout of the Zip web engine: a box for the body and for each block child."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+zip-base = { path = "../zip-base" }
+zip-dom = { path = "../zip-dom" }
+zip-style = { path = "../zip-style" }
+ttf-parser = "0.21"
+miniz_oxide = "0.8"
+unicode-bidi = "0.3"
+unicode-bidi-mirroring = "0.2"
+
+[lints]
+workspace = true

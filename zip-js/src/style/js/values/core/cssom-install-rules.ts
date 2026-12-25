@@ -1,0 +1,419 @@
+import { CSSOM_NAMES, makeRule } from './cssom-rules';
+import { parseRules } from './counter-rules';
+import { CSSCounterStyleRule } from './counter-rules';
+import { canonicalSelector } from './selector-text';
+import { parse, toUnsignedLong } from './properties';
+import { S } from './state';
+import { RULE_STATE, ruleState } from './cssom-state';
+import { CSSImportRule, mediaQueryMatches } from './stylesheets';
+import { cssSupports } from '../../../../shared/css-supports';
+import { supportsCondition } from '../../../../shared/supports-condition';
+import {
+  CSSContainerRule,
+  CSSConditionRule,
+  CSSFontFaceRule,
+  CSSGroupingRule,
+  CSSKeyframeRule,
+  CSSKeyframesRule,
+  CSSLayerBlockRule,
+  CSSLayerStatementRule,
+  CSSMarginRule,
+  CSSMediaRule,
+  CSSNamespaceRule,
+  CSSPageRule,
+  CSSPropertyRule,
+  CSSRule,
+  CSSScopeRule,
+  CSSStyleRule,
+  CSSSupportsRule,
+  makeRuleList,
+  mediaList,
+  refreshList,
+} from './cssom-constructors';
+import {
+  childRules,
+  defineAccessor,
+  ownDeclaration,
+  ruleCssText,
+  setRuleCssText,
+} from './cssom-rule-helpers';
+
+export function installRulePrototypesAndAccessors(): void {
+  (
+    globalThis as unknown as { __zipRuleDeclarationChanged?: (rule: object) => void }
+  ).__zipRuleDeclarationChanged = function (rule: object) {
+    var state = RULE_STATE.get(rule);
+    if (state === undefined) return;
+    state.dirty = true;
+    S.CSSOM_EPOCH += 1;
+  };
+
+  Object.setPrototypeOf(CSSStyleRule.prototype, CSSRule.prototype);
+  Object.setPrototypeOf(CSSGroupingRule.prototype, CSSRule.prototype);
+  Object.setPrototypeOf(CSSConditionRule.prototype, CSSGroupingRule.prototype);
+  Object.setPrototypeOf(CSSMediaRule.prototype, CSSConditionRule.prototype);
+  Object.setPrototypeOf(CSSSupportsRule.prototype, CSSConditionRule.prototype);
+  Object.setPrototypeOf(CSSContainerRule.prototype, CSSConditionRule.prototype);
+  Object.setPrototypeOf(CSSNamespaceRule.prototype, CSSRule.prototype);
+  Object.setPrototypeOf(CSSFontFaceRule.prototype, CSSRule.prototype);
+  Object.setPrototypeOf(CSSPageRule.prototype, CSSRule.prototype);
+  Object.setPrototypeOf(CSSMarginRule.prototype, CSSRule.prototype);
+  Object.setPrototypeOf(CSSKeyframesRule.prototype, CSSRule.prototype);
+  Object.setPrototypeOf(CSSKeyframeRule.prototype, CSSRule.prototype);
+  Object.setPrototypeOf(CSSLayerBlockRule.prototype, CSSGroupingRule.prototype);
+  Object.setPrototypeOf(CSSLayerStatementRule.prototype, CSSRule.prototype);
+  Object.setPrototypeOf(CSSScopeRule.prototype, CSSRule.prototype);
+  Object.setPrototypeOf(CSSPropertyRule.prototype, CSSRule.prototype);
+  Object.setPrototypeOf(CSSCounterStyleRule.prototype, CSSRule.prototype);
+  Object.setPrototypeOf(CSSImportRule.prototype, CSSRule.prototype);
+  Object.setPrototypeOf(CSSRule.prototype, Object.prototype);
+
+  for (var nameIndex = 0; nameIndex < CSSOM_NAMES.length; nameIndex++) {
+    var entry = CSSOM_NAMES[nameIndex]!;
+    var ctor = entry.ctor as { prototype: object };
+    Object.defineProperty(ctor.prototype, Symbol.toStringTag, {
+      value: entry.name,
+      configurable: true,
+    });
+    (globalThis as unknown as Record<string, unknown>)[entry.name] = ctor;
+  }
+
+  var constants: Record<string, number> = {
+    STYLE_RULE: 1,
+    CHARSET_RULE: 2,
+    IMPORT_RULE: 3,
+    MEDIA_RULE: 4,
+    FONT_FACE_RULE: 5,
+    PAGE_RULE: 6,
+    KEYFRAMES_RULE: 7,
+    KEYFRAME_RULE: 8,
+    MARGIN_RULE: 9,
+    NAMESPACE_RULE: 10,
+    COUNTER_STYLE_RULE: 11,
+    SUPPORTS_RULE: 12,
+    FONT_FEATURE_VALUES_RULE: 14,
+    VIEW_TRANSITION_RULE: 15,
+  };
+  var constantNames = Object.keys(constants);
+  for (var side = 0; side < 2; side++) {
+    var target = side === 0 ? CSSRule : CSSRule.prototype;
+    for (var ci = 0; ci < constantNames.length; ci++) {
+      var key = constantNames[ci]!;
+      Object.defineProperty(target, key, {
+        value: constants[key],
+        enumerable: true,
+        writable: false,
+        configurable: false,
+      });
+    }
+  }
+
+  defineAccessor(CSSRule.prototype, 'type', function () {
+    return ruleState(this).type;
+  });
+  defineAccessor(CSSRule.prototype, 'parentRule', function () {
+    return ruleState(this).parentRule;
+  });
+  defineAccessor(CSSRule.prototype, 'parentStyleSheet', function () {
+    return ruleState(this).parentStyleSheet;
+  });
+  defineAccessor(
+    CSSRule.prototype,
+    'cssText',
+    function () {
+      var state = ruleState(this);
+      if (state.kind === 'counter-style')
+        return (this as { __zipCounter?: unknown }).__zipCounter !== undefined
+          ? String(
+              Object.getOwnPropertyDescriptor(CSSCounterStyleRule.prototype, 'cssText')?.get?.call(
+                this,
+              ),
+            )
+          : '';
+      return ruleCssText(this);
+    },
+    function (value) {
+      setRuleCssText(this, value);
+    },
+  );
+
+  defineAccessor(
+    CSSStyleRule.prototype,
+    'selectorText',
+    function () {
+      return ruleState(this).selectorText || '';
+    },
+    function (value) {
+      var canonical = canonicalSelector(String(value));
+      // An invalid selector leaves the rule unchanged.
+      if (canonical === null) return;
+      var state = ruleState(this);
+      state.selectorText = canonical;
+      state.dirty = true;
+      S.CSSOM_EPOCH += 1;
+    },
+  );
+  defineAccessor(
+    CSSStyleRule.prototype,
+    'style',
+    function () {
+      return ownDeclaration(this).decl;
+    },
+    function (value) {
+      ownDeclaration(this).decl.cssText = value as string;
+    },
+  );
+  defineAccessor(CSSStyleRule.prototype, 'declarations', function () {
+    var parts = ownDeclaration(this);
+    return parts.state.items!;
+  });
+  defineAccessor(CSSStyleRule.prototype, 'cssRules', function () {
+    return makeRuleList([]);
+  });
+
+  defineAccessor(CSSGroupingRule.prototype, 'cssRules', function () {
+    var state = ruleState(this);
+    if (state.childList === undefined) state.childList = makeRuleList(childRules(this));
+    return state.childList;
+  });
+  Object.defineProperty(CSSGroupingRule.prototype, 'insertRule', {
+    value: function (this: object, ruleText: unknown, index?: unknown): number {
+      var rules = childRules(this);
+      var position = index === undefined ? 0 : toUnsignedLong(index);
+      if (position > rules.length) throw new DOMException('Index size error', 'IndexSizeError');
+      var parsed = parseRules(String(ruleText));
+      if (parsed.length === 0) throw new DOMException('Invalid rule', 'SyntaxError');
+      var state = ruleState(this);
+      var inserted: object[] = [];
+      for (var ri = 0; ri < parsed.length; ri++) {
+        inserted.push(makeRule(parsed[ri]!, this, state.parentStyleSheet));
+      }
+      Array.prototype.splice.apply(
+        rules,
+        ([position, 0] as unknown[]).concat(inserted) as unknown as [number, number, ...object[]],
+      );
+      refreshList(this);
+      return position;
+    },
+    writable: true,
+    enumerable: true,
+    configurable: true,
+  });
+  Object.defineProperty(CSSGroupingRule.prototype, 'deleteRule', {
+    value: function (this: object, index: unknown): void {
+      var rules = childRules(this);
+      var position = toUnsignedLong(index);
+      if (position >= rules.length) throw new DOMException('Index size error', 'IndexSizeError');
+      rules.splice(position, 1);
+      refreshList(this);
+    },
+    writable: true,
+    enumerable: true,
+    configurable: true,
+  });
+
+  defineAccessor(CSSConditionRule.prototype, 'conditionText', function () {
+    return (ruleState(this).extra!.condition as string) || '';
+  });
+  defineAccessor(CSSMediaRule.prototype, 'matches', function () {
+    return mediaQueryMatches((ruleState(this).extra!.condition as string) || '');
+  });
+  defineAccessor(CSSSupportsRule.prototype, 'matches', function () {
+    var condition = (ruleState(this).extra!.condition as string) || '';
+    return supportsCondition(condition, function (name: string, value: string) {
+      return cssSupports(name, value);
+    });
+  });
+  defineAccessor(CSSMediaRule.prototype, 'media', function () {
+    var extra = ruleState(this).extra!;
+    if (extra.mediaList === undefined)
+      extra.mediaList = mediaList((extra.condition as string) || '');
+    return extra.mediaList;
+  });
+  defineAccessor(
+    CSSMediaRule.prototype,
+    'conditionText',
+    function () {
+      return (ruleState(this).extra!.condition as string) || '';
+    },
+    function (value) {
+      ruleState(this).extra!.condition = String(value).trim();
+    },
+  );
+  defineAccessor(CSSContainerRule.prototype, 'containerName', function () {
+    return (ruleState(this).extra!.containerName as string) || '';
+  });
+  defineAccessor(CSSContainerRule.prototype, 'containerQuery', function () {
+    return (ruleState(this).extra!.containerQuery as string) || '';
+  });
+
+  defineAccessor(CSSNamespaceRule.prototype, 'namespaceURI', function () {
+    return (ruleState(this).extra!.uri as string) || '';
+  });
+  defineAccessor(CSSNamespaceRule.prototype, 'prefix', function () {
+    return (ruleState(this).extra!.prefix as string) || '';
+  });
+
+  defineAccessor(CSSFontFaceRule.prototype, 'style', function () {
+    return ownDeclaration(this).decl;
+  });
+  defineAccessor(
+    CSSPageRule.prototype,
+    'selectorText',
+    function () {
+      return ruleState(this).selectorText || '';
+    },
+    function (value) {
+      var state = ruleState(this);
+      state.selectorText = String(value);
+      state.dirty = true;
+      S.CSSOM_EPOCH += 1;
+    },
+  );
+  defineAccessor(CSSPageRule.prototype, 'style', function () {
+    return ownDeclaration(this).decl;
+  });
+  defineAccessor(CSSMarginRule.prototype, 'name', function () {
+    return (ruleState(this).extra!.name as string) || '';
+  });
+  defineAccessor(CSSMarginRule.prototype, 'style', function () {
+    return ownDeclaration(this).decl;
+  });
+
+  defineAccessor(
+    CSSKeyframesRule.prototype,
+    'name',
+    function () {
+      return (ruleState(this).extra!.name as string) || '';
+    },
+    function (value) {
+      var text = String(value).trim();
+      if (text === '' || text === 'none') return;
+      ruleState(this).extra!.name = text;
+      ruleState(this).dirty = true;
+      S.CSSOM_EPOCH += 1;
+    },
+  );
+  defineAccessor(CSSKeyframesRule.prototype, 'cssRules', function () {
+    var state = ruleState(this);
+    if (state.childList === undefined) state.childList = makeRuleList(childRules(this));
+    return state.childList;
+  });
+  Object.defineProperty(CSSKeyframesRule.prototype, 'appendRule', {
+    value: function (this: object, ruleText: unknown): void {
+      var rules = childRules(this);
+      var parsed = parseRules(String(ruleText), false);
+      for (var index = 0; index < parsed.length; index++) {
+        var item = parsed[index]!;
+        if (item.selectorText === undefined) continue;
+        var rule = Object.create(CSSKeyframeRule.prototype);
+        RULE_STATE.set(rule, {
+          kind: 'keyframe',
+          type: 8,
+          rawCss: item.cssText || '',
+          prelude: item.selectorText,
+          body: '',
+          selectorText: item.selectorText,
+          items: item.declarations ? item.declarations.slice() : parse(''),
+          parentRule: this,
+          parentStyleSheet: ruleState(this).parentStyleSheet,
+        });
+        rules.push(rule);
+      }
+      refreshList(this);
+    },
+    writable: true,
+    enumerable: true,
+    configurable: true,
+  });
+  Object.defineProperty(CSSKeyframesRule.prototype, 'deleteRule', {
+    value: function (this: object, selector: unknown): void {
+      var rules = childRules(this);
+      var key = String(selector).trim();
+      for (var index = 0; index < rules.length; index++) {
+        if ((ruleState(rules[index]!).selectorText || '').trim() === key) {
+          rules.splice(index, 1);
+          refreshList(this);
+          return;
+        }
+      }
+    },
+    writable: true,
+    enumerable: true,
+    configurable: true,
+  });
+  Object.defineProperty(CSSKeyframesRule.prototype, 'findRule', {
+    value: function (this: object, selector: unknown): object | null {
+      var rules = childRules(this);
+      var key = String(selector).trim();
+      for (var index = 0; index < rules.length; index++) {
+        if ((ruleState(rules[index]!).selectorText || '').trim() === key) return rules[index]!;
+      }
+      return null;
+    },
+    writable: true,
+    enumerable: true,
+    configurable: true,
+  });
+  defineAccessor(
+    CSSKeyframeRule.prototype,
+    'keyText',
+    function () {
+      return ruleState(this).selectorText || '';
+    },
+    function (value) {
+      var state = ruleState(this);
+      state.selectorText = String(value);
+      state.dirty = true;
+      S.CSSOM_EPOCH += 1;
+    },
+  );
+  defineAccessor(CSSKeyframeRule.prototype, 'style', function () {
+    return ownDeclaration(this).decl;
+  });
+
+  defineAccessor(CSSImportRule.prototype, 'media', function () {
+    var extra = ruleState(this).extra!;
+    if (extra.mediaList === undefined) {
+      var text = (extra.media as string) || '';
+      extra.mediaList = mediaList(text);
+    }
+    return extra.mediaList;
+  });
+  defineAccessor(CSSImportRule.prototype, 'layerName', function () {
+    var state = ruleState(this);
+    var match = /^@import[\s\S]*?\blayer(?:\(\s*([^)]*)\))?/i.exec(state.prelude);
+    if (match === null) return null;
+    return match[1] ? match[1].trim() : '';
+  });
+  defineAccessor(CSSImportRule.prototype, 'supportsText', function () {
+    return null;
+  });
+
+  defineAccessor(CSSLayerBlockRule.prototype, 'name', function () {
+    return (ruleState(this).extra!.name as string) || '';
+  });
+  defineAccessor(CSSLayerStatementRule.prototype, 'nameList', function () {
+    var names = (ruleState(this).extra!.names as string[]) || [];
+    return Object.freeze(names.slice());
+  });
+  defineAccessor(CSSScopeRule.prototype, 'start', function () {
+    return (ruleState(this).extra!.start as string) || '';
+  });
+  defineAccessor(CSSScopeRule.prototype, 'end', function () {
+    return (ruleState(this).extra!.end as string) || '';
+  });
+  defineAccessor(CSSPropertyRule.prototype, 'name', function () {
+    return (ruleState(this).extra!.name as string) || '';
+  });
+  defineAccessor(CSSPropertyRule.prototype, 'syntax', function () {
+    return (ruleState(this).extra!.syntax as string) || '';
+  });
+  defineAccessor(CSSPropertyRule.prototype, 'inherits', function () {
+    return String(ruleState(this).extra!.inherits).toLowerCase() === 'true';
+  });
+  defineAccessor(CSSPropertyRule.prototype, 'initialValue', function () {
+    var value = ruleState(this).extra!.initialValue;
+    return value === undefined ? null : value;
+  });
+}

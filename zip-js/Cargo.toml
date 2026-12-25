@@ -1,0 +1,22 @@
+[package]
+name = "zip-js"
+description = "JavaScript realm and DOM bindings of the Zip web engine."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+v8.workspace = true
+zip-dom = { path = "../zip-dom" }
+zip-net = { path = "../zip-net" }
+html5lib-parser = { path = "../../html5lib-parser" }
+zip-style = { path = "../zip-style" }
+zip-css = { path = "../zip-css" }
+symphonia = { version = "0.5.5", default-features = false, features = ["mp3", "vorbis", "ogg"] }
+ttf-parser = "0.21"
+miniz_oxide = "0.8"
+aws-lc-rs = { version = "1", default-features = false, features = ["aws-lc-sys", "alloc"] }
+unicode-ident = "1"
+
+[lints]
+workspace = true

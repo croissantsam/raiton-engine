@@ -1,0 +1,25 @@
+{
+  "name": "zip-js-bindings",
+  "private": true,
+  "description": "Build step for the TypeScript fragments of zip-js.",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/build.mjs --watch",
+    "check": "node scripts/build.mjs --check",
+    "lint": "node scripts/lint.mjs",
+    "format": "oxfmt src scripts",
+    "format:check": "oxfmt --check src scripts",
+    "typecheck": "node scripts/typecheck.mjs",
+    "size": "node scripts/file-size.mjs",
+    "verify": "npm run format:check && npm run lint && npm run typecheck && npm run check && npm run size",
+    "types": "node scripts/editor-types.mjs",
+    "webidl": "node scripts/webidl-dts.mjs"
+  },
+  "devDependencies": {
+    "oxfmt": "^0.83.0",
+    "oxlint": "^1.98.0",
+    "rolldown": "^1.5.1",
+    "tsrs": "^7.1.0"
+  }
+}

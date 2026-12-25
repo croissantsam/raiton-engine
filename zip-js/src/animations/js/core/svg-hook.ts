@@ -1,0 +1,30 @@
+import { host as zipHost } from 'zip:host';
+import type { BasicElement } from './types';
+import { LAST, attributeOrInline, hookName } from './state';
+import { cssAnimationValue } from './keyframes';
+import { transitionValue } from './transitions';
+import { webAnimationValue } from './web-animations';
+
+// ----- The SVG hook -----------------------------------------------------
+
+export function animatedValue(
+  element: BasicElement | null | undefined,
+  name: unknown,
+): string | null {
+  if (!element || typeof element !== 'object' || element.nodeType !== 1) return null;
+  var prop = hookName(name);
+  var value = webAnimationValue(element, prop);
+  if (value !== null && value !== undefined) return value;
+  if ((zipHost.__zipSkipCssAnimationLookup as unknown as boolean) === true) return null;
+  value = cssAnimationValue(element, prop);
+  if (value !== null && value !== undefined) return value;
+  value = transitionValue(element, prop);
+  if (value !== null && value !== undefined) return value;
+  var last = LAST.get(element);
+  if (last === undefined) {
+    last = Object.create(null) as Record<string, string>;
+    LAST.set(element, last);
+  }
+  last![prop] = attributeOrInline(element, prop);
+  return null;
+}

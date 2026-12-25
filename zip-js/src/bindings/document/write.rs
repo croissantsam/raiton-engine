@@ -1,0 +1,353 @@
+use super::super::support::*;
+use super::*;
+use crate::dom;
+use crate::with_session;
+use crate::with_session_mut;
+use v8::{FunctionCallbackArguments, Local, PinScope, ReturnValue, Value};
+use zip_dom::NodeId;
+
+/// Runs `document.write`.
+///
+/// Only the page document has a parser, so a write on another document does
+/// nothing.
+pub(crate) fn document_write(
+    scope: &mut PinScope<'_, '_>,
+    arguments: FunctionCallbackArguments<'_>,
+    return_value: ReturnValue<'_, Value>,
+) {
+    document_write_text(scope, arguments, return_value, false);
+}
+
+/// Runs `document.writeln`: `document.write` with a newline at the end.
+pub(crate) fn document_writeln(
+    scope: &mut PinScope<'_, '_>,
+    arguments: FunctionCallbackArguments<'_>,
+    return_value: ReturnValue<'_, Value>,
+) {
+    document_write_text(scope, arguments, return_value, true);
+}
+
+/// Runs `document.write` or `document.writeln`.
+pub(crate) fn document_write_text(
+    scope: &mut PinScope<'_, '_>,
+    arguments: FunctionCallbackArguments<'_>,
+    _return_value: ReturnValue<'_, Value>,
+    newline: bool,
+) {
+    let mut text = String::new();
+    for index in 0..arguments.length() {
+        let value = arguments.get(index);
+        text.push_str(&value.to_rust_string_lossy(scope));
+    }
+    if newline {
+        text.push('\n');
+    }
+    let bytes = text.len();
+    let global = scope.get_current_context().global(scope);
+    if crate::js_modules::lookup(scope, "__zipIgnoreDestructiveWrites")
+        .is_some_and(|value| value.boolean_value(scope))
+    {
+        return;
+    }
+    let page = with_session(|session| session.page);
+    let root = root_of_receiver(scope, arguments.this());
+    let is_page = root == page;
+    let Some(root) = root else {
+        return;
+    };
+    let is_html = with_session(|session| session.document.is_html_document(root)).unwrap_or(false);
+    if !is_html {
+        throw_dom_exception(
+            scope,
+            "InvalidStateError",
+            "the document is not an HTML document",
+        );
+        return;
+    }
+    // A parser script writes into the input stream at its end tag. The parser
+    // tokenizes the text after the script, so the tree gets it in its place.
+    if is_page && crate::live_parser::capture_parser_write(&text) {
+        with_session_mut(|session| {
+            session.writes += 1;
+            session.bytes += bytes;
+        });
+        return;
+    }
+
+    let receiver = arguments.this();
+    // A frame document runs its parser scripts after the parse, so a write of
+    // one of them goes into the body of the document instead of replacing the
+    // document: the scripts and nodes that follow stay in place.
+    let parsing_scripts = !is_page
+        && receiver
+            .to_object(scope)
+            .zip(string(scope, "__zipParsingScripts"))
+            .and_then(|(object, key)| object.get(scope, key.into()))
+            .is_some_and(|value| value.boolean_value(scope));
+    let custom_changed = if is_page {
+        false
+    } else {
+        with_session(|session| {
+            let document = &session.document;
+            let root_body = document.find_element_of(root, "body").unwrap_or(root);
+            session
+                .write_snapshots
+                .get(&root)
+                .is_some_and(|snapshot| dom::inner_html(document, root_body) != *snapshot)
+        })
+        .unwrap_or(false)
+    };
+    let allow_shadow = is_page
+        || receiver
+            .to_object(scope)
+            .zip(string(scope, "__zipAllowDeclarativeShadowRoots"))
+            .and_then(|(object, key)| object.get(scope, key.into()))
+            .is_some_and(|value| value.boolean_value(scope));
+    let result = with_session_mut(|session| {
+        session.writes += 1;
+        session.bytes += bytes;
+        if is_page || parsing_scripts {
+            dom::write_html(&mut session.document, root, &text)
+        } else if custom_changed {
+            let input = session.write_inputs.entry(root).or_default();
+            input.push_str(&text);
+            dom::write_document_html_incremental(&mut session.document, root, &text)
+        } else {
+            let input = session.write_inputs.entry(root).or_default();
+            input.push_str(&text);
+            let full = input.clone();
+            dom::write_document_html(&mut session.document, root, &full)
+        }
+    });
+
+    match result {
+        Some(Ok(_)) => {
+            if !is_page {
+                let snapshot = with_session(|session| {
+                    let document = &session.document;
+                    let root_body = document.find_element_of(root, "body").unwrap_or(root);
+                    dom::inner_html(document, root_body)
+                })
+                .unwrap_or_default();
+                with_session_mut(|session| {
+                    session.write_snapshots.insert(root, snapshot);
+                });
+                let nodes = with_session(|session| {
+                    session
+                        .document
+                        .node(root)
+                        .map(|node| node.children().to_vec())
+                        .unwrap_or_default()
+                })
+                .unwrap_or_default();
+                crate::custom_elements::upgrade_nodes(scope, &nodes);
+                // A document with no browsing context never runs the scripts
+                // its parser made, even after a tree moves one into a page.
+                crate::connection::mark_subtree(root);
+                if let Some(key) = string(scope, "__zipDocumentConnected")
+                    && let Some(hook) = global
+                        .get(scope, key.into())
+                        .and_then(|value| Local::<v8::Function>::try_from(value).ok())
+                {
+                    let try_catch = std::pin::pin!(v8::TryCatch::new(scope));
+                    let try_catch = try_catch.init();
+                    let _ = hook.call(&try_catch, global.into(), &[receiver.into()]);
+                }
+                if let Some(key) = string(scope, "__zipRunDocumentScripts")
+                    && let Some(hook) = global
+                        .get(scope, key.into())
+                        .and_then(|value| Local::<v8::Function>::try_from(value).ok())
+                {
+                    let try_catch = std::pin::pin!(v8::TryCatch::new(scope));
+                    let try_catch = try_catch.init();
+                    hook.call(&try_catch, global.into(), &[receiver.into()]);
+                }
+            }
+            if allow_shadow && let Some(object) = receiver.to_object(scope) {
+                crate::shadow::attach_initial_roots(scope, object);
+            }
+        }
+        Some(Err(error)) => throw_dom_error(scope, error),
+        None => {}
+    }
+}
+
+/// Runs `document.open`.
+///
+/// Only an HTML document has an input stream to reopen. The nodes go, and a
+/// fresh `html`, `head` and `body` take their place, so a write that follows
+/// lands in the body as it would after a parser ran. The arguments that name a
+/// URL, a name and features are ignored: navigation belongs to the host.
+pub(crate) fn document_open(
+    scope: &mut PinScope<'_, '_>,
+    arguments: FunctionCallbackArguments<'_>,
+    mut return_value: ReturnValue<'_, Value>,
+) {
+    let Some(root) = root_of_receiver(scope, arguments.this()) else {
+        return;
+    };
+    let html = with_session(|session| session.document.is_html_document(root)).unwrap_or(false);
+    if !html {
+        throw_dom_exception(
+            scope,
+            "InvalidStateError",
+            "the document is not an HTML document",
+        );
+        return;
+    }
+    let cleared = with_session_mut(|session| {
+        session.write_inputs.remove(&root);
+        session.write_snapshots.remove(&root);
+        let document = &mut session.document;
+        let children: Vec<NodeId> = document
+            .node(root)
+            .map(|node| node.children().to_vec())
+            .unwrap_or_default();
+        for child in children {
+            document.remove_child(root, child).ok()?;
+        }
+        let html = document.create_element("html");
+        document.append_child(root, html).ok()?;
+        let head = document.create_element("head");
+        document.append_child(html, head).ok()?;
+        let body = document.create_element("body");
+        document.append_child(html, body).ok()?;
+        Some(())
+    });
+    if cleared.is_none() {
+        return;
+    }
+    let receiver = arguments.this();
+    let global = scope.get_current_context().global(scope);
+    if let Some(hook) = crate::js_modules::lookup(scope, "__zipDocumentOpened")
+        .and_then(|value| Local::<v8::Function>::try_from(value).ok())
+    {
+        let try_catch = std::pin::pin!(v8::TryCatch::new(scope));
+        let try_catch = try_catch.init();
+        hook.call(&try_catch, global.into(), &[receiver.into()]);
+    }
+    return_value.set(receiver.into());
+}
+
+/// Runs `document.close`.
+///
+/// The harness parses a whole file before a script runs, so the input stream is
+/// already closed and every HTML document accepts the call as a no-op. An XML
+/// document keeps no input stream and throws, as the standard says.
+pub(crate) fn document_close(
+    scope: &mut PinScope<'_, '_>,
+    arguments: FunctionCallbackArguments<'_>,
+    _return_value: ReturnValue<'_, Value>,
+) {
+    let Some(root) = root_of_receiver(scope, arguments.this()) else {
+        return;
+    };
+    let html = with_session(|session| session.document.is_html_document(root)).unwrap_or(false);
+    if !html {
+        throw_dom_exception(
+            scope,
+            "InvalidStateError",
+            "the document is not an HTML document",
+        );
+    }
+}
+
+/// Runs `document.execCommand`.
+///
+/// The command API edits a design-mode document. `insertText` and `insertHTML`
+/// write at the caret of the focused field through the bindings, which fire
+/// `beforeinput` and `input`. `delete` removes the selection, or the character
+/// before the caret of a text control, and `selectAll` selects the value of a
+/// control or the body of a design-mode document. Every other command reports
+/// `false` and changes nothing, as the standard allows for a command that the
+/// document cannot run.
+pub(crate) fn document_exec_command(
+    scope: &mut PinScope<'_, '_>,
+    arguments: FunctionCallbackArguments<'_>,
+    mut return_value: ReturnValue<'_, Value>,
+) {
+    let command = arguments
+        .get(0)
+        .to_rust_string_lossy(scope)
+        .to_ascii_lowercase();
+    let document = arguments.this().into();
+    let mut done = false;
+    match command.as_str() {
+        "inserttext" => {
+            let text = arguments.get(2).to_rust_string_lossy(scope);
+            done = insert_text(scope, document, &text);
+        }
+        "inserthtml" => {
+            let html = arguments.get(2).to_rust_string_lossy(scope);
+            done = call_document_helper(scope, document, "__zipInsertHTML", Some(&html));
+        }
+        "delete" | "forwarddelete" => {
+            done = call_document_helper(scope, document, "__zipDeleteSelection", None);
+        }
+        "selectall" => {
+            done = call_document_helper(scope, document, "__zipSelectAll", None);
+        }
+        _ => {}
+    }
+    return_value.set(v8::Boolean::new(scope, done).into());
+}
+
+/// Calls one JavaScript helper of the document with its text argument.
+///
+/// The helper lives in the document classes, because the selection and the
+/// text state belong to the realm. A missing helper reports `false`.
+pub(crate) fn call_document_helper(
+    scope: &mut PinScope<'_, '_>,
+    document: v8::Local<'_, Value>,
+    name: &str,
+    text: Option<&str>,
+) -> bool {
+    let global = scope.get_current_context().global(scope);
+    let Some(function) = crate::js_modules::lookup(scope, name)
+        .and_then(|value| v8::Local::<v8::Function>::try_from(value).ok())
+    else {
+        return false;
+    };
+    let result = match text {
+        Some(text) => {
+            let Some(value) = v8::String::new(scope, text) else {
+                return false;
+            };
+            function.call(scope, global.into(), &[document, value.into()])
+        }
+        None => function.call(scope, global.into(), &[document]),
+    };
+    result.is_some_and(|value| value.is_true())
+}
+
+/// Inserts `text` at the caret of the focused field of a document.
+///
+/// The two helpers live in JavaScript: the active element belongs to the focus
+/// state of `interfaces`, and the insertion belongs to the text state there.
+pub(crate) fn insert_text(
+    scope: &mut PinScope<'_, '_>,
+    document: v8::Local<'_, Value>,
+    text: &str,
+) -> bool {
+    let global = scope.get_current_context().global(scope);
+    let Some(active_key) = v8::String::new(scope, "__zipActiveElement") else {
+        return false;
+    };
+    let active = global
+        .get(scope, active_key.into())
+        .and_then(|value| v8::Local::<v8::Function>::try_from(value).ok());
+    let insert = crate::js_modules::lookup(scope, "__zipInsertText")
+        .and_then(|value| v8::Local::<v8::Function>::try_from(value).ok());
+    let (Some(active), Some(insert)) = (active, insert) else {
+        return false;
+    };
+    let Some(element) = active.call(scope, global.into(), &[document]) else {
+        return false;
+    };
+    let Some(text_value) = v8::String::new(scope, text) else {
+        return false;
+    };
+    insert
+        .call(scope, global.into(), &[element, text_value.into()])
+        .is_some_and(|value| value.is_true())
+}
