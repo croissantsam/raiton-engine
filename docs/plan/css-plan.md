@@ -74,8 +74,10 @@ Rules that do not change ([`07-testing.md`](../07-testing.md), §16):
   compute across math properties, length math and `rgb()` channels (the
   `minmax`, `clamp` and `progress` scopes pass whole, and invalid `color`
   values are rejected), and `forced-color-adjust` joins the keyword properties
-  with inheritance (`css/css-forced-color-adjust` passes whole). Start the next
-  step from the queue, not from those done.
+  with inheritance (`css/css-forced-color-adjust` passes whole), and the
+  stale records of `css/css-env`, `css/css-parser-api` and
+  `css/css-device-adapt` are cleaned up. Start the next step from the queue,
+  not from those done.
 
 - The computed-style harness work (writing modes, logical sizes, initials,
   align parsing) lives in `zip-js/src/style/js/values/core/`, not in

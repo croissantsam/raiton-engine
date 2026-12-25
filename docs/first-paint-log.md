@@ -1052,3 +1052,9 @@ For the current full-run numbers, see [`conformance/README.md`](conformance/READ
   whole (4 files, 14 tests) and its three recorded lines are removed from
   `wpt.css.expectations`. The `css/` count moves to 16,799 pass and 16,267 fail;
   the global count moves to 32,678 pass and 26,774 fail.
+
+- Conformance record refresh (2026-12-25): `css/css-env` (13 files),
+  `css/css-parser-api` (1 file) and `css/css-device-adapt` (7 files) pass
+  whole, so their stale expectation lines are removed and their record rows
+  read 13/0/0, 1/0/0 and 7/0/0. The `css/` count moves to 16,819 pass and
+  16,247 fail; the global count moves to 32,698 pass and 26,754 fail.

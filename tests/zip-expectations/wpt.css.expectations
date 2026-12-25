@@ -1470,19 +1470,6 @@ fail css/css-easing/step-timing-functions-syntax.html @wpt.css 15 tests, 7 passe
 fail css/css-easing/timing-functions-syntax-computed.html @wpt.css 21 tests, 0 passed, 21 failed, 0 timed out, 0.1s
 fail css/css-easing/timing-functions-syntax-invalid.html @wpt.css not triaged
 fail css/css-easing/timing-functions-syntax-valid.html @wpt.css 22 tests, 0 passed, 22 failed, 0 timed out, 0.2s
-fail css/css-env/at-supports.tentative.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
-fail css/css-env/env-fallback-braces.html @wpt.css 6 tests, 1 passed, 5 failed, 0 timed out, 0.2s
-fail css/css-env/env-fallback-substitution.html @wpt.css 11 tests, 0 passed, 11 failed, 0 timed out, 0.2s
-fail css/css-env/env-in-custom-properties.tentative.html @wpt.css 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
-fail css/css-env/env-parsing.html @wpt.css 15 tests, 8 passed, 7 failed, 0 timed out, 0.2s
-fail css/css-env/env-revert-rule.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
-fail css/css-env/fallback-nested-var.tentative.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
-fail css/css-env/indexed-env-fallback.tentative.html @wpt.css 5 tests, 0 passed, 5 failed, 0 timed out, 0.2s
-fail css/css-env/indexed-env.tentative.html @wpt.css 11 tests, 8 passed, 3 failed, 0 timed out, 0.2s
-fail css/css-env/seralization-round-tripping.tentative.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
-fail css/css-env/supports-script.tentative.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
-fail css/css-env/syntax.tentative.html @wpt.css 25 tests, 1 passed, 24 failed, 0 timed out, 0.3s
-fail css/css-env/unknown-env-names-override-previous.tentative.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
 fail css/css-exclusions/inheritance.html @wpt.css 4 tests, 0 passed, 4 failed, 0 timed out, 0.2s
 fail css/css-exclusions/wrap-flow-001.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.1s
 fail css/css-exclusions/wrap-flow-002.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.1s
@@ -3713,7 +3700,6 @@ skip css/css-paint-api/two-element-custom-property-animation.https.html @wpt.css
 skip css/css-paint-api/two-element-one-custom-property-animation.https.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
 skip css/css-paint-api/valid-image-after-load.https.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
 skip css/css-paint-api/valid-image-before-load.https.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
-fail css/css-parser-api/idlharness.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
 fail css/css-position/animations/bottom-composition.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
 fail css/css-position/animations/bottom-interpolation.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
 fail css/css-position/animations/left-composition.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s

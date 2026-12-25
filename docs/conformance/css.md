@@ -2,7 +2,7 @@
 
 [Back to the conformance index](README.md)
 
-34,842 test files: 16,799 pass, 16,267 fail, 1,626 skip, 150 not run. Remaining: 18,043 (56.4 % of all remaining).
+34,842 test files: 16,819 pass, 16,247 fail, 1,626 skip, 150 not run. Remaining: 18,023 (56.4 % of all remaining).
 
 Run of 2026-12-25 at WPT `3d7a5a5`. The scope and rules are in the [conformance index](README.md).
 
@@ -35,10 +35,10 @@ From the recorded area results. Each scope runs alone with `tests/tools/run-subd
 | `css/css-contain` | 186 / 213 / 45 | 10 / 101 / 2 |
 | `css/css-content` | 44 / 19 / 4 | 1 / 11 / 0 |
 | `css/css-counter-styles` | 336 / 63 / 24 | 0 / 16 / 0 |
-| `css/css-device-adapt` | — | 1 / 6 / 0 |
+| `css/css-device-adapt` | — | 7 / 0 / 0 |
 | `css/css-display` | 70 / 153 / 3 | 10 / 37 / 0 |
 | `css/css-easing` | — | 1 / 12 / 0 |
-| `css/css-env` | — | 0 / 13 / 0 |
+| `css/css-env` | — | 13 / 0 / 0 |
 | `css/css-exclusions` | 0 / 4 / 0 | 0 / 8 / 0 |
 | `css/css-flexbox` | 667 / 318 / 46 | 59 / 334 / 0 |
 | `css/css-font-loading` | 2 / 2 / 3 | 3 / 24 / 2 |
@@ -65,7 +65,7 @@ From the recorded area results. Each scope runs alone with `tests/tools/run-subd
 | `css/css-page` | 78 / 137 / 16 | 2 / 21 / 0 |
 | `css/css-paint-api` | 0 / 0 / 116 | 0 / 1 / 119 |
 | `css/css-painting` | 1 / 0 / 0 | — |
-| `css/css-parser-api` | — | 0 / 1 / 0 |
+| `css/css-parser-api` | — | 1 / 0 / 0 |
 | `css/css-position` | 76 / 175 / 15 | 29 / 94 / 2 |
 | `css/css-properties-values-api` | 2 / 3 / 2 | 1 / 112 / 0 |
 | `css/css-pseudo` | 112 / 152 / 17 | 5 / 62 / 0 |
@@ -103,7 +103,7 @@ From the recorded area results. Each scope runs alone with `tests/tools/run-subd
 | `css/motion` | 61 / 46 / 0 | 6 / 41 / 0 |
 | `css/printing` | 25 / 9 / 8 | — |
 | `css/selectors` | 154 / 58 / 17 | 27 / 284 / 4 |
-| **Total** | **15250 / 9800 / 1547** | **899 / 7172 / 471** |
+| **Total** | **15250 / 9800 / 1547** | **919 / 7152 / 471** |
 
 </details>
 
