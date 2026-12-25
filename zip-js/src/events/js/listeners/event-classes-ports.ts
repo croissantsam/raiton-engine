@@ -197,7 +197,8 @@ function clonePortMessage(
     var copy: unknown[] = [];
     seen.set(key, copy);
     for (var index = 0; index < value.length; index += 1) {
-      if (index in value) copy[index] = clonePortMessage(value[index], seen, transfers, detach, ports);
+      if (index in value)
+        copy[index] = clonePortMessage(value[index], seen, transfers, detach, ports);
     }
     return copy;
   }
@@ -275,11 +276,12 @@ MessagePort.prototype.postMessage = function (this: object, message: unknown, tr
 function flushPortQueue(port: object): void {
   var queued = PORT_QUEUE.get(port);
   if (queued === undefined || queued.length === 0) return;
+  var pending = queued;
   PORT_QUEUE.delete(port);
   laterTask(function () {
     if (PORT_CLOSED.has(port)) return;
-    for (var index = 0; index < queued.length; index += 1) {
-      var message = queued[index]!;
+    for (var index = 0; index < pending.length; index += 1) {
+      var message = pending[index]!;
       var event = new (MessageEvent as unknown as new (
         type: string,
         init?: EventInitDict,
@@ -419,7 +421,8 @@ function postRemotePort(
 ): void {
   var wrapped = transfer as { transfer?: unknown; length?: unknown } | undefined;
   if (wrapped !== undefined && wrapped !== null && typeof wrapped === 'object') {
-    if (typeof wrapped.length !== 'number' && wrapped.transfer !== undefined) transfer = wrapped.transfer;
+    if (typeof wrapped.length !== 'number' && wrapped.transfer !== undefined)
+      transfer = wrapped.transfer;
   }
   var items = readTransfer(transfer);
   var markers: unknown[] = [];
@@ -429,7 +432,8 @@ function postRemotePort(
     var item = items[index];
     if (item === null || item === undefined)
       throw new TypeError('The transfer list has a null entry.');
-    if (item === port) throw new DOMException('The port cannot be transferred to itself.', 'DataCloneError');
+    if (item === port)
+      throw new DOMException('The port cannot be transferred to itself.', 'DataCloneError');
     if (isPortObject(item)) {
       var itemPort = item as object;
       if (PORT_CLOSED.has(itemPort))
@@ -495,7 +499,8 @@ export function portFromMarker(marker: unknown): unknown {
   var record = marker as Record<string, unknown>;
   if (typeof record['__zipPortId'] === 'number') {
     var endpoint = record['__zipPortId'] as number;
-    var side = typeof record['__zipPortSide'] === 'number' ? (record['__zipPortSide'] as number) : 0;
+    var side =
+      typeof record['__zipPortSide'] === 'number' ? (record['__zipPortSide'] as number) : 0;
     return ensureRemotePort(endpoint, side);
   }
   return marker;

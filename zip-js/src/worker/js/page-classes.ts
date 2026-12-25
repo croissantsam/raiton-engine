@@ -170,8 +170,7 @@ export function installWorkerClasses(): void {
     var threadedFn = (zipHost as unknown as Record<string, unknown>)['__zipWorkerThreaded'] as
       | ((id: unknown) => unknown)
       | undefined;
-    var threaded =
-      typeof threadedFn === 'function' && threadedFn(this.__zipWorkerId) === true;
+    var threaded = typeof threadedFn === 'function' && threadedFn(this.__zipWorkerId) === true;
     var ports = threaded
       ? transferPortsForThread(arguments.length > 1 ? transfer : undefined)
       : transferPorts(arguments.length > 1 ? transfer : undefined);

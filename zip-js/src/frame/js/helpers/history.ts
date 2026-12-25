@@ -137,11 +137,7 @@ export function restoreFrameHistoryEntry(
   }
   var history = frameHistoryOf(frame);
   var previousWindow = WINDOWS.get(frame) as FrameWindow | undefined;
-  if (
-    previousWindow !== undefined &&
-    previousWindow !== null &&
-    previousWindow !== entry.window
-  ) {
+  if (previousWindow !== undefined && previousWindow !== null && previousWindow !== entry.window) {
     try {
       windowState(previousWindow)['frameActive'] = false;
     } catch (error) {}

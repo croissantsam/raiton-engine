@@ -61,7 +61,7 @@ export function installWorkerDelivery(): void {
     var list =
       typeof fromMarker === 'function'
         ? rawList.map(function (marker) {
-            return fromMarker(marker);
+            return (fromMarker as (marker: unknown) => unknown)(marker);
           })
         : rawList;
     var restoredData = restoreFileLists(data, list);

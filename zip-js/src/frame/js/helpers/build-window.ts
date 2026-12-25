@@ -6,7 +6,7 @@ import { installFrameViewport } from './viewport';
 import { TIMERS, plainGet } from './state';
 import { installLocation, timerFor } from './location';
 import { parseLocation } from './history';
-import type { FrameWindow } from './types';
+import type { FrameDocument, FrameWindow } from './types';
 
 export interface FrameWindowInput {
   frame: import('./types').FrameElement;
@@ -82,7 +82,7 @@ export function configureFrameWindow(input: FrameWindowInput): void {
   // element. A frame navigation can start in the old frame realm, so the
   // current global may be that old frame: read the real parent from the
   // owner document instead.
-  var embedderWindow: FrameWindow = globalThis;
+  var embedderWindow: FrameWindow = globalThis as unknown as FrameWindow;
   try {
     var ownerDocument = frame.ownerDocument as
       | (FrameDocument & { defaultView?: FrameWindow | null })
@@ -92,10 +92,26 @@ export function configureFrameWindow(input: FrameWindowInput): void {
       embedderWindow = ownerDocument.defaultView;
     }
   } catch (error) {}
-  if (!embedderWindow || embedderWindow === window_) embedderWindow = globalThis;
+  if (!embedderWindow || embedderWindow === window_) {
+    embedderWindow = globalThis as unknown as FrameWindow;
+  }
   try {
     console.log(
-      'BUILDWINDOW frame=' + String(frame.localName) + ' globalIsTop=' + String((globalThis as unknown as { top?: unknown }).top === globalThis) + ' embedderIsTop=' + String((embedderWindow as unknown as { top?: unknown }).top === embedderWindow) + ' embedderIsGlobal=' + String(embedderWindow === globalThis) + ' ownerView=' + String(!!(frame.ownerDocument && (frame.ownerDocument as unknown as { defaultView?: unknown }).defaultView)),
+      'BUILDWINDOW frame=' +
+        String(frame.localName) +
+        ' globalIsTop=' +
+        String((globalThis as unknown as { top?: unknown }).top === globalThis) +
+        ' embedderIsTop=' +
+        String((embedderWindow as unknown as { top?: unknown }).top === embedderWindow) +
+        ' embedderIsGlobal=' +
+        String((embedderWindow as unknown) === globalThis) +
+        ' ownerView=' +
+        String(
+          !!(
+            frame.ownerDocument &&
+            (frame.ownerDocument as unknown as { defaultView?: unknown }).defaultView
+          ),
+        ),
     );
   } catch (error) {}
   Object.defineProperty(window_, 'parent', {
@@ -104,7 +120,9 @@ export function configureFrameWindow(input: FrameWindowInput): void {
     configurable: true,
   });
   Object.defineProperty(window_, 'top', {
-    value: popupFrame ? window_ : embedderWindow.top || embedderWindow,
+    value: popupFrame
+      ? window_
+      : (embedderWindow as unknown as { top?: FrameWindow }).top || embedderWindow,
     writable: true,
     configurable: true,
   });
