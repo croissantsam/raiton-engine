@@ -1,0 +1,11 @@
+== speed (MB/s of input, 2 s best pass) ==
+rust  article: 91.6862902990827 MB/s, 755.042 us/input, 69227 bytes, 1 inputs, checksum 11774700
+blood article: 213.17013086989994 MB/s, 324.75 us/input, 69227 bytes, 1 inputs, checksum 37951380
+rust  adoption: 62.02363857284878 MB/s, 1032.042 us/input, 64011 bytes, 1 inputs, checksum 16958475
+blood adoption: 107.70967807071271 MB/s, 594.2919999999999 us/input, 64011 bytes, 1 inputs, checksum 28514250
+rust  table: 86.81093998937867 MB/s, 3766 us/input, 326930 bytes, 1 inputs, checksum 19238748
+blood table: 154.58903847254132 MB/s, 2114.833 us/input, 326930 bytes, 1 inputs, checksum 32428632
+rust  nested: 19.78896882494005 MB/s, 834 us/input, 16504 bytes, 1 inputs, checksum 3059665
+blood nested: 22.474817283167173 MB/s, 734.333 us/input, 16504 bytes, 1 inputs, checksum 3959655
+rust  corpus: 322.270762985876 MB/s, 6.139169999999999 us/input, 395695 bytes, 200 inputs, checksum 6335586
+blood corpus: 775.6824307767704 MB/s, 2.550625 us/input, 395695 bytes, 200 inputs, checksum 18538516

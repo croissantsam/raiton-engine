@@ -1,0 +1,146 @@
+// Smoke tests of the prototype parser. They check the simplified behavior the
+// prototype claims, not HTML5 conformance.
+
+namespace html
+
+fn child_element(tree: Tree, parent: u32, name: str) -> u32 {
+    let found: u32 = 999999
+    for child in tree.nodes[parent].children {
+        let node = tree.nodes[child]
+        if node.kind == .Element && tree.node_name(child) == name {
+            found = child
+        }
+    }
+    found
+}
+
+test "document skeleton" {
+    let tree = parse("<!DOCTYPE html><html><head><title>Hi</title></head><body><h1 id=title>Hi</h1><p>One <b>bold</b> word</p></body></html>")
+    let html = child_element(tree, 0, "html")
+    assert html != 999999
+    let head = child_element(tree, html, "head")
+    let body = child_element(tree, html, "body")
+    assert head != 999999
+    assert body != 999999
+    let title = child_element(tree, head, "title")
+    assert title != 999999
+    let h1 = child_element(tree, body, "h1")
+    let p = child_element(tree, body, "p")
+    assert h1 != 999999
+    assert p != 999999
+    assert tree.nodes[h1].attrs.len() == 1
+    let attr = tree.nodes[h1].attrs[0]
+    assert tree.names[attr.name] == "id"
+    assert attr.value == "title"
+    let b = child_element(tree, p, "b")
+    assert b != 999999
+    let texts: u64 = 0
+    for child in tree.nodes[p].children {
+        if tree.nodes[child].kind == .Text {
+            texts = texts + 1
+        }
+    }
+    assert texts == 2
+    let st = tree.stats()
+    assert st.elements == 7
+}
+
+test "implied html head body" {
+    let tree = parse("<p>hi")
+    let st = tree.stats()
+    assert st.elements == 4
+    let html = child_element(tree, 0, "html")
+    let body = child_element(tree, html, "body")
+    assert body != 999999
+    let p = child_element(tree, body, "p")
+    assert p != 999999
+}
+
+test "void elements dont stay open" {
+    let tree = parse("<p>a<br>b<img src=x>c")
+    let html = child_element(tree, 0, "html")
+    let body = child_element(tree, html, "body")
+    let p = child_element(tree, body, "p")
+    assert p != 999999
+    let texts: u64 = 0
+    for child in tree.nodes[p].children {
+        if tree.nodes[child].kind == .Text {
+            texts = texts + 1
+        }
+    }
+    assert texts == 3
+    assert p == child_element(tree, body, "p")
+}
+
+test "raw text and rcdata" {
+    let tree = parse("<script>if (a < b) { x = \"</div>\" }</script><title>a <b> c</title>")
+    let st = tree.stats()
+    assert st.elements == 4
+    let html = child_element(tree, 0, "html")
+    let head = child_element(tree, html, "head")
+    let script = child_element(tree, head, "script")
+    assert script != 999999
+    assert tree.nodes[script].children.len() == 1
+    let text = tree.nodes[tree.nodes[script].children[0]]
+    assert text.kind == .Text
+    assert text.text.starts_with("if (a < b)")
+    let title = child_element(tree, head, "title")
+    assert title != 999999
+    assert tree.nodes[title].children.len() == 1
+}
+
+test "optional end tags and nested lists" {
+    let tree = parse("<ul><li>one<li>two</ul>")
+    let html = child_element(tree, 0, "html")
+    let body = child_element(tree, html, "body")
+    let ul = child_element(tree, body, "ul")
+    let items: u64 = 0
+    for child in tree.nodes[ul].children {
+        if tree.node_name(child) == "li" {
+            items = items + 1
+        }
+    }
+    assert items == 2
+    assert tree.stats().elements == 6
+}
+
+test "table infers tbody and tr" {
+    let tree = parse("<table><tr><td>x<td>y</table>")
+    let html = child_element(tree, 0, "html")
+    let body = child_element(tree, html, "body")
+    let table = child_element(tree, body, "table")
+    let tbody = child_element(tree, table, "tbody")
+    let tr = child_element(tree, tbody, "tr")
+    assert tbody != 999999
+    assert tr != 999999
+    let cells: u64 = 0
+    for child in tree.nodes[tr].children {
+        if tree.node_name(child) == "td" {
+            cells = cells + 1
+        }
+    }
+    assert cells == 2
+}
+
+test "attributes are lowercase and unquoted values work" {
+    let tree = parse("<DIV CLASS=Foo ID='bar' data-x=\"a b\"></DIV>")
+    let html = child_element(tree, 0, "html")
+    let body = child_element(tree, html, "body")
+    let div = child_element(tree, body, "div")
+    assert div != 999999
+    let attrs = tree.nodes[div].attrs
+    assert attrs.len() == 3
+    assert tree.names[attrs[0].name] == "class"
+    assert attrs[0].value == "Foo"
+    assert tree.names[attrs[1].name] == "id"
+    assert attrs[1].value == "bar"
+    assert tree.names[attrs[2].name] == "data-x"
+    assert attrs[2].value == "a b"
+}
+
+test "comments and bogus markup dont stop the parse" {
+    let tree = parse("<div><!-- note --><span>a</span>< x ></div>")
+    let st = tree.stats()
+    assert st.elements == 5
+    assert st.comments == 1
+}

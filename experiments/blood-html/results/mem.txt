@@ -1,0 +1,11 @@
+== memory (peak RSS via /usr/bin/time -l, parse once and keep tree) ==
+rust article: peak_rss_kib=3616 | article: inputs 1, nodes 8010, elements 2886, text 5122, attrs 522, text_bytes 31445, heap_delta 0 bytes
+blood article: peak_rss_kib=3328 | article: inputs 1, nodes 8010, elements 2886, text 5122, attrs 522, text_bytes 31445, heap_delta 1960688 bytes
+rust adoption: peak_rss_kib=3536 | adoption: inputs 1, nodes 10005, elements 8004, text 2000, attrs 0, text_bytes 8000, heap_delta 0 bytes
+blood adoption: peak_rss_kib=3408 | adoption: inputs 1, nodes 10005, elements 8004, text 2000, attrs 0, text_bytes 8000, heap_delta 3670640 bytes
+rust table: peak_rss_kib=8592 | table: inputs 1, nodes 42006, elements 22005, text 20000, attrs 0, text_bytes 128900, heap_delta 0 bytes
+blood table: peak_rss_kib=11712 | table: inputs 1, nodes 42006, elements 22005, text 20000, attrs 0, text_bytes 128900, heap_delta 13793112 bytes
+rust nested: peak_rss_kib=2624 | nested: inputs 1, nodes 1505, elements 1503, text 1, attrs 0, text_bytes 4, heap_delta 0 bytes
+blood nested: peak_rss_kib=2400 | nested: inputs 1, nodes 1505, elements 1503, text 1, attrs 0, text_bytes 4, heap_delta 522928 bytes
+rust corpus: peak_rss_kib=20912 | corpus: inputs 200, nodes 5514, elements 2469, text 2609, attrs 1883, text_bytes 311259, heap_delta 0 bytes
+blood corpus: peak_rss_kib=4784 | corpus: inputs 200, nodes 5594, elements 2469, text 2691, attrs 1853, text_bytes 311260, heap_delta 2957464 bytes

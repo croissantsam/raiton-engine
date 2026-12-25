@@ -1,0 +1,248 @@
+// Driver of the Blood HTML parser experiment.
+//
+// Usage:
+//   blood-html dump  FILE
+//   blood-html speed WORKLOAD [LIST_FILE]
+//   blood-html mem   WORKLOAD [LIST_FILE]
+// WORKLOAD is one of: article, adoption, table, nested, corpus.
+// `corpus` reads a file that lists one .html path per line.
+
+namespace html
+
+fn workload_article() -> str {
+    let html = "<!DOCTYPE html>\n<html><head><meta charset=utf-8><title>A long article</title></head><body><div class=page>"
+    let section: u64 = 0
+    while section < 40 {
+        html.push("<section id=s${section}><h2>Section ${section}</h2><p>")
+        let sentence: u64 = 0
+        while sentence < 12 {
+            html.push("Text ${sentence} with <a href=\"/p/${section}/${sentence}\">a link</a>, <em>emphasis</em>, <strong>weight</strong> and <code>code</code>. ")
+            sentence = sentence + 1
+        }
+        html.push("</p><ul>")
+        let item: u64 = 0
+        while item < 10 {
+            html.push("<li>Item ${item} with <b>bold</b> text</li>")
+            item = item + 1
+        }
+        html.push("</ul></section>")
+        section = section + 1
+    }
+    html.push("</div></body></html>\n")
+    html
+}
+
+fn workload_adoption() -> str {
+    let html = "<div>"
+    let i: u64 = 0
+    while i < 2000 {
+        html.push("<b><i><u><s>text</b></i></u></s>")
+        i = i + 1
+    }
+    html.push("</div>")
+    html
+}
+
+fn workload_table() -> str {
+    let html = "<table><tbody>"
+    let row: u64 = 0
+    while row < 2000 {
+        html.push("<tr>")
+        let cell: u64 = 0
+        while cell < 10 {
+            html.push("<td>r${row}c${cell}</td>")
+            cell = cell + 1
+        }
+        html.push("</tr>")
+        row = row + 1
+    }
+    html.push("</tbody></table>")
+    html
+}
+
+fn workload_nested() -> str {
+    let depth: u64 = 500
+    let html = ""
+    let i: u64 = 0
+    while i < depth {
+        html.push("<div><span><em>")
+        i = i + 1
+    }
+    html.push("deep")
+    let j: u64 = 0
+    while j < depth {
+        html.push("</em></span></div>")
+        j = j + 1
+    }
+    html
+}
+
+fn read_corpus(list_file: str) -> Vec<str> needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    let inputs = Vec.new<str>()
+    let list = std.sys.Fs.read_text(list_file)?
+    let lines = list.lines()
+    for line in lines {
+        if inputs.len() >= 200 {
+            break
+        }
+        if line.is_empty() {
+            continue
+        }
+        let text = std.sys.Fs.read_text(line)?
+        if !text.is_empty() {
+            inputs.push(text)
+        }
+    }
+    inputs
+}
+
+fn workload(name: str, list_file: str) -> Vec<str> needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    let inputs = Vec.new<str>()
+    if name == "article" {
+        inputs.push(workload_article())
+    } else if name == "adoption" {
+        inputs.push(workload_adoption())
+    } else if name == "table" {
+        inputs.push(workload_table())
+    } else if name == "nested" {
+        inputs.push(workload_nested())
+    } else if name == "corpus" {
+        inputs = read_corpus(list_file)?
+    } else {
+        let _ = name
+    }
+    inputs
+}
+
+fn bytes_of(inputs: Vec<str>) -> u64 {
+    let total: u64 = 0
+    for s in inputs {
+        total = total + s.len()
+    }
+    total
+}
+
+fn run_pass(inputs: Vec<str>) -> u64 {
+    let nodes: u64 = 0
+    for s in inputs {
+        let tree = parse(s)
+        nodes = nodes + tree.nodes.len()
+    }
+    nodes
+}
+
+fn report_speed(inputs: Vec<str>, label: str) needs { std.sys.Stdio } {
+    let start = std.perf.now_ns()
+    let first_pass = run_pass(inputs)
+    let first_elapsed = std.perf.now_ns() - start
+    let per_pass = if first_elapsed == 0 { 1 } else { first_elapsed }
+    let target: u64 = 2000000000
+    let iterations = (target / per_pass) + 1
+    let best: u64 = target * 2
+    let checksum = first_pass
+    let round: u64 = 1
+    while round <= iterations {
+        let t0 = std.perf.now_ns()
+        let n = run_pass(inputs)
+        let took = std.perf.now_ns() - t0
+        if took < best {
+            best = took
+        }
+        checksum = checksum + n
+        round = round + 1
+    }
+    let seconds = best.to_f64() / 1000000000.0
+    let bytes = bytes_of(inputs)
+    let count = inputs.len()
+    let mbps = bytes.to_f64() / seconds / 1000000.0
+    let us = seconds / count.to_f64() * 1000000.0
+    let line = "${label}: ${mbps} MB/s, ${us} us/input, $bytes bytes, $count inputs, checksum $checksum\n"
+    std.sys.Stdio.write_out(line) ?? ()
+}
+
+fn report_mem(inputs: Vec<str>, label: str) needs { std.sys.Stdio } {
+    let before = std.perf.heap_bytes()
+    let trees = Vec.new<Tree>()
+    for s in inputs {
+        trees.push(parse(s))
+    }
+    let after = std.perf.heap_bytes()
+    let nodes: u64 = 0
+    let elements: u64 = 0
+    let texts: u64 = 0
+    let attrs: u64 = 0
+    let text_bytes: u64 = 0
+    for t in trees {
+        let st = t.stats()
+        nodes = nodes + st.nodes
+        elements = elements + st.elements
+        texts = texts + st.text_nodes
+        attrs = attrs + st.attrs
+        text_bytes = text_bytes + st.text_bytes
+    }
+    let count = inputs.len()
+    let line = "${label}: inputs $count, nodes $nodes, elements $elements, text $texts, attrs $attrs, text_bytes $text_bytes, heap_delta ${after - before} bytes\n"
+    std.sys.Stdio.write_out(line) ?? ()
+}
+
+fn dump_string(t: Tree) -> str {
+    let out = ""
+    let ids = Vec.new<u32>()
+    let depths = Vec.new<u64>()
+    ids.push(0)
+    depths.push(0)
+    // Depth-first, children pushed in reverse so they pop in order.
+    while ids.len() > 0 {
+        let id = ids.pop() ?? 0u32
+        let depth = depths.pop() ?? 0u64
+        let node = t.nodes[id]
+        if node.kind == .Element {
+            out.push(std.text.repeat("  ", depth))
+            out.push(t.node_name(id).to_owned())
+            out.push("\n")
+        }
+        let k = t.nodes[id].children.len()
+        while k > 0 {
+            k = k - 1
+            let child = t.nodes[id].children[k]
+            ids.push(child)
+            depths.push(depth + 1)
+        }
+    }
+    out
+}
+
+pub fn main() needs { std.sys.Stdio, std.sys.Env, std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    let args = std.os.args()
+    if args.len() < 1 {
+        std.sys.Stdio.write_out("usage: blood-html dump FILE | speed WORKLOAD [LIST] | mem WORKLOAD [LIST]\n")?
+        return
+    }
+    let mode = args[0].clone()
+    if mode == "dump" {
+        if args.len() < 2 {
+            std.sys.Stdio.write_out("dump needs a file\n")?
+            return
+        }
+        let path = args[1].clone()
+        let text = std.sys.Fs.read_text(path)?
+        let tree = parse(text)
+        let out = dump_string(tree)
+        std.sys.Stdio.write_out(out)?
+    } else {
+        if args.len() < 2 {
+            std.sys.Stdio.write_out("speed or mem needs a workload\n")?
+            return
+        }
+        let name = args[1].clone()
+        let list_file = if args.len() > 2 { args[2].clone() } else { "" }
+        let inputs = workload(name, list_file)?
+        if mode == "speed" {
+            report_speed(inputs, name)
+        } else if mode == "mem" {
+            report_mem(inputs, name)
+        } else {
+            std.sys.Stdio.write_out("unknown mode\n")?
+        }
+    }
+}
