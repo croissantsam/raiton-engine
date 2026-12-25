@@ -6575,10 +6575,6 @@ fail css/css-viewport/zoom/translate-matrix-zoom-anim-accumulated-computed.html 
 fail css/css-viewport/zoom/translate-zoom-anim-computed.html @wpt.css 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
 fail css/css-viewport/zoom/widget.html @wpt.css 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
 fail css/css-viewport/zoom/zoom-iframe-dynamic.html @wpt.css 1 tests, 0 passed, 0 failed, 1 timed out, 0.2s
-fail css/css-will-change/inheritance.html @wpt.css 2 tests, 0 passed, 2 failed, 0 timed out, 0.1s
-fail css/css-will-change/parsing/will-change-computed.html @wpt.css 23 tests, 0 passed, 23 failed, 0 timed out, 0.1s
-fail css/css-will-change/parsing/will-change-valid.html @wpt.css 20 tests, 0 passed, 20 failed, 0 timed out, 0.1s
-fail css/css-will-change/will-change-inherit-dynamic.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
 skip css/css-writing-modes/alt-display-vertical-001-manual.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
 fail css/css-writing-modes/bidi-line-break-001.html @wpt.css 11 tests, 0 passed, 11 failed, 0 timed out, 0.3s
 fail css/css-writing-modes/forms/button-appearance-native-computed-style.html @wpt.css 18 tests, 0 passed, 18 failed, 0 timed out, 0.3s

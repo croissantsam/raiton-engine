@@ -1070,3 +1070,13 @@ For the current full-run numbers, see [`conformance/README.md`](conformance/READ
   recorded failure until the shared animation interpolation support is fixed.
   The `css/` count moves to 16,822 pass and 16,244 fail; the global count moves
   to 32,764 pass and 26,688 fail.
+
+- Will change property (2026-12-25): `will-change` validates the grammar
+  `auto | <animateable-feature>#`: `auto` alone, or a comma list of
+  `scroll-position`, `contents` and `<custom-ident>` identifiers that exclude
+  the CSS-wide keywords, `default`, `will-change`, `none` and `all`. Custom
+  identifiers keep their case and keyword values serialize in lowercase.
+  `css/css-will-change` passes whole (5 files, 173 tests); its four recorded
+  lines are removed from `wpt.css.expectations`. The `css/` count moves to
+  16,826 pass and 16,240 fail; the global count moves to 32,778 pass and
+  26,674 fail.

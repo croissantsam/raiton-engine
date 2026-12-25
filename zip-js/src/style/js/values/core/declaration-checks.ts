@@ -55,6 +55,58 @@ export function checkTextSizeAdjust(text: string): string | null {
   return fmtNum(amount) + '%';
 }
 
+// `will-change` takes `auto`, or a comma-separated list of animateable
+// features: `scroll-position`, `contents` or a `<custom-ident>`. The list
+// excludes the CSS-wide keywords, `default` and the property's own keywords.
+var WILL_CHANGE_KEYWORDS: Record<string, boolean> = {
+  initial: true,
+  inherit: true,
+  unset: true,
+  revert: true,
+  'revert-layer': true,
+  'revert-rule': true,
+  default: true,
+  'will-change': true,
+  none: true,
+  all: true,
+  auto: true,
+  'scroll-position': true,
+  contents: true,
+};
+
+export function checkWillChange(text: string): string | null {
+  var lower = text.toLowerCase();
+  if (WIDE_KEYWORDS[lower] === true) return lower;
+  if (/var\(|env\(|attr\(/.test(lower)) return text;
+  if (lower === 'auto') return 'auto';
+  var parts: string[] = [];
+  var current = '';
+  for (var index = 0; index <= text.length; index++) {
+    var ch = index < text.length ? text.charAt(index) : ',';
+    if (ch === ',') {
+      parts.push(current.trim());
+      current = '';
+      continue;
+    }
+    current += ch;
+  }
+  if (parts.length === 0) return null;
+  var out: string[] = [];
+  for (var partIndex = 0; partIndex < parts.length; partIndex++) {
+    var token = parts[partIndex]!;
+    if (token === '' || /[ \t\n\r\f]/.test(token)) return null;
+    var tokenLower = token.toLowerCase();
+    if (tokenLower === 'scroll-position' || tokenLower === 'contents') {
+      out.push(tokenLower);
+      continue;
+    }
+    if (WILL_CHANGE_KEYWORDS[tokenLower] === true) return null;
+    if (!/^(?:--|-?[A-Za-z_])[A-Za-z0-9_-]*$/.test(token)) return null;
+    out.push(token);
+  }
+  return out.length === 0 ? null : out.join(', ');
+}
+
 // `tab-size` takes a non-negative number or length, and a `calc()` of one of
 // those. A percentage and a mixed sum are invalid.
 export function checkTabSize(text: string): string | null {

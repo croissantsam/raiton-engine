@@ -39,7 +39,8 @@ Rules that do not change ([`07-testing.md`](../07-testing.md), §16):
   `url()` resources, scripts, `canvas`, nested documents, fonts). Engine gaps
   make measured cases differ (layout, text, fragmentation, grid, flex,
   transforms, paint, CSSOM).
-- Recent steps that are done: line clamp across block children, zoom and
+- Recent steps that are done: `will-change` validation
+  (`css/css-will-change` passes whole), line clamp across block children, zoom and
   `sign()` lengths, viewport-segment media queries and `env()`, fallback boxes
   for form widgets and the generated-widget paint gap (all
   `css-ui/compute-kind-widget-generated` skips are gone), the split of
