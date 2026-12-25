@@ -30,6 +30,25 @@ export function resolveLogicalSizes(items: StyleItem[], element: Element): boole
       put(items, physicalName, items[logicalPosition]!.value, items[logicalPosition]!.important);
     }
   }
+  var overscrollPairs: Array<[string, string]> = [
+    [
+      'overscroll-behavior-inline',
+      vertical ? 'overscroll-behavior-y' : 'overscroll-behavior-x',
+    ],
+    [
+      'overscroll-behavior-block',
+      vertical ? 'overscroll-behavior-x' : 'overscroll-behavior-y',
+    ],
+  ];
+  for (var osPair = 0; osPair < overscrollPairs.length; osPair++) {
+    var osLogical = overscrollPairs[osPair]![0]!;
+    var osPhysical = overscrollPairs[osPair]![1]!;
+    var osLogicalPosition = find(items, osLogical);
+    if (osLogicalPosition === -1) continue;
+    if (find(items, osPhysical) === -1) {
+      put(items, osPhysical, items[osLogicalPosition]!.value, items[osLogicalPosition]!.important);
+    }
+  }
   return mapped;
 }
 

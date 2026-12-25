@@ -47,7 +47,7 @@ export var PROPERTIES = (
   'list-style-type margin margin-bottom margin-left margin-right margin-top ' +
   'marker marker-end marker-mid marker-start max-height max-width min-height min-width ' +
   'mask object-fit opacity order outline ' +
-  'orphans overflow overflow-x overflow-y padding padding-bottom padding-left ' +
+  'orphans overflow overflow-x overflow-y overscroll-behavior padding padding-bottom padding-left ' +
   'padding-right padding-top paint-order path-length perspective pointer-events position ' +
   'quotes r resize scale ' +
   'right row-gap rx ry shape-margin shape-rendering ' +

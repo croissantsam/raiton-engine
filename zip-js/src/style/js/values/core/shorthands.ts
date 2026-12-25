@@ -66,6 +66,7 @@ export function isShorthand(name: string): boolean {
     name === 'scroll-timeline' ||
     name === 'view-timeline' ||
     name === 'animation-range' ||
+    name === 'overscroll-behavior' ||
     isGridShorthand(name)
   );
 }
@@ -90,6 +91,9 @@ export function shorthandLonghands(name: string): string[] | null {
     return ['view-timeline-name', 'view-timeline-axis', 'view-timeline-inset'];
   }
   if (name === 'animation-range') return ['animation-range-start', 'animation-range-end'];
+  if (name === 'overscroll-behavior') {
+    return ['overscroll-behavior-x', 'overscroll-behavior-y'];
+  }
   if (name === 'grid') {
     return [
       'grid-template-rows',
@@ -636,6 +640,20 @@ export function expandShorthand(name: string, text: string): Array<[string, stri
   }
   if (name === 'animation-range') {
     return expandAnimationRangeShorthand(trimmed);
+  }
+  if (name === 'overscroll-behavior') {
+    var overscrollTokens = splitValueTokens(trimmed);
+    if (overscrollTokens.length === 0 || overscrollTokens.length > 2) return null;
+    var allowedOverscroll = ['contain', 'none', 'auto', 'chain'];
+    for (var osIndex = 0; osIndex < overscrollTokens.length; osIndex++) {
+      if (allowedOverscroll.indexOf(overscrollTokens[osIndex]!.toLowerCase()) === -1) return null;
+    }
+    var osx = overscrollTokens[0]!.toLowerCase();
+    var osy = overscrollTokens.length > 1 ? overscrollTokens[1]!.toLowerCase() : osx;
+    return [
+      ['overscroll-behavior-x', osx],
+      ['overscroll-behavior-y', osy],
+    ];
   }
   var names = shorthandLonghands(name);
   if (names === null) return null;

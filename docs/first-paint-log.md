@@ -1080,3 +1080,13 @@ For the current full-run numbers, see [`conformance/README.md`](conformance/READ
   lines are removed from `wpt.css.expectations`. The `css/` count moves to
   16,826 pass and 16,240 fail; the global count moves to 32,778 pass and
   26,674 fail.
+
+- Overscroll behavior properties (2026-12-25): `overscroll-behavior-x`, `-y`,
+  `-inline` and `-block` accept `contain`, `none`, `auto` and `chain` with
+  initial value `auto`; the `overscroll-behavior` shorthand expands and
+  coalesces its two axes; `-inline` and `-block` map to the physical axes by
+  writing mode. `css/css-overscroll-behavior` parsing, inheritance and logical
+  files pass whole (5 files, 82 tests); four recorded lines are removed from
+  `wpt.css.expectations`, and the remaining seven files wait on scroll
+  propagation support. The `css/` count moves to 16,830 pass and 16,236 fail;
+  the global count moves to 32,782 pass and 26,670 fail.

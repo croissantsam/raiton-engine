@@ -40,7 +40,8 @@ Rules that do not change ([`07-testing.md`](../07-testing.md), §16):
   make measured cases differ (layout, text, fragmentation, grid, flex,
   transforms, paint, CSSOM).
 - Recent steps that are done: `will-change` validation
-  (`css/css-will-change` passes whole), line clamp across block children, zoom and
+  (`css/css-will-change` passes whole), overscroll-behavior parsing, inheritance
+  and logical mapping (five files of `css/css-overscroll-behavior`), line clamp across block children, zoom and
   `sign()` lengths, viewport-segment media queries and `env()`, fallback boxes
   for form widgets and the generated-widget paint gap (all
   `css-ui/compute-kind-widget-generated` skips are gone), the split of
