@@ -233,3 +233,28 @@ jobs:
         with:
           name: wpt-benchmark
           path: target/wpt-bench.results
+
+  release:
+    # A push on main creates one GitHub release after every check and the
+    # complete split WPT run pass. The tag is v<workspace version>-<run number>.
+    if: >-
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/main' &&
+      !cancelled() &&
+      !contains(needs.*.result, 'failure') &&
+      !contains(needs.*.result, 'cancelled')
+    name: GitHub release
+    needs: [lint, rust-tests, typescript, conformance, wpt-plan, wpt, wpt-parser, benchmark]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create the tag and the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          version=$(awk -F'"' '/^version = / { print $2; exit }' Cargo.toml)
+          tag="v${version}-${GITHUB_RUN_NUMBER}"
+          gh release create "$tag" --target "$GITHUB_SHA" --title "Raiton $tag" --generate-notes

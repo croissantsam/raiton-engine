@@ -47,4 +47,8 @@ tests/tools/run-subdir.sh url/
 cargo run -p zip-wpt-html-parser -- --out target/wpt.results
 ```
 
+A push to `main` creates a GitHub release after all checks and the complete WPT
+run pass. The tag is `v<workspace version>-<run number>`, for example
+`v0.1.0-12`.
+
 See `AGENTS.md` for the full rules and command list.
