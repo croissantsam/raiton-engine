@@ -48,18 +48,42 @@ import { resetOutput } from './select-output';
 // values. The input checkedness and the file list go with them.
 export function resetControls(form: El) {
   var document = form.ownerDocument;
-  var controls = form.querySelectorAll('input, textarea, select, output');
-  // A connected form also resets the controls that name it from outside it.
-  if (
-    form.isConnected === true &&
-    document !== null &&
-    document !== undefined &&
-    typeof document.querySelectorAll === 'function'
-  ) {
-    controls = document.querySelectorAll('input, textarea, select, output');
+  var controls: El[] = [];
+  function visit(node: El | null | undefined) {
+    if (node === null || node === undefined) return;
+    if (
+      node.nodeType === 1 &&
+      node.localName !== null &&
+      node.localName !== undefined &&
+      (node.localName === 'input' ||
+        node.localName === 'textarea' ||
+        node.localName === 'select' ||
+        node.localName === 'output') &&
+      formOwner(node) === form
+    ) {
+      controls.push(node);
+    }
+    var record = (
+      node as unknown as {
+        __zipHostShadowRecord?: { root?: { childNodes?: ArrayLike<El> } };
+      }
+    ).__zipHostShadowRecord;
+    if (record !== undefined && record.root !== undefined && record.root.childNodes !== undefined) {
+      var shadowChildren = record.root.childNodes;
+      for (var s = 0; s < shadowChildren.length; s += 1) visit(shadowChildren[s] as El);
+    }
+    var children = node.childNodes;
+    if (children !== undefined && children !== null) {
+      for (var index = 0; index < children.length; index += 1) visit(children[index] as El);
+    }
   }
-  for (var index = 0; index < controls.length; index++) {
-    var control = controls[index];
+  if (form.isConnected === true && document !== null && document !== undefined) {
+    visit(document as unknown as El);
+  } else {
+    visit(form);
+  }
+  for (var at = 0; at < controls.length; at++) {
+    var control = controls[at]!;
     if (formOwner(control! as unknown as El) !== form) continue;
     if (control!.localName === 'select') {
       recordSelectDefaults(control! as unknown as El);

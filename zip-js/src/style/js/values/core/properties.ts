@@ -4,6 +4,7 @@ import { isMathmlElement } from './trees';
 import { childElementIndex } from './mathml';
 import type { StyleItem } from './computed-values';
 import { CSSStyleDeclaration } from './declaration';
+import { prepareBackgroundImage } from './declaration-checks';
 import { INITIAL_VALUES } from './css-initials';
 import { expandShorthandItems, gapShorthandValue, shorthandFromValues } from './shorthands';
 
@@ -11,6 +12,14 @@ export var PROPERTIES = (
   'align-content align-items align-self alignment-baseline animation animation-composition ' +
   'animation-delay animation-direction animation-duration animation-fill-mode ' +
   'animation-iteration-count animation-name animation-play-state ' +
+  'animation-timeline animation-range animation-range-start animation-range-end ' +
+  'scroll-timeline scroll-timeline-name scroll-timeline-axis ' +
+  'view-timeline view-timeline-name view-timeline-axis view-timeline-inset ' +
+  'timeline-scope animation-trigger timeline-trigger timeline-trigger-name ' +
+  'timeline-trigger-axis timeline-trigger-entry-range-start ' +
+  'timeline-trigger-entry-range-end timeline-trigger-active-range-start ' +
+  'timeline-trigger-active-range-end timeline-trigger-exit-range-start ' +
+  'timeline-trigger-exit-range-end trigger-scope ' +
   'animation-timing-function background background-color ' +
   'background-image border border-bottom border-collapse border-color border-left ' +
   'border-bottom-width border-left-width border-right-width border-top-width ' +
@@ -77,6 +86,12 @@ export function isName(name: string): boolean {
   return NAME.test(name);
 }
 
+// Trims only CSS whitespace (space, tab, LF, CR, FF). Unlike String.trim it
+// keeps U+000B and other characters that JS treats as whitespace.
+export function cssTrim(text: string): string {
+  return String(text).replace(/^[ \t\n\r\f]+|[ \t\n\r\f]+$/g, '');
+}
+
 export function toUnsignedLong(value: unknown): number {
   var number = Number(value);
   if (!isFinite(number) || number <= 0) {
@@ -118,30 +133,311 @@ export function dashedName(name: string): string {
   });
 }
 
+// Reports whether a standard property value has a top-level `{}` block that is
+// not the whole value. A whole-value block is valid only when it contains a
+// var() reference; every other block in a standard declaration is invalid.
+export function hasOutsideBlock(text: string): boolean {
+  var parens = 0;
+  var braces = 0;
+  var braceStart = -1;
+  var braceEnd = -1;
+  var quote = '';
+  for (var index = 0; index < text.length; index++) {
+    var ch = text.charAt(index);
+    if (quote !== '') {
+      if (ch === '\\') index++;
+      else if (ch === quote) quote = '';
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+      continue;
+    }
+    if (ch === '(' || ch === '[') parens++;
+    else if (ch === ')' || ch === ']') parens = Math.max(0, parens - 1);
+    if (parens > 0) continue;
+    if (ch === '{') {
+      if (braces === 0) braceStart = index;
+      braces++;
+    } else if (ch === '}') {
+      if (braces === 0) return true;
+      braces--;
+      if (braces === 0) braceEnd = index;
+    }
+  }
+  if (braces !== 0) return true;
+  if (braceStart === -1) return false;
+  return braceStart !== 0 || braceEnd !== text.length - 1;
+}
+
+// Splits a declaration list at top-level semicolons, skipping strings, comments
+// and bracketed blocks so a `;` inside a function, block or string stays part
+// of its declaration.
+function splitDeclarations(source: string): string[] {
+  var parts: string[] = [];
+  var start = 0;
+  var index = 0;
+  var parens = 0;
+  var brackets = 0;
+  var braces = 0;
+  var quote = '';
+  var fresh = true;
+  while (index < source.length) {
+    var ch = source.charAt(index);
+    if (quote !== '') {
+      if (ch === '\\') {
+        index += 2;
+        continue;
+      }
+      if (ch === quote) quote = '';
+      index++;
+      continue;
+    }
+    if (source.slice(index, index + 2) === '/*') {
+      var close = source.indexOf('*/', index + 2);
+      index = close === -1 ? source.length : close + 2;
+      continue;
+    }
+    if (ch === ' ' || ch === '\t' || ch === '\n' || ch === '\r' || ch === '\f') {
+      index++;
+      continue;
+    }
+    // An at-rule inside a declaration list is skipped up to its `;` or the
+    // end of its block; the declarations after it still parse.
+    if (fresh && ch === '@') {
+      index++;
+      var atParens = 0;
+      var atBrackets = 0;
+      var atBraces = 0;
+      var atQuote = '';
+      while (index < source.length) {
+        var atChar = source.charAt(index);
+        if (atQuote !== '') {
+          if (atChar === '\\') {
+            index += 2;
+            continue;
+          }
+          if (atChar === atQuote) atQuote = '';
+          index++;
+          continue;
+        }
+        if (source.slice(index, index + 2) === '/*') {
+          var atClose = source.indexOf('*/', index + 2);
+          index = atClose === -1 ? source.length : atClose + 2;
+          continue;
+        }
+        if (atChar === '"' || atChar === "'") {
+          atQuote = atChar;
+          index++;
+          continue;
+        }
+        if (atChar === '(') atParens++;
+        else if (atChar === ')') atParens = Math.max(0, atParens - 1);
+        else if (atChar === '[') atBrackets++;
+        else if (atChar === ']') atBrackets = Math.max(0, atBrackets - 1);
+        else if (atChar === '{') atBraces++;
+        else if (atChar === '}') {
+          if (atBraces > 0) atBraces--;
+          index++;
+          if (atBraces === 0 && atParens === 0 && atBrackets === 0) break;
+          continue;
+        } else if (atChar === ';' && atParens === 0 && atBrackets === 0 && atBraces === 0) {
+          index++;
+          break;
+        }
+        index++;
+      }
+      start = index;
+      fresh = true;
+      continue;
+    }
+    fresh = false;
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+      index++;
+      continue;
+    }
+    if (ch === '(') parens++;
+    else if (ch === ')') parens = Math.max(0, parens - 1);
+    else if (ch === '[') brackets++;
+    else if (ch === ']') brackets = Math.max(0, brackets - 1);
+    else if (ch === '{') braces++;
+    else if (ch === '}') braces = Math.max(0, braces - 1);
+    else if (ch === ';' && parens === 0 && brackets === 0 && braces === 0) {
+      parts.push(source.slice(start, index));
+      start = index + 1;
+      fresh = true;
+    }
+    index++;
+  }
+  parts.push(source.slice(start));
+  return parts;
+}
+
+function validValueSyntax(value: string): boolean {
+  var quote = '';
+  var parens = 0;
+  var brackets = 0;
+  var braces = 0;
+  for (var index = 0; index < value.length; index++) {
+    var ch = value.charAt(index);
+    if (quote !== '') {
+      if (ch === '\\') index++;
+      else if (ch === quote) quote = '';
+      continue;
+    }
+    if (ch === '"' || ch === "'") quote = ch;
+    else if (ch === '(') parens++;
+    else if (ch === ')') {
+      parens--;
+      if (parens < 0) return false;
+    } else if (ch === '[') brackets++;
+    else if (ch === ']') {
+      brackets--;
+      if (brackets < 0) return false;
+    } else if (ch === '{') braces++;
+    else if (ch === '}') {
+      braces--;
+      if (braces < 0) return false;
+    }
+  }
+  return quote === '' && parens === 0 && brackets === 0 && braces === 0;
+}
+
+function topLevelColon(part: string): number {
+  var parens = 0;
+  var brackets = 0;
+  var braces = 0;
+  var quote = '';
+  for (var index = 0; index < part.length; index++) {
+    var ch = part.charAt(index);
+    if (quote !== '') {
+      if (ch === '\\') index++;
+      else if (ch === quote) quote = '';
+      continue;
+    }
+    if (part.slice(index, index + 2) === '/*') {
+      var close = part.indexOf('*/', index + 2);
+      if (close === -1) return -1;
+      index = close + 1;
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+      continue;
+    }
+    if (ch === '(') parens++;
+    else if (ch === ')') parens = Math.max(0, parens - 1);
+    else if (ch === '[') brackets++;
+    else if (ch === ']') brackets = Math.max(0, brackets - 1);
+    else if (ch === '{') braces++;
+    else if (ch === '}') braces = Math.max(0, braces - 1);
+    else if (ch === ':' && parens === 0 && brackets === 0 && braces === 0) return index;
+  }
+  return -1;
+}
+
+// An escaped EOF in an ident, dimension or url token becomes U+FFFD; in a
+// string it is ignored and the string closes.
+export function normalizeEscapedEof(value: string): string {
+  if (value.charAt(value.length - 1) !== '\\') return value;
+  var quote = '';
+  var stack: string[] = [];
+  var comment = false;
+  var index = 0;
+  while (index < value.length) {
+    var ch = value.charAt(index);
+    if (comment) {
+      if (ch === '*' && value.charAt(index + 1) === '/') {
+        comment = false;
+        index += 2;
+      } else {
+        index++;
+      }
+      continue;
+    }
+    if (quote !== '') {
+      if (ch === '\\') {
+        if (index === value.length - 1) return value.slice(0, -1) + quote;
+        index += 2;
+        continue;
+      }
+      if (ch === quote) quote = '';
+      index++;
+      continue;
+    }
+    if (value.slice(index, index + 2) === '/*') {
+      comment = true;
+      index += 2;
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+      index++;
+      continue;
+    }
+    if (ch === '\\') {
+      if (index === value.length - 1) {
+        if (stack.length > 0 && stack[stack.length - 1] === 'url') {
+          return value.slice(0, -1) + '\ufffd)';
+        }
+        return value.slice(0, -1) + '\ufffd';
+      }
+      index += 2;
+      continue;
+    }
+    if (ch === '(') {
+      var nameMatch = /[a-zA-Z-]+$/.exec(value.slice(0, index));
+      stack.push(nameMatch === null ? '' : nameMatch[0].toLowerCase());
+      index++;
+      continue;
+    }
+    if (ch === ')') {
+      stack.pop();
+      index++;
+      continue;
+    }
+    index++;
+  }
+  return value;
+}
+
 export function parse(text: unknown): StyleItem[] {
   var items: StyleItem[] = [];
-  var source = String(text).replace(/\/\*[\s\S]*?\*\//g, '');
-  var parts = source.split(';');
-  var index;
-  for (index = 0; index < parts.length; index++) {
-    var part = parts[index]!.trim();
+  var parts = splitDeclarations(String(text));
+  for (var index = 0; index < parts.length; index++) {
+    var part = cssTrim(parts[index]!);
     if (part === '') {
       continue;
     }
-    var colon = part.indexOf(':');
+    var colon = topLevelColon(part);
     if (colon < 1) {
       continue;
     }
-    var name = part.slice(0, colon).trim().toLowerCase();
+    var name = cssTrim(part.slice(0, colon).replace(/\/\*[\s\S]*?\*\//g, '')).toLowerCase();
     if (!isName(name)) {
       continue;
     }
-    var value = part.slice(colon + 1).trim();
+    var custom = name.startsWith('--');
+    var value = cssTrim(part.slice(colon + 1));
+    if (!custom) {
+      value = cssTrim(value.replace(/\/\*[\s\S]*?(?:\*\/|$)/g, ' '));
+      if (name === 'background-image') {
+        var normalizedImage = prepareBackgroundImage(value);
+        if (normalizedImage === null) continue;
+        value = normalizedImage;
+      }
+      if (hasOutsideBlock(value) || !validValueSyntax(value) || value.charAt(0) === ':') {
+        continue;
+      }
+    } else {
+      value = normalizeEscapedEof(value);
+    }
     var important = false;
     var bang = value.toLowerCase().lastIndexOf('!important');
-    if (bang !== -1 && value.slice(bang + 10).trim() === '') {
+    if (bang !== -1 && cssTrim(value.slice(bang + 10)) === '') {
       important = true;
-      value = value.slice(0, bang).trim();
+      value = cssTrim(value.slice(0, bang));
     }
     if (value === '') {
       continue;

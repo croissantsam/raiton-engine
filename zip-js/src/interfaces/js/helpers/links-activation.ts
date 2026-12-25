@@ -3,7 +3,7 @@ import { plainGet, plainHas } from './core-types';
 import { INTERACTIVE, LABELABLE, SVG_HREF } from './tables-data';
 import type { El } from './focus-inert';
 import { elementById, inputType } from './focus-inert';
-import { CHECKED, buttonTypeOf, radioGroup } from './focus-helpers';
+import { CHECKED, buttonTypeOf, radioGroup, resolvedReferenceTarget } from './focus-helpers';
 
 // A radio clears the other members of its group. The pre-activation state of
 // a click keeps the group, so a canceled click leaves the old radio checked.
@@ -46,17 +46,69 @@ export function labeledControl(label: El) {
     var document = label.ownerDocument;
     var root = (label.getRootNode === undefined ? document : label.getRootNode()) as unknown as El;
     var named = elementById(root, String(id));
-    if (named !== null && named !== undefined && labelable(named as El)) {
-      return named as El;
+    var resolved = resolvedReferenceTarget(named as El | null);
+    if (resolved !== null && resolved !== undefined && labelable(resolved as El)) {
+      return resolved as El;
     }
     return null;
   }
   if (typeof label.querySelectorAll !== 'function') return null;
-  var found = label.querySelectorAll('button, input, meter, output, progress, select, textarea');
+  var found = label.querySelectorAll('*');
   for (var index = 0; index < found.length; index += 1) {
-    if (labelable(found[index] as unknown as El)) return found[index] as unknown as El;
+    var node = found[index] as unknown as El;
+    if (!labelable(node)) {
+      var target = resolvedReferenceTarget(node);
+      if (target !== null && target !== undefined && labelable(target as El)) return target as El;
+      continue;
+    }
+    return node;
   }
   return null;
+}
+
+// Every label associated with a control, in shadow-including tree order. The
+// walk enters the shadow root of a host before its light children.
+function collectLabelsIn(node: El, control: El, found: El[]) {
+  if (node === null || node === undefined) return;
+  if (node.nodeType === 1 && node.localName === 'label' && labeledControl(node) === control) {
+    found.push(node);
+  }
+  var record = (
+    node as unknown as {
+      __zipHostShadowRecord?: { root?: { childNodes?: ArrayLike<El> } };
+    }
+  ).__zipHostShadowRecord;
+  if (record !== undefined && record.root !== undefined && record.root.childNodes !== undefined) {
+    var shadowChildren = record.root.childNodes;
+    for (var s = 0; s < shadowChildren.length; s += 1) {
+      collectLabelsIn(shadowChildren[s] as El, control, found);
+    }
+  }
+  var children = node.childNodes;
+  if (children !== undefined && children !== null) {
+    for (var index = 0; index < children.length; index += 1) {
+      collectLabelsIn(children[index] as El, control, found);
+    }
+  }
+}
+
+export function labelsFor(control: El) {
+  var found: El[] = [];
+  var doc = control.ownerDocument;
+  var top = (control.getRootNode === undefined ? doc : control.getRootNode()) as El | null;
+  for (var guard = 0; guard < 64 && top !== null && top !== undefined; guard += 1) {
+    if (top.nodeType !== 11 || top.host === null || top.host === undefined) break;
+    var host = top.host as El;
+    var next = (host.getRootNode === undefined ? doc : host.getRootNode()) as El | null;
+    if (next === null || next === undefined || next === top) {
+      top = host;
+      break;
+    }
+    top = next;
+  }
+  if (top === null || top === undefined) top = doc as unknown as El;
+  if (top !== null && top !== undefined) collectLabelsIn(top, control, found);
+  return found;
 }
 
 export function interactiveContent(node: El) {

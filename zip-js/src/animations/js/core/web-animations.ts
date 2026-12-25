@@ -6,13 +6,20 @@ import { WA, EVER_ANIMATED, ANIMATION_VERSION, attributeOrInline } from './state
 import { evaluateFrames } from './values';
 import { computedTimingFor } from './effect';
 import { installAnimations } from './animation';
+import { rawCurrent } from './lifecycle';
+import type { AnimationInternal } from './animation-types';
+import { syncCssAnimations } from './css-animations';
 
 export function webAnimationValue(element: BasicElement, prop: string): string | null {
+  syncCssAnimations(element);
   var records = WA.get(element) as unknown as
     | Array<{
         _effect?: {
           _byProperty?: Record<string, unknown>;
         } | null;
+        _timeline?: { _progress?: unknown } | null;
+        _rangeStart?: number;
+        _rangeEnd?: number;
         currentTime?: unknown;
       }>
     | undefined;
@@ -25,9 +32,17 @@ export function webAnimationValue(element: BasicElement, prop: string): string |
       | Parameters<typeof evaluateFrames>[0]
       | undefined;
     if (propertyFrames === undefined) continue;
-    var time = animation.currentTime;
-    var localTime = typeof time === 'number' ? time : 0;
-    var timing = computedTimingFor(effect as Parameters<typeof computedTimingFor>[0], localTime);
+    var time = rawCurrent(animation as unknown as AnimationInternal);
+    if (typeof time !== 'number') continue;
+    var localTime = time;
+    var progressMode = !!(animation._timeline && animation._timeline._progress === true);
+    var timing = computedTimingFor(
+      effect as Parameters<typeof computedTimingFor>[0],
+      localTime,
+      progressMode,
+      animation._rangeStart === undefined ? 0 : animation._rangeStart,
+      animation._rangeEnd === undefined ? 100 : animation._rangeEnd,
+    );
     if (timing.progress === null || timing.progress === undefined) continue;
     var underlying = attributeOrInline(element, prop);
     return evaluateFrames(propertyFrames, timing.progress, underlying, prop);
@@ -37,6 +52,7 @@ export function webAnimationValue(element: BasicElement, prop: string): string |
 
 export function animationCacheKey(element: BasicElement): string {
   if (!element || typeof element !== 'object') return '';
+  syncCssAnimations(element);
   var ever = EVER_ANIMATED.get(element);
   if (ever === undefined) return '';
   var parts: string[] = [String(ANIMATION_VERSION)];

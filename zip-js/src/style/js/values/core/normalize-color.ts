@@ -59,14 +59,14 @@ export function parseAlphaPart(text: string): number | null {
     var percent = numericToken(text.slice(0, -1));
     if (percent === null || percent[2] !== '') return null;
     var value = Number(percent[1]);
-    if (!isFinite(value) || value < 0 || value > 100) return null;
-    return value / 100;
+    if (!isFinite(value)) return null;
+    return Math.min(1, Math.max(0, value / 100));
   }
   var match = numericToken(text);
   if (match === null || match[2] !== '') return null;
   var number = Number(match[1]);
-  if (!isFinite(number) || number < 0 || number > 1) return null;
-  return number;
+  if (!isFinite(number)) return null;
+  return Math.min(1, Math.max(0, number));
 }
 
 export function parseRgbFunction(
@@ -75,11 +75,7 @@ export function parseRgbFunction(
   alphaRequired: boolean,
 ): string | null {
   var parts = inner.split(',');
-  if (withAlpha) {
-    if (parts.length !== 3 && parts.length !== 4) return null;
-  } else if (parts.length !== 3) {
-    return null;
-  }
+  if (parts.length !== 3 && parts.length !== 4) return null;
   var channels: number[] = [];
   var percent: boolean | null = null;
   for (var index = 0; index < 3; index++) {
@@ -90,13 +86,11 @@ export function parseRgbFunction(
     if (percent === null) percent = isPercent;
     else if (percent !== isPercent) return null;
     var value = Number(token[1]);
-    if (!isFinite(value) || value < 0) return null;
+    if (!isFinite(value)) return null;
     if (isPercent) {
-      if (value > 100) return null;
-      channels.push(value * 2.55);
+      channels.push(Math.min(100, Math.max(0, value)) * 2.55);
     } else {
-      if (value > 255) return null;
-      channels.push(value);
+      channels.push(Math.min(255, Math.max(0, value)));
     }
   }
   var alpha: number | null | undefined;
@@ -108,7 +102,7 @@ export function parseRgbFunction(
 }
 
 export function parseHuePart(text: string): number | null {
-  var match = /^([+-]?(?:\d+(?:\.\d+)?|\.\d+))(deg|rad|grad|turn)?$/i.exec(text);
+  var match = /^([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?)(deg|rad|grad|turn)?$/i.exec(text);
   if (match === null) return null;
   var value = Number(match[1]!);
   var unit = (match[2] || 'deg').toLowerCase();
@@ -189,9 +183,32 @@ function hasTopLevelCommaColor(text: string): boolean {
   return false;
 }
 
+var SYSTEM_COLOR_SET: Record<string, boolean> = {
+  activetext: true,
+  buttonborder: true,
+  buttonface: true,
+  buttontext: true,
+  canvas: true,
+  canvastext: true,
+  field: true,
+  fieldtext: true,
+  graytext: true,
+  highlight: true,
+  highlighttext: true,
+  linktext: true,
+  mark: true,
+  marktext: true,
+  visitedtext: true,
+  selecteditem: true,
+  selecteditemtext: true,
+  accentcolor: true,
+  accentcolortext: true,
+};
+
 export function parseColor(text: string): string | null {
   var lower = text.toLowerCase();
   if (lower === 'currentcolor' || lower === 'transparent') return lower;
+  if (SYSTEM_COLOR_SET[lower] === true) return lower;
   if (CSS_COLOR_SET[lower] === true) return lower;
   if (text.charAt(0) === '#') {
     var hex = text.slice(1);

@@ -326,7 +326,7 @@ zipHost.__zipFormBeforeRemove = function (node: FormNode | null | undefined) {
   if (node.localName === 'select') return;
   var parent = node.parentNode;
   while (parent !== null && parent !== undefined && parent.nodeType === 1) {
-    if (parent.localName === 'select') {
+    if ((parent as unknown as { localName?: string }).localName === 'select') {
       var select = parent as unknown as El;
       var run = function () {
         syncSelectedContent(select, false);
@@ -516,8 +516,20 @@ setter(Element.prototype, 'popover', function (value) {
   else this.setAttribute('popover', String(value));
 });
 
-define(Element.prototype, 'showPopover', function showPopover() {
-  showPopoverFor(this);
+define(Element.prototype, 'showPopover', function showPopover(options: unknown) {
+  if (this === null || typeof this !== 'object' || this.nodeType !== 1) {
+    throw new TypeError('Illegal invocation');
+  }
+  var source: unknown;
+  if (options !== null && options !== undefined && typeof options === 'object') {
+    source = (options as { source?: unknown }).source;
+    if (source !== undefined && source !== null) {
+      if (typeof source !== 'object' || (source as { nodeType?: unknown }).nodeType !== 1) {
+        throw new TypeError('The source must be an Element');
+      }
+    }
+  }
+  showPopoverFor(this, source);
 });
 
 define(Element.prototype, 'hidePopover', function hidePopover() {

@@ -194,8 +194,11 @@ export function expandAnimationShorthand(map: Record<string, string>): void {
     var lower = token.toLowerCase();
     if (/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:ms|s)$/.test(lower)) {
       times.push(token);
+    } else if (lower === 'auto') {
+      map['animation-duration'] = 'auto';
     } else if (
       /^(?:cubic-bezier|steps|linear)\(/.test(lower) ||
+      lower === 'linear' ||
       lower === 'ease' ||
       lower === 'ease-in' ||
       lower === 'ease-out' ||

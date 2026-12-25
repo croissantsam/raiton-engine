@@ -20,6 +20,7 @@ import {
   put,
   serialize,
   toUnsignedLong,
+  cssTrim,
 } from './properties';
 import {
   CSSStyleSheet,
@@ -619,7 +620,7 @@ export function installPart2(): void {
       return;
     }
     var element = declarationElement(this);
-    var rawText = value === null || value === undefined ? '' : String(value).trim();
+    var rawText = value === null || value === undefined ? '' : cssTrim(String(value));
     var items = itemsOf(this);
     var wanted = priority === undefined || priority === null ? '' : String(priority);
     if (rawText === '') {

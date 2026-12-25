@@ -8,6 +8,8 @@ import { applyMathmlTextValues } from './computed-items-mathml';
 import { applyLogicalSizes } from './computed-items-sizes';
 import { applyAnimatedPropertyValues, applySvgValues } from './computed-items-svg';
 import { finalizeComputedItems } from './computed-items-final';
+import { applyTimelineComputedValues } from './timeline-props';
+import { computedFontSizeFor } from './computed-values';
 
 export function computedItemsInner(element: Element, pseudo: string): StyleItem[] {
   if (pseudo !== '') {
@@ -22,6 +24,16 @@ export function computedItemsInner(element: Element, pseudo: string): StyleItem[
   var items = setup.items;
   var inline = setup.inline;
   var base = applyBaseComputedValues(element, items);
+  var timelineFontSize = computedFontSizeFor(element);
+  var timelineDoc = element.ownerDocument || null;
+  var timelineRoot = timelineDoc ? timelineDoc.documentElement : null;
+  var timelineRootFontSize =
+    timelineRoot === null || timelineRoot === undefined ? 16 : computedFontSizeFor(timelineRoot);
+  applyTimelineComputedValues(items, {
+    fontSize: timelineFontSize,
+    rootFontSize: timelineRootFontSize,
+    viewport: { width: globalThis.innerWidth || 1024, height: globalThis.innerHeight || 768 },
+  });
   var appearance = applyAppearanceValues(element, items, base.dialogElement);
   applyMathmlTextValues(element, items, appearance.preFontSize, appearance.preRootFontSize);
   applyLogicalSizes(element, items, appearance.preFontSize, appearance.preRootFontSize);

@@ -4,6 +4,7 @@ import { asciiLower, baseURL, currentHash, sendPings, setHash } from './tables-d
 import { trustedEvent } from './form-state';
 import type { El } from './focus-inert';
 import { inputType } from './focus-inert';
+import { resolvedReferenceTarget } from './focus-helpers';
 import { PROTOTYPES } from './interfaces-core';
 import {
   checkable,
@@ -363,6 +364,14 @@ export function setCommandForElement(button: El, value: unknown) {
   button.setAttribute('commandfor', id === null || id === undefined ? '' : String(id));
 }
 
+// The target of a command action: the reflected element, followed through
+// shadow root reference targets.
+export function commandActivationTarget(button: El) {
+  var target = commandForElementOf(button) as unknown as El | null;
+  var resolved = resolvedReferenceTarget(target);
+  return resolved === null || resolved === undefined ? null : (resolved as El);
+}
+
 export function commandForElementOf(button: El) {
   var raw = typeof button.getAttribute === 'function' ? button.getAttribute('commandfor') : null;
   var id = raw === null || raw === undefined ? '' : String(raw);
@@ -397,6 +406,7 @@ export function hasActivation(element: El) {
     forwardsToControl(element) ||
     followsLink(element) ||
     isCommandButton(element) ||
+    hasPopoverTarget(element) ||
     pickerInput(element)
   );
 }
@@ -406,6 +416,61 @@ export function forwardsToControl(element: El) {
 }
 
 // The target itself, and its ancestors only when the event bubbles.
+export function hasPopoverTarget(element: El) {
+  if (element === null || element === undefined || typeof element.getAttribute !== 'function') {
+    return false;
+  }
+  if (element.localName !== 'button' && element.localName !== 'input') return false;
+  var value = element.getAttribute('popovertarget');
+  return value !== null && value !== '';
+}
+
+export function popoverTargetResolved(element: El) {
+  if (element === null || element === undefined || typeof element.getAttribute !== 'function') {
+    return null;
+  }
+  var chosen = POPOVER_TARGET_CHOSEN.get(element) as El | undefined;
+  var id = element.getAttribute('popovertarget');
+  if (chosen !== undefined) {
+    var chosenId = typeof chosen.getAttribute === 'function' ? chosen.getAttribute('id') : null;
+    if ((chosenId === null ? '' : String(chosenId)) === (id === null ? '' : String(id)) && id !== null && id !== '') {
+      var chosenResolved = resolvedReferenceTarget(chosen);
+      return chosenResolved === null || chosenResolved === undefined ? null : (chosenResolved as El);
+    }
+    POPOVER_TARGET_CHOSEN.delete(element);
+  }
+  if (id === null || id === '') return null;
+  var raw = commandTargetById(element, String(id));
+  var resolved = resolvedReferenceTarget(raw);
+  return resolved === null || resolved === undefined ? null : (resolved as El);
+}
+
+export var POPOVER_TARGET_CHOSEN = new WeakMap<object, El>();
+export var INTEREST_TARGET_CHOSEN = new WeakMap<object, El>();
+export var ANCHOR_TARGET_CHOSEN = new WeakMap<object, El>();
+
+export function commandTargetById(element: El, id: string) {
+  var root = (typeof element.getRootNode === 'function'
+    ? element.getRootNode()
+    : null) as unknown as El | null;
+  if (root !== null && root !== undefined && typeof root.getElementById === 'function') {
+    var found = root.getElementById(id);
+    if (found !== null && found !== undefined) return found as unknown as El;
+  }
+  var document_ = element.ownerDocument;
+  if (
+    document_ !== null &&
+    document_ !== undefined &&
+    typeof document_.getElementById === 'function'
+  ) {
+    var fromDocument = document_.getElementById(id);
+    if (fromDocument !== null && fromDocument !== undefined) {
+      return fromDocument as unknown as El;
+    }
+  }
+  return null;
+}
+
 export function activationTarget(path: El[], bubbles: boolean) {
   for (var index = 0; index < path.length; index += 1) {
     if (index > 0 && bubbles !== true) break;

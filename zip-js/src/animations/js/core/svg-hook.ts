@@ -4,6 +4,7 @@ import { LAST, attributeOrInline, hookName } from './state';
 import { cssAnimationValue } from './keyframes';
 import { transitionValue } from './transitions';
 import { webAnimationValue } from './web-animations';
+import { hasCssAnimations } from './css-animations';
 
 // ----- The SVG hook -----------------------------------------------------
 
@@ -16,7 +17,8 @@ export function animatedValue(
   var value = webAnimationValue(element, prop);
   if (value !== null && value !== undefined) return value;
   if ((zipHost.__zipSkipCssAnimationLookup as unknown as boolean) === true) return null;
-  value = cssAnimationValue(element, prop);
+  if (!hasCssAnimations(element)) value = cssAnimationValue(element, prop);
+  else value = null;
   if (value !== null && value !== undefined) return value;
   value = transitionValue(element, prop);
   if (value !== null && value !== undefined) return value;

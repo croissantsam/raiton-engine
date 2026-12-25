@@ -419,6 +419,35 @@ export function treeRoot(node: El) {
   }
 }
 
+// Follows the shadow root `referenceTarget` chain of an element. A host with a
+// null reference target resolves to itself, an empty or missing target ID
+// resolves to null, and a target element that is itself a host continues the
+// chain. An element that is not a host resolves to itself.
+export function resolvedReferenceTarget(element: El | null | undefined): El | null | undefined {
+  var current = element;
+  for (var depth = 0; depth < 64 && current !== null && current !== undefined; depth += 1) {
+    var record = (
+      current as unknown as {
+        __zipHostShadowRecord?: { root?: El; referenceTarget?: string | null };
+      }
+    ).__zipHostShadowRecord;
+    if (
+      record === undefined ||
+      record.root === undefined ||
+      record.referenceTarget === null ||
+      record.referenceTarget === undefined
+    ) {
+      return current;
+    }
+    var id = record.referenceTarget;
+    if (id === '') return null;
+    var target = elementById(record.root, id);
+    if (target === null || target === undefined) return null;
+    current = target as El;
+  }
+  return current;
+}
+
 export function nearestAncestorForm(element: El) {
   var node = element.parentNode;
   while (node !== null && node !== undefined) {
@@ -440,12 +469,16 @@ export function formOwner(element: El) {
       var root = element.getRootNode === undefined ? document : element.getRootNode();
       if (root === null || root === undefined) return null;
       var named = elementById(root as unknown as El, id as unknown as string);
+      var resolved = resolvedReferenceTarget(named as El | null);
       if (
-        named !== null &&
-        rawProperty(named as unknown as Record<string, unknown> | null | undefined, 'localName') ===
-          'form'
+        resolved !== null &&
+        resolved !== undefined &&
+        rawProperty(
+          resolved as unknown as Record<string, unknown> | null | undefined,
+          'localName',
+        ) === 'form'
       )
-        return named;
+        return resolved;
       return null;
     }
   } else {

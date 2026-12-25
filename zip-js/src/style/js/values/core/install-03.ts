@@ -14,6 +14,7 @@ import {
   put,
   requireElement,
   textOf,
+  cssTrim,
 } from './properties';
 import { styleSheetFor } from './stylesheets';
 import { documentHasAnimations, stylesheetItems } from './trees';
@@ -344,8 +345,9 @@ export function installPart3(): void {
   } as unknown as (...args: unknown[]) => unknown;
   setCssSupports(function (property: unknown, value: unknown) {
     var name = String(property).toLowerCase();
-    var text = value === null || value === undefined ? '' : String(value).trim();
+    var text = value === null || value === undefined ? '' : cssTrim(String(value));
     if (text === '') return false;
+    if (text.indexOf('\u000b') !== -1) return false;
     if (name === 'glyph-orientation-horizontal') return false;
     if (/^(?:inherit|initial|unset|revert|revert-layer)$/i.test(text)) {
       return SVG_DEFS[name] !== undefined || PROPERTIES.indexOf(name) !== -1;
@@ -354,6 +356,7 @@ export function installPart3(): void {
     if (isGridLonghand(name)) return prepareGridValue(name, text) !== null;
     if (isSizeProperty(name)) return prepareDeclaration(name, text, null) !== null;
     if (name === 'translate') return prepareDeclaration('translate', text, null) !== null;
+    if (name === 'transform') return prepareDeclaration('transform', text, null) !== null;
     if (name === 'filter' && text !== 'none') return /^[a-z-]+\(/i.test(text);
     if (
       name === 'clip-path' &&
@@ -362,7 +365,9 @@ export function installPart3(): void {
     ) {
       return true;
     }
-    if (SVG_DEFS[name] === undefined) return PROPERTIES.indexOf(name) !== -1;
+    if (SVG_DEFS[name] === undefined) {
+      return PROPERTIES.indexOf(name) !== -1 && prepareDeclaration(name, text, null) !== null;
+    }
     if (name === 'marker') return normalizePaint(text, { single: true } as SvgDef) !== null;
     return normalizeSvgSpecified(name, text, 'specified') !== null;
   });

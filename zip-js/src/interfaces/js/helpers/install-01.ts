@@ -185,13 +185,18 @@ zipHost.__zipParserAssociate = function (control: El, form: El) {
 
 getter(Element.prototype, 'list', function () {
   if (this === null || typeof this !== 'object') return undefined;
-  if (this.localName !== 'input') return undefined;
   var id = plainGet(this, 'list');
   if (id === null) return null;
+  if (id === '') return null;
   var root = this.getRootNode === undefined ? this.ownerDocument : this.getRootNode();
   if (root === null || root === undefined) return null;
   var found = elementById(root as unknown as El, String(id));
-  return found !== null && found !== undefined && found.localName === 'datalist' ? found : null;
+  if (found === null || found === undefined) return null;
+  var resolved = resolvedReferenceTarget(found as El);
+  if (resolved !== null && resolved !== undefined && resolved.localName === 'datalist') {
+    return found;
+  }
+  return null;
 });
 
 getter(Element.prototype, 'labels', function () {
@@ -610,12 +615,12 @@ setter(Element.prototype, 'commandfor', function (value) {
 });
 
 getter(Element.prototype, 'commandForElement', function () {
-  if (this.localName !== 'button' && this.localName !== 'menuitem') return undefined;
+  if (this === null || typeof this !== 'object') return undefined;
   return commandForElementOf(this);
 });
 
 setter(Element.prototype, 'commandForElement', function (value) {
-  if (this.localName !== 'button' && this.localName !== 'menuitem') return;
+  if (this === null || typeof this !== 'object') return;
   setCommandForElement(this, value);
 });
 
@@ -680,11 +685,8 @@ Object.defineProperty(Element.prototype, 'htmlFor', {
         ? priorHtmlFor.get.call(this)
         : '';
     }
-    if (this.localName === 'label') {
-      var value = plainGet(this, 'for');
-      return value === null || value === undefined ? '' : String(value);
-    }
-    return undefined;
+    var value = plainGet(this, 'for');
+    return value === null || value === undefined ? '' : String(value);
   },
   set: function (this: El, value: unknown) {
     if (this === null || typeof this !== 'object') return;
@@ -692,11 +694,46 @@ Object.defineProperty(Element.prototype, 'htmlFor', {
       if (priorHtmlFor && typeof priorHtmlFor.set === 'function') priorHtmlFor.set.call(this, value);
       return;
     }
-    if (this.localName === 'label') this.setAttribute('for', String(value));
+    this.setAttribute('for', String(value));
   },
   enumerable: true,
   configurable: true,
 });
+
+var ACTIVE_INTEREST_SOURCE: El | null = null;
+function dispatchInterestEvent(type: string, target: El, source: El) {
+  var ctor = (globalThis as unknown as { InterestEvent?: unknown }).InterestEvent;
+  if (typeof ctor !== 'function') return;
+  var event = new (ctor as new (type: string, init: Record<string, unknown>) => Event)(type, {
+    composed: true,
+    source: source,
+  });
+  target.dispatchEvent(event);
+}
+
+(zipHost as unknown as { __zipInterestFocus: unknown }).__zipInterestFocus = function (target: El) {
+  if (target === null || target === undefined || typeof target !== 'object') return;
+  if (target.nodeType !== 1) return;
+  if (ACTIVE_INTEREST_SOURCE !== null && ACTIVE_INTEREST_SOURCE !== target) {
+    var previous = ACTIVE_INTEREST_SOURCE;
+    ACTIVE_INTEREST_SOURCE = null;
+    var previousAttr = previous.getAttribute('interestfor');
+    if (previousAttr !== null && previousAttr !== '') {
+      var previousRaw = commandTargetById(previous, String(previousAttr));
+      var previousTarget = resolvedReferenceTarget(previousRaw);
+      if (previousTarget !== null && previousTarget !== undefined) {
+        dispatchInterestEvent('loseinterest', previousTarget as El, previous);
+      }
+    }
+  }
+  var attr = target.getAttribute('interestfor');
+  if (attr === null || attr === '') return;
+  var raw = commandTargetById(target, String(attr));
+  var resolved = resolvedReferenceTarget(raw);
+  if (resolved === null || resolved === undefined) return;
+  ACTIVE_INTEREST_SOURCE = target;
+  dispatchInterestEvent('interest', resolved as El, target);
+};
 
 (zipHost as unknown as { __zipInterestInvoke: unknown }).__zipInterestInvoke = function (target: El) {
   if (target === null || target === undefined || typeof target.getAttribute !== 'function') return;

@@ -1,8 +1,10 @@
+import { Animation } from './animation-class';
 import type { AnimationInternal } from './animation-types';
 import { bumpAnimationVersion } from './state';
 import {
   endTimeOf,
   fireAnimationEvent,
+  isProgressTimeline,
   newFinished,
   newReady,
   resolvePendingPlay,
@@ -10,6 +12,7 @@ import {
   scheduleFinishTimer,
   settleFinished,
   settleReady,
+  rawCurrent,
   stateForCurrent,
   timelineNow,
 } from './lifecycle';
@@ -19,12 +22,23 @@ export function defineAnimationMethods(): void {
     var shouldSchedulePending = false;
     var effectiveRate =
       this._pendingPlaybackRate !== null ? this._pendingPlaybackRate : this._playbackRate;
+    var progressPlay = isProgressTimeline(this._timeline);
     if (this._state === 'finished' || this.playState === 'finished') {
       if (this._finishedSettled) newFinished(this);
       this._state = 'running';
       this._startTime = null;
+      this._didSeek = false;
       this._holdTime = effectiveRate > 0 ? 0 : endTimeOf(this);
       shouldSchedulePending = true;
+    } else if (progressPlay && this._startTime === null && this._holdTime !== null && this._effect !== null) {
+      var progressStart = this._rangeStart === undefined ? 0 : this._rangeStart;
+      var progressEnd = this._rangeEnd === undefined ? 100 : this._rangeEnd;
+      this._startTime = effectiveRate < 0 ? progressEnd : progressStart;
+      this._holdTime = null;
+      this._didSeek = false;
+      this._state = 'running';
+      bumpAnimationVersion();
+      return;
     } else if (this._startTime === null && this._holdTime !== null && this._effect !== null) {
       var playEnd = endTimeOf(this);
       if (effectiveRate > 0 && this._holdTime >= playEnd) {
@@ -37,7 +51,7 @@ export function defineAnimationMethods(): void {
         shouldSchedulePending = true;
       }
     }
-    var autoCurrent = this.currentTime;
+    var autoCurrent = rawCurrent(this);
     if (autoCurrent !== null && this._effect !== null) {
       var autoEnd = endTimeOf(this);
       var needsRewind =
@@ -47,6 +61,7 @@ export function defineAnimationMethods(): void {
       if (needsRewind && !shouldSchedulePending) {
         this._state = 'running';
         this._startTime = null;
+        this._didSeek = false;
         this._holdTime = effectiveRate > 0 ? 0 : autoEnd;
         shouldSchedulePending = true;
       }
@@ -54,6 +69,7 @@ export function defineAnimationMethods(): void {
     if (this._pending && this._pendingKind === 'pause') {
       this._pendingKind = 'play';
       this._state = 'running';
+      if (progressPlay) this._didSeek = false;
       var self0 = this;
       void Promise.resolve().then(function () {
         resolvePendingPlay(self0);
@@ -62,7 +78,14 @@ export function defineAnimationMethods(): void {
     }
     if (this._startTime !== null && this._holdTime === null) {
       this._state = 'running';
+      if (progressPlay && !this._pending) {
+        var runningStart = this._rangeStart === undefined ? 0 : this._rangeStart;
+        var runningEnd = this._rangeEnd === undefined ? 100 : this._rangeEnd;
+        this._startTime = effectiveRate < 0 ? runningEnd : runningStart;
+        this._didSeek = false;
+      }
       scheduleFinishTimer(this);
+      bumpAnimationVersion();
       return;
     }
     if (
@@ -73,9 +96,15 @@ export function defineAnimationMethods(): void {
     ) {
       var now = timelineNow(this._timeline);
       if (now !== null && this._playbackRate !== 0) {
-        this._startTime = now - this._holdTime / this._playbackRate;
+        if (progressPlay && !this._didSeek) {
+          var heldStart = this._rangeStart === undefined ? 0 : this._rangeStart;
+          var heldEnd = this._rangeEnd === undefined ? 100 : this._rangeEnd;
+          this._startTime = effectiveRate < 0 ? heldEnd : heldStart;
+        } else {
+          this._startTime = now - this._holdTime / this._playbackRate;
+        }
         this._holdTime = null;
-        this._state = stateForCurrent(this, this.currentTime);
+        this._state = stateForCurrent(this, rawCurrent(this));
         bumpAnimationVersion();
         return;
       }
@@ -126,8 +155,12 @@ export function defineAnimationMethods(): void {
       return;
     }
     if (this._holdTime === null) {
-      var current = this.currentTime;
-      this._holdTime = current === null ? 0 : current;
+      var current = rawCurrent(this);
+      if (isProgressTimeline(this._timeline) && current === null) {
+        this._holdTime = null;
+      } else {
+        this._holdTime = current === null ? 0 : current;
+      }
     }
     this._pending = true;
     this._pendingKind = 'pause';
@@ -136,6 +169,11 @@ export function defineAnimationMethods(): void {
     var self = this;
     void Promise.resolve().then(function () {
       if (self._pending && self._pendingKind === 'pause' && self._timeline !== null) {
+        if (isProgressTimeline(self._timeline) && timelineNow(self._timeline) === null) return;
+        if (self._holdTime === null) {
+          var live = self._startTime === null ? timelineNow(self._timeline) : rawCurrent(self);
+          self._holdTime = live === null ? 0 : live;
+        }
         self._pending = false;
         self._pendingKind = null;
         if (self._pendingPlaybackRate !== null) {
@@ -153,10 +191,18 @@ export function defineAnimationMethods(): void {
     if (this.playState === 'idle') return;
     var reject = this._readyReject;
     this._state = 'idle';
+    this._didSeek = false;
     this._pending = false;
     this._pendingKind = null;
     this._startTime = null;
     this._holdTime = null;
+    if (this._finishTimer !== null && this._finishTimer !== undefined) {
+      clearTimeout(this._finishTimer as never);
+      this._finishTimer = null;
+    }
+    if (this._finishNotifyToken !== null && this._finishNotifyToken !== undefined) {
+      this._finishNotifyToken = null;
+    }
     if (reject !== null) {
       this._readyResolve = null;
       this._readyReject = null;
@@ -190,13 +236,18 @@ export function defineAnimationMethods(): void {
         'InvalidStateError',
       );
     }
-    this._pending = false;
-    this._pendingKind = null;
-    this._state = 'finished';
+    var finishNow = timelineNow(this._timeline);
+    var inactivePendingPlay = finishNow === null && this._pending && this._pendingKind === 'play';
+    if (!inactivePendingPlay) {
+      this._pending = false;
+      this._pendingKind = null;
+    }
+    var inactivePause =
+      finishNow === null && isProgressTimeline(this._timeline) && !inactivePendingPlay;
+    this._state = inactivePause ? 'paused' : 'finished';
     this._didSeek = false;
     this._playbackRate = effectiveRate;
     this._pendingPlaybackRate = null;
-    var finishNow = timelineNow(this._timeline);
     var finishHold = effectiveRate < 0 ? 0 : end;
     if (finishNow !== null && effectiveRate !== 0) {
       this._startTime = finishNow - finishHold / effectiveRate;
@@ -209,17 +260,17 @@ export function defineAnimationMethods(): void {
       clearTimeout(this._finishTimer as never);
       this._finishTimer = null;
     }
-    settleReady(this);
-    settleFinished(this, false);
+    if (!inactivePendingPlay) settleReady(this);
+    if (!inactivePause) settleFinished(this, false);
     bumpAnimationVersion();
-    scheduleFinishNotification(this);
+    if (!inactivePause) scheduleFinishNotification(this);
   };
 
   Animation.prototype.reverse = function (this: AnimationInternal) {
     if (this._timeline === null) {
       throw new DOMException('Cannot reverse an animation without a timeline', 'InvalidStateError');
     }
-    var current = this.currentTime;
+    var current = rawCurrent(this);
     var oldRate =
       this._pendingPlaybackRate !== null ? this._pendingPlaybackRate : this._playbackRate;
     if (oldRate === 0) return;
@@ -263,10 +314,10 @@ export function defineAnimationMethods(): void {
     if (
       this.playState === 'idle' ||
       this.playState === 'finished' ||
-      this.currentTime === null ||
+      rawCurrent(this) === null ||
       (this.playState === 'paused' && !this._pending)
     ) {
-      var immediateCurrent = this.currentTime;
+      var immediateCurrent = rawCurrent(this);
       this._playbackRate = number;
       this._pendingPlaybackRate = null;
       if (this._startTime !== null) {
@@ -293,8 +344,12 @@ export function defineAnimationMethods(): void {
     var self = this;
     void Promise.resolve().then(function () {
       if (!(self._pending && self._pendingKind === 'play')) return;
+      if (self._startTime === null || self._holdTime !== null) {
+        resolvePendingPlay(self);
+        return;
+      }
       if (self._pendingPlaybackRate !== null) {
-        var current = self.currentTime;
+        var current = rawCurrent(self);
         var now = timelineNow(self._timeline);
         var pendingRate = self._pendingPlaybackRate;
         self._pendingPlaybackRate = null;

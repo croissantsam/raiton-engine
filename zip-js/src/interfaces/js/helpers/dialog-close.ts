@@ -6,7 +6,7 @@ import { DIALOG_MODAL, DIALOG_RETURN } from './validity-state';
 import type { El } from './focus-inert';
 import { dialogOpen, focusableInShadow, isInertForFocus, isInertNode } from './focus-inert';
 import { activeOf } from './focus-helpers';
-import { commandForElementOf } from './forms-submit';
+import { commandActivationTarget } from './forms-submit';
 import {
   DIALOG_CHANGING,
   DIALOG_CLOSING_MODELESS,
@@ -61,7 +61,7 @@ function isPopoverInvoker(node: unknown, popover: El) {
   if (element.localName !== 'button' && element.localName !== 'menuitem') return false;
   if (typeof element.getAttribute !== 'function') return false;
   if (element.getAttribute('commandfor') === null) return false;
-  return commandForElementOf(element) === popover;
+  return commandActivationTarget(element) === popover;
 }
 
 export function ensureDialogDocumentFor(document_: Doc) {

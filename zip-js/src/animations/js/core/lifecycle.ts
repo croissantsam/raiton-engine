@@ -8,7 +8,15 @@ import type { AnimationInternal } from './animation';
 export function timelineNow(timeline: AnimationTimelineInstance | null): number | null {
   if (timeline === null || timeline === undefined) return null;
   var value = (timeline as unknown as { currentTime?: unknown }).currentTime;
-  return typeof value === 'number' && isFinite(value) ? value : null;
+  if (typeof value === 'number' && isFinite(value)) return value;
+  if (value !== null && typeof value === 'object') {
+    var numeric = value as { value?: unknown; unit?: unknown };
+    if (String(numeric.unit) === 'percent') {
+      var amount = Number(numeric.value);
+      if (isFinite(amount)) return amount;
+    }
+  }
+  return null;
 }
 
 export function newReady(animation: AnimationInternal): void {
@@ -115,7 +123,29 @@ export function attachEffect(animation: AnimationInternal, effect: EffectInstanc
   }
 }
 
+export function isProgressTimeline(timeline: unknown): boolean {
+  return (
+    timeline !== null &&
+    typeof timeline === 'object' &&
+    (timeline as { _progress?: unknown })._progress === true
+  );
+}
+
+export function rawCurrent(animation: AnimationInternal): number | null {
+  if (animation._holdTime !== null) return animation._holdTime;
+  if (animation._startTime === null) return null;
+  var now = timelineNow(animation._timeline);
+  if (now === null) return null;
+  var computedTime = (now - animation._startTime) * animation._playbackRate;
+  return computedTime === 0 ? 0 : computedTime;
+}
+
 export function endTimeOf(animation: AnimationInternal): number {
+  if (isProgressTimeline(animation._timeline)) {
+    var start = animation._rangeStart === undefined ? 0 : animation._rangeStart;
+    var end = animation._rangeEnd === undefined ? 100 : animation._rangeEnd;
+    return end - start;
+  }
   if (animation._effect === null) return 0;
   return computedTimingFor(animation._effect, 0).endTime;
 }
@@ -174,11 +204,13 @@ export function scheduleFinishTimer(animation: AnimationInternal): void {
   if (animation._pending || animation._effect === null) return;
   var rate = animation._playbackRate;
   if (rate <= 0) return;
-  var current = animation.currentTime;
+  var current = rawCurrent(animation);
   if (current === null) return;
   var end = endTimeOf(animation);
   if (!isFinite(end)) return;
-  var remaining = Math.max(0, ((end - current) / rate) * 1) + 1;
+  var remaining = isProgressTimeline(animation._timeline)
+    ? 16
+    : Math.max(0, ((end - current) / rate) * 1) + 1;
   var token = {};
   animation._finishTimer = token;
   setTimeout(function () {
@@ -188,6 +220,7 @@ export function scheduleFinishTimer(animation: AnimationInternal): void {
     syncFrameTime();
     if (animation.playState === 'finished') {
       if (
+        !isProgressTimeline(animation._timeline) &&
         animation._holdTime === null &&
         animation._startTime !== null &&
         animation._effect !== null
@@ -201,6 +234,12 @@ export function scheduleFinishTimer(animation: AnimationInternal): void {
       }
       scheduleFinishNotification(animation);
       bumpAnimationVersion();
+    } else if (
+      isProgressTimeline(animation._timeline) &&
+      animation.playState === 'running' &&
+      !animation._finishedSettled
+    ) {
+      scheduleFinishTimer(animation);
     }
   }, remaining);
 }
@@ -209,6 +248,7 @@ export function resolvePendingPlay(animation: AnimationInternal): void {
   if (!(animation._pending && animation._pendingKind === 'play')) return;
   var now = timelineNow(animation._timeline);
   if (animation._timeline !== null && now === null) return;
+  var didSeek = animation._didSeek === true;
   animation._didSeek = false;
   if (animation._pendingPlaybackRate !== null) {
     animation._playbackRate = animation._pendingPlaybackRate;
@@ -216,17 +256,25 @@ export function resolvePendingPlay(animation: AnimationInternal): void {
   }
   if (animation._startTime === null) {
     var held = animation._holdTime !== null ? animation._holdTime : 0;
-    if (animation._playbackRate === 0) {
+    var rate =
+      animation._pendingPlaybackRate !== null
+        ? animation._pendingPlaybackRate
+        : animation._playbackRate;
+    if (isProgressTimeline(animation._timeline) && !didSeek) {
+      var rStart = animation._rangeStart === undefined ? 0 : animation._rangeStart;
+      var rEnd = animation._rangeEnd === undefined ? 100 : animation._rangeEnd;
+      animation._startTime = rate < 0 ? rEnd : rStart;
+    } else if (rate === 0) {
       animation._startTime = now === null ? 0 : now;
     } else {
-      animation._startTime = (now === null ? 0 : now) - held / animation._playbackRate;
+      animation._startTime = (now === null ? 0 : now) - held / rate;
     }
     animation._holdTime = null;
   }
   animation._pending = false;
   animation._pendingKind = null;
   if (animation._effect !== null) {
-    animation._state = stateForCurrent(animation, animation.currentTime);
+    animation._state = stateForCurrent(animation, rawCurrent(animation));
   }
   settleReady(animation);
   if (animation.playState === 'finished') settleFinished(animation, false);

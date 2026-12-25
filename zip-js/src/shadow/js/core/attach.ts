@@ -94,8 +94,17 @@ function attachShadowHere(host: ShadowElement, init: ShadowInit | null | undefin
     return existingRoot;
   }
   var clonable = init !== null && init !== undefined && init.clonable === true;
+  var hasCustomRegistry =
+    init !== null &&
+    init !== undefined &&
+    init.customElementRegistry !== undefined &&
+    init.customElementRegistry !== null;
   var delegatesFocus = init !== null && init !== undefined && init.delegatesFocus === true;
   var serializable = init !== null && init !== undefined && init.serializable === true;
+  var referenceTarget =
+    init === null || init === undefined || init.referenceTarget === null || init.referenceTarget === undefined
+      ? null
+      : String(init.referenceTarget);
   var requestedAssignment = init !== null && init !== undefined ? init.slotAssignment : undefined;
   if (
     requestedAssignment !== undefined &&
@@ -125,6 +134,8 @@ function attachShadowHere(host: ShadowElement, init: ShadowInit | null | undefin
     delegatesFocus: delegatesFocus,
     serializable: serializable,
     slotAssignment: slotAssignment,
+    referenceTarget: referenceTarget,
+    customElementRegistry: hasCustomRegistry,
   };
   ROOTS.set(root, rootRecordValue);
   Object.defineProperty(root, '__zipShadowRecord', {
@@ -138,6 +149,8 @@ function attachShadowHere(host: ShadowElement, init: ShadowInit | null | undefin
     delegatesFocus: delegatesFocus,
     serializable: serializable,
     slotAssignment: slotAssignment,
+    referenceTarget: referenceTarget,
+    customElementRegistry: hasCustomRegistry,
   };
   HOSTS.set(host, hostRecordValue);
   Object.defineProperty(host, '__zipHostShadowRecord', {
@@ -189,10 +202,13 @@ function attachDeclarativeIn(node: ShadowElement | null | undefined, skipHost?: 
         clonable?: boolean;
         serializable?: boolean;
         slotAssignment?: string;
+        referenceTarget?: string | null;
       } = { mode: mode };
       if (el.hasAttribute('shadowrootdelegatesfocus')) init.delegatesFocus = true;
       if (el.hasAttribute('shadowrootclonable')) init.clonable = true;
       if (el.hasAttribute('shadowrootserializable')) init.serializable = true;
+      var referenceTargetAttr = el.getAttribute('shadowrootreferencetarget');
+      if (referenceTargetAttr !== null) init.referenceTarget = referenceTargetAttr;
       var assignment = el.getAttribute('shadowrootslotassignment');
       if (assignment !== null && templateLower(assignment) === 'manual') {
         init.slotAssignment = 'manual';
@@ -216,11 +232,15 @@ function attachDeclarativeIn(node: ShadowElement | null | undefined, skipHost?: 
       if (created !== undefined) {
         created.declarative = true;
         created.availableToInternals = true;
+        if (el.hasAttribute('shadowrootcustomelementregistry')) created.customElementRegistry = true;
       }
       var createdRoot = rootRecord(root);
       if (createdRoot !== undefined) {
         createdRoot.declarative = true;
         createdRoot.availableToInternals = true;
+        if (el.hasAttribute('shadowrootcustomelementregistry')) {
+          createdRoot.customElementRegistry = true;
+        }
       }
       if (el.content !== null && el.content !== undefined) {
         root.appendChild(el.content);

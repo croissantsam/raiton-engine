@@ -168,7 +168,7 @@ export function colorTokens(text: string): string[] {
     var ch = text.charAt(index);
     if (ch === '(') depth++;
     else if (ch === ')' && depth > 0) depth--;
-    if (depth === 0 && /\s/.test(ch)) {
+    if (depth === 0 && /[ \t\n\r\f]/.test(ch)) {
       if (current !== '') {
         parts.push(current);
         current = '';
@@ -181,6 +181,66 @@ export function colorTokens(text: string): string[] {
   return parts;
 }
 
+function modernColorTokens(inner: string): string[] | null {
+  var tokens: string[] = [];
+  var current = '';
+  var depth = 0;
+  for (var index = 0; index < inner.length; index++) {
+    var ch = inner.charAt(index);
+    if (ch === '(') depth++;
+    else if (ch === ')') {
+      depth--;
+      if (depth < 0) return null;
+    }
+    if (depth === 0 && ch === ',') return null;
+    if (depth === 0 && (ch === ' ' || ch === '\t' || ch === '\n' || ch === '\r' || ch === '\f')) {
+      if (current !== '') {
+        tokens.push(current);
+        current = '';
+      }
+      continue;
+    }
+    if (depth === 0 && ch === '/') {
+      if (current !== '') {
+        tokens.push(current);
+        current = '';
+      }
+      tokens.push('/');
+      continue;
+    }
+    current += ch;
+  }
+  if (depth !== 0) return null;
+  if (current !== '') tokens.push(current);
+  return tokens;
+}
+
+function colorComponent(token: string, angle: boolean): boolean {
+  if (token === 'none') return true;
+  if (/^[a-z-]+\(/i.test(token)) return balanced(token);
+  if (/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?%$/i.test(token)) return true;
+  if (/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?$/i.test(token)) return true;
+  if (angle && /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?(?:deg|rad|grad|turn)$/i.test(token)) {
+    return true;
+  }
+  return false;
+}
+
+function validModernColor(name: string, inner: string): boolean {
+  var tokens = modernColorTokens(inner);
+  if (tokens === null || (tokens.length !== 3 && tokens.length !== 5)) return false;
+  if (tokens.length === 5 && tokens[3] !== '/') return false;
+  if (!colorComponent(tokens[0]!, name === 'hwb' || name === 'lch' || name === 'oklch')) {
+    return false;
+  }
+  var secondAngle = false;
+  var thirdAngle = name === 'lch' || name === 'oklch';
+  if (!colorComponent(tokens[1]!, secondAngle)) return false;
+  if (!colorComponent(tokens[2]!, thirdAngle)) return false;
+  if (tokens.length === 5 && !colorComponent(tokens[4]!, false)) return false;
+  return true;
+}
+
 export function checkColorToken(token: string): string | null {
   if (!balanced(token)) return null;
   var normalized = normalizeColor(token);
@@ -189,7 +249,22 @@ export function checkColorToken(token: string): string | null {
     if (/^(?:rgba?|hsla?)\(\s*from\b/i.test(token)) return token;
     return null;
   }
-  if (MODERN_COLOR_FUNCTION.test(token)) return token;
+  var fnMatch = /^([a-z-]+)\(/.exec(token);
+  if (fnMatch !== null) {
+    var fnName = fnMatch[1]!.toLowerCase();
+    if (
+      fnName === 'hwb' ||
+      fnName === 'lab' ||
+      fnName === 'lch' ||
+      fnName === 'oklab' ||
+      fnName === 'oklch'
+    ) {
+      if (/^[a-z-]+\(\s*from\b/i.test(token)) return token;
+      return validModernColor(fnName, token.slice(fnMatch[0].length, -1)) ? token : null;
+    }
+    if (fnName === 'color' && /^color\(\s*from\b/i.test(token)) return token;
+    if (fnName === 'color-mix' || fnName === 'light-dark' || fnName === 'device-cmyk') return token;
+  }
   if (/^contrast-color\(/i.test(token)) {
     return /^contrast-color\(\s*(?!(?:max|min)\b)(?:#[0-9a-fA-F]{3,8}|[a-zA-Z]+(?:\([^()]*\))?)\s*\)$/.test(
       token,
@@ -197,7 +272,6 @@ export function checkColorToken(token: string): string | null {
       ? token
       : null;
   }
-  if (/^[a-z-]+\(/i.test(token)) return token;
   return null;
 }
 

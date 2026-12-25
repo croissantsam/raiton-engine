@@ -6,7 +6,7 @@ import type { El } from './focus-inert';
 import { dialogOpen, isInertNode } from './focus-inert';
 import { activeOf } from './focus-helpers';
 import { toggleDetails } from './links-activation';
-import { commandForElementOf, commandKeywordOf } from './forms-submit';
+import { commandActivationTarget, commandKeywordOf } from './forms-submit';
 import { menuItemSubmenu } from './menu-items';
 import {
   DETAILS_TOGGLE_SOURCE,
@@ -37,7 +37,7 @@ export function performCommand(button: El) {
   // A button outside a document does not invoke its command (HTML standard).
   if (button.isConnected !== true) return;
   var name = commandKeywordOf(button);
-  var target = commandForElementOf(button) as unknown as El | null;
+  var target = commandActivationTarget(button) as unknown as El | null;
   if (menuItem && (name === '' || target === null || target === undefined)) {
     // A menuitem names its target with command/commandfor when it has them;
     // another menuitem in a submenu opens that submenu's menulist.

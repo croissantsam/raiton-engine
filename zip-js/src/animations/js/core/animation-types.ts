@@ -14,6 +14,8 @@ export interface AnimationInternal {
   _finishTimer?: unknown;
   _finishNotifyToken?: unknown;
   _didSeek?: boolean;
+  _rangeStart?: number;
+  _rangeEnd?: number;
   _listeners?: Record<string, Array<(event: unknown) => void>>;
   _readyResolve: (() => void) | null;
   _readyReject: ((error: unknown) => void) | null;
@@ -24,8 +26,8 @@ export interface AnimationInternal {
   _finishedPromise: Promise<unknown>;
   _onTargetChange: (oldTarget: unknown, newTarget: unknown) => void;
   _id?: string;
-  currentTime: number | null;
-  startTime: number | null;
+  currentTime: unknown;
+  startTime: unknown;
   playbackRate: number;
   pending: boolean;
   playState: string;

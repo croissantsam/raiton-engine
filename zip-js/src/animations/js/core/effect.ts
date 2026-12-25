@@ -75,14 +75,26 @@ function timingFrom(options: unknown): EffectTiming {
   }
   if (typeof options !== 'object') return result;
   var source = options as TimingInput;
-  if (source.delay !== undefined) result.delay = Number(source.delay) || 0;
-  if (source.endDelay !== undefined) result.endDelay = Number(source.endDelay) || 0;
+  if (source.delay !== undefined) {
+    var delayNumber = Number(source.delay);
+    if (!isFinite(delayNumber)) throw new TypeError('Invalid delay');
+    result.delay = delayNumber;
+  }
+  if (source.endDelay !== undefined) {
+    var endDelayNumber = Number(source.endDelay);
+    if (!isFinite(endDelayNumber)) throw new TypeError('Invalid endDelay');
+    result.endDelay = endDelayNumber;
+  }
   if (source.fill !== undefined) result.fill = String(source.fill);
-  if (source.iterationStart !== undefined)
-    result.iterationStart = Number(source.iterationStart) || 0;
+  if (source.iterationStart !== undefined) {
+    var startNumber = Number(source.iterationStart);
+    if (!isFinite(startNumber) || startNumber < 0) throw new TypeError('Invalid iterationStart');
+    result.iterationStart = startNumber;
+  }
   if (source.iterations !== undefined) {
     var iterations = Number(source.iterations);
-    result.iterations = isNaN(iterations) ? 1 : iterations;
+    if (!isFinite(iterations) || iterations < 0) throw new TypeError('Invalid iterations');
+    result.iterations = iterations;
   }
   if (source.duration !== undefined) {
     if (typeof source.duration === 'string') {
@@ -90,10 +102,18 @@ function timingFrom(options: unknown): EffectTiming {
       if (/^[+-]?(?:\d+\.?\d*|\.\d+)%$/.test(text) || text.toLowerCase() === 'auto') {
         result.duration = text.toLowerCase();
       } else {
-        result.duration = Number(text) || 0;
+        throw new TypeError('Invalid duration');
       }
     } else {
-      result.duration = source.duration === null ? 'auto' : Number(source.duration);
+      if (source.duration === null) {
+        result.duration = 'auto';
+      } else {
+        var durationNumber = Number(source.duration);
+        if (isNaN(durationNumber) || durationNumber === -Infinity || durationNumber < 0) {
+          throw new TypeError('Invalid duration');
+        }
+        result.duration = durationNumber;
+      }
     }
   }
   if (source.direction !== undefined) result.direction = String(source.direction);
@@ -425,21 +445,65 @@ export interface ComputedTiming {
   currentIteration: number | null;
 }
 
+function percentUnit(value: number): unknown {
+  var ctor = (globalThis as unknown as { CSSUnitValue?: new (v: number, u: string) => unknown })
+    .CSSUnitValue;
+  return typeof ctor === 'function'
+    ? new ctor(value, 'percent')
+    : { value: value, unit: 'percent' };
+}
+
 export function computedTimingFor(
   effect: EffectInstance,
-  localTime: number | null,
+  inputLocalTime: number | null,
+  progressTimeline?: boolean,
+  rangeStart?: number,
+  rangeEnd?: number,
 ): ComputedTiming {
   var timing = effect._timing;
-  var duration = resolveDuration(timing);
+  var rawDuration = resolveDuration(timing);
   var iterations = timing.iterations;
+  var duration = rawDuration;
+  var delay = timing.delay;
+  var endDelay = timing.endDelay;
+  var localTime = inputLocalTime;
+  var progressMode = progressTimeline === true;
+  var rangeLength = 100;
+  if (progressMode) {
+    var start = rangeStart === undefined ? 0 : rangeStart;
+    var end = rangeEnd === undefined ? 100 : rangeEnd;
+    rangeLength = end - start;
+    if (rangeLength < 0) rangeLength = 0;
+    var rawDurationValue = timing.duration;
+    if (typeof rawDurationValue === 'string' && rawDurationValue.slice(-1) === '%') {
+      var pct = Number(rawDurationValue.slice(0, -1));
+      duration = isFinite(pct) ? (pct / 100) * rangeLength : 0;
+      delay = 0;
+      endDelay = 0;
+    } else if (rawDurationValue === 'auto') {
+      duration = iterations > 0 ? rangeLength / iterations : 0;
+      delay = 0;
+      endDelay = 0;
+    } else if (duration === Infinity) {
+      delay = timing.delay === 0 ? 0 : rangeLength;
+      duration = iterations > 0 ? rangeLength / iterations : 0;
+      endDelay = timing.endDelay === 0 ? 0 : rangeLength;
+    } else {
+      var rawEnd = timing.delay + duration * iterations + timing.endDelay;
+      var scale = rawEnd !== 0 && isFinite(rawEnd) ? rangeLength / rawEnd : 0;
+      delay = timing.delay * scale;
+      duration = duration * scale;
+      endDelay = timing.endDelay * scale;
+    }
+  }
   var activeDuration =
     duration === Infinity ? (iterations === 0 ? 0 : Infinity) : duration * iterations;
   if (!isFinite(activeDuration)) activeDuration = activeDuration === Infinity ? Infinity : 0;
-  var endTime = timing.delay + activeDuration + timing.endDelay;
+  var endTime = delay + activeDuration + endDelay;
   if (endTime < 0) endTime = 0;
   var fill = timing.fill === 'auto' ? 'none' : timing.fill;
-  var beforeActive = Math.max(Math.min(timing.delay, endTime), 0);
-  var activeAfter = Math.max(Math.min(timing.delay + activeDuration, endTime), 0);
+  var beforeActive = Math.max(Math.min(delay, endTime), 0);
+  var activeAfter = Math.max(Math.min(delay + activeDuration, endTime), 0);
   var phase = 'none';
   if (localTime !== null) {
     if (activeDuration === 0) {
@@ -458,7 +522,7 @@ export function computedTimingFor(
     var activeTime: number;
     if (phase === 'before') activeTime = 0;
     else if (phase === 'after') activeTime = activeDuration;
-    else activeTime = localTime - timing.delay;
+    else activeTime = localTime - delay;
     var overall: number;
     if (duration === 0) {
       if (!isFinite(iterations)) {
@@ -513,32 +577,53 @@ export function computedTimingFor(
       currentIteration = null;
     }
   }
+  if (progress === null) currentIteration = null;
   return {
-    delay: timing.delay,
-    endDelay: timing.endDelay,
+    delay: progressMode ? timing.delay : delay,
+    endDelay: progressMode ? timing.endDelay : endDelay,
     fill: fill,
     iterationStart: timing.iterationStart,
     iterations: iterations,
-    duration: duration,
+    duration: (progressMode ? percentUnit(duration) : duration) as unknown as number,
     direction: timing.direction,
     easing: timing.easing,
-    startTime: 0,
-    endTime: endTime,
+    startTime: (progressMode ? percentUnit(0) : 0) as unknown as number,
+    endTime: (progressMode ? percentUnit(endTime) : endTime) as unknown as number,
     activeDuration: activeDuration,
-    localTime: localTime,
+    localTime: (progressMode && localTime !== null
+      ? percentUnit(localTime)
+      : localTime) as unknown as number | null,
     progress: progress,
     currentIteration: currentIteration,
   };
 }
 
 KeyframeEffect.prototype.getComputedTiming = function (this: EffectInstance) {
-  var animation = this._animation as { currentTime?: unknown } | null;
+  var animation = this._animation as {
+    currentTime?: unknown;
+    _timeline?: { _progress?: unknown } | null;
+    _rangeStart?: number;
+    _rangeEnd?: number;
+  } | null;
   var localTime: number | null = null;
+  var progressMode = false;
+  var rangeStart = 0;
+  var rangeEnd = 100;
   if (animation !== null && animation !== undefined) {
     var current = animation.currentTime;
-    if (typeof current === 'number') localTime = current;
+    if (typeof current === 'number' && isFinite(current)) localTime = current;
+    else if (current !== null && typeof current === 'object') {
+      var numeric = current as { value?: unknown; unit?: unknown };
+      if (String(numeric.unit) === 'percent') {
+        var amount = Number(numeric.value);
+        if (isFinite(amount)) localTime = amount;
+      }
+    }
+    progressMode = !!(animation._timeline && animation._timeline._progress === true);
+    rangeStart = animation._rangeStart === undefined ? 0 : animation._rangeStart;
+    rangeEnd = animation._rangeEnd === undefined ? 100 : animation._rangeEnd;
   }
-  return computedTimingFor(this, localTime);
+  return computedTimingFor(this, localTime, progressMode, rangeStart, rangeEnd);
 };
 
 Object.defineProperty(KeyframeEffect.prototype, Symbol.toStringTag, {

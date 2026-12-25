@@ -38,6 +38,20 @@ export function templateReflect(prototype: object): void {
     enumerable: true,
     configurable: true,
   });
+  Object.defineProperty(prototype, 'shadowRootReferenceTarget', {
+    get: function (this: ShadowElement) {
+      if (!isTemplateHost(this)) return undefined;
+      var value = this.getAttribute('shadowrootreferencetarget');
+      return value === null || value === undefined ? null : value;
+    },
+    set: function (this: ShadowElement, value: unknown) {
+      if (!isTemplateHost(this)) return;
+      if (value === null || value === undefined) this.removeAttribute('shadowrootreferencetarget');
+      else this.setAttribute('shadowrootreferencetarget', String(value));
+    },
+    enumerable: true,
+    configurable: true,
+  });
   Object.defineProperty(prototype, 'shadowRootAdoptedStyleSheets', {
     get: function (this: ShadowElement) {
       if (!isTemplateHost(this)) return undefined;
@@ -108,6 +122,14 @@ export function getHTMLOptions(options: unknown): {
   }
   return view;
 }
+function escapeAttribute(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/\u00a0/g, '&nbsp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
 export function serializeShadowTemplate(
   root: ShadowElement,
   view: { serializableShadowRoots: boolean; shadowRoots: Set<unknown> },
@@ -119,6 +141,10 @@ export function serializeShadowTemplate(
   if (record.serializable === true) tag += ' shadowrootserializable=""';
   if (record.slotAssignment === 'manual') tag += ' shadowrootslotassignment="manual"';
   if (record.clonable === true) tag += ' shadowrootclonable=""';
+  if (record.referenceTarget !== null && record.referenceTarget !== undefined) {
+    tag += ' shadowrootreferencetarget="' + escapeAttribute(record.referenceTarget) + '"';
+  }
+  if (record.customElementRegistry === true) tag += ' shadowrootcustomelementregistry=""';
   return tag + '>' + serializeShadowChildren(root, view) + '</template>';
 }
 export function openingTagEnd(markup: string): number {

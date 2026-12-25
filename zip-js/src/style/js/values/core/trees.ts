@@ -147,7 +147,7 @@ export function stylesheetKey(document_: Document): string {
   if (Array.isArray(piEntries)) {
     for (var piIndex = 0; piIndex < piEntries.length; piIndex++) {
       var piEntry = piEntries[piIndex] as { sheet?: unknown; href?: string };
-      var piSheetState = SHEETS.get(piEntry.sheet);
+      var piSheetState = SHEETS.get(piEntry.sheet as object);
       var piRules = piSheetState === undefined ? [] : piSheetState.rules;
       parts.push('p' + (piEntry.href || '') + '\u0001' + rulesKey(piRules));
     }
@@ -240,7 +240,7 @@ export function documentStylesheets(element: Element): DocumentRules {
   if (Array.isArray(piEntries)) {
     for (var piIndex = 0; piIndex < piEntries.length; piIndex++) {
       var piEntry = piEntries[piIndex] as { sheet?: unknown };
-      var piSheetState = SHEETS.get(piEntry.sheet);
+      var piSheetState = SHEETS.get(piEntry.sheet as object);
       if (piSheetState !== undefined) collect(piSheetState.rules);
     }
   }

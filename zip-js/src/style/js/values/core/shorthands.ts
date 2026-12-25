@@ -22,6 +22,12 @@ import {
   isGridShorthand,
   prepareGridValue,
 } from './grid';
+import {
+  parseAnimationRange,
+  parseInsetList,
+  scrollTimelineShorthand,
+  viewTimelineShorthand,
+} from './timeline-props';
 
 var WIDE = /^(?:inherit|initial|unset|revert|revert-layer)$/;
 
@@ -57,6 +63,9 @@ export function isShorthand(name: string): boolean {
     name === 'flex' ||
     name === 'flex-flow' ||
     name === 'grid-template' ||
+    name === 'scroll-timeline' ||
+    name === 'view-timeline' ||
+    name === 'animation-range' ||
     isGridShorthand(name)
   );
 }
@@ -76,6 +85,11 @@ export function shorthandLonghands(name: string): string[] | null {
   if (name === 'grid-template') {
     return ['grid-template-rows', 'grid-template-columns', 'grid-template-areas'];
   }
+  if (name === 'scroll-timeline') return ['scroll-timeline-name', 'scroll-timeline-axis'];
+  if (name === 'view-timeline') {
+    return ['view-timeline-name', 'view-timeline-axis', 'view-timeline-inset'];
+  }
+  if (name === 'animation-range') return ['animation-range-start', 'animation-range-end'];
   if (name === 'grid') {
     return [
       'grid-template-rows',
@@ -98,6 +112,8 @@ export function gapShorthandValue(row: string, column: string): string {
 
 export function shorthandFromValues(name: string, get: (longhand: string) => string): string {
   if (isGridShorthand(name)) return gridShorthandValue(name, get);
+  if (name === 'scroll-timeline') return scrollTimelineShorthand(get);
+  if (name === 'view-timeline') return viewTimelineShorthand(get);
   if (name === 'flex') {
     var grow = get('flex-grow');
     var shrink = get('flex-shrink');
@@ -615,6 +631,12 @@ export function expandShorthand(name: string, text: string): Array<[string, stri
   if (isGridShorthand(name)) return expandGridShorthand(name, trimmed);
   if (name === 'flex') return expandFlexValue(trimmed, lower);
   if (name === 'flex-flow') return expandFlexFlowValue(trimmed, lower);
+  if (name === 'scroll-timeline' || name === 'view-timeline') {
+    return expandTimelineShorthand(name, trimmed);
+  }
+  if (name === 'animation-range') {
+    return expandAnimationRangeShorthand(trimmed);
+  }
   var names = shorthandLonghands(name);
   if (names === null) return null;
   if (WIDE.test(lower)) {
@@ -770,4 +792,130 @@ export function expandShorthandItems(items: StyleItem[]): void {
     }
     seenGrid[reverseName] = true;
   }
+}
+
+// Expands `scroll-timeline` and `view-timeline` into their longhand lists.
+function expandTimelineShorthand(name: string, trimmed: string): Array<[string, string]> | null {
+  var lower = trimmed.toLowerCase();
+  var names: string[];
+  var axes: string[];
+  var insets: string[] = [];
+  if (WIDE.test(lower)) {
+    if (name === 'scroll-timeline') {
+      return [
+        ['scroll-timeline-name', lower],
+        ['scroll-timeline-axis', lower],
+      ];
+    }
+    return [
+      ['view-timeline-name', lower],
+      ['view-timeline-axis', lower],
+      ['view-timeline-inset', lower],
+    ];
+  }
+  names = [];
+  axes = [];
+  var items = splitValueTokens(trimmed.replace(/,/g, ' , '));
+  var groups: string[][] = [[]];
+  for (var i = 0; i < items.length; i++) {
+    if (items[i] === ',') {
+      if (groups[groups.length - 1]!.length === 0) return null;
+      groups.push([]);
+    } else {
+      groups[groups.length - 1]!.push(items[i]!);
+    }
+  }
+  if (groups[groups.length - 1]!.length === 0) return null;
+  for (var g = 0; g < groups.length; g++) {
+    var tokens = groups[g]!;
+    var itemName = tokens[0]!;
+    if (itemName.toLowerCase() !== 'none' && !/^--[A-Za-z0-9_-]+$/.test(itemName)) return null;
+    var axis: string | null = null;
+    var insetTokens: string[] = [];
+    for (var t = 1; t < tokens.length; t++) {
+      var token = tokens[t]!;
+      var tokenLower = token.toLowerCase();
+      var axisKeyword =
+        tokenLower === 'block' ||
+        tokenLower === 'inline' ||
+        tokenLower === 'x' ||
+        tokenLower === 'y';
+      if (axisKeyword) {
+        if (axis !== null) return null;
+        axis = tokenLower;
+      } else if (name === 'view-timeline') {
+        insetTokens.push(token);
+      } else {
+        return null;
+      }
+    }
+    axis = axis === null ? 'block' : axis;
+    names.push(itemName);
+    axes.push(axis);
+    if (name === 'view-timeline') {
+      var inset =
+        insetTokens.length === 0 ? 'auto' : parseInsetList(insetTokens.join(' '), false, null);
+      if (inset === null) return null;
+      insets.push(inset);
+    }
+  }
+  if (name === 'scroll-timeline') {
+    return [
+      ['scroll-timeline-name', names.join(', ')],
+      ['scroll-timeline-axis', axes.join(', ')],
+    ];
+  }
+  return [
+    ['view-timeline-name', names.join(', ')],
+    ['view-timeline-axis', axes.join(', ')],
+    ['view-timeline-inset', insets.join(', ')],
+  ];
+}
+
+function splitTopLevelCommas(text: string): string[] {
+  var parts: string[] = [];
+  var current = '';
+  var depth = 0;
+  for (var i = 0; i < text.length; i++) {
+    var ch = text.charAt(i);
+    if (ch === '(') depth++;
+    else if (ch === ')' && depth > 0) depth--;
+    if (ch === ',' && depth === 0) {
+      parts.push(current.trim());
+      current = '';
+      continue;
+    }
+    current += ch;
+  }
+  parts.push(current.trim());
+  return parts;
+}
+
+function expandAnimationRangeShorthand(trimmed: string): Array<[string, string]> | null {
+  var lower = trimmed.toLowerCase();
+  if (WIDE.test(lower)) {
+    return [
+      ['animation-range-start', lower],
+      ['animation-range-end', lower],
+    ];
+  }
+  var parts = splitTopLevelCommas(trimmed);
+  var starts: string[] = [];
+  var ends: string[] = [];
+  for (var i = 0; i < parts.length; i++) {
+    var tokens = splitValueTokens(parts[i]!);
+    if (tokens.length === 0 || tokens.length > 4) return null;
+    var split = tokens.length === 1 ? 1 : tokens.length === 2 ? 1 : 2;
+    var startText = tokens.slice(0, split).join(' ');
+    var endText = split === tokens.length ? 'normal' : tokens.slice(split).join(' ');
+    var start = parseAnimationRange(startText, false, null);
+    var end = parseAnimationRange(endText, false, null);
+    if (start === null || end === null) return null;
+    starts.push(start);
+    ends.push(end);
+  }
+  return [
+    ['animation-range-start', starts.join(', ')],
+    ['animation-range-end', ends.join(', ')],
+  ];
 }

@@ -325,6 +325,7 @@ export function dialogToggleEvent(
   var init = {
     bubbles: false,
     cancelable: cancelable === true,
+    composed: source !== undefined && source !== null,
     oldState: oldState,
     newState: newState,
     source: (source === undefined ? null : source) as Element | null,

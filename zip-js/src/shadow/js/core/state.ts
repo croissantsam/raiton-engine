@@ -7,6 +7,8 @@ export interface ShadowRecord {
   delegatesFocus?: boolean;
   serializable?: boolean;
   slotAssignment?: string;
+  referenceTarget?: string | null;
+  customElementRegistry?: boolean;
   declarative?: boolean;
   availableToInternals?: boolean;
 }
@@ -41,6 +43,7 @@ export interface ShadowInit {
   delegatesFocus?: boolean;
   serializable?: boolean;
   slotAssignment?: string;
+  referenceTarget?: string | null;
   customElementRegistry?: unknown;
 }
 export var OPEN = 'open';
@@ -143,6 +146,22 @@ accessor(ShadowRoot.prototype, 'serializable', function () {
 accessor(ShadowRoot.prototype, 'slotAssignment', function () {
   return recordOf(this).slotAssignment === 'manual' ? 'manual' : 'named';
 });
+accessor(
+  ShadowRoot.prototype,
+  'referenceTarget',
+  function () {
+    var value = recordOf(this).referenceTarget;
+    return value === undefined ? null : value;
+  },
+  function (value) {
+    var record = recordOf(this);
+    var next = value === null || value === undefined ? null : String(value);
+    record.referenceTarget = next;
+    var host = record.host;
+    var hostRec = host === undefined ? undefined : hostRecord(host);
+    if (hostRec !== undefined) hostRec.referenceTarget = next;
+  },
+);
 accessor(ShadowRoot.prototype, 'styleSheets', function () {
   recordOf(this);
   return typeof zipHost.__zipStyleSheetsOf === 'function' ? zipHost.__zipStyleSheetsOf(this) : [];

@@ -4,6 +4,14 @@
 // 16 ms per callback. The document timeline samples that time once per frame
 // callback and keeps the value stable between frames.
 
+import {
+  ScrollTimeline,
+  ViewTimeline,
+  installScrollTimelines,
+  isScrollTimeline,
+  timelinePercent,
+} from './timeline-scroll';
+
 interface FrameClock {
   time: number | null;
   wrapped: boolean;
@@ -29,9 +37,12 @@ function readNow(): number {
 
 function ensureClock(): void {
   if (FRAME.initial < 0) FRAME.initial = readNow();
-  if (FRAME.wrapped) return;
   var raf = (globalThis as unknown as { requestAnimationFrame?: unknown }).requestAnimationFrame;
   if (typeof raf !== 'function') return;
+  if ((raf as unknown as { __zipAnimationClock?: boolean }).__zipAnimationClock === true) {
+    FRAME.wrapped = true;
+    return;
+  }
   var rafFn = raf as (this: unknown, callback: (time: number) => void) => number;
   var wrapped = function (callback: (time: number) => void) {
     return rafFn.call(globalThis, function (time: number) {
@@ -75,6 +86,15 @@ Object.defineProperty(AnimationTimeline.prototype, 'currentTime', {
   enumerable: true,
   get: function (this: AnimationTimelineInstance) {
     if (this instanceof DocumentTimeline) return documentFrameTime();
+    if (isScrollTimeline(this)) {
+      var percent = timelinePercent(this);
+      if (percent === null) return null;
+      var ctor = (globalThis as unknown as { CSSUnitValue?: new (v: number, u: string) => unknown })
+        .CSSUnitValue;
+      return typeof ctor === 'function'
+        ? new ctor(percent, 'percent')
+        : { value: percent, unit: 'percent' };
+    }
     if (typeof this._document !== 'undefined' && this._document === null) return null;
     return null;
   },
@@ -143,6 +163,9 @@ export function installTimelines(): void {
   } & Record<string, unknown>;
   if (typeof g['AnimationTimeline'] !== 'function') g['AnimationTimeline'] = AnimationTimeline;
   if (typeof g['DocumentTimeline'] !== 'function') g['DocumentTimeline'] = DocumentTimeline;
+  if (typeof g['ScrollTimeline'] !== 'function') g['ScrollTimeline'] = ScrollTimeline;
+  if (typeof g['ViewTimeline'] !== 'function') g['ViewTimeline'] = ViewTimeline;
+  installScrollTimelines(AnimationTimeline.prototype);
   var DocumentCtor = g['Document'];
   if (DocumentCtor && DocumentCtor.prototype) {
     installDocumentTimelineSurface(DocumentCtor.prototype);

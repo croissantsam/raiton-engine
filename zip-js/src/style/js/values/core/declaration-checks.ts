@@ -27,8 +27,12 @@ export function checkOpacity(text: string): string | null {
     if (opacityKind !== 'number' && opacityKind !== 'percentage') return null;
     return canonicalMathValue(closed);
   }
-  if (!/^[+]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?%?$/i.test(lower)) return null;
-  return text;
+  var match = /^[+]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?%?$/i.exec(lower);
+  if (match === null) return null;
+  var isPercent = lower.charAt(lower.length - 1) === '%';
+  var amount = Number(isPercent ? lower.slice(0, -1) : lower);
+  if (!isFinite(amount)) return null;
+  return fmtNum(isPercent ? amount / 100 : amount);
 }
 
 // `tab-size` takes a non-negative number or length, and a `calc()` of one of
@@ -271,11 +275,58 @@ function rewriteResolutionMath(text: string): string | null {
   return out;
 }
 
+// Canonicalizes `url(...)` tokens: surrounding whitespace is removed and an
+// unclosed url token at EOF gets its closing parenthesis.
+function normalizeUrlTokens(text: string): string {
+  if (text.toLowerCase().indexOf('url(') === -1) return text;
+  var lower = text.toLowerCase();
+  var out = '';
+  var index = 0;
+  while (index < text.length) {
+    var at = lower.indexOf('url(', index);
+    if (at === -1) {
+      out += text.slice(index);
+      break;
+    }
+    out += text.slice(index, at);
+    var cursor = at + 4;
+    var quote = '';
+    var close = -1;
+    while (cursor < text.length) {
+      var ch = text.charAt(cursor);
+      if (quote !== '') {
+        if (ch === '\\') {
+          cursor += 2;
+          continue;
+        }
+        if (ch === quote) quote = '';
+        cursor++;
+        continue;
+      }
+      if (ch === '"' || ch === "'") quote = ch;
+      else if (ch === ')') {
+        close = cursor;
+        break;
+      }
+      cursor++;
+    }
+    var inner = text.slice(at + 4, close === -1 ? text.length : close).trim();
+    out += 'url(' + inner + ')';
+    index = close === -1 ? text.length : close + 1;
+  }
+  return out;
+}
+
 // `background-image` keeps its written value, but a resolution math function
 // inside `image-set()` serializes in canonical form.
 export function prepareBackgroundImage(text: string): string | null {
-  if (!/(?:calc|min|max|clamp)\(/i.test(text)) return text;
-  return rewriteResolutionMath(text);
+  var result = text;
+  if (/(?:calc|min|max|clamp)\(/i.test(text)) {
+    var rewritten = rewriteResolutionMath(text);
+    if (rewritten === null) return null;
+    result = rewritten;
+  }
+  return normalizeUrlTokens(result);
 }
 
 export function checkScale(text: string): string | null {

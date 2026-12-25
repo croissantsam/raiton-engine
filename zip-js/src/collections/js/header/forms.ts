@@ -257,37 +257,48 @@ export function formItems(form: FormNode): FormNode[] {
   // attribute names the id of the form, so a form without an id only owns
   // controls inside its own subtree; walking the whole document in that case
   // made every missing named property of a form scan every node of the page.
-  var formId = typeof form.getAttribute === 'function' ? form.getAttribute('id') : null;
-  var root: FormNode | null | undefined;
-  if (typeof formId === 'string' && formId !== '') {
-    root = form.getRootNode === undefined ? form.ownerDocument : form.getRootNode();
-    if (root === null || root === undefined) {
-      root = form.ownerDocument;
-    }
-  } else {
-    root = form;
+  var root: FormNode | null | undefined = form.ownerDocument;
+  if (root === null || root === undefined) {
+    root = form.getRootNode === undefined ? form : (form.getRootNode() as FormNode);
   }
   if (root === null || root === undefined) {
     return [];
   }
-  var all: ArrayLike<FormNode> =
-    typeof root.querySelectorAll === 'function'
-      ? root.querySelectorAll('button, fieldset, input, object, output, select, textarea')
-      : descendants(root, function (element) {
-          return (
-            intrinsic(element, 'namespaceURI') === XHTML_NS &&
-            LISTED[intrinsic(element, 'localName') as string] === true
-          );
-        });
   var found: FormNode[] = [];
-  for (var index = 0; index < all.length; index += 1) {
-    var element = all[index]!;
-    if (intrinsic(element, 'namespaceURI') !== XHTML_NS) continue;
-    if (LISTED[intrinsic(element, 'localName') as string] !== true) continue;
-    if (intrinsic(element, 'localName') === 'input' && element.type === 'image') continue;
-    if (element.form !== form) continue;
-    found.push(element);
+  function visit(node: FormNode | null | undefined) {
+    if (node === null || node === undefined) return;
+    if (intrinsic(node, 'nodeType') === 1) {
+      var isListed =
+        intrinsic(node, 'namespaceURI') === XHTML_NS &&
+        LISTED[intrinsic(node, 'localName') as string] === true;
+      var isCustomFormAssociated =
+        typeof zipHost.__zipCustomElementFormAssociated === 'function' &&
+        zipHost.__zipCustomElementFormAssociated(node) === true;
+      if (
+        (isListed || isCustomFormAssociated) &&
+        !(intrinsic(node, 'localName') === 'input' && node.type === 'image')
+      ) {
+        var owner =
+          typeof zipHost.__zipFormOwnerFor === 'function'
+            ? zipHost.__zipFormOwnerFor(node)
+            : node.form;
+        if (owner === form) found.push(node);
+      }
+      var shadow = (node as unknown as { __zipHostShadowRecord?: { root?: FormNode } })
+        .__zipHostShadowRecord;
+      if (shadow !== undefined && shadow.root !== undefined) {
+        var shadowChildren = intrinsic(shadow.root, 'childNodes') as ArrayLike<FormNode> | undefined;
+        if (shadowChildren !== undefined && shadowChildren !== null) {
+          for (var s = 0; s < shadowChildren.length; s += 1) visit(shadowChildren[s]);
+        }
+      }
+    }
+    var children = intrinsic(node, 'childNodes') as ArrayLike<FormNode> | undefined;
+    if (children !== undefined && children !== null) {
+      for (var index = 0; index < children.length; index += 1) visit(children[index]);
+    }
   }
+  visit(root);
   return found;
 }
 (zipHost as unknown as { __zipFormLength: unknown }).__zipFormLength = function (form: FormNode) {

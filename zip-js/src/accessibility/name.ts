@@ -9,6 +9,7 @@ import {
   htmlTagOf,
 } from './role';
 import type { El, ElList, NameCtx, Relocations } from './types';
+import { ariaSlotElements } from './aria-idl';
 
 var NAME_FROM_CONTENT_ROLES: Record<string, boolean> = {
   button: true,
@@ -154,17 +155,67 @@ function composedChildren(element: El): El[] {
   return out;
 }
 
+function resolveReferenceTargetElement(element: El | null | undefined): El | null | undefined {
+  var current = element;
+  for (var depth = 0; depth < 64 && current !== null && current !== undefined; depth += 1) {
+    var record = (
+      current as unknown as {
+        __zipHostShadowRecord?: {
+          root?: {
+            getElementById?: (id: string) => El | null;
+            querySelectorAll?: (selector: string) => ElList;
+          };
+          referenceTarget?: string | null;
+        };
+      }
+    ).__zipHostShadowRecord;
+    if (
+      record === undefined ||
+      record.root === undefined ||
+      record.referenceTarget === null ||
+      record.referenceTarget === undefined
+    ) {
+      return current;
+    }
+    var targetId = record.referenceTarget;
+    if (targetId === '') return null;
+    var root = record.root;
+    var found: El | null = null;
+    if (typeof root.getElementById === 'function') {
+      found = root.getElementById(targetId);
+    }
+    if ((found === null || found === undefined) && typeof root.querySelectorAll === 'function') {
+      var all = root.querySelectorAll('*');
+      for (var index = 0; index < all.length; index += 1) {
+        var candidate = all[index] as El;
+        if (candidate.getAttribute && candidate.getAttribute('id') === targetId) {
+          found = candidate;
+          break;
+        }
+      }
+    }
+    if (found === null || found === undefined) return null;
+    current = found;
+  }
+  return current;
+}
+
 function findById(element: El, id: string): El | null {
   var root = element.getRootNode ? element.getRootNode() : element.ownerDocument;
+  var target: El | null = null;
   if (root !== null && root !== undefined && typeof root.getElementById === 'function') {
     var found = root.getElementById(id);
-    if (found !== null && found !== undefined) return found;
+    if (found !== null && found !== undefined) target = found;
   }
-  var doc = element.ownerDocument;
-  if (doc !== null && doc !== undefined && typeof doc.getElementById === 'function') {
-    return doc.getElementById(id) || null;
+  if (target === null || target === undefined) {
+    var doc = element.ownerDocument;
+    if (doc !== null && doc !== undefined && typeof doc.getElementById === 'function') {
+      target = doc.getElementById(id) || null;
+    }
   }
-  return null;
+  if (target === null || target === undefined) return null;
+  var resolved = resolveReferenceTargetElement(target);
+  return resolved === null || resolved === undefined ? null : resolved;
 }
 
 function referencedTargetsFor(element: El, attrName: string): El[] {
@@ -925,6 +976,34 @@ function labelContentText(label: El, ctx: NameCtx, skip: El): string {
   });
 }
 
+function collectLabelsForElement(node: El, control: El, found: El[]): void {
+  if (node === null || node === undefined) return;
+  if (
+    node.nodeType === 1 &&
+    htmlTagOf(node) === 'label' &&
+    (node as unknown as { control?: unknown }).control === control
+  ) {
+    found.push(node);
+  }
+  var record = (
+    node as unknown as {
+      __zipHostShadowRecord?: { root?: { childNodes?: ArrayLike<El> } };
+    }
+  ).__zipHostShadowRecord;
+  if (record !== undefined && record.root !== undefined && record.root.childNodes !== undefined) {
+    var shadowChildren = record.root.childNodes;
+    for (var s = 0; s < shadowChildren.length; s += 1) {
+      collectLabelsForElement(shadowChildren[s] as El, control, found);
+    }
+  }
+  var children = node.childNodes;
+  if (children !== undefined && children !== null) {
+    for (var index = 0; index < children.length; index += 1) {
+      collectLabelsForElement(children[index] as El, control, found);
+    }
+  }
+}
+
 function labelableElement(tag: string, element: El): boolean {
   if (tag === 'input') {
     return String(element.type || '').toLowerCase() !== 'hidden';
@@ -1036,23 +1115,12 @@ function hostLanguageLabel(element: El, ctx: NameCtx): string | null {
   var doc = element.ownerDocument;
   if (doc === null || doc === undefined) return null;
   var labels: El[] = [];
-  var ancestor = element.parentElement;
-  while (ancestor !== null && ancestor !== undefined) {
-    if (ancestor.nodeType === 1 && htmlTagOf(ancestor) === 'label') {
-      labels.push(ancestor);
-    }
-    ancestor = ancestor.parentElement;
+  var labelStart: El = doc as unknown as El;
+  if (element.isConnected !== true && typeof element.getRootNode === 'function') {
+    var detachedRoot = element.getRootNode() as El | null;
+    if (detachedRoot !== null && detachedRoot !== undefined) labelStart = detachedRoot;
   }
-  var id = element.getAttribute && element.getAttribute('id');
-  if (id !== null && id !== undefined && id !== '') {
-    var all = doc.querySelectorAll ? doc.querySelectorAll('label[for]') : ([] as unknown as ElList);
-    for (var i = 0; i < all.length; i += 1) {
-      var candidate = all[i] as El;
-      if (candidate.getAttribute('for') === id && labels.indexOf(candidate) === -1) {
-        labels.push(candidate);
-      }
-    }
-  }
+  collectLabelsForElement(labelStart, element, labels);
   var parts: string[] = [];
   for (var k = 0; k < labels.length; k += 1) {
     var label = labels[k] as El;
@@ -1110,17 +1178,30 @@ function textAlt(element: El, ctx: NameCtx): string {
   var chain = ctx.chain;
   if (chain.indexOf(element) === -1 && !skipText) {
     var labelledby = element.getAttribute && element.getAttribute('aria-labelledby');
-    if (labelledby !== null && labelledby !== undefined && asciiTrimText(labelledby) !== '') {
+    var slotRefs = ariaSlotElements(element);
+    if (
+      (labelledby !== null && labelledby !== undefined && asciiTrimText(labelledby) !== '') ||
+      (slotRefs !== null && slotRefs.length > 0)
+    ) {
       chain.push(element);
-      var ids = String(labelledby).split(/[\t\n\f\r ]+/);
+      var refs: El[] = [];
+      if (slotRefs !== null && slotRefs.length > 0) {
+        for (var r = 0; r < slotRefs.length; r += 1) refs.push(slotRefs[r] as El);
+      } else {
+        var ids = String(labelledby).split(/[\t\n\f\r ]+/);
+        for (var i = 0; i < ids.length; i += 1) {
+          if (!ids[i]) continue;
+          var ref = findById(element, ids[i] as string);
+          if (ref !== null && ref !== undefined) refs.push(ref);
+        }
+      }
       var parts: string[] = [];
-      for (var i = 0; i < ids.length; i += 1) {
-        if (!ids[i]) continue;
-        var ref = findById(element, ids[i] as string);
-        if (ref === null || ref === undefined) continue;
-        if (ctx.visited.indexOf(ref) !== -1) continue;
-        ctx.visited.push(ref);
-        var part = textAlt(ref, {
+      for (var j = 0; j < refs.length; j += 1) {
+        var slotRef = resolveReferenceTargetElement(refs[j]);
+        if (slotRef === null || slotRef === undefined) continue;
+        if (ctx.visited.indexOf(slotRef) !== -1) continue;
+        ctx.visited.push(slotRef);
+        var part = textAlt(slotRef, {
           referenced: true,
           visited: ctx.visited,
           chain: chain,
@@ -1147,6 +1228,10 @@ function textAlt(element: El, ctx: NameCtx): string {
   if (!skipText) {
     var host = hostLanguageLabel(element, ctx);
     if (host !== null) return host;
+  }
+  if (!skipText) {
+    var targetName = targetNamedBy(element, ctx);
+    if (targetName !== null) return targetName;
   }
   var role = computedRole(element);
   var tag = htmlTagOf(element);

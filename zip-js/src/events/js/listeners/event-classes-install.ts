@@ -20,7 +20,7 @@ import {
   remotePortMarker,
 } from './event-classes-ports';
 import { MessageEvent } from './event-classes-message';
-import { ToggleEvent, CommandEvent } from './event-classes-toggle';
+import { ToggleEvent, CommandEvent, InterestEvent } from './event-classes-toggle';
 import { ProgressEvent, StorageEvent, PopStateEvent } from './event-classes-storage';
 import { ErrorEvent } from './event-classes-legacy';
 
@@ -43,9 +43,31 @@ import { ErrorEvent } from './event-classes-legacy';
 (zipHost as unknown as { __zipEventClass: unknown }).__zipEventClass = Event;
 (globalThis as unknown as { CustomEvent: unknown }).CustomEvent = CustomEvent;
 (globalThis as unknown as { ToggleEvent: unknown }).ToggleEvent = ToggleEvent;
+(globalThis as unknown as { InterestEvent: unknown }).InterestEvent = InterestEvent;
 
 // The modules of this crate build the events they dispatch: a progress event
 // for a transfer, a plain event for a state change, both trusted.
+(zipHost as unknown as { __zipEventSetup: unknown }).__zipEventSetup = function (
+  event: unknown,
+  source: unknown,
+  trusted: unknown,
+) {
+  if (event === null || typeof event !== 'object') return;
+  var eventState: EventState | undefined = states.get(event);
+  if (eventState === undefined) {
+    try {
+      eventState = stateOf(event);
+    } catch (error) {}
+  }
+  if (eventState === undefined) return;
+  eventState.source = source === undefined ? null : source;
+  eventState.sourceRetargets = true;
+  if (trusted === true) {
+    eventState.trusted = true;
+    eventState.freshTrust = true;
+  }
+};
+
 setTrustedEvent(function (kind: unknown, type: unknown, init: unknown, target: unknown) {
   var EventCtor = Event as unknown as new (type: unknown, init?: EventInitDict | null) => EventLike;
   var ToggleCtor = ToggleEvent as unknown as new (

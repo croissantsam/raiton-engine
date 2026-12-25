@@ -16,9 +16,9 @@ import {
 } from './tables-data';
 import { SELECTED_OPTIONS, toUnsignedLong, trustedEvent } from './form-state';
 import type { El } from './focus-inert';
-import { inputType, isCustomFormAssociated } from './focus-inert';
+import { elementById, inputType, isCustomFormAssociated } from './focus-inert';
 import { define } from './interfaces-core';
-import { formOwner, getter, setter } from './focus-helpers';
+import { formOwner, getter, resolvedReferenceTarget, setter } from './focus-helpers';
 import { labeledControl } from './links-activation';
 import { formAbsolute, formAttribute, formDocumentUrl } from './forms-submit';
 import {
@@ -167,13 +167,70 @@ getter(Element.prototype, 'form', function () {
     }
     return null;
   }
-  if ((LISTED_FORM as Record<string, boolean>)[this.localName] !== true) return undefined;
-  return formOwner(this);
+  if ((LISTED_FORM as Record<string, boolean>)[this.localName] !== true) {
+    var formAttr = plainGet(this, 'form');
+    if (formAttr === null || formAttr === '') return null;
+    var formRoot = (this.getRootNode === undefined
+      ? this.ownerDocument
+      : this.getRootNode()) as unknown as El | null;
+    if (formRoot === null || formRoot === undefined) return null;
+    var formNamed = elementById(formRoot, String(formAttr));
+    if (formNamed === null || formNamed === undefined) return null;
+    var formTarget = resolvedReferenceTarget(formNamed as El);
+    if (
+      formTarget !== null &&
+      formTarget !== undefined &&
+      formTarget.localName === 'form'
+    ) {
+      return formNamed as El;
+    }
+    return null;
+  }
+  var listedOwner = formOwner(this);
+  if (listedOwner === null || listedOwner === undefined) return null;
+  var rawForm = plainGet(this, 'form');
+  if (rawForm !== null && rawForm !== '') {
+    var ownerRoot = (this.getRootNode === undefined
+      ? this.ownerDocument
+      : this.getRootNode()) as unknown as El | null;
+    if (ownerRoot !== null && ownerRoot !== undefined) {
+      var rawNamed = elementById(ownerRoot, String(rawForm));
+      if (rawNamed !== null && rawNamed !== undefined && rawNamed !== listedOwner) {
+        return rawNamed as El;
+      }
+    }
+  }
+  return listedOwner;
 });
 
 getter(Element.prototype, 'control', function () {
-  if (this.localName !== 'label') return undefined;
-  return labeledControl(this);
+  if (this === null || typeof this !== 'object') return undefined;
+  var raw = plainGet(this, 'for');
+  if (raw === null) {
+    if (this.localName !== 'label') return null;
+    return labeledControl(this);
+  }
+  if (raw === '') return null;
+  var root = (this.getRootNode === undefined
+    ? this.ownerDocument
+    : this.getRootNode()) as unknown as El | null;
+  if (root === null || root === undefined) return null;
+  var named = elementById(root, String(raw));
+  if (named === null || named === undefined) return null;
+  var resolved = resolvedReferenceTarget(named as El);
+  if (resolved === null || resolved === undefined) return null;
+  var tag = resolved.localName;
+  var isLabelable =
+    tag === 'button' ||
+    tag === 'input' ||
+    tag === 'meter' ||
+    tag === 'output' ||
+    tag === 'progress' ||
+    tag === 'select' ||
+    tag === 'textarea';
+  if (!isLabelable) return null;
+  if (tag === 'input' && inputType(resolved as El) === 'hidden') return null;
+  return named as El;
 });
 
 formProperty(

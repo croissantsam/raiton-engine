@@ -9,7 +9,19 @@ import {
   timelineForDocument,
 } from './timeline';
 import { bumpAnimationVersion } from './state';
-import { endTimeOf, scheduleFinishNotification } from './lifecycle';
+import {
+  endTimeOf,
+  isProgressTimeline,
+  newFinished,
+  rawCurrent,
+  scheduleFinishNotification,
+  scheduleFinishTimer,
+  settleReady,
+  stateForCurrent,
+  timelineNow,
+} from './lifecycle';
+import { animationRangeValue } from './timeline-scroll';
+import { syncCssAnimations, syncCssAnimationsInTree } from './css-animations';
 
 function relevant(animation: AnimationInternal, document_: Document): boolean {
   var state = animation.playState;
@@ -30,10 +42,53 @@ function relevant(animation: AnimationInternal, document_: Document): boolean {
 function tickAnimations(): void {
   for (var i = 0; i < ALL_ANIMATIONS.length; i++) {
     var animation = ALL_ANIMATIONS[i]!;
+    var progress = isProgressTimeline(animation._timeline);
+    if (progress) {
+      try {
+        var timelineRecord = animation._timeline as unknown as {
+          _geomKey?: string;
+          _cachedGeometry?: unknown;
+        };
+        timelineRecord._geomKey = '';
+        timelineRecord._cachedGeometry = undefined;
+      } catch (error) {}
+    }
+    if (progress && animation._state !== 'finished' && animation._finishedSettled) {
+      var liveCurrent = rawCurrent(animation);
+      if (
+        liveCurrent !== null &&
+        !animation._pending &&
+        animation._holdTime === null &&
+        animation._startTime !== null &&
+        stateForCurrent(animation, liveCurrent) !== 'finished'
+      ) {
+        newFinished(animation);
+        animation._finishNotifyToken = null;
+        scheduleFinishTimer(animation);
+      }
+    }
+    if (
+      progress &&
+      animation._pending &&
+      animation._pendingKind === 'pause' &&
+      animation._timeline !== null &&
+      animation._holdTime === null
+    ) {
+      var pauseNow = timelineNow(animation._timeline);
+      if (pauseNow !== null) {
+        animation._pending = false;
+        animation._pendingKind = null;
+        animation._holdTime = pauseNow;
+        animation._startTime = null;
+        settleReady(animation);
+        bumpAnimationVersion();
+      }
+    }
     if (animation._finishedSettled) continue;
     if (animation._pending) continue;
     if (animation.playState !== 'finished') continue;
     if (
+      !progress &&
       animation._holdTime === null &&
       animation._startTime !== null &&
       animation._effect !== null
@@ -92,6 +147,26 @@ export function installAnimations(): void {
           effect: unknown,
           timeline: unknown,
         ) => AnimationInternal)(effect, timeline);
+        if (options !== null && typeof options === 'object') {
+          var rangeOptions = options as { rangeStart?: unknown; rangeEnd?: unknown };
+          var animationRecord = animation as unknown as Record<string, unknown>;
+          if (rangeOptions.rangeStart !== undefined) {
+            animationRangeValue(timeline, 'start', rangeOptions.rangeStart);
+            animationRecord['_rangeStartSpec'] = rangeOptions.rangeStart;
+          }
+          if (rangeOptions.rangeEnd !== undefined) {
+            animationRangeValue(timeline, 'end', rangeOptions.rangeEnd);
+            animationRecord['_rangeEndSpec'] = rangeOptions.rangeEnd;
+          }
+          if (rangeOptions.rangeStart !== undefined || rangeOptions.rangeEnd !== undefined) {
+            var startValue = animationRangeValue(timeline, 'start', rangeOptions.rangeStart);
+            var endValue = animationRangeValue(timeline, 'end', rangeOptions.rangeEnd);
+            animation._rangeStart = startValue.percent;
+            animation._rangeEnd = endValue.percent;
+            animationRecord['_rangeStartStored'] = startValue.stored;
+            animationRecord['_rangeEndStored'] = endValue.stored;
+          }
+        }
         animation.play();
         return animation;
       },
@@ -106,6 +181,7 @@ export function installAnimations(): void {
       enumerable: true,
       writable: true,
       value: function (this: Document) {
+        syncCssAnimationsInTree(this);
         var out: AnimationInternal[] = [];
         for (var i = 0; i < ALL_ANIMATIONS.length; i++) {
           if (relevant(ALL_ANIMATIONS[i]!, this)) out.push(ALL_ANIMATIONS[i]!);
@@ -133,7 +209,8 @@ export function installAnimations(): void {
       configurable: true,
       enumerable: true,
       writable: true,
-      value: function (this: { getRootNode?: () => unknown }) {
+      value: function (this: { getRootNode?: () => unknown; querySelectorAll?: (s: string) => unknown }) {
+        syncCssAnimationsInTree(this);
         var out: AnimationInternal[] = [];
         for (var i = 0; i < ALL_ANIMATIONS.length; i++) {
           var animation = ALL_ANIMATIONS[i]!;
@@ -168,6 +245,8 @@ export function installAnimations(): void {
         if (options !== null && typeof options === 'object') {
           subtree = Boolean((options as { subtree?: unknown }).subtree);
         }
+        syncCssAnimations(this);
+        if (subtree) syncCssAnimationsInTree(this);
         var out: AnimationInternal[] = [];
         for (var i = 0; i < ALL_ANIMATIONS.length; i++) {
           var animation = ALL_ANIMATIONS[i]!;

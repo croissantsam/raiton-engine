@@ -910,7 +910,6 @@ skip css/css-cascade/important-transition-manual.html @wpt.css 0 tests, 0 passed
 fail css/css-cascade/important-vs-inline-001.html @wpt.css 4 tests, 2 passed, 2 failed, 0 timed out, 0.2s
 fail css/css-cascade/important-vs-inline-002.html @wpt.css 4 tests, 0 passed, 4 failed, 0 timed out, 0.2s
 fail css/css-cascade/important-vs-inline-003.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
-fail css/css-cascade/inherit-initial.html @wpt.css 4 tests, 0 passed, 4 failed, 0 timed out, 0.2s
 fail css/css-cascade/layer-basic.html @wpt.css 34 tests, 0 passed, 34 failed, 0 timed out, 0.3s
 fail css/css-cascade/layer-cssom-insert-after-style.html @wpt.css 12 tests, 0 passed, 12 failed, 0 timed out, 0.2s
 fail css/css-cascade/layer-cssom-order-reverse-at-property.html @wpt.css 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
@@ -1032,44 +1031,37 @@ fail css/css-color/light-dark-basic.html @wpt.css 0 tests, 0 passed, 0 failed, 0
 fail css/css-color/light-dark-image.html @wpt.css 35 tests, 5 passed, 30 failed, 0 timed out, 0.3s
 fail css/css-color/nested-color-mix-with-currentcolor.html @wpt.css 2 tests, 0 passed, 2 failed, 0 timed out, 0.1s
 fail css/css-color/parsing/alpha-color-computed.html @wpt.css 33 tests, 0 passed, 33 failed, 0 timed out, 0.3s
-fail css/css-color/parsing/alpha-color-parsing-invalid.html @wpt.css 23 tests, 0 passed, 23 failed, 0 timed out, 0.3s
-fail css/css-color/parsing/alpha-color-parsing-valid.html @wpt.css 45 tests, 37 passed, 8 failed, 0 timed out, 0.3s
-fail css/css-color/parsing/color-computed-color-function.html @wpt.css 468 tests, 0 passed, 468 failed, 0 timed out, 2.5s
+fail css/css-color/parsing/alpha-color-parsing-valid.html @wpt.css 45 tests, 11 passed, 34 failed, 0 timed out
+fail css/css-color/parsing/color-computed-color-function.html @wpt.css 468 tests, 36 passed, 432 failed, 0 timed out
 fail css/css-color/parsing/color-computed-color-mix-function.html @wpt.css 983 tests, 0 passed, 983 failed, 0 timed out, 4.4s
 fail css/css-color/parsing/color-computed-contrast-color-function.html @wpt.css 17 tests, 0 passed, 17 failed, 0 timed out, 0.2s
-fail css/css-color/parsing/color-computed-hsl.html @wpt.css 3753 tests, 0 passed, 3753 failed, 0 timed out, 17.0s
-fail css/css-color/parsing/color-computed-hwb.html @wpt.css 70 tests, 0 passed, 70 failed, 0 timed out, 0.4s
+fail css/css-color/parsing/color-computed-hsl.html @wpt.css 3753 tests, 3725 passed, 28 failed, 0 timed out
+fail css/css-color/parsing/color-computed-hwb.html @wpt.css 70 tests, 1 passed, 69 failed, 0 timed out
 fail css/css-color/parsing/color-computed-lab.html @wpt.css 136 tests, 0 passed, 136 failed, 0 timed out, 0.7s
-fail css/css-color/parsing/color-computed-named-color.html @wpt.css 455 tests, 0 passed, 455 failed, 0 timed out, 1.8s
+fail css/css-color/parsing/color-computed-named-color.html @wpt.css 455 tests, 448 passed, 7 failed, 0 timed out
 fail css/css-color/parsing/color-computed-none.html @wpt.css 678 tests, 0 passed, 678 failed, 0 timed out, 2.6s
-fail css/css-color/parsing/color-computed-powerless.html @wpt.css 570 tests, 0 passed, 570 failed, 0 timed out, 2.4s
-fail css/css-color/parsing/color-computed-relative-color.html @wpt.css 1187 tests, 0 passed, 1187 failed, 0 timed out, 4.9s
-fail css/css-color/parsing/color-computed-rgb.html @wpt.css 99 tests, 0 passed, 99 failed, 0 timed out, 0.6s
-fail css/css-color/parsing/color-computed.html @wpt.css 16 tests, 0 passed, 16 failed, 0 timed out, 0.2s
-fail css/css-color/parsing/color-invalid-color-function.html @wpt.css 125 tests, 0 passed, 125 failed, 0 timed out, 0.6s
-fail css/css-color/parsing/color-invalid-color-layers-function.html @wpt.css 93 tests, 0 passed, 93 failed, 0 timed out, 0.5s
+fail css/css-color/parsing/color-computed-powerless.html @wpt.css 570 tests, 6 passed, 564 failed, 0 timed out
+fail css/css-color/parsing/color-computed-relative-color.html @wpt.css 1187 tests, 119 passed, 1068 failed, 0 timed out
+fail css/css-color/parsing/color-computed-rgb.html @wpt.css 99 tests, 46 passed, 53 failed, 0 timed out
+fail css/css-color/parsing/color-computed.html @wpt.css 16 tests, 15 passed, 1 failed, 0 timed out
 fail css/css-color/parsing/color-invalid-color-mix-function.html @wpt.css 147 tests, 0 passed, 147 failed, 0 timed out, 0.7s
-fail css/css-color/parsing/color-invalid-hwb.html @wpt.css 6 tests, 0 passed, 6 failed, 0 timed out, 0.2s
-fail css/css-color/parsing/color-invalid-lab.html @wpt.css 18 tests, 0 passed, 18 failed, 0 timed out, 0.2s
-fail css/css-color/parsing/color-invalid-named-color.html @wpt.css 184 tests, 1 passed, 183 failed, 0 timed out, 0.9s
-fail css/css-color/parsing/color-invalid-relative-color.html @wpt.css 161 tests, 0 passed, 161 failed, 0 timed out, 0.7s
+fail css/css-color/parsing/color-invalid-named-color.html @wpt.css 184 tests, 153 passed, 31 failed, 0 timed out
+fail css/css-color/parsing/color-invalid-relative-color.html @wpt.css 161 tests, 1 passed, 160 failed, 0 timed out
 fail css/css-color/parsing/color-mix-out-of-gamut.html @wpt.css 18 tests, 0 passed, 18 failed, 0 timed out, 0.3s
-fail css/css-color/parsing/color-valid-color-function.html @wpt.css 340 tests, 81 passed, 259 failed, 0 timed out, 1.0s
-fail css/css-color/parsing/color-valid-color-layers-function.html @wpt.css 170 tests, 160 passed, 10 failed, 0 timed out, 0.3s
+fail css/css-color/parsing/color-valid-color-function.html @wpt.css 340 tests, 16 passed, 324 failed, 0 timed out
+fail css/css-color/parsing/color-valid-color-layers-function.html @wpt.css 170 tests, 0 passed, 170 failed, 0 timed out
 fail css/css-color/parsing/color-valid-color-mix-function.html @wpt.css 695 tests, 261 passed, 434 failed, 0 timed out, 2.0s
-fail css/css-color/parsing/color-valid-contrast-color-function.html @wpt.css 17 tests, 0 passed, 17 failed, 0 timed out, 0.2s
-fail css/css-color/parsing/color-valid-hsl.html @wpt.css 60 tests, 7 passed, 53 failed, 0 timed out, 0.4s
+fail css/css-color/parsing/color-valid-contrast-color-function.html @wpt.css 17 tests, 14 passed, 3 failed, 0 timed out
+fail css/css-color/parsing/color-valid-hsl.html @wpt.css 60 tests, 11 passed, 49 failed, 0 timed out
 fail css/css-color/parsing/color-valid-hwb.html @wpt.css 39 tests, 7 passed, 32 failed, 0 timed out, 0.3s
 fail css/css-color/parsing/color-valid-lab.html @wpt.css 158 tests, 60 passed, 98 failed, 0 timed out, 0.5s
 fail css/css-color/parsing/color-valid-relative-color.html @wpt.css 1147 tests, 589 passed, 558 failed, 0 timed out, 2.6s
-fail css/css-color/parsing/color-valid-rgb.html @wpt.css 70 tests, 0 passed, 70 failed, 0 timed out, 0.4s
-fail css/css-color/parsing/color-valid-system-color.html @wpt.css 19 tests, 0 passed, 19 failed, 0 timed out, 0.2s
-fail css/css-color/parsing/color-valid.html @wpt.css 17 tests, 7 passed, 10 failed, 0 timed out, 0.2s
+fail css/css-color/parsing/color-valid-rgb.html @wpt.css 70 tests, 2 passed, 68 failed, 0 timed out
 fail css/css-color/parsing/contrast-color-function-calc-container.html @wpt.css 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
 fail css/css-color/parsing/opacity-auto-computed.tentative.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
-fail css/css-color/parsing/opacity-auto-valid.tentative.html @wpt.css 4 tests, 1 passed, 3 failed, 0 timed out, 0.1s
-fail css/css-color/parsing/opacity-computed.html @wpt.css 33 tests, 0 passed, 33 failed, 0 timed out, 0.2s
-fail css/css-color/parsing/opacity-valid.html @wpt.css 33 tests, 5 passed, 28 failed, 0 timed out, 0.3s
+fail css/css-color/parsing/opacity-auto-valid.tentative.html @wpt.css 4 tests, 3 passed, 1 failed, 0 timed out
+fail css/css-color/parsing/opacity-computed.html @wpt.css 33 tests, 6 passed, 27 failed, 0 timed out
+fail css/css-color/parsing/opacity-valid.html @wpt.css 33 tests, 23 passed, 10 failed, 0 timed out
 fail css/css-color/parsing/relative-color-out-of-gamut.html @wpt.css 27 tests, 0 passed, 27 failed, 0 timed out, 0.3s
 fail css/css-color/relative-color-with-system-color.html @wpt.css 3 tests, 0 passed, 3 failed, 0 timed out, 0.1s
 fail css/css-color/relative-color-with-zoom.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
@@ -4718,20 +4710,6 @@ skip css/css-speech/speak-as/speak-as-digits-001-manual.html @wpt.css 0 tests, 0
 skip css/css-speech/speak-as/speak-as-digits-002-manual.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
 skip css/css-speech/speak-as/speak-as-literal-punctuation-001-manual.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
 skip css/css-speech/speak-as/speak-as-spell-out-001-manual.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
-fail css/css-syntax/at-rule-in-declaration-list.html @wpt.css 6 tests, 0 passed, 6 failed, 0 timed out, 0.2s
-fail css/css-syntax/cdc-vs-ident-tokens.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
-fail css/css-syntax/decimal-point-before-exponent.html @wpt.css 36 tests, 24 passed, 12 failed, 0 timed out, 0.2s
-fail css/css-syntax/decimal-points-in-numbers.html @wpt.css 6 tests, 0 passed, 6 failed, 0 timed out, 0.2s
-fail css/css-syntax/escaped-eof.html @wpt.css 5 tests, 1 passed, 4 failed, 0 timed out, 0.2s
-fail css/css-syntax/parse-invalid-input.html @wpt.css 8 tests, 4 passed, 4 failed, 0 timed out, 0.2s
-fail css/css-syntax/serialize-consecutive-tokens.html @wpt.css 72 tests, 1 passed, 71 failed, 0 timed out, 0.4s
-fail css/css-syntax/trailing-braces.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
-fail css/css-syntax/unclosed-constructs.html @wpt.css 4 tests, 3 passed, 1 failed, 0 timed out, 0.2s
-fail css/css-syntax/unclosed-url-at-eof.html @wpt.css 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
-fail css/css-syntax/urange-parsing.html @wpt.css 95 tests, 0 passed, 95 failed, 0 timed out, 0.1s
-fail css/css-syntax/url-whitespace-consumption.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
-fail css/css-syntax/var-with-blocks.html @wpt.css 14 tests, 0 passed, 14 failed, 0 timed out, 0.2s
-fail css/css-syntax/vertical-tab-is-not-whitespace.html @wpt.css 49 tests, 37 passed, 12 failed, 0 timed out, 0.1s
 fail css/css-tables/absolute-tables-001.html @wpt.css 8 tests, 0 passed, 8 failed, 0 timed out, 0.3s
 fail css/css-tables/absolute-tables-002.html @wpt.css 4 tests, 0 passed, 4 failed, 0 timed out, 0.2s
 fail css/css-tables/absolute-tables-003.html @wpt.css 4 tests, 0 passed, 4 failed, 0 timed out, 0.2s
@@ -6406,18 +6384,14 @@ fail css/css-variables/variable-reference-perspective-origin.html @wpt.css 6 tes
 fail css/css-variables/variable-reference-refresh.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
 fail css/css-variables/variable-reference-shorthands.html @wpt.css 16 tests, 13 passed, 3 failed, 0 timed out, 0.1s
 fail css/css-variables/variable-reference.html @wpt.css 18 tests, 16 passed, 2 failed, 0 timed out, 0.1s
-fail css/css-variables/variable-resolution-during-prioritary-properties.html @wpt.css 5 tests, 0 passed, 5 failed, 0 timed out, 0.1s
 fail css/css-variables/variable-substitution-background-properties.html @wpt.css 10 tests, 0 passed, 10 failed, 0 timed out, 0.2s
-fail css/css-variables/variable-substitution-basic.html @wpt.css 13 tests, 0 passed, 13 failed, 0 timed out, 0.2s
-fail css/css-variables/variable-substitution-filters.html @wpt.css 7 tests, 0 passed, 7 failed, 0 timed out, 0.2s
-fail css/css-variables/variable-substitution-replaced-size.html @wpt.css 6 tests, 0 passed, 6 failed, 0 timed out, 0.1s
+fail css/css-variables/variable-substitution-basic.html @wpt.css 13 tests, 7 passed, 6 failed, 0 timed out
 fail css/css-variables/variable-substitution-shadow-properties.html @wpt.css 3 tests, 0 passed, 3 failed, 0 timed out, 0.2s
 fail css/css-variables/variable-substitution-shorthands.html @wpt.css 51 tests, 2 passed, 49 failed, 0 timed out, 0.4s
 fail css/css-variables/variable-substitution-variable-declaration.html @wpt.css 31 tests, 15 passed, 16 failed, 0 timed out, 0.3s
 fail css/css-variables/variable-transitions-transition-property-all-before-value.html @wpt.css 4 tests, 1 passed, 1 failed, 2 timed out, 0.2s
 fail css/css-variables/variable-transitions-value-before-transition-property-all.html @wpt.css 4 tests, 1 passed, 1 failed, 2 timed out, 0.1s
 fail css/css-variables/variables-animation-math-functions.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
-fail css/css-variables/variables-substitute-guaranteed-invalid.html @wpt.css 3 tests, 2 passed, 1 failed, 0 timed out, 0.2s
 fail css/css-view-transitions/auto-name-get-animations.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
 fail css/css-view-transitions/caret-position-from-point-pseudo-element.html @wpt.css 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
 fail css/css-view-transitions/clear-pseudo-elements-nested-style-update.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s

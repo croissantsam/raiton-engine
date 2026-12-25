@@ -9,7 +9,9 @@ import {
   prepareGapValue,
   setShorthand,
 } from './shorthands';
-import { find, put } from './properties';
+import { cssTrim, find, hasOutsideBlock, normalizeEscapedEof, put } from './properties';
+import { fmtNum, normalizeLength } from './normalize-length';
+import { WIDE_KEYWORDS } from './declaration-grammars';
 import type { StyleItem } from './computed-values-types';
 import { textCombineUprightValue, textOrientationValue, writingModeValue } from './writing-modes';
 import { isGridLonghand, prepareGridValue } from './grid';
@@ -37,18 +39,79 @@ import {
   checkZoom,
   prepareBackgroundImage,
 } from './declaration-checks';
+import { isTimelineProperty, prepareTimelineDeclaration } from './timeline-props';
+
+// Parses a CSS <urange> descriptor value. Comments may separate tokens, but
+// other CSS whitespace is not allowed. Returns the canonical uppercase form.
+function parseUnicodeRange(raw: string): string | null {
+  var text = cssTrim(String(raw).replace(/\/\*[\s\S]*?\*\//g, ''));
+  if (/[ \t\n\r\f]/.test(text)) return null;
+  var lower = text.toLowerCase();
+  if (lower.charAt(0) !== 'u' || lower.charAt(1) !== '+') return null;
+  var body = lower.slice(2);
+  if (body.indexOf('-') !== -1) {
+    var parts = body.split('-');
+    if (parts.length !== 2) return null;
+    var startHex = parts[0]!;
+    var endHex = parts[1]!;
+    if (!/^[0-9a-f]{1,6}$/.test(startHex) || !/^[0-9a-f]{1,6}$/.test(endHex)) return null;
+    var start = parseInt(startHex, 16);
+    var end = parseInt(endHex, 16);
+    if (start > 0x10ffff || end > 0x10ffff || start > end) return null;
+    if (start === end) return 'U+' + start.toString(16).toUpperCase();
+    return 'U+' + start.toString(16).toUpperCase() + '-' + end.toString(16).toUpperCase();
+  }
+  if (!/^[0-9a-f?]+$/.test(body)) return null;
+  if (body.indexOf('?') !== -1) {
+    if (!/^[0-9a-f]*\?+$/.test(body) || body.length > 6) return null;
+    var qIndex = body.indexOf('?');
+    var fixed = body.slice(0, qIndex);
+    var qCount = body.length - qIndex;
+    var qStart = parseInt(fixed + '0'.repeat(qCount), 16);
+    var qEnd = parseInt(fixed + 'f'.repeat(qCount), 16);
+    if (qEnd > 0x10ffff) return null;
+    return 'U+' + qStart.toString(16).toUpperCase() + '-' + qEnd.toString(16).toUpperCase();
+  }
+  if (body.length > 6) return null;
+  var value = parseInt(body, 16);
+  if (value > 0x10ffff) return null;
+  return 'U+' + value.toString(16).toUpperCase();
+}
+
+function checkLineHeight(text: string): string | null {
+  var lower = text.toLowerCase();
+  if (WIDE_KEYWORDS[lower] === true) return lower;
+  if (/var\(|env\(|attr\(/i.test(lower)) return text;
+  if (lower === 'normal') return 'normal';
+  if (/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?$/i.test(text)) {
+    var number = Number(text);
+    if (!isFinite(number) || number < 0) return null;
+    return fmtNum(number);
+  }
+  return normalizeLength(
+    { kind: 'length', initial: 'normal', allowPercent: true, nonneg: true },
+    text,
+    'specified',
+  );
+}
 
 export function prepareDeclaration(
   name: string,
   raw: unknown,
   element: Element | null,
 ): string | null {
-  var text = String(raw)
-    .replace(/\/\*[\s\S]*?\*\//g, ' ')
-    .trim();
+  name = canonicalProperty(String(name).toLowerCase());
+  if (name.startsWith('--')) return normalizeEscapedEof(cssTrim(String(raw)));
+  if (name === 'unicode-range') return parseUnicodeRange(String(raw));
+  var text = cssTrim(String(raw).replace(/\/\*[\s\S]*?\*\//g, ' '));
   if (text === '') return text;
-  name = canonicalProperty(name);
+  // U+000B is a delimiter token, not CSS whitespace, and no standard property
+  // value grammar accepts it inside a numeric or keyword value.
+  if (text.indexOf('\u000b') !== -1) return null;
+  if (hasOutsideBlock(text)) return null;
   if (/var\(|env\(|attr\(/i.test(text)) return text;
+  if (name === 'line-height') return checkLineHeight(text);
+  if (isTimelineProperty(name)) return prepareTimelineDeclaration(name, text);
   if (name === 'row-gap' || name === 'column-gap') return prepareGapValue(text);
   if (name === 'flex-basis') return prepareFlexBasis(text);
   if (isGridLonghand(name)) return prepareGridValue(name, text);
@@ -79,6 +142,7 @@ export function prepareDeclaration(
   ) {
     return checkTimeMath(text);
   }
+  if (name === 'transform' && /\d+\.(?![0-9])/.test(text)) return null;
   if (name === 'background-image') return prepareBackgroundImage(text);
   if (name === 'border') {
     var borderTokens = colorTokens(text);
@@ -121,6 +185,27 @@ export function prepareDeclaration(
       return null;
     }
     return canonicalMathValue(text);
+  }
+  if (LENGTH_MATH_PROPERTIES[name] !== undefined) {
+    var lengthRule = LENGTH_MATH_PROPERTIES[name]!;
+    var lengthLower = text.toLowerCase();
+    if (name.indexOf('border-') === 0 && name.slice(-6) === '-width') {
+      if (lengthLower === 'thin' || lengthLower === 'medium' || lengthLower === 'thick') {
+        return lengthLower;
+      }
+    }
+    if (name === 'word-spacing' && lengthLower === 'normal') return 'normal';
+    return normalizeLength(
+      {
+        kind: 'length',
+        initial: '0px',
+        allowPercent: lengthRule.allowPercent,
+        allowAuto: name.indexOf('margin-') === 0,
+        nonneg: name.indexOf('padding-') === 0 || name.slice(-6) === '-width',
+      },
+      text,
+      'specified',
+    );
   }
   if (name === 'math-depth') {
     var depthText = text.toLowerCase();
@@ -176,7 +261,7 @@ export function assignDeclaration(
   element: Element | null,
 ): boolean {
   var property = canonicalProperty(String(rawName).toLowerCase());
-  var text = String(rawText).trim();
+  var text = cssTrim(String(rawText));
   if (isShorthand(property)) {
     return setShorthand(items, property, text, important);
   }

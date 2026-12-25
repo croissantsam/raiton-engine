@@ -102,7 +102,11 @@ export function applySvgValues(
           }
         }
       }
-      var specified = specifiedSvgValue(element, propertyName!, 0);
+      var currentPosition = find(items, propertyName!);
+      var specified =
+        !isSvgElement && currentPosition !== -1
+          ? String(items[currentPosition]!.value)
+          : specifiedSvgValue(element, propertyName!, 0);
       var value = computedSvgValue(propertyName!, specified, element, ctx, computedColor);
       put(items, propertyName!, value, false);
     }

@@ -515,6 +515,24 @@ export function dispatchEvent(this: unknown, event: EventLike) {
         hoverState['hoverTarget'] = target;
         hoverState['hoverGeneration'] = Number(hoverState['hoverGeneration'] || 0) + 1;
       }
+      var interestHook = (zipHost as unknown as { __zipInterestInvoke?: unknown })
+        .__zipInterestInvoke;
+      if (
+        typeof interestHook === 'function' &&
+        isNode(target) &&
+        (target as NodeLike & { nodeType?: number }).nodeType === 1
+      ) {
+        (interestHook as (element: unknown) => void)(target);
+      }
+    } catch (error) {}
+  }
+  if (state.type === 'focus' && isNode(target)) {
+    try {
+      var focusInterest = (zipHost as unknown as { __zipInterestFocus?: unknown })
+        .__zipInterestFocus;
+      if (typeof focusInterest === 'function') {
+        (focusInterest as (element: unknown) => void)(target);
+      }
     } catch (error) {}
   }
   forwardUsePointerEvent(target, state);

@@ -2,6 +2,7 @@ import { presentationalHints } from './mathml';
 import { cascadePut, find, put } from './properties';
 import { inlineItemsFor, stylesheetItems } from './trees';
 import { resolveEnvFunctions, resolveVariableFunctions } from './env';
+import { resolveCustomPropertyValue } from './custom-props';
 import {
   expandMarginShorthand,
   initialComputedValue,
@@ -41,28 +42,58 @@ export function setupComputedItems(
     }
   }
   var customValues: Record<string, string> = Object.create(null);
+  var rawCustom: Record<string, string> = Object.create(null);
+  var resolvedCustom: Record<string, string | null> = Object.create(null);
+  var resolving: Record<string, boolean> = Object.create(null);
   for (var customIndex = 0; customIndex < items.length; customIndex++) {
     var customName = items[customIndex]!.name;
     if (customName.slice(0, 2) === '--') {
-      customValues[customName] = String(items[customIndex]!.value);
+      rawCustom[customName] = String(items[customIndex]!.value);
     }
   }
-  if (Object.keys(customValues).length > 0) {
+  function resolveCustom(name: string): string | null {
+    if (resolvedCustom[name] !== undefined) return resolvedCustom[name]!;
+    if (resolving[name] === true) return null;
+    if (rawCustom[name] === undefined) return null;
+    resolving[name] = true;
+    var result = resolveCustomPropertyValue(rawCustom[name]!, function (dep) {
+      return resolveCustom(dep);
+    });
+    resolving[name] = false;
+    resolvedCustom[name] = result;
+    return result;
+  }
+  if (Object.keys(rawCustom).length > 0) {
     for (var varIndex = 0; varIndex < items.length;) {
       var varItem = items[varIndex]!;
-      if (varItem.name.slice(0, 2) === '--' || !/var\(/i.test(varItem.value)) {
+      if (varItem.name.slice(0, 2) !== '--') {
         varIndex++;
         continue;
       }
-      var resolvedValue = resolveVariableFunctions(String(varItem.value), function (name) {
-        return customValues[name] === undefined ? null : customValues[name]!;
-      });
-      if (resolvedValue === null) {
+      var resolvedVariable = resolveCustom(varItem.name);
+      if (resolvedVariable === null || resolvedVariable.trim() === '') {
         items.splice(varIndex, 1);
         continue;
       }
-      varItem.value = resolvedValue;
+      varItem.value = resolvedVariable;
+      customValues[varItem.name] = resolvedVariable;
       varIndex++;
+    }
+    for (var varIndex2 = 0; varIndex2 < items.length;) {
+      var varItem2 = items[varIndex2]!;
+      if (varItem2.name.slice(0, 2) === '--' || !/var\(/i.test(varItem2.value)) {
+        varIndex2++;
+        continue;
+      }
+      var resolvedValue = resolveVariableFunctions(String(varItem2.value), function (name) {
+        return customValues[name] === undefined ? null : customValues[name]!;
+      });
+      if (resolvedValue === null) {
+        items.splice(varIndex2, 1);
+        continue;
+      }
+      varItem2.value = resolvedValue;
+      varIndex2++;
     }
   }
   expandMarginShorthand(items);

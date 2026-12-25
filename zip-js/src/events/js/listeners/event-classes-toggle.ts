@@ -51,6 +51,33 @@ function sourceField(this: object) {
   return state.source;
 }
 
+export function InterestEvent(this: object, type: unknown, eventInitDict?: EventInitDict | null) {
+  if (!(this instanceof InterestEvent)) {
+    throw new TypeError("Failed to construct 'InterestEvent': constructor requires 'new'.");
+  }
+  if (arguments.length < 1) throw noType('InterestEvent');
+  var init = dictionary(eventInitDict);
+  Event.call(this, type, init);
+  var state = states.get(this)!;
+  var source = init.source;
+  state.source = source === undefined ? null : source;
+  state.sourceRetargets = true;
+}
+
+InterestEvent.prototype = Object.create(Event.prototype);
+Object.defineProperty(InterestEvent.prototype, 'constructor', {
+  value: InterestEvent,
+  writable: true,
+  configurable: true,
+});
+Object.defineProperty(InterestEvent.prototype, Symbol.toStringTag, {
+  value: 'InterestEvent',
+  configurable: true,
+});
+getter(InterestEvent.prototype, 'source', function (this: object) {
+  return sourceField.call(this);
+});
+
 export function CommandEvent(this: object, type: unknown, eventInitDict?: EventInitDict | null) {
   if (!(this instanceof CommandEvent)) {
     throw new TypeError("Failed to construct 'CommandEvent': constructor requires 'new'.");

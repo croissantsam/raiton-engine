@@ -30,17 +30,42 @@ export function submitFormFrom(form: El, submitter: El | null, trusted: boolean)
     if (formValidates(form, submitter) && checkElementValidity(form) !== true) {
       return;
     }
-    var event = trusted
-      ? trustedEvent('submit', { bubbles: true, cancelable: true, composed: true })
-      : new Event('submit', { bubbles: true, cancelable: true, composed: true });
-    Object.defineProperty(event, 'submitter', {
-      value:
-        submitter !== null && submitter !== undefined && typeof submitter === 'object'
-          ? submitter
-          : null,
-      enumerable: true,
-      configurable: true,
-    });
+    var normalizedSubmitter =
+      submitter !== null && submitter !== undefined && typeof submitter === 'object'
+        ? submitter
+        : null;
+    var SubmitCtor = (globalThis as unknown as { SubmitEvent?: unknown }).SubmitEvent;
+    var event: Event;
+    if (typeof SubmitCtor === 'function') {
+      event = new (SubmitCtor as new (type: string, init: Record<string, unknown>) => Event)(
+        'submit',
+        {
+          bubbles: true,
+          cancelable: true,
+          composed: true,
+          submitter: normalizedSubmitter,
+        },
+      );
+    } else {
+      event = trusted
+        ? trustedEvent('submit', { bubbles: true, cancelable: true, composed: true })
+        : new Event('submit', { bubbles: true, cancelable: true, composed: true });
+      Object.defineProperty(event, 'submitter', {
+        value: normalizedSubmitter,
+        enumerable: true,
+        configurable: true,
+      });
+    }
+    var setupEvent = (
+      zipHost as unknown as { __zipEventSetup?: unknown }
+    ).__zipEventSetup;
+    if (typeof setupEvent === 'function') {
+      (setupEvent as (event: unknown, source: unknown, trusted: unknown) => void)(
+        event,
+        normalizedSubmitter,
+        trusted,
+      );
+    }
     if (form.dispatchEvent(event as unknown as Event)) {
       var host = zipHost as unknown as { __zipDefaultSubmit?: boolean };
       if (trusted === true) host.__zipDefaultSubmit = true;
