@@ -40,6 +40,7 @@ import {
   recordSelectDefaults,
   selectDisplaySize,
   selectedOptionsFor,
+  syncSelectedContent,
 } from './select-tables';
 import { resetOutput } from './select-output';
 
@@ -82,6 +83,7 @@ export function resetControls(form: El) {
         OPTION_SELECTED.delete(options[clear]!);
       }
       SELECT_NONE_STATE.delete(control!);
+      syncSelectedContent(control! as unknown as El);
       continue;
     }
     if (control!.localName === 'output') {

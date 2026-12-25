@@ -39,7 +39,8 @@ import {
 } from './focus-helpers';
 import { isInput, isTextControl, storeValue } from './form-controls';
 import { fixupFocusForChange } from './focusreset';
-import { isHtmlTag } from './select-tables';
+import { isHtmlTag, selectOptionsInserted } from './select-tables';
+import { OPTION_SELECTED, OPTION_SELECTED_DIRTY } from './form-state';
 import {
   hasDatalistAncestor,
   isValidationCandidate,
@@ -248,6 +249,13 @@ zipHost.__zipCopyCloneState = function (source: FormNode | null, copy: FormNode 
         INDETERMINATE.get(source as unknown as El) as unknown as boolean,
       );
     }
+    if (OPTION_SELECTED_DIRTY.has(source as unknown as El)) {
+      OPTION_SELECTED_DIRTY.add(copy as unknown as El);
+      OPTION_SELECTED.set(
+        copy as unknown as El,
+        OPTION_SELECTED.get(source as unknown as El) as unknown as boolean,
+      );
+    }
   }
   var from = source.firstChild;
   var to = copy.firstChild;
@@ -263,8 +271,18 @@ zipHost.__zipMoveBeforeFormOwners = function (node: El | null | undefined) {
   resetMovedParserFormOwners(node);
 } as unknown as (...args: unknown[]) => unknown;
 
+var selectInsertBatch: El[] | null = null;
+
 zipHost.__zipFormOwnerReset = function (node: FormNode | null | undefined) {
   resetParserFormOwner(node! as unknown as El);
+  if (
+    selectInsertBatch === null &&
+    node !== null &&
+    typeof node === 'object' &&
+    node.nodeType === 1
+  ) {
+    selectOptionsInserted(node as unknown as El);
+  }
   if (typeof detailsInserted === 'function') detailsInserted(node! as unknown as El);
   if (typeof zipHost.__zipAutofocusConnected === 'function') {
     zipHost.__zipAutofocusConnected(node as unknown as Element);
@@ -287,6 +305,20 @@ zipHost.__zipFormOwnerReset = function (node: FormNode | null | undefined) {
       continue;
     if (formOwner(input! as unknown as El) !== null) uncheckRadioGroup(input! as unknown as El);
   }
+} as unknown as (...args: unknown[]) => unknown;
+
+zipHost.__zipFormInserted = function (nodes: unknown) {
+  if (!Array.isArray(nodes)) return;
+  var prior = selectInsertBatch;
+  selectInsertBatch = nodes as El[];
+  try {
+    for (var index = 0; index < nodes.length; index += 1) {
+      zipHost.__zipFormOwnerReset(nodes[index] as FormNode);
+    }
+  } finally {
+    selectInsertBatch = prior;
+  }
+  selectOptionsInserted(nodes as El[]);
 } as unknown as (...args: unknown[]) => unknown;
 
 zipHost.__zipFormTreeChanged = function (node: FormNode | null | undefined) {

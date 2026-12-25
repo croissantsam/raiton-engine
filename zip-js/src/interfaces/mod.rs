@@ -117,22 +117,6 @@ pub(crate) fn copy_clone_state(scope: &mut PinScope<'_, '_>, source: NodeId, cop
     call_clone_hook(scope, "__zipCopyNonce", source, copy);
 }
 
-/// Tells the details element hook that a node was inserted or moved.
-pub(crate) fn details_inserted(scope: &mut PinScope<'_, '_>, node: NodeId) {
-    let Some(host) = crate::js_modules::host(scope) else {
-        return;
-    };
-    let Some(hook) = crate::js_modules::lookup(scope, "__zipDetailsInserted")
-        .and_then(|value| Local::<Function>::try_from(value).ok())
-    else {
-        return;
-    };
-    let object = node_object(scope, node);
-    let try_catch = std::pin::pin!(v8::TryCatch::new(scope));
-    let try_catch = try_catch.init();
-    let _ = hook.call(&try_catch, host.into(), &[object.into()]);
-}
-
 /// Tells the form-control state hook that an attribute changed.
 /// Tells the form-control state hook that a node was inserted or moved.
 pub(crate) fn form_inserted(scope: &mut PinScope<'_, '_>, node: NodeId) {
@@ -148,6 +132,26 @@ pub(crate) fn form_inserted(scope: &mut PinScope<'_, '_>, node: NodeId) {
     let try_catch = std::pin::pin!(v8::TryCatch::new(scope));
     let try_catch = try_catch.init();
     let _ = hook.call(&try_catch, host.into(), &[object.into()]);
+}
+
+/// Tells the form-control state hook that a batch of nodes was inserted.
+pub(crate) fn form_inserted_nodes(scope: &mut PinScope<'_, '_>, nodes: &[NodeId]) {
+    let Some(host) = crate::js_modules::host(scope) else {
+        return;
+    };
+    let Some(hook) = crate::js_modules::lookup(scope, "__zipFormInserted")
+        .and_then(|value| Local::<Function>::try_from(value).ok())
+    else {
+        return;
+    };
+    let array = v8::Array::new(scope, nodes.len() as i32);
+    for (index, &node) in nodes.iter().enumerate() {
+        let object = node_object(scope, node);
+        array.set_index(scope, index as u32, object.into());
+    }
+    let try_catch = std::pin::pin!(v8::TryCatch::new(scope));
+    let try_catch = try_catch.init();
+    let _ = hook.call(&try_catch, host.into(), &[array.into()]);
 }
 
 /// Tells the form-control state hook that a subtree moved or left the tree.

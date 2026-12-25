@@ -172,6 +172,7 @@ pub(crate) fn node_replace_all(
             if !gone.is_empty() {
                 crate::interfaces::focus_tree_removed(scope, &gone);
             }
+            crate::interfaces::form_inserted_nodes(scope, &landed);
             for &node in &landed {
                 ensure_smil_lazy(scope, node);
             }
@@ -300,6 +301,7 @@ pub(crate) fn node_replace_child(
             if new_child != old_child && old_parent_all.is_some() {
                 crate::interfaces::focus_tree_removed(scope, &[new_child]);
             }
+            crate::interfaces::form_inserted_nodes(scope, &landed);
             ensure_smil_lazy(scope, new_child);
             return_value.set(node_object(scope, old_child).into());
         }

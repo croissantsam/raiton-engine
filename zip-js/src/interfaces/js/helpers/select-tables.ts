@@ -206,27 +206,142 @@ export function selectDisplaySize(select: El) {
   return size;
 }
 
+export function optionListOf(select: El) {
+  var found = select.querySelectorAll('option');
+  var list: El[] = [];
+  for (var index = 0; index < found.length; index++) {
+    var option = found[index] as unknown as El;
+    var owner: El | null = option.parentNode as unknown as El | null;
+    var excluded = false;
+    while (owner !== null && owner !== undefined && (owner as unknown) !== (select as unknown)) {
+      if (owner.nodeType === 1) {
+        var name = String(owner.localName || '').toLowerCase();
+        if (name === 'selectedcontent' || name === 'select') {
+          excluded = true;
+          break;
+        }
+      }
+      owner = owner.parentNode as unknown as El | null;
+    }
+    if (!excluded && (owner as unknown) === (select as unknown)) list.push(option);
+  }
+  return list;
+}
+
+export function optionSelectedAttributeChanged(option: El, selected: boolean) {
+  if (OPTION_SELECTED_DIRTY.has(option)) return;
+  OPTION_SELECTED.set(option, selected);
+  var select = selectOfNode(option);
+  if (select === null) return;
+  if (selected && !plainHas(select, 'multiple')) {
+    SELECT_NONE_STATE.delete(select);
+    deselectOthers(select, option);
+  }
+  syncSelectedContent(select);
+}
+
+var SELECTEDCONTENT_HIDDEN: Record<string, boolean> = {
+  script: true,
+  frame: true,
+  iframe: true,
+  embed: true,
+  object: true,
+};
+
+interface SelectedContentDocument {
+  createTextNode(text: string): Node;
+}
+
+function cloneIntoSelectedContent(source: El, target: El, document_: SelectedContentDocument) {
+  var children = source.childNodes;
+  if (children === null || children === undefined) return;
+  for (var index = 0; index < children.length; index++) {
+    var child = children[index] as unknown as El;
+    if (child.nodeType === 3) {
+      target.appendChild(document_.createTextNode(String(child['data'] ?? child.nodeValue ?? '')));
+      continue;
+    }
+    if (child.nodeType !== 1) continue;
+    var name = String(child.localName || '').toLowerCase();
+    if (SELECTEDCONTENT_HIDDEN[name] === true) continue;
+    var copy = child.cloneNode(false) as unknown as El;
+    target.appendChild(copy);
+    cloneIntoSelectedContent(child, copy, document_);
+  }
+}
+
+function selectedContentsOf(select: El) {
+  var result: El[] = [];
+  if (typeof select.querySelectorAll !== 'function') return result;
+  var found = select.querySelectorAll('selectedcontent');
+  for (var index = 0; index < found.length; index++) {
+    var candidate = found[index] as unknown as El;
+    var owner = candidate.parentNode as unknown as El | null;
+    var nested = false;
+    while (owner !== null && owner !== undefined && (owner as unknown) !== (select as unknown)) {
+      if (owner.nodeType === 1) {
+        var name = String(owner.localName || '').toLowerCase();
+        if (name === 'selectedcontent' || name === 'select') {
+          nested = true;
+          break;
+        }
+      }
+      owner = owner.parentNode as unknown as El | null;
+    }
+    if (!nested && (owner as unknown) === (select as unknown)) result.push(candidate);
+  }
+  return result;
+}
+
+export function syncSelectedContent(select: El) {
+  var contents = selectedContentsOf(select);
+  if (contents.length === 0) return;
+  var chosen = selectedOptionsFor(select);
+  var document_ = select.ownerDocument;
+  for (var at = 0; at < contents.length; at++) {
+    var content = contents[at]!;
+    while (content.firstChild !== null && content.firstChild !== undefined) {
+      content.removeChild(content.firstChild);
+    }
+    if (chosen.length === 0 || document_ === null || document_ === undefined) continue;
+    cloneIntoSelectedContent(
+      chosen[0] as unknown as El,
+      content,
+      document_ as unknown as SelectedContentDocument,
+    );
+  }
+}
+
+export function selectednessOf(option: El) {
+  if (OPTION_SELECTED.has(option)) return OPTION_SELECTED.get(option) === true;
+  return plainHas(option, 'selected');
+}
+
+function deselectOthers(select: El, chosen: El) {
+  var options = optionListOf(select);
+  for (var index = 0; index < options.length; index++) {
+    if ((options[index] as unknown) === (chosen as unknown)) continue;
+    if (OPTION_SELECTED.has(options[index]!) && OPTION_SELECTED.get(options[index]!) === false)
+      continue;
+    OPTION_SELECTED.set(options[index]!, false);
+  }
+}
+
 export function selectedOptionsFor(select: El) {
-  var options = select.querySelectorAll('option');
+  var options = optionListOf(select);
   var multiple = plainHas(select, 'multiple');
   if (multiple) {
     var chosenMultiple = [];
     for (var at = 0; at < options.length; at++) {
-      if (optionExplicitSelected(options[at]! as unknown as El)) chosenMultiple.push(options[at]);
+      if (selectednessOf(options[at]! as unknown as El)) chosenMultiple.push(options[at]);
     }
     return chosenMultiple;
   }
-  var dirtyChosen = null;
-  var attributeChosen = null;
+  var chosen = null;
   for (var index = 0; index < options.length; index++) {
-    if (OPTION_SELECTED_DIRTY.has(options[index]!)) {
-      if (OPTION_SELECTED.get(options[index]!) === true) dirtyChosen = options[index];
-    } else if (plainHas(options[index]!, 'selected')) {
-      attributeChosen = options[index];
-    }
+    if (selectednessOf(options[index]! as unknown as El)) chosen = options[index];
   }
-  if (dirtyChosen !== null) return [dirtyChosen];
-  if (attributeChosen !== null) return [attributeChosen];
+  if (chosen !== null) return [chosen];
   var noneState = SELECT_NONE_STATE.get(select);
   if (noneState !== undefined) {
     if (noneState.count === options.length) return [];
@@ -234,7 +349,10 @@ export function selectedOptionsFor(select: El) {
   }
   if (selectDisplaySize(select) === 1) {
     for (var scan = 0; scan < options.length; scan++) {
-      if (!optionDisabled(options[scan]! as unknown as El)) return [options[scan]];
+      if (!optionDisabled(options[scan]! as unknown as El)) {
+        if (OPTION_SELECTED_DIRTY.has(options[scan]!)) return [options[scan]];
+        return [options[scan]];
+      }
     }
   }
   return [];
@@ -246,9 +364,7 @@ export function optionSelected(option: El) {
     parent = parent.parentNode;
   }
   if (parent === null || parent === undefined) {
-    return OPTION_SELECTED_DIRTY.has(option)
-      ? OPTION_SELECTED.get(option) === true
-      : plainHas(option, 'selected');
+    return selectednessOf(option);
   }
   var chosen = selectedOptionsFor(parent);
   for (var index = 0; index < chosen.length; index++) {
@@ -287,24 +403,88 @@ export function setSelectValue(select: El, value: unknown) {
   }
   if (matched === null) SELECT_NONE_STATE.set(select, { count: options.length });
   else SELECT_NONE_STATE.delete(select);
+  syncSelectedContent(select);
 }
 
 export function optionElements(select: El) {
-  var found = select.querySelectorAll('option');
-  var list: El[] = [];
-  for (var index = 0; index < found.length; index++) {
-    var option = found[index];
-    var owner: El | null = option!.parentNode as unknown as El | null;
-    var group: El | null = null;
-    while (owner !== null && owner !== undefined && owner.localName !== 'select') {
-      if (group === null && owner.localName === 'optgroup') group = owner;
-      owner = owner.parentNode;
+  return optionListOf(select);
+}
+
+function insideSelectedContentOrSelect(option: El, select: El) {
+  var owner = option.parentNode as unknown as El | null;
+  while (owner !== null && owner !== undefined && (owner as unknown) !== (select as unknown)) {
+    if (owner.nodeType === 1) {
+      var name = String(owner.localName || '').toLowerCase();
+      if (name === 'selectedcontent' || name === 'select') return true;
     }
-    if ((owner as unknown) !== (select as unknown)) continue;
-    if (group !== null && (group.parentNode as unknown) !== (select as unknown)) continue;
-    list.push(option as unknown as El);
+    owner = owner.parentNode as unknown as El | null;
+  }
+  return false;
+}
+
+function optionsInSubtree(node: El, select: El) {
+  var list: El[] = [];
+  if (node.nodeType !== 1) return list;
+  var name = String(node.localName || '').toLowerCase();
+  if (name === 'option' && !insideSelectedContentOrSelect(node, select)) list.push(node);
+  if (typeof node.querySelectorAll === 'function') {
+    var found = node.querySelectorAll('option');
+    for (var index = 0; index < found.length; index++) {
+      var option = found[index] as unknown as El;
+      if (!insideSelectedContentOrSelect(option, select)) list.push(option);
+    }
   }
   return list;
+}
+
+// The selectedness update after a subtree insertion or a batch of inserted
+// nodes: in a single select, the last newly inserted option whose selectedness
+// is true becomes the selected one and the other options become unselected.
+function selectOfNode(node: El): El | null {
+  if (node.nodeType !== 1) return null;
+  if (String(node.localName || '').toLowerCase() === 'select') return node;
+  var parent = node.parentNode as unknown as El | null;
+  while (parent !== null && parent !== undefined && parent.nodeType === 1) {
+    if (String(parent.localName || '').toLowerCase() === 'select') return parent;
+    parent = parent.parentNode as unknown as El | null;
+  }
+  return null;
+}
+
+export function selectOptionsInserted(nodes: El[] | El | null | undefined) {
+  if (nodes === null || nodes === undefined || typeof nodes !== 'object') return;
+  var list: El[] = Array.isArray(nodes) ? (nodes as El[]) : [nodes as El];
+  var selects: El[] = [];
+  var insertedBySelect: El[][] = [];
+  for (var at = 0; at < list.length; at++) {
+    var node = list[at]!;
+    if (node === null || node === undefined || typeof node !== 'object' || node.nodeType !== 1)
+      continue;
+    var select = selectOfNode(node);
+    if (select === null) continue;
+    var slot = selects.indexOf(select);
+    if (slot < 0) {
+      selects.push(select);
+      insertedBySelect.push([]);
+      slot = selects.length - 1;
+    }
+    var inserted = select === node ? optionListOf(select) : optionsInSubtree(node, select);
+    for (var index = 0; index < inserted.length; index++)
+      insertedBySelect[slot]!.push(inserted[index]!);
+  }
+  for (var s = 0; s < selects.length; s++) {
+    var target = selects[s]!;
+    if (plainHas(target, 'multiple')) continue;
+    var insertedOptions = insertedBySelect[s]!;
+    var chosen: El | null = null;
+    for (var i = 0; i < insertedOptions.length; i++) {
+      if (selectednessOf(insertedOptions[i]!)) chosen = insertedOptions[i]!;
+    }
+    if (chosen === null) continue;
+    SELECT_NONE_STATE.delete(target);
+    deselectOthers(target, chosen);
+    syncSelectedContent(target);
+  }
 }
 
 export function setSelectLength(select: El, length: number) {

@@ -19,6 +19,7 @@ import {
   recordSelectDefaults,
   selectedOptionsFor,
   setSelectLength,
+  syncSelectedContent,
 } from './select-tables';
 
 export function optionsCollection(select: El) {
@@ -325,6 +326,7 @@ export function setSelectIndex(select: El, value: unknown) {
   }
   if (chosen < 0) SELECT_NONE_STATE.set(select, { count: options.length });
   else SELECT_NONE_STATE.delete(select);
+  syncSelectedContent(select);
 }
 
 // The default value of an `output` is its text in the default mode; once

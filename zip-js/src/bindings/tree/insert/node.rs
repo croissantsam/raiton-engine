@@ -102,10 +102,7 @@ pub(crate) fn node_append_child(
             if old_parent_all.is_some() {
                 crate::interfaces::focus_tree_removed(scope, &[child]);
             }
-            crate::interfaces::form_inserted(scope, child);
-            for inserted in &landed {
-                crate::interfaces::details_inserted(scope, *inserted);
-            }
+            crate::interfaces::form_inserted_nodes(scope, &landed);
             ensure_smil_lazy(scope, child);
             return_value.set(node_object(scope, child).into());
         }
@@ -231,10 +228,7 @@ pub(crate) fn node_insert_before(
             if old_parent_all.is_some() {
                 crate::interfaces::focus_tree_removed(scope, &[child]);
             }
-            crate::interfaces::form_inserted(scope, child);
-            for inserted in &landed {
-                crate::interfaces::details_inserted(scope, *inserted);
-            }
+            crate::interfaces::form_inserted_nodes(scope, &landed);
             ensure_smil_lazy(scope, child);
             return_value.set(node_object(scope, child).into());
         }

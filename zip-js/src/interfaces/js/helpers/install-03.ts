@@ -13,7 +13,14 @@ import type { El } from './focus-inert';
 import { define, htmlInterface } from './interfaces-core';
 import { getter, setter } from './focus-helpers';
 import { optionTextOf } from './form-controls';
-import { childElementsOf, isHtmlTag, optionSelected, tableCollection } from './select-tables';
+import {
+  childElementsOf,
+  isHtmlTag,
+  optionListOf,
+  optionSelected,
+  syncSelectedContent,
+  tableCollection,
+} from './select-tables';
 import {
   insertSectionAtTop,
   isTableSection,
@@ -394,15 +401,21 @@ setter(Element.prototype, 'selected', function (value) {
     if (parent !== null && parent !== undefined) {
       SELECT_NONE_STATE.delete(parent);
       if (plainHas(parent, 'multiple') !== true) {
-        var siblings = parent.querySelectorAll('option');
+        var siblings = optionListOf(parent);
         for (var index = 0; index < siblings.length; index++) {
           if ((siblings[index] as unknown) !== (this as unknown)) {
-            OPTION_SELECTED_DIRTY.add(siblings[index]!);
             OPTION_SELECTED.set(siblings[index]!, false);
           }
         }
       }
+      syncSelectedContent(parent);
     }
+  } else {
+    var owner = this.parentNode;
+    while (owner !== null && owner !== undefined && owner.localName !== 'select') {
+      owner = owner.parentNode;
+    }
+    if (owner !== null && owner !== undefined) syncSelectedContent(owner);
   }
 });
 

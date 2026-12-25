@@ -529,8 +529,6 @@ export function optionValue(option: El) {
 }
 
 export function optionExplicitSelected(option: El) {
-  if (OPTION_SELECTED_DIRTY.has(option)) {
-    return OPTION_SELECTED.get(option) === true;
-  }
+  if (OPTION_SELECTED.has(option)) return OPTION_SELECTED.get(option) === true;
   return plainHas(option, 'selected');
 }
