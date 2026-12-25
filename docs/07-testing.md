@@ -63,8 +63,9 @@ WPT directory.
   files directly in a directory.
 - CI runs WPT by subfolder scope. `tests/tools/ci-scopes.py` plans the
   matrix from the `scopes` input of a manual run, from `scopes=auto` on pull
-  requests, or from every scope on `main` (dedicated areas plus
-  `tests/tools/longtail-areas.txt`). With `auto`,
+  requests and on pushes to a branch other than `main`, or from every scope
+  on a push to `main` (dedicated areas plus `tests/tools/longtail-areas.txt`).
+  With `auto`,
   `tests/tools/affected-scopes.py` maps changed files through
   `tests/tools/scope-map.json`; an unknown source file fails the plan. A small
   selection keeps one job per scope. A complete run keeps large scopes alone

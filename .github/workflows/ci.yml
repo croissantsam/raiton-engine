@@ -2,7 +2,6 @@ name: CI
 
 on:
   push:
-    branches: [main]
   pull_request:
   # Run chosen WPT scopes on any branch without a new commit:
   # gh workflow run ci.yml --ref <branch> -f scopes="html/semantics css/css-grid"
@@ -11,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       scopes:
-        description: "Subfolder scopes separated by spaces or commas (for example html/semantics css/css-grid). Empty runs every scope on main."
+        description: "Subfolder scopes separated by spaces or commas (for example html/semantics css/css-grid). Empty runs every scope on main, and auto on another branch."
         type: string
         default: ""
       base:
@@ -130,18 +129,32 @@ jobs:
       - name: Plan the WPT scopes
         id: scopes
         env:
-          SCOPES: ${{ github.event_name == 'pull_request' && 'auto' || inputs.scopes }}
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          INPUT_SCOPES: ${{ inputs.scopes }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           BASE_REF: ${{ inputs.base }}
         run: |
-          BASE="${BASE_SHA:-$BASE_REF}"
+          if [ "$EVENT" = pull_request ]; then
+            SCOPES=auto
+            BASE="$BASE_SHA"
+          elif [ -n "$INPUT_SCOPES" ]; then
+            SCOPES="$INPUT_SCOPES"
+            BASE="$BASE_REF"
+          elif [ "$REF" = refs/heads/main ]; then
+            SCOPES=""
+            BASE=""
+          else
+            SCOPES=auto
+            BASE="$BASE_REF"
+          fi
+          if [ "$SCOPES" = auto ] && [ -z "$BASE" ]; then
+            BASE=origin/main
+          fi
           if [ "$SCOPES" = auto ]; then
-            if [ -z "$BASE" ]; then
+            if ! git rev-parse --verify --quiet "$BASE^{commit}" >/dev/null; then
               git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
               BASE=origin/main
-            elif ! git rev-parse --verify --quiet "$BASE^{commit}" >/dev/null; then
-              git fetch --no-tags origin "$BASE"
-              BASE=FETCH_HEAD
             fi
           fi
           python3 tests/tools/ci-scopes.py --input "$SCOPES" --base "$BASE" >> "$GITHUB_OUTPUT"

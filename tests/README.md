@@ -53,11 +53,12 @@ cargo run -p zip-conformance -- compare \
 `run-subdir.sh` runs the validator and the url cases when they own cases in
 the scope, and it skips the reftest locally: reftests run only in CI. Each
 scope compares its own result alone; there is no whole-area merge. In CI,
-`tests/tools/ci-scopes.py` plans the matrix: on `main` it selects every scope,
-a manual run takes a space- or comma-separated list of scopes in its `scopes`
-input, and `scopes=auto` maps the changed files through
-`tests/tools/affected-scopes.py` and `tests/tools/scope-map.json`. Pull
-requests use `auto` against their base branch. For an expectation file, `auto`
+`tests/tools/ci-scopes.py` plans the matrix: a push on `main` selects every
+scope, a push on another branch uses `auto`, a manual run takes a space- or
+comma-separated list of scopes in its `scopes` input, and `scopes=auto` maps
+the changed files through `tests/tools/affected-scopes.py` and
+`tests/tools/scope-map.json`. Pull requests use `auto` against their base
+branch. For an expectation file, `auto`
 selects the scopes of the changed test paths in its diff. An unknown source file
 fails the plan; add its rule to `scope-map.json`. A small selection keeps one job
 per scope. A complete run keeps large scopes alone and groups small scopes
