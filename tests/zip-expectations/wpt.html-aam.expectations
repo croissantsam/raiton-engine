@@ -1,10 +1,4 @@
 # zip-conformance expectations v1
 suite wpt
 revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
-fail html-aam/accname-computation-by-element/area.html @wpt.html-aam 7 tests, 0 passed, 7 failed, 0 timed out, 0.4s
-fail html-aam/accname-computation-by-element/input-button-submit-reset.html @wpt.html-aam 23 tests, 0 passed, 23 failed, 0 timed out, 0.7s
-fail html-aam/accname-computation-by-element/input-image.html @wpt.html-aam 9 tests, 0 passed, 9 failed, 0 timed out, 0.4s
-fail html-aam/accname-computation-by-element/inputs-with-placeholders.html @wpt.html-aam 80 tests, 0 passed, 80 failed, 0 timed out, 2.7s
-fail html-aam/accname-computation-by-element/phrasing-elements.html @wpt.html-aam 135 tests, 0 passed, 135 failed, 0 timed out, 4.7s
-fail html-aam/accname-computation-by-element/section-and-grouping-elements.html @wpt.html-aam 0 tests, 0 passed, 0 failed, 0 timed out, 21.0s
-fail html-aam/accname-computation-by-element/tr-td-th.tentative.html @wpt.html-aam 30 tests, 0 passed, 30 failed, 0 timed out, 0.9s
+fail html-aam/accname-computation-by-element/area.html @wpt.html-aam 2 subtests require an upstream generator fix: specialContext sets area alt for title and empty subtests

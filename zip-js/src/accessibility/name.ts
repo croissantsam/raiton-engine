@@ -28,11 +28,19 @@ var NAME_FROM_CONTENT_ROLES: Record<string, boolean> = {
   rowheader: true,
   switch: true,
   tab: true,
-  term: true,
   tooltip: true,
   treeitem: true,
   comment: true,
   suggestion: true,
+};
+
+var NO_CONTENT_TAGS: Record<string, boolean> = {
+  tr: true,
+  td: true,
+  th: true,
+  thead: true,
+  tbody: true,
+  tfoot: true,
 };
 
 var NAME_FROM_HEADING_ROLES: Record<string, boolean> = {
@@ -54,7 +62,12 @@ function normalizeLabel(value: unknown): string {
 function hiddenElementForName(element: El): boolean {
   if (element.hasAttribute && element.hasAttribute('hidden')) return true;
   if (element.getAttribute && element.getAttribute('aria-hidden') === 'true') return true;
-  if (computedStyleValue(element, 'display') === 'none') return true;
+  if (computedStyleValue(element, 'display') === 'none') {
+    var tag = htmlTagOf(element);
+    if (tag === 'dialog') return false;
+    if (tag === 'area' && element.hasAttribute && element.hasAttribute('href')) return false;
+    return true;
+  }
   return false;
 }
 
@@ -196,14 +209,21 @@ function ariaRelocationsFor(element: El): Relocations {
   if (!doc || typeof doc.querySelectorAll !== 'function') {
     return { map: map, relocated: relocated };
   }
-  var owners: ElList;
+  var owners: ArrayLike<El>;
   try {
-    owners = doc.querySelectorAll('[aria-owns]');
+    var docElements = doc as unknown as {
+      getElementsByTagName?: (name: string) => ArrayLike<El>;
+    };
+    owners =
+      typeof docElements.getElementsByTagName === 'function'
+        ? docElements.getElementsByTagName('*')
+        : doc.querySelectorAll('[aria-owns]');
   } catch (error) {
     owners = [] as unknown as ElList;
   }
   for (var i = 0; i < owners.length; i += 1) {
     var owner = owners[i] as El;
+    if (!owner.getAttribute || owner.getAttribute('aria-owns') === null) continue;
     if (hiddenElementForName(owner) || visibilityHidden(owner)) continue;
     var targets = referencedTargetsFor(owner, 'aria-owns');
     var valid: El[] = [];
@@ -274,6 +294,7 @@ var PSEUDO_SUFFIXES = [
 var pseudoRuleDoc: unknown = null;
 var pseudoRuleSource = '';
 var pseudoRules: PseudoContentRule[] = [];
+var pseudoRuleCallId = -1;
 var pseudoCallId = 0;
 var cssomRuleCallId = -1;
 var cssomRuleDoc: unknown = null;
@@ -377,9 +398,16 @@ function pseudoContentRulesFor(element: El): PseudoContentRule[] {
     element.ownerDocument ||
     ((globalThis as unknown as { document?: unknown }).document as El | undefined);
   if (!doc || typeof doc.querySelectorAll !== 'function') return [];
-  var styles: ElList;
+  if (doc === pseudoRuleDoc && pseudoCallId === pseudoRuleCallId) return pseudoRules;
+  var styles: ArrayLike<El>;
   try {
-    styles = doc.querySelectorAll('style');
+    var docStyles = doc as unknown as {
+      getElementsByTagName?: (name: string) => ArrayLike<El>;
+    };
+    styles =
+      typeof docStyles.getElementsByTagName === 'function'
+        ? docStyles.getElementsByTagName('style')
+        : doc.querySelectorAll('style');
   } catch (error) {
     return [];
   }
@@ -388,7 +416,16 @@ function pseudoContentRulesFor(element: El): PseudoContentRule[] {
     parts.push(String((styles[i] as El).textContent || ''));
   }
   var rawSource = parts.join('\u0001');
-  var fromCssom = cssomPseudoRules(doc as unknown as El);
+  var sheets = (doc as unknown as { styleSheets?: ArrayLike<unknown> }).styleSheets;
+  var sheetCount = sheets !== undefined && sheets !== null ? sheets.length : 0;
+  if (sheetCount === 0 && rawSource === '') {
+    pseudoRuleDoc = doc;
+    pseudoRuleSource = '';
+    pseudoRuleCallId = pseudoCallId;
+    pseudoRules = [];
+    return pseudoRules;
+  }
+  var fromCssom = sheetCount > 0 ? cssomPseudoRules(doc as unknown as El) : [];
   var cssomSignature = '';
   for (var c = 0; c < fromCssom.length; c += 1) {
     var cr = fromCssom[c] as PseudoContentRule;
@@ -407,9 +444,13 @@ function pseudoContentRulesFor(element: El): PseudoContentRule[] {
       '\u0002';
   }
   var source = rawSource + '\u0003' + cssomSignature;
-  if (doc === pseudoRuleDoc && source === pseudoRuleSource) return pseudoRules;
+  if (doc === pseudoRuleDoc && source === pseudoRuleSource) {
+    pseudoRuleCallId = pseudoCallId;
+    return pseudoRules;
+  }
   pseudoRuleDoc = doc;
   pseudoRuleSource = source;
+  pseudoRuleCallId = pseudoCallId;
   pseudoRules = [];
   var text = rawSource.replace(/\/\*[\s\S]*?\*\//g, '');
   var block = /([^{}]+)\{([^{}]*)\}/g;
@@ -949,16 +990,6 @@ function hostLanguageLabel(element: El, ctx: NameCtx): string | null {
     }
     return null;
   }
-  if (tag === 'input') {
-    var type = String(element.type || element.getAttribute('type') || 'text').toLowerCase();
-    if (type === 'image' && element.hasAttribute && element.hasAttribute('alt')) {
-      return element.getAttribute('alt') || '';
-    }
-    if (type === 'button' || type === 'submit' || type === 'reset') {
-      var value = element.getAttribute && element.getAttribute('value');
-      if (value !== null && value !== undefined) return value;
-    }
-  }
   if (tag === 'optgroup') {
     var legends = element.children || ([] as unknown as ElList);
     if (
@@ -1030,6 +1061,16 @@ function hostLanguageLabel(element: El, ctx: NameCtx): string | null {
     if (asciiTrimText(text) !== '') parts.push(text);
   }
   if (parts.length > 0) return parts.join(' ');
+  if (tag === 'input') {
+    var inputType = String(element.type || element.getAttribute('type') || 'text').toLowerCase();
+    if (inputType === 'image' && element.hasAttribute && element.hasAttribute('alt')) {
+      return element.getAttribute('alt') || '';
+    }
+    if (inputType === 'button' || inputType === 'submit' || inputType === 'reset') {
+      var inputValue = element.getAttribute && element.getAttribute('value');
+      if (inputValue !== null && inputValue !== undefined) return inputValue;
+    }
+  }
   return null;
 }
 
@@ -1116,6 +1157,9 @@ function textAlt(element: El, ctx: NameCtx): string {
     tag === 'label' ||
     tag === 'legend' ||
     tag === 'figcaption';
+  if (NO_CONTENT_TAGS[tag] === true && !ctx.referenced && ctx.content !== true) {
+    allows = false;
+  }
   if (allows) {
     var content = contentParts(element, {
       referenced: ctx.referenced,
@@ -1154,7 +1198,6 @@ function textAlt(element: El, ctx: NameCtx): string {
       typeName !== 'checkbox' &&
       typeName !== 'radio' &&
       typeName !== 'range' &&
-      typeName !== 'number' &&
       typeName !== 'image' &&
       typeName !== 'color' &&
       typeName !== 'date' &&
@@ -1168,6 +1211,29 @@ function textAlt(element: El, ctx: NameCtx): string {
       asciiTrimText(placeholder) !== ''
     ) {
       return placeholder;
+    }
+    var ariaPlaceholder = element.getAttribute && element.getAttribute('aria-placeholder');
+    if (
+      typeName !== 'button' &&
+      typeName !== 'submit' &&
+      typeName !== 'reset' &&
+      typeName !== 'checkbox' &&
+      typeName !== 'radio' &&
+      typeName !== 'range' &&
+      typeName !== 'image' &&
+      typeName !== 'color' &&
+      typeName !== 'date' &&
+      typeName !== 'time' &&
+      typeName !== 'month' &&
+      typeName !== 'week' &&
+      typeName !== 'datetime-local' &&
+      typeName !== 'file' &&
+      typeName !== 'hidden' &&
+      ariaPlaceholder !== null &&
+      ariaPlaceholder !== undefined &&
+      asciiTrimText(ariaPlaceholder) !== ''
+    ) {
+      return ariaPlaceholder;
     }
   }
   return '';

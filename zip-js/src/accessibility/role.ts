@@ -26,8 +26,14 @@ export function endStyleScope(): void {
   if (styleScopeDepth > 0) styleScopeDepth -= 1;
 }
 
+var propertyPatterns: Record<string, RegExp> = {};
+
 function propertyPattern(name: string): RegExp {
-  return new RegExp('(?:^|[;{\\s])\\s*' + name + '\\s*:');
+  var cached = propertyPatterns[name];
+  if (cached !== undefined) return cached;
+  var pattern = new RegExp('(?:^|[;{\\s])\\s*' + name + '\\s*:');
+  propertyPatterns[name] = pattern;
+  return pattern;
 }
 
 function rawStyleSourceFor(element: El): string | null {
@@ -38,18 +44,18 @@ function rawStyleSourceFor(element: El): string | null {
     var doc =
       element.ownerDocument ||
       ((globalThis as unknown as { document?: unknown }).document as El | undefined);
-    var nodes =
-      doc && typeof doc.querySelectorAll === 'function'
-        ? doc.querySelectorAll('style,link[rel~="stylesheet"]')
-        : null;
-    if (nodes !== null && nodes !== undefined) {
-      for (var i = 0; i < nodes.length; i += 1) {
-        var node = nodes[i] as El;
-        if (htmlTagOf(node) === 'link') {
-          unknown = true;
-          continue;
-        }
-        parts.push(String(node.textContent || ''));
+    var docElements = doc as unknown as {
+      getElementsByTagName?: (name: string) => ArrayLike<El>;
+    };
+    if (doc && typeof docElements.getElementsByTagName === 'function') {
+      var styleNodes = docElements.getElementsByTagName('style');
+      for (var i = 0; i < styleNodes.length; i += 1) {
+        parts.push(String((styleNodes[i] as El).textContent || ''));
+      }
+      var linkNodes = docElements.getElementsByTagName('link');
+      for (var l = 0; l < linkNodes.length; l += 1) {
+        var rel = String((linkNodes[l] as El).getAttribute('rel') || '').toLowerCase();
+        if (rel.split(/\s+/).indexOf('stylesheet') !== -1) unknown = true;
       }
     }
   } catch (error) {

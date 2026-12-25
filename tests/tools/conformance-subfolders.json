@@ -3428,24 +3428,24 @@
  "html-aam": [
   {
    "filename": "wpt.html-aam.results",
-   "label": "",
+   "label": "testharness",
    "rows": [
     [
      "html-aam/",
-     1,
-     17,
+     18,
+     0,
      0
     ],
     [
      "html-aam/accname-computation-by-element",
-     0,
-     17,
+     16,
+     1,
      0
     ],
     [
      "html-aam/heading",
-     0,
      1,
+     0,
      0
     ]
    ]
