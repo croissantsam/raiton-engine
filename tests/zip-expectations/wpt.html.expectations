@@ -6259,11 +6259,7 @@ fail html/semantics/forms/customizable-combobox/customizable-combobox-popover-ex
 fail html/semantics/forms/customizable-combobox/datalist-popover.tentative.html @wpt.html 1 tests, 0 passed, 1 failed, 0 timed out, 0.7s
 skip html/semantics/forms/form-submission-0/construct-entry-list-disassociate-crash.html @wpt.html 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
 skip html/semantics/forms/form-submission-0/form-data-set-usv-form.html @wpt.html 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
-fail html/semantics/forms/form-submission-0/form-double-submit-3.html @wpt.html 1 tests, 0 passed, 1 failed, 0 timed out, 1.1s
 fail html/semantics/forms/form-submission-0/form-double-submit-input-type-change.html @wpt.html 20 tests, 1 passed, 19 failed, 0 timed out, 5.5s
-fail html/semantics/forms/form-submission-0/form-double-submit-preventdefault.html @wpt.html 2 tests, 1 passed, 1 failed, 0 timed out, 1.4s
-fail html/semantics/forms/form-submission-0/form-double-submit-to-different-origin-frame.html @wpt.html 1 tests, 0 passed, 1 failed, 0 timed out, 1.1s
-fail html/semantics/forms/form-submission-0/form-double-submit.html @wpt.html 1 tests, 0 passed, 1 failed, 0 timed out, 1.1s
 fail html/semantics/forms/form-submission-0/form-submission-algorithm.html @wpt.html 12 tests, 5 passed, 7 failed, 0 timed out, 5.7s
 fail html/semantics/forms/form-submission-0/form-submit-action.html @wpt.html 10 tests, 4 passed, 6 failed, 0 timed out, 9.8s
 fail html/semantics/forms/form-submission-0/form-submit-iframe-then-location-navigate.html @wpt.html 1 tests, 0 passed, 1 failed, 0 timed out, 0.6s

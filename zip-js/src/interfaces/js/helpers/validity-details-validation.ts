@@ -42,10 +42,16 @@ export function submitFormFrom(form: El, submitter: El | null, trusted: boolean)
       configurable: true,
     });
     if (form.dispatchEvent(event as unknown as Event)) {
-      zipHost.__zipFormSubmit(
-        form,
-        submitter === null || submitter === undefined ? null : submitter,
-      );
+      var host = zipHost as unknown as { __zipDefaultSubmit?: boolean };
+      if (trusted === true) host.__zipDefaultSubmit = true;
+      try {
+        zipHost.__zipFormSubmit(
+          form,
+          submitter === null || submitter === undefined ? null : submitter,
+        );
+      } finally {
+        host.__zipDefaultSubmit = false;
+      }
     }
   } finally {
     SUBMITTING.delete(form);

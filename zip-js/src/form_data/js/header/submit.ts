@@ -13,6 +13,36 @@ import {
 import { encodeActionUrl, queryOf, submissionPayload, withQuery } from './encoding';
 import { FormData } from './formdata';
 
+var PLANNED_NAVIGATIONS = new WeakMap<FormControlLike, number>();
+var NEXT_PLANNED = 0;
+
+function clickDispatchActive(): boolean {
+  var click = (zipHost as unknown as { __zipClickInProgress?: unknown }).__zipClickInProgress;
+  return click !== null && click !== undefined;
+}
+
+function cancelPlannedSubmissions(form: FormControlLike | null | undefined): void {
+  if (form === null || form === undefined) return;
+  PLANNED_NAVIGATIONS.delete(form);
+}
+
+function planSubmission(form: FormControlLike, run: () => void): void {
+  var host = zipHost as unknown as { __zipDefaultSubmit?: boolean };
+  if (!clickDispatchActive() || host.__zipDefaultSubmit === true) {
+    run();
+    return;
+  }
+  var token = ++NEXT_PLANNED;
+  PLANNED_NAVIGATIONS.set(form, token);
+  var execute = function () {
+    if (PLANNED_NAVIGATIONS.get(form) !== token) return;
+    PLANNED_NAVIGATIONS.delete(form);
+    run();
+  };
+  if (typeof globalThis.queueMicrotask === 'function') globalThis.queueMicrotask(execute);
+  else Promise.resolve().then(execute);
+}
+
 function submitToHost(
   form: FormControlLike,
   data: FormDataLike,
@@ -161,6 +191,7 @@ function submitForm(
   submitter: FormControlLike | null | undefined,
 ): void {
   if (form === null || form === undefined) return;
+  if ((form as unknown as { isConnected?: boolean }).isConnected === false) return;
   var encoding = submissionEncoding(form);
   var data = new (FormData as unknown as {
     new (form: unknown, submitter: unknown, encoding: string): FormDataLike;
@@ -225,48 +256,52 @@ function submitForm(
   var navigationWindow = (target === '_blank' ? null : formNavigationWindow(target)) as {
     __zipNavigationNavigate?: (...args: unknown[]) => unknown;
   } | null;
-  if (
-    navigationWindow !== null &&
-    navigationWindow !== undefined &&
-    typeof windowState(navigationWindow)['navigationNavigate'] === 'function'
-  ) {
-    var sourceElement = submitter !== null && submitter !== undefined ? submitter : form;
-    (windowState(navigationWindow)['navigationNavigate'] as (...args: unknown[]) => unknown)(url, {
-      type: replace ? 'replace' : 'push',
-      replace: replace,
-      crossDocument: true,
-      userInitiated: (windowState(globalThis)['userInitiatedClick'] as unknown as boolean) === true,
-      sourceElement: sourceElement,
-      formData: method === 'post' ? data : null,
-      formSubmission: payload,
-    });
-    return;
-  }
-  if (target === '_blank') {
-    if (typeof globalThis.open === 'function') {
-      globalThis.open(url, '_blank');
+  var sourceElement = submitter !== null && submitter !== undefined ? submitter : form;
+  var userInitiated = (windowState(globalThis)['userInitiatedClick'] as unknown as boolean) === true;
+  if (submitter !== null && submitter !== undefined) cancelPlannedSubmissions(form);
+  planSubmission(form, function () {
+    if (
+      navigationWindow !== null &&
+      navigationWindow !== undefined &&
+      typeof windowState(navigationWindow)['navigationNavigate'] === 'function'
+    ) {
+      (windowState(navigationWindow)['navigationNavigate'] as (...args: unknown[]) => unknown)(url, {
+        type: replace ? 'replace' : 'push',
+        replace: replace,
+        crossDocument: true,
+        userInitiated: userInitiated,
+        sourceElement: sourceElement,
+        formData: method === 'post' ? data : null,
+        formSubmission: payload,
+      });
+      return;
     }
-    return;
-  }
-  var hostTarget = target === '' || target === '_self' || target === '_parent' || target === '_top';
-  // A `POST` carries a body the frame loader cannot send, and a navigation of
-  // the page itself needs the engine, so both ask the host first.
-  if (method === 'post' || hostTarget) {
-    if (submitToHost(form, data, method, target, url, encoding)) return;
-    if (method === 'post') return;
-  }
-  if (
-    !hostTarget &&
-    typeof windowState(globalThis)['navigateFrame'] === 'function' &&
-    (windowState(globalThis)['navigateFrame'] as (...args: unknown[]) => unknown)(target, url) ===
-      true
-  ) {
-    return;
-  }
-  if (openNamedTarget(form, target, url)) {
-    return;
-  }
-  // `_self`, `_parent` and `_top` need the navigation of the host.
+    if (target === '_blank') {
+      if (typeof globalThis.open === 'function') {
+        globalThis.open(url, '_blank');
+      }
+      return;
+    }
+    var hostTarget = target === '' || target === '_self' || target === '_parent' || target === '_top';
+    // A `POST` carries a body the frame loader cannot send, and a navigation of
+    // the page itself needs the engine, so both ask the host first.
+    if (method === 'post' || hostTarget) {
+      if (submitToHost(form, data, method, target, url, encoding)) return;
+      if (method === 'post') return;
+    }
+    if (
+      !hostTarget &&
+      typeof windowState(globalThis)['navigateFrame'] === 'function' &&
+      (windowState(globalThis)['navigateFrame'] as (...args: unknown[]) => unknown)(
+        target,
+        url,
+      ) === true
+    ) {
+      return;
+    }
+    openNamedTarget(form, target, url);
+    // `_self`, `_parent` and `_top` need the navigation of the host.
+  });
 }
 
 export function installSubmit(): void {
