@@ -11,3 +11,6 @@
 [submodule "third-party/dom-tree"]
 	path = third-party/dom-tree
 	url = https://github.com/croissantsam/dom-tree
+[submodule "third-party/markup-validator"]
+	path = third-party/markup-validator
+	url = https://github.com/croissantsam/markup-validator
