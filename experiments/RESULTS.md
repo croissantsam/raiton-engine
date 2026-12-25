@@ -15,13 +15,15 @@ data: `blood-html/results/` and `blood-css/results/`. Reports:
 | Compile time | 0.57 s vs 5.52 s fresh release | 0.56 s vs 5.59 s fresh release | ≤ 1 s | pass |
 | Conformance | 1,959/1,959 non-script WPT tree-construction cases, engine DOM sink replay 0 gap, 14 `#script-on` skipped (no JS engine) | 0/0 compared to `zip-css` on its own tests, a sample and 200 WPT `<style>` blocks; 18 Blood tests; no CSSOM WPT runner, selector parsing not ported | 0 gap on pinned suite | HTML pass, CSS partial |
 | Fuzzing | 3 × 2,000 inputs, identical dumps, 0 traps. Found a namespace bug in the paired Rust baseline (not in the brick), fixed | 3 × 2,000 inputs, identical dumps, 0 traps after a driver UTF-8 slice fix | 0 trap/divergence | pass (fragment fuzzer, no coverage guidance) |
-| Interop cost | Not measured (separate processes; no C ABI glue yet) | Not measured | glue < 500 lines, call < 5 % of parse, reproducible build | open |
+| Interop cost | Measured (C ABI static library + Rust host replaying into `zip_dom` TreeSink): 200/200 WPT DOM dumps identical; trap code reported and host survives; glue 382 lines (< 500); binary +421 KB (+365 KB stripped); replay overhead 9.6 % to 55.3 % of the Blood call; Blood total 1.21× to 1.41× slower than direct Rust on 4 of 5 workloads (0.55× on nested) | Not measured (a `zip-style` replay needs a different data contract; the HTML gate already fails) | overhead < 5 %, glue < 500 lines | glue pass, overhead fail |
 
 ## Decision
 
-- **HTML**: every measured gate passes; the experiment stays isolated until the
-  C ABI interop cost is measured (exported static library, flat data hand-off,
-  trap boundary). Then re-decide.
+- **HTML**: the interop gate fails. Replaying the Blood event stream into the
+  engine DOM sink adds 9.6 % to 55.3 % of the Blood parse time, and the total
+  Blood path is slower than direct `html5lib-parser` into the same sink on 4 of
+  5 workloads. Stop the replacement idea here; keep the experiment isolated as
+  the reference measurement.
 - **CSS**: slower than `zip-css` on the stylesheet-shaped inputs, and selector
   parsing and WPT CSSOM conformance are not done. Keep it as an isolated
   experiment; do not replace `zip-css`.

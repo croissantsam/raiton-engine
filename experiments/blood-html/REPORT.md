@@ -219,6 +219,63 @@ after the fix.
 - Fuzzing: 3 seeds × 2,000 generated HTML inputs, same generator in both drivers; the dump hashes match on every seed (`results/fuzz.txt`). The first run with seed 7 found the baseline namespace bug above.
 - Interop: **not measured yet**. The experiment still runs the two parsers in separate processes. A real C ABI measurement (Blood static library exported with `@export`, flat `(ptr, len)` input, output tree buffer, trap handling with `blood_last_trap_code`) is not done.
 
+## Third pass (2026-12-26): C ABI interop
+
+`blood/html/cabi.blood` exports two functions from a static library built with
+`blood build html.cabi --emit staticlib`:
+
+- `blood_html_parse(input, out) -> i64` parses one UTF-8 document and writes a
+  binary event stream into the caller's buffer. It returns the bytes written,
+  or minus the bytes it needs when the buffer is too small. No Blood pointer
+  escapes to the host and the host owns the buffer, so there is no free-across-
+  boundary contract.
+- `blood_html_trap_probe(input) -> i64` divides by the input length, to prove
+  the trap boundary.
+
+`interop/` is a Rust host that links `libblood_html.a`, calls the function,
+reads the event stream and replays every node through `zip_dom::Document`'s
+`TreeSink` (the same sink the engine's `zip-wpt-blood-sink` adapter uses). It
+compares its DOM dump with the direct Rust `html5lib-parser` parse on the same
+sink, and times three phases: the Blood call (parse + stream), the replay only,
+and the direct Rust parse into `zip_dom`. Machine load average 8 to 12. Raw
+output: `interop/results/`.
+
+Build: 0.34 s for the static library (1,089,120 B). The Rust host builds in
+25.3 s (it links `zip-dom` and V8; same build with or without Blood).
+
+| Workload | Blood call µs | Replay µs | Overhead vs Blood call | Blood total µs | Rust direct µs | Blood total / Rust |
+|---|---:|---:|---:|---:|---:|---:|
+| article | 1198.5 | 585.2 | 48.8 % | 1783.7 | 1422.5 | 1.25× |
+| adoption | 1658.9 | 588.6 | 35.5 % | 2247.5 | 1862.6 | 1.21× |
+| table | 4620.6 | 2556.2 | 55.3 % | 7176.8 | 5815.5 | 1.23× |
+| nested | 787.4 | 75.2 | 9.6 % | 862.6 | 1569.7 | 0.55× |
+| corpus (200 WPT pages) | 8.5 | 3.1 | 36.3 % | 11.6 | 8.2 | 1.41× |
+
+- **Correctness.** 200/200 WPT DOM pages give identical `serialize_document`
+  output between direct Rust parse and Blood + replay (395,695 input bytes,
+  455,992 event bytes).
+- **Trap boundary.** `trap_probe` on empty input returns the zero sentinel,
+  `blood_last_trap_code()` is 2 and `blood_last_trap_msg()` names the trap
+  and source line. The process stays alive and the next parse succeeds.
+- **Copy and memory.** The event stream is 1.15× to 2.28× the input size. The
+  input is copied once into a Blood `str`, the stream is written once into the
+  caller buffer, and the Rust replay copies text and attributes into DOM
+  strings. No reference to a Blood buffer survives the call.
+- **Binary size added by linking.** +421,472 B (365,448 B stripped) on the
+  58 MB host binary (which already carries `zip-dom` and V8). The static
+  library itself is 1,089,120 B.
+- **Glue.** 148 lines for the Blood export and event writer, 76 lines for the
+  Rust C ABI wrapper and trap checks, 158 lines for the stream reader and
+  `TreeSink` replay: 382 lines in total (under the 500-line gate).
+
+**Gate result.** The interop overhead is 9.6 % to 55.3 % of the Blood call on
+all five workloads, far above the 5 % gate. The total Blood path is slower than
+the direct Rust parser into the same sink on 4 of 5 workloads (1.21× to 1.41×;
+nested is 0.55×). The glue is under 500 lines. **Stop here:** the second pass
+(the replay needed because a single C call cannot write into the Rust sink
+directly) costs more than the budget. Replacing the Rust parser with this
+Blood parser is not justified.
+
 ## Suggested next step
 
 Keep the experiment isolated. A real replacement would next (1) port the

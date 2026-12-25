@@ -1,0 +1,5 @@
+== glue lines ==
+blood export and event writer (cabi.blood): 148 lines
+rust C ABI wrapper and trap checks (blood_ffi.rs): 76 lines
+rust stream reader and TreeSink replay: 158 lines
+total glue: 382 lines

@@ -1,0 +1,148 @@
+// C ABI export of the Blood HTML parser, for the interop experiment.
+//
+// `blood_html_parse(input, out) -> i64` parses one UTF-8 HTML document and
+// writes a binary event stream into the caller's buffer. It returns the number
+// of bytes written, or minus the number of bytes it needs when the buffer is
+// too small. A trap leaves the zero sentinel and sets `blood_last_trap_code()`.
+//
+// Stream layout (little-endian):
+//   header: 'B' 'H' 1 quirks(0/1)
+//   E: 1 depth:u32 ns:u8 name:str attr_count:u32 (prefix:str name:str value:str)*
+//   T: 2 depth:u32 text:str
+//   M: 3 depth:u32 text:str
+//   D: 4 depth:u32 name:str public_id:str system_id:str
+//   P: 5 depth:u32 target:str data:str
+//   O: 6 depth:u32
+//   Z: 7
+//   str = len:u32 bytes
+
+namespace html
+
+fn w_u8(mut out: [u8], mut pos: u64, v: u8) {
+    if pos < out.len() {
+        out[pos] = v
+    }
+    pos += 1
+}
+
+fn w_u32(mut out: [u8], mut pos: u64, v: u64) {
+    w_u8(mut out, mut pos, (v & 255).to_u8())
+    w_u8(mut out, mut pos, ((v >> 8) & 255).to_u8())
+    w_u8(mut out, mut pos, ((v >> 16) & 255).to_u8())
+    w_u8(mut out, mut pos, ((v >> 24) & 255).to_u8())
+}
+
+fn w_str(mut out: [u8], mut pos: u64, s: str) {
+    let b: [u8] = s
+    w_u32(mut out, mut pos, b.len())
+    let i: u64 = 0
+    while i < b.len() {
+        if pos < out.len() {
+            out[pos] = b[i]
+        }
+        pos += 1
+        i += 1
+    }
+}
+
+fn write_events(t: Tree, mut out: [u8]) -> u64 {
+    let pos: u64 = 0
+    w_u8(mut out, mut pos, 66u8)
+    w_u8(mut out, mut pos, 72u8)
+    w_u8(mut out, mut pos, 1u8)
+    w_u8(mut out, mut pos, if t.quirks { 1u8 } else { 0u8 })
+    let ids = Vec.new<u32>()
+    let depths = Vec.new<u64>()
+    let root = t.nodes[0]
+    let k = root.children.len()
+    let j = k
+    while j > 0 {
+        j -= 1
+        ids.push(root.children[j])
+        depths.push(0u64)
+    }
+    while ids.len() > 0 {
+        let id = ids.pop() ?? 0u32
+        let depth = depths.pop() ?? 0u64
+        let node = t.nodes[id]
+        match node.kind {
+            .Element => {
+                w_u8(mut out, mut pos, 1u8)
+                w_u32(mut out, mut pos, depth)
+                let ns: u8 = match node.ns {
+                    .Svg => 1u8,
+                    .MathMl => 2u8,
+                    _ => 0u8,
+                }
+                w_u8(mut out, mut pos, ns)
+                w_str(mut out, mut pos, t.node_name(id).clone())
+                w_u32(mut out, mut pos, node.attrs.len())
+                for attr in node.attrs {
+                    w_str(mut out, mut pos, attr.prefix.clone())
+                    w_str(mut out, mut pos, t.names[attr.name].clone())
+                    w_str(mut out, mut pos, attr.value.clone())
+                }
+            }
+            .Text => {
+                w_u8(mut out, mut pos, 2u8)
+                w_u32(mut out, mut pos, depth)
+                w_str(mut out, mut pos, node.text.clone())
+            }
+            .Comment => {
+                w_u8(mut out, mut pos, 3u8)
+                w_u32(mut out, mut pos, depth)
+                w_str(mut out, mut pos, node.text.clone())
+            }
+            .Doctype => {
+                let parts = split_nul(node.aux.clone())
+                w_u8(mut out, mut pos, 4u8)
+                w_u32(mut out, mut pos, depth)
+                w_str(mut out, mut pos, t.node_name(id).clone())
+                w_str(mut out, mut pos, parts.0)
+                w_str(mut out, mut pos, parts.1)
+            }
+            .ProcessingInstruction => {
+                w_u8(mut out, mut pos, 5u8)
+                w_u32(mut out, mut pos, depth)
+                w_str(mut out, mut pos, node.aux.clone())
+                w_str(mut out, mut pos, node.text.clone())
+            }
+            .Contents => {
+                w_u8(mut out, mut pos, 6u8)
+                w_u32(mut out, mut pos, depth)
+            }
+            .Document => {}
+        }
+        let child_count = node.children.len()
+        let ci = child_count
+        while ci > 0 {
+            ci -= 1
+            ids.push(node.children[ci])
+            depths.push(depth + 1)
+        }
+    }
+    w_u8(mut out, mut pos, 7u8)
+    pos
+}
+
+@export("blood_html_parse")
+pub fn html_parse(input: [u8], mut out: [u8]) -> i64 {
+    let text = std.text.from_utf8_slice(input) ?? ""
+    let tree = parse(text)
+    let needed = write_events(tree, mut out)
+    if needed > out.len() {
+        return -(needed.to_i64())
+    }
+    needed.to_i64()
+}
+
+// Deliberately traps when the input is empty, to prove the host sees the trap
+// sentinel and the trap code instead of crashing.
+@export("blood_html_trap_probe")
+pub fn trap_probe(input: [u8]) -> i64 {
+    let d = input.len()
+    (100u64 / d).to_i64()
+}
+
+// Entry for `blood build html.cabi --emit staticlib`; exports are the API.
+pub fn cabi() {}

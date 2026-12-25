@@ -3,4 +3,5 @@ Package {
     version: "0.1.0"
     entry: "html.main"
     caps: [.Fs, .Env, .Stdio]
+    ffi: Ffi { symbols: ["*"] }
 }

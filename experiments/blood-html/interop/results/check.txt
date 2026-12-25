@@ -1,0 +1,3 @@
+== DOM dump check on WPT pages ==
+corpus files: 200
+check: files 200 identical 200 different 0 input_bytes 395695 event_bytes 455992 calls 200

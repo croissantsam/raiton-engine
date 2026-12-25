@@ -1,0 +1,3 @@
+== trap ==
+trap probe: result 0 trap_code 2 trap_msg "trap: division_by_zero in blood-html:html.trap_probe at html/cabi.blood:144"
+after trap: stream 93 bytes, replay nodes 6
