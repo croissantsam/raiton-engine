@@ -32,8 +32,8 @@ it, and `tests/zip-expectations/` records the known failures. The conformance
 record lives in `docs/conformance/README.md`.
 
 The bricks `html5lib-parser`, `whatwg-url-parser`, `dom-tree` and
-`markup-validator` live in `third-party/`, each in its own repository where
-applicable, and are used by path.
+`markup-validator` live in `third-party/`, each in its own repository, and are
+used by path.
 
 ## Checks
 
