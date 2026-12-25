@@ -71,7 +71,7 @@ pub(super) fn content_type(file: &Path) -> &'static str {
         Some("svg") => "image/svg+xml; charset=utf-8",
         Some("xml") => "application/xml; charset=utf-8",
         Some("js") | Some("mjs") => "text/javascript; charset=utf-8",
-        Some("css") => "text/css; charset=utf-8",
+        Some("css") => "text/css",
         Some("json") => "application/json",
         Some("wasm") => "application/wasm",
         Some("txt") => "text/plain",

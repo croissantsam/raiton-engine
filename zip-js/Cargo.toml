@@ -12,6 +12,7 @@ zip-net = { path = "../zip-net" }
 html5lib-parser = { path = "../third-party/html5lib-parser" }
 zip-style = { path = "../zip-style" }
 zip-css = { path = "../zip-css" }
+encoding_rs = "0.8"
 symphonia = { version = "0.5.5", default-features = false, features = ["mp3", "vorbis", "ogg"] }
 ttf-parser = "0.21"
 miniz_oxide = "0.8"

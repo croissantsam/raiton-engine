@@ -6,6 +6,7 @@ import {
   LINK_SHEETS,
   SHEETS,
   LINK_STATE,
+  PI_SHEETS,
   PREFETCH_STARTED,
   RULE_DECL_RULES,
   S,
@@ -401,10 +402,66 @@ export function installPart2(): void {
     var info = cssPageInfo(node.ownerDocument || globalThis.document);
     var url = cssResolve(href, info.base);
     if (url === null) return;
-    void loadCssSheet(url, info.page, info.policy).then(function (loaded) {
-      if (loaded === null) return;
-      void triggerCssText(loaded.text, loaded.url, loaded.url, loaded.policy, 0);
-    });
+    var charsetMatch = /charset\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s;]+))/i.exec(data);
+    var piCharset =
+      charsetMatch === null
+        ? ''
+        : charsetMatch[1] !== undefined
+          ? charsetMatch[1]
+          : charsetMatch[2] !== undefined
+            ? charsetMatch[2]
+            : charsetMatch[3] || '';
+    var ownerDocument = node.ownerDocument || globalThis.document;
+    function installPiSheet(text: string, sheetUrl: string): void {
+      var sheet = makeSheet(text);
+      var sheetState = SHEETS.get(sheet);
+      if (sheetState !== undefined) {
+        sheetState.ownerNode = node;
+        sheetState.href = sheetUrl;
+      }
+      var entries = PI_SHEETS.get(ownerDocument);
+      if (entries === undefined) {
+        entries = [];
+        PI_SHEETS.set(ownerDocument, entries);
+      }
+      var replaced = false;
+      for (var entryIndex = 0; entryIndex < entries.length; entryIndex++) {
+        if (entries[entryIndex].node === node) {
+          entries[entryIndex].sheet = sheet;
+          entries[entryIndex].text = text;
+          entries[entryIndex].href = sheetUrl;
+          replaced = true;
+          break;
+        }
+      }
+      if (!replaced) entries.push({ node: node, sheet: sheet, text: text, href: sheetUrl });
+      S.CSSOM_EPOCH += 1;
+    }
+    var parsingNow =
+      typeof zipHost.__zipIsParsing === 'function' &&
+      (zipHost.__zipIsParsing as () => boolean)() === true;
+    if (parsingNow && typeof zipHost.__zipFetchSync === 'function') {
+      var syncLoaded = loadCssSheetSync(
+        url,
+        info.page,
+        info.policy,
+        undefined,
+        piCharset,
+        ownerDocument,
+      );
+      if (syncLoaded !== null) {
+        installPiSheet(syncLoaded.text, syncLoaded.url);
+        void triggerCssText(syncLoaded.text, syncLoaded.url, syncLoaded.url, syncLoaded.policy, 0);
+        return;
+      }
+    }
+    void loadCssSheet(url, info.page, info.policy, undefined, piCharset, ownerDocument).then(
+      function (loaded) {
+        if (loaded === null) return;
+        installPiSheet(loaded.text, loaded.url);
+        void triggerCssText(loaded.text, loaded.url, loaded.url, loaded.policy, 0);
+      },
+    );
   } as unknown as (...args: unknown[]) => unknown;
 
   windowState(globalThis)['processDocumentStylesheets'] = function (document_: unknown) {

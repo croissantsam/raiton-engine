@@ -1980,6 +1980,7 @@ name = "zip-js"
 version = "0.1.0"
 dependencies = [
  "aws-lc-rs",
+ "encoding_rs",
  "html5lib-parser",
  "miniz_oxide 0.8.9",
  "symphonia",

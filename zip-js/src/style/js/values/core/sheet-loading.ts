@@ -77,6 +77,7 @@ export interface CssFetchResponse {
   url?: string;
   headers?: { get?: (name: string) => string | null };
   text?: () => Promise<unknown>;
+  bytes?: () => Promise<unknown>;
 }
 
 export type CssFetcher = (url: string, init: unknown) => Promise<CssFetchResponse>;
@@ -184,11 +185,101 @@ export function loadCssResource(url: string, referrer: unknown, policy: unknown)
   }
 }
 
+function cssHeaderCharset(contentType: unknown): string {
+  var match = /;\s*charset\s*=\s*(?:"([^"]*)"|'([^']*)'|([^;\s]*))/i.exec(
+    String(contentType === null || contentType === undefined ? '' : contentType),
+  );
+  if (match === null) return '';
+  return match[1] !== undefined ? match[1] : match[2] !== undefined ? match[2] : match[3] || '';
+}
+
+function cssElementCharset(element: unknown, hint: unknown): string {
+  if (typeof hint === 'string' && hint.trim() !== '') return hint.trim();
+  if (
+    element !== undefined &&
+    element !== null &&
+    typeof (element as { getAttribute?: unknown }).getAttribute === 'function'
+  ) {
+    var value = (element as { getAttribute: (name: string) => string | null }).getAttribute(
+      'charset',
+    );
+    if (value !== null && value !== undefined) return String(value).trim();
+  }
+  return '';
+}
+
+function cssDocumentCharset(document_: unknown): string {
+  if (document_ === null || document_ === undefined || typeof document_ !== 'object') {
+    return '';
+  }
+  var charSet = (document_ as { characterSet?: unknown }).characterSet;
+  if (typeof charSet === 'string' && charSet !== '') return charSet;
+  var legacy = (document_ as { charset?: unknown }).charset;
+  if (typeof legacy === 'string' && legacy !== '') return legacy;
+  try {
+    var meta = (document_ as Document).querySelector('meta[charset]');
+    if (meta !== null && meta !== undefined) {
+      var value = meta.getAttribute('charset');
+      if (value !== null && value !== undefined && value !== '') return value;
+    }
+  } catch (error) {}
+  return '';
+}
+
+function decodeCssSheetBytes(
+  bytes: Uint8Array,
+  contentType: unknown,
+  charsetHint: unknown,
+  element: unknown,
+  documentHint: unknown,
+): string {
+  var document_ = documentHint;
+  if (document_ === undefined || document_ === null) {
+    document_ =
+      element !== undefined && element !== null
+        ? (element as { ownerDocument?: unknown }).ownerDocument
+        : typeof document !== 'undefined'
+          ? document
+          : null;
+  }
+  var decoder = (
+    zipHost as unknown as {
+      __zipDecodeCssSheet?: (...args: unknown[]) => unknown;
+    }
+  ).__zipDecodeCssSheet;
+  if (typeof decoder === 'function') {
+    try {
+      var decoded = decoder(
+        bytes,
+        cssHeaderCharset(contentType),
+        cssElementCharset(element, charsetHint),
+        cssDocumentCharset(document_),
+      );
+      if (typeof decoded === 'string') return decoded;
+    } catch (error) {}
+  }
+  try {
+    return new globalThis.TextDecoder('utf-8').decode(bytes as unknown as BufferSource);
+  } catch (error) {
+    return '';
+  }
+}
+
+function latin1Bytes(text: string): Uint8Array {
+  var bytes = new Uint8Array(text.length);
+  for (var index = 0; index < text.length; index++) {
+    bytes[index] = text.charCodeAt(index) & 0xff;
+  }
+  return bytes;
+}
+
 export function loadCssSheet(
   url: string,
   referrer: unknown,
   policy: unknown,
   element?: StyleElement | null,
+  charsetHint?: unknown,
+  documentHint?: Document | null,
 ): Promise<{ text: string; url: string; policy: string } | null> {
   var fetcher = cssFetcher();
   if (fetcher === null) return Promise.resolve(null);
@@ -250,6 +341,21 @@ export function loadCssSheet(
             ? response.headers.get('x-content-type-options')
             : null;
         if (!cssMimeAllowed(referrer, finalUrl, contentType, nosniff)) return null;
+        if (typeof response.bytes === 'function') {
+          return response.bytes().then(function (raw) {
+            var bytes =
+              raw instanceof Uint8Array
+                ? raw
+                : raw instanceof ArrayBuffer
+                  ? new Uint8Array(raw)
+                  : new Uint8Array(0);
+            return {
+              text: decodeCssSheetBytes(bytes, contentType, charsetHint, element, documentHint),
+              url: finalUrl,
+              policy: sheetPolicy,
+            };
+          });
+        }
         return response.text!().then(function (text) {
           return {
             text: text === null || text === undefined ? '' : String(text),
@@ -271,6 +377,8 @@ export function loadCssSheetSync(
   referrer: unknown,
   policy: unknown,
   element: unknown,
+  charsetHint?: unknown,
+  documentHint?: Document | null,
 ): { text: string; url: string; policy: string } | null {
   if (typeof zipHost.__zipFetchSync !== 'function') return null;
   var current = url;
@@ -360,7 +468,13 @@ export function loadCssSheetSync(
       } catch (error) {}
     }
     return {
-      text: String(answerRow[4] || ''),
+      text: decodeCssSheetBytes(
+        latin1Bytes(String(answerRow[4] || '')),
+        syncContentType,
+        charsetHint,
+        element,
+        documentHint,
+      ),
       url: current,
       policy: (policy as string) || '',
     };

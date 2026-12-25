@@ -1,6 +1,15 @@
 import { host as zipHost } from 'zip:host';
 import { windowState } from '../../../../shared/window-state';
-import { DOC_RULES, LINK_SHEETS, MATHML_NS, S, SHEETS, STYLE_RULES, SVG_NS } from './state';
+import {
+  DOC_RULES,
+  LINK_SHEETS,
+  MATHML_NS,
+  PI_SHEETS,
+  S,
+  SHEETS,
+  STYLE_RULES,
+  SVG_NS,
+} from './state';
 import { cascadePut, parse, put, textOf } from './properties';
 import { parseRules } from './counter-rules';
 import {
@@ -134,6 +143,15 @@ export function stylesheetKey(document_: Document): string {
       );
     }
   }
+  var piEntries = PI_SHEETS.get(document_ as object);
+  if (Array.isArray(piEntries)) {
+    for (var piIndex = 0; piIndex < piEntries.length; piIndex++) {
+      var piEntry = piEntries[piIndex] as { sheet?: unknown; href?: string };
+      var piSheetState = SHEETS.get(piEntry.sheet);
+      var piRules = piSheetState === undefined ? [] : piSheetState.rules;
+      parts.push('p' + (piEntry.href || '') + '\u0001' + rulesKey(piRules));
+    }
+  }
   var key = parts.join('\u0000');
   if (S.COMPUTED_SCOPE_KEYS !== null) S.COMPUTED_SCOPE_KEYS.set(document_, key);
   if (revision !== -1) {
@@ -216,6 +234,14 @@ export function documentStylesheets(element: Element): DocumentRules {
       collect(sheetRulesForNode(node!));
     } else if (node!.localName === 'link' && linkActive(node!) && styleMediaMatches(node!)) {
       collect(sheetRulesForNode(node!));
+    }
+  }
+  var piEntries = PI_SHEETS.get(document_ as object);
+  if (Array.isArray(piEntries)) {
+    for (var piIndex = 0; piIndex < piEntries.length; piIndex++) {
+      var piEntry = piEntries[piIndex] as { sheet?: unknown };
+      var piSheetState = SHEETS.get(piEntry.sheet);
+      if (piSheetState !== undefined) collect(piSheetState.rules);
     }
   }
   var value: DocumentRules = { rules: rules, matchable: matchable };

@@ -190,9 +190,14 @@ pub(crate) fn parse_xml_live(scope: &mut PinScope<'_, '_>, input: &str) -> bool 
     crate::with_session_mut(|session| {
         session.document = document;
     });
+    let hooks_scope = hooks.scope;
     let mut pending = std::mem::take(&mut hooks.pending);
-    flush_pending(hooks.scope, &mut pending);
-    hooks.scope.perform_microtask_checkpoint();
+    let _ = crate::js_modules::run_with_host(
+        hooks_scope,
+        "(function (zipHost) { var state = globalThis[Symbol.for('zip.window.state')]; if (state && typeof state.processDocumentStylesheets === 'function') state.processDocumentStylesheets(document); })",
+    );
+    flush_pending(hooks_scope, &mut pending);
+    hooks_scope.perform_microtask_checkpoint();
     let _ = crate::js_modules::run_with_host(
         scope,
         "(function (zipHost) { if (typeof zipHost.__zipEndParse === 'function') zipHost.__zipEndParse(); })",

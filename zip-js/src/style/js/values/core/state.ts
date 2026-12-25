@@ -17,6 +17,8 @@ export var STYLE_SHEETS = new WeakMap();
 
 export var LINK_SHEETS = new WeakMap();
 
+export var PI_SHEETS = new WeakMap();
+
 export var LINK_STATE = new WeakMap();
 
 export var PREFETCH_STARTED = new WeakSet();
