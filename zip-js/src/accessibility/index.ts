@@ -4,6 +4,10 @@
 import { windowState } from '../shared/window-state';
 import { computedRole } from './role';
 import { computedLabel } from './name';
+import { accessibilityProperties } from './accessibility-properties';
+import { installAriaIdl } from './aria-idl';
 
+installAriaIdl();
 windowState(globalThis)['computedRole'] = computedRole;
 windowState(globalThis)['computedLabel'] = computedLabel;
+windowState(globalThis)['accessibilityProperties'] = accessibilityProperties;

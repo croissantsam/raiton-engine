@@ -1,7 +1,13 @@
 // The accessible name (AccName 2.1) over the DOM, computed styles and shadow
 // trees. `index.ts` publishes the hook that the WPT test_driver bridge calls.
 
-import { computedRole, computedStyleValue, htmlTagOf } from './role';
+import {
+  beginStyleScope,
+  computedRole,
+  computedStyleValue,
+  endStyleScope,
+  htmlTagOf,
+} from './role';
 import type { El, ElList, NameCtx, Relocations } from './types';
 
 var NAME_FROM_CONTENT_ROLES: Record<string, boolean> = {
@@ -229,8 +235,96 @@ function transformText(text: unknown, element: El): string {
   return String(text);
 }
 
+interface PseudoContentRule {
+  base: string;
+  pseudo: string;
+  content: string;
+}
+
+var PSEUDO_SUFFIXES = [
+  '::before',
+  '::before',
+  ':before',
+  '::before',
+  '::after',
+  '::after',
+  ':after',
+  '::after',
+];
+
+var pseudoRuleDoc: unknown = null;
+var pseudoRuleSource = '';
+var pseudoRules: PseudoContentRule[] = [];
+
+function pseudoContentRulesFor(element: El): PseudoContentRule[] {
+  var doc =
+    element.ownerDocument ||
+    ((globalThis as unknown as { document?: unknown }).document as El | undefined);
+  if (!doc || typeof doc.querySelectorAll !== 'function') return [];
+  var styles: ElList;
+  try {
+    styles = doc.querySelectorAll('style');
+  } catch (error) {
+    return [];
+  }
+  var parts: string[] = [];
+  for (var i = 0; i < styles.length; i += 1) {
+    parts.push(String((styles[i] as El).textContent || ''));
+  }
+  var source = parts.join('\u0001');
+  if (doc === pseudoRuleDoc && source === pseudoRuleSource) return pseudoRules;
+  pseudoRuleDoc = doc;
+  pseudoRuleSource = source;
+  pseudoRules = [];
+  var text = source.replace(/\/\*[\s\S]*?\*\//g, '');
+  {
+    var block = /([^{}]+)\{([^{}]*)\}/g;
+    var match: RegExpExecArray | null;
+    while ((match = block.exec(text)) !== null) {
+      var declarations = String(match[2]);
+      var contentPattern = /(?:^|;)\s*content\s*:\s*([^;]+)/gi;
+      var contentMatch: RegExpExecArray | null;
+      var content = '';
+      while ((contentMatch = contentPattern.exec(declarations)) !== null) {
+        content = String(contentMatch[1]).trim();
+      }
+      if (content === '') continue;
+      var selectors = String(match[1]).split(',');
+      for (var s = 0; s < selectors.length; s += 1) {
+        var selector = (selectors[s] as string).trim();
+        var lower = selector.toLowerCase();
+        for (var p = 0; p < PSEUDO_SUFFIXES.length; p += 2) {
+          var suffix = PSEUDO_SUFFIXES[p] as string;
+          if (lower.lastIndexOf(suffix) === -1) continue;
+          if (lower.slice(lower.lastIndexOf(suffix) + suffix.length) !== '') continue;
+          pseudoRules.push({
+            base: selector.slice(0, selector.length - suffix.length).trim(),
+            pseudo: PSEUDO_SUFFIXES[p + 1] as string,
+            content: content,
+          });
+          break;
+        }
+      }
+    }
+  }
+  return pseudoRules;
+}
+
 function pseudoContentText(element: El, pseudo: string): string {
-  var content = computedStyleValue(element, 'content', pseudo);
+  var rules = pseudoContentRulesFor(element);
+  var content = '';
+  for (var i = 0; i < rules.length; i += 1) {
+    var rule = rules[i] as PseudoContentRule;
+    if (rule.pseudo !== pseudo) continue;
+    if (rule.base !== '') {
+      try {
+        if (typeof element.matches !== 'function' || !element.matches(rule.base)) continue;
+      } catch (error) {
+        continue;
+      }
+    }
+    content = rule.content;
+  }
   if (!content || content === 'none' || content === 'normal') return '';
   var match = /^(["'])([\s\S]*)\1$/.exec(content);
   if (match !== null) return String(match[2]).replace(/\\(["'\\])/g, '$1');
@@ -617,7 +711,52 @@ function textAlt(element: El, ctx: NameCtx): string {
   return '';
 }
 
+// The accessible name a control takes from its hint or interest target: an
+// `interestfor` IDREF list, or the `popovertarget` of an image input. The
+// host's `aria-actions` IDREFs are excluded from that target's content.
+function targetNamedBy(element: El, ctx: NameCtx): string | null {
+  if (!element || !element.getAttribute) return null;
+  var refs: El[] = [];
+  var interest = element.getAttribute('interestfor');
+  if (interest !== null && interest !== undefined && asciiTrimText(interest) !== '') {
+    refs = referencedTargetsFor(element, 'interestfor');
+  }
+  if (refs.length === 0) {
+    var popover = element.getAttribute('popovertarget');
+    if (popover !== null && popover !== undefined && asciiTrimText(popover) !== '') {
+      refs = referencedTargetsFor(element, 'popovertarget');
+    }
+  }
+  if (refs.length === 0) return null;
+  var parts: string[] = [];
+  for (var i = 0; i < refs.length; i += 1) {
+    var part = textAlt(refs[i] as El, {
+      referenced: true,
+      visited: ctx.visited,
+      chain: ctx.chain,
+      content: false,
+      skip: ctx.skip,
+      includeHidden: false,
+      excludeActions: ctx.excludeActions,
+      relocations: ctx.relocations,
+      relocated: ctx.relocated,
+    });
+    if (asciiTrimText(part) !== '') parts.push(part);
+  }
+  if (parts.length === 0) return null;
+  return parts.join(' ');
+}
+
 export function computedLabel(element: unknown): string {
+  beginStyleScope();
+  try {
+    return computedLabelInScope(element);
+  } finally {
+    endStyleScope();
+  }
+}
+
+function computedLabelInScope(element: unknown): string {
   var target = element as El | null | undefined;
   if (target === null || target === undefined || target.nodeType !== 1) return '';
   var relocations = ariaRelocationsFor(target);
@@ -633,4 +772,73 @@ export function computedLabel(element: unknown): string {
     relocated: relocations.relocated,
   });
   return normalizeLabel(result);
+}
+
+// The accessible description: aria-describedby, aria-description, or the
+// content of the control's interest or popover hint target. Actions stay in
+// the description even when the control's label excludes them.
+export function computedDescription(element: unknown): string {
+  beginStyleScope();
+  try {
+    return computedDescriptionInScope(element);
+  } finally {
+    endStyleScope();
+  }
+}
+
+function computedDescriptionInScope(element: unknown): string {
+  var target = element as El | null | undefined;
+  if (target === null || target === undefined || target.nodeType !== 1) return '';
+  var ctx: NameCtx = {
+    referenced: false,
+    visited: [],
+    chain: [],
+    content: false,
+    skip: target,
+  };
+  var described = target.getAttribute && target.getAttribute('aria-describedby');
+  if (described !== null && described !== undefined && asciiTrimText(described) !== '') {
+    var refs = referencedTargetsFor(target, 'aria-describedby');
+    var parts: string[] = [];
+    for (var i = 0; i < refs.length; i += 1) {
+      var part = textAlt(refs[i] as El, {
+        referenced: true,
+        visited: ctx.visited,
+        chain: ctx.chain,
+        content: false,
+        skip: target,
+        includeHidden: false,
+      });
+      if (asciiTrimText(part) !== '') parts.push(part);
+    }
+    if (parts.length > 0) return normalizeLabel(parts.join(' '));
+  }
+  var description = target.getAttribute && target.getAttribute('aria-description');
+  if (description !== null && description !== undefined && asciiTrimText(description) !== '') {
+    return normalizeLabel(description);
+  }
+  var hintRefs: El[] = [];
+  var interest = target.getAttribute && target.getAttribute('interestfor');
+  if (interest !== null && interest !== undefined && asciiTrimText(interest) !== '') {
+    hintRefs = referencedTargetsFor(target, 'interestfor');
+  }
+  if (hintRefs.length === 0) {
+    var popover = target.getAttribute && target.getAttribute('popovertarget');
+    if (popover !== null && popover !== undefined && asciiTrimText(popover) !== '') {
+      hintRefs = referencedTargetsFor(target, 'popovertarget');
+    }
+  }
+  var hintParts: string[] = [];
+  for (var h = 0; h < hintRefs.length; h += 1) {
+    var hintText = textAlt(hintRefs[h] as El, {
+      referenced: true,
+      visited: [],
+      chain: [],
+      content: false,
+      skip: target,
+      includeHidden: false,
+    });
+    if (asciiTrimText(hintText) !== '') hintParts.push(hintText);
+  }
+  return normalizeLabel(hintParts.join(' '));
 }

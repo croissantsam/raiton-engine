@@ -1641,6 +1641,20 @@
           return state.computedLabel(element);
         });
       };
+      driver.get_accessibility_properties_for_element = function (element) {
+        return Promise.resolve().then(function () {
+          var state = windowState(globalThis);
+          if (typeof state.accessibilityProperties !== 'function') return {};
+          return state.accessibilityProperties(element);
+        });
+      };
+      driver.get_accessibility_properties_for_accessibility_node = function (node) {
+        return Promise.resolve().then(function () {
+          var state = windowState(globalThis);
+          if (typeof state.accessibilityProperties !== 'function') return {};
+          return state.accessibilityProperties(node);
+        });
+      };
       // The vendor file is empty, so the WebDriver action sequence is not
       // available: run it here, over the pointer and key events of the realm.
       driver.action_sequence = function (actions) {

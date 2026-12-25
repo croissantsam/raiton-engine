@@ -4,7 +4,269 @@
 
 import type { El, ElList } from './types';
 
+// One computed-style scope covers the many style reads of one accessible name
+// or role call. A document without stylesheets and an element tree without
+// inline styles take the default values directly: the cascade is expensive
+// per element and the defaults are exact when no CSS applies.
+var styleScopeDepth = 0;
+var styleRawComputed = false;
+var styleRawSource = '';
+var styleRawUnknown = false;
+
+export function beginStyleScope(): void {
+  if (styleScopeDepth === 0) {
+    styleRawComputed = false;
+    styleRawSource = '';
+    styleRawUnknown = false;
+  }
+  styleScopeDepth += 1;
+}
+
+export function endStyleScope(): void {
+  if (styleScopeDepth > 0) styleScopeDepth -= 1;
+}
+
+function propertyPattern(name: string): RegExp {
+  return new RegExp('(?:^|[;{\\s])\\s*' + name + '\\s*:');
+}
+
+function rawStyleSourceFor(element: El): string | null {
+  if (styleScopeDepth > 0 && styleRawComputed) return styleRawUnknown ? null : styleRawSource;
+  var parts: string[] = [];
+  var unknown = false;
+  try {
+    var doc =
+      element.ownerDocument ||
+      ((globalThis as unknown as { document?: unknown }).document as El | undefined);
+    var nodes =
+      doc && typeof doc.querySelectorAll === 'function'
+        ? doc.querySelectorAll('style,link[rel~="stylesheet"]')
+        : null;
+    if (nodes !== null && nodes !== undefined) {
+      for (var i = 0; i < nodes.length; i += 1) {
+        var node = nodes[i] as El;
+        if (htmlTagOf(node) === 'link') {
+          unknown = true;
+          continue;
+        }
+        parts.push(String(node.textContent || ''));
+      }
+    }
+  } catch (error) {
+    unknown = true;
+  }
+  if (styleScopeDepth > 0) {
+    styleRawComputed = true;
+    styleRawUnknown = unknown;
+    styleRawSource = parts.join('\u0001');
+  }
+  return unknown ? null : parts.join('\u0001');
+}
+
+var propertyRuleDoc: unknown = null;
+var propertyRuleSource = '';
+var propertyRules: Record<string, string[]> = {};
+var propertyRulesKnown = true;
+
+function propertyRulesFor(element: El): Record<string, string[]> | null {
+  var doc =
+    element.ownerDocument ||
+    ((globalThis as unknown as { document?: unknown }).document as El | undefined);
+  if (!doc) return null;
+  var source = rawStyleSourceFor(element);
+  if (source === null) return null;
+  if (doc === propertyRuleDoc && source === propertyRuleSource) {
+    return propertyRulesKnown ? propertyRules : null;
+  }
+  propertyRuleDoc = doc;
+  propertyRuleSource = source;
+  propertyRules = {};
+  propertyRulesKnown = true;
+  var text = source.replace(/\/\*[\s\S]*?\*\//g, '');
+  if (
+    /@(media|supports|layer|import|container|scope|document|keyframes|font-face|page|property)\b/i.test(
+      text,
+    )
+  ) {
+    propertyRulesKnown = false;
+    return null;
+  }
+  var block = /([^{}]+)\{([^{}]*)\}/g;
+  var match: RegExpExecArray | null;
+  while ((match = block.exec(text)) !== null) {
+    var declarations = String(match[2]).toLowerCase();
+    var selectors = String(match[1]).split(',');
+    var properties = ['display', 'visibility', 'text-transform', 'all'];
+    for (var p = 0; p < properties.length; p += 1) {
+      var property = properties[p] as string;
+      if (!propertyPattern(property).test(declarations)) continue;
+      var list = propertyRules[property] || (propertyRules[property] = []);
+      for (var s = 0; s < selectors.length; s += 1) {
+        var selector = (selectors[s] as string).trim();
+        if (selector === '') continue;
+        var lower = selector.toLowerCase();
+        if (
+          lower.indexOf('::') !== -1 ||
+          lower.indexOf(':before') !== -1 ||
+          lower.indexOf(':after') !== -1
+        ) {
+          continue;
+        }
+        list.push(selector);
+      }
+    }
+  }
+  return propertyRules;
+}
+
+function selectorListMayMatch(element: El, selectors: string[] | undefined): boolean {
+  if (selectors === undefined) return false;
+  for (var i = 0; i < selectors.length; i += 1) {
+    try {
+      if (typeof element.matches === 'function' && element.matches(selectors[i] as string)) {
+        return true;
+      }
+    } catch (error) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function propertyMayBeStyled(element: El, name: string): boolean {
+  var pattern = propertyPattern(name);
+  var rules = propertyRulesFor(element);
+  if (rules === null) return true;
+  var selectors = rules[name];
+  var allSelectors = rules['all'];
+  var node: El | null | undefined = element;
+  var steps = 0;
+  while (node && node.nodeType === 1 && steps < 128) {
+    if (selectorListMayMatch(node, selectors) || selectorListMayMatch(node, allSelectors)) {
+      return true;
+    }
+    try {
+      var style = node.getAttribute ? node.getAttribute('style') : null;
+      if (style !== null && style !== undefined && pattern.test(String(style).toLowerCase())) {
+        return true;
+      }
+    } catch (error) {}
+    if (name === 'display') break;
+    node = node.parentElement;
+    steps += 1;
+  }
+  return false;
+}
+
+var BLOCK_TAGS: Record<string, boolean> = {
+  address: true,
+  article: true,
+  aside: true,
+  blockquote: true,
+  body: true,
+  caption: true,
+  center: true,
+  dd: true,
+  details: true,
+  dialog: true,
+  dir: true,
+  div: true,
+  dl: true,
+  dt: true,
+  fieldset: true,
+  figcaption: true,
+  figure: true,
+  footer: true,
+  form: true,
+  h1: true,
+  h2: true,
+  h3: true,
+  h4: true,
+  h5: true,
+  h6: true,
+  header: true,
+  hgroup: true,
+  hr: true,
+  html: true,
+  legend: true,
+  li: true,
+  main: true,
+  menu: true,
+  nav: true,
+  ol: true,
+  p: true,
+  pre: true,
+  search: true,
+  section: true,
+  summary: true,
+  table: true,
+  tbody: true,
+  td: true,
+  tfoot: true,
+  th: true,
+  thead: true,
+  tr: true,
+  ul: true,
+};
+
+var HIDDEN_TAGS: Record<string, boolean> = {
+  area: true,
+  base: true,
+  head: true,
+  link: true,
+  meta: true,
+  noscript: true,
+  param: true,
+  script: true,
+  source: true,
+  style: true,
+  template: true,
+  title: true,
+  track: true,
+};
+
+var INLINE_BLOCK_TAGS: Record<string, boolean> = {
+  audio: true,
+  button: true,
+  canvas: true,
+  embed: true,
+  iframe: true,
+  img: true,
+  input: true,
+  meter: true,
+  object: true,
+  progress: true,
+  select: true,
+  svg: true,
+  textarea: true,
+  video: true,
+};
+
+function defaultDisplay(element: El): string {
+  var tag = htmlTagOf(element);
+  if (HIDDEN_TAGS[tag] === true) return 'none';
+  if (tag === 'input' && String(element.type || '').toLowerCase() === 'hidden') return 'none';
+  if (tag === 'dialog' && !(element.hasAttribute && element.hasAttribute('open'))) return 'none';
+  if (BLOCK_TAGS[tag] === true) return 'block';
+  if (INLINE_BLOCK_TAGS[tag] === true) return 'inline-block';
+  return 'inline';
+}
+
 export function computedStyleValue(element: El, name: string, pseudo?: string): string {
+  if (pseudo === undefined || pseudo === null || pseudo === '') {
+    if (
+      (name === 'display' ||
+        name === 'visibility' ||
+        name === 'text-transform' ||
+        name === 'content') &&
+      !propertyMayBeStyled(element, name)
+    ) {
+      if (name === 'display') return defaultDisplay(element);
+      if (name === 'visibility') return 'visible';
+      if (name === 'text-transform') return 'none';
+      if (name === 'content') return 'none';
+    }
+  }
   try {
     var getComputed = (globalThis as unknown as { getComputedStyle?: Function }).getComputedStyle;
     if (typeof getComputed !== 'function') return '';
@@ -255,15 +517,10 @@ function roleHidden(element: El): boolean {
   // An area has the default display of none but its link role is still
   // exposed to assistive technology.
   if (String(element.localName || '').toLowerCase() === 'area') return false;
-  var style = null;
-  try {
-    var getComputed = (globalThis as unknown as { getComputedStyle?: Function }).getComputedStyle;
-    style = typeof getComputed === 'function' ? getComputed(element) : null;
-  } catch (error) {}
   if (
-    style !== null &&
-    (String(style.getPropertyValue('display')).trim() === 'none' ||
-      String(style.getPropertyValue('visibility')).trim() === 'hidden')
+    computedStyleValue(element, 'display') === 'none' ||
+    computedStyleValue(element, 'visibility') === 'hidden' ||
+    computedStyleValue(element, 'visibility') === 'collapse'
   ) {
     return true;
   }
@@ -668,6 +925,15 @@ function connectedToDocument(element: El): boolean {
 }
 
 export function computedRole(value: unknown): string {
+  beginStyleScope();
+  try {
+    return computedRoleInScope(value);
+  } finally {
+    endStyleScope();
+  }
+}
+
+function computedRoleInScope(value: unknown): string {
   var element = value as El | null | undefined;
   if (element === null || element === undefined || element.nodeType !== 1) return 'none';
   // A disconnected element has no accessible object.

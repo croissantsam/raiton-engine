@@ -42,6 +42,8 @@ export interface El {
   tagName?: unknown;
   style?: unknown;
   getAttribute(name: string): string | null;
+  setAttribute?(name: string, value: string): void;
+  removeAttribute?(name: string): void;
   hasAttribute(name: string): boolean;
   querySelectorAll(selector: string): ElList;
   querySelector(selector: string): El | null;

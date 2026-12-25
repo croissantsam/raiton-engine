@@ -2,6 +2,7 @@ import { host as zipHost } from 'zip:host';
 import { imageNaturalSize } from '../../../../shared/image-natural-size';
 import type { ReflectSpec, ReflectElement } from './tables';
 import {
+  ARIA,
   TABLE,
   attrRemove,
   writeReflected,
@@ -344,9 +345,13 @@ import {
     if (element.namespaceURI === MATHML) {
       if (element.localName === 'a') return TABLE['a']![name];
       if (name === 'autofocus') return COMMON['autofocus'];
+      if (ARIA[name] !== undefined) return ARIA[name];
       return undefined;
     }
-    if (element.namespaceURI !== XHTML) return undefined;
+    if (element.namespaceURI !== XHTML) {
+      if (ARIA[name] !== undefined) return ARIA[name];
+      return undefined;
+    }
     var tag = element.localName;
     if (typeof tag !== 'string') return undefined;
     var row = TABLE[tag];
@@ -365,9 +370,9 @@ import {
   function installAccessor(prototype: object, name: string): void {
     var old = Object.getOwnPropertyDescriptor(prototype, name);
     PREVIOUS[name] = old === undefined ? null : old;
-    Object.defineProperty(prototype, name, {
+    var descriptor = {
       configurable: true,
-      enumerable: old !== undefined && old.enumerable === true,
+      enumerable: ARIA[name] !== undefined || (old !== undefined && old.enumerable === true),
       get: function (this: ReflectElement) {
         if (this === null || typeof this !== 'object' || this.nodeType !== 1) {
           if (NAMES[name] === true) throw new TypeError('Illegal invocation');
@@ -423,7 +428,12 @@ import {
           } catch (error) {}
         }
       },
-    });
+    };
+    try {
+      Object.defineProperty(descriptor.get, 'name', { value: 'get ' + name, configurable: true });
+      Object.defineProperty(descriptor.set, 'name', { value: 'set ' + name, configurable: true });
+    } catch (error) {}
+    Object.defineProperty(prototype, name, descriptor);
   }
 
   // `media` reflects only on `link`, `meta`, `source` and `style`. Installing

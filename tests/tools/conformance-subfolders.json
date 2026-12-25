@@ -6190,30 +6190,30 @@
  "wai-aria": [
   {
    "filename": "wpt.wai-aria.results",
-   "label": "",
+   "label": "testharness",
    "rows": [
     [
      "wai-aria/",
-     0,
      1,
+     0,
      0
     ],
     [
      "wai-aria/aria-actions",
-     0,
      7,
+     0,
      0
     ],
     [
      "wai-aria/checked",
-     0,
      1,
+     0,
      0
     ],
     [
      "wai-aria/heading",
-     0,
-     2,
+     1,
+     1,
      0
     ],
     [
@@ -6224,8 +6224,8 @@
     ],
     [
      "wai-aria/pressed",
-     0,
      1,
+     0,
      0
     ],
     [
@@ -6236,8 +6236,8 @@
     ],
     [
      "wai-aria/subtree",
-     0,
      1,
+     0,
      0
     ]
    ]
