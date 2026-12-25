@@ -474,34 +474,53 @@ pub(crate) fn lookup_static<'s>(scope: &PinScope<'s, '_>, name: &str) -> Option<
     global.get(scope, key.into())
 }
 
-/// Compiles a script that is a function expression `(function (zipHost) {...})`
-/// and calls it with the private host object of the realm.
-pub(crate) fn run_with_host(scope: &mut PinScope<'_, '_>, source: &str) -> Option<()> {
-    let host = host(scope)?;
-    let text = V8String::new(scope, source)?;
-    let script = v8::Script::compile(scope, text, None)?;
-    let value = script.run(scope)?;
-    let function = Local::<Function>::try_from(value).ok()?;
-    function.call(scope, host.into(), &[host.into()])?;
-    Some(())
+/// Calls the host function `name` of the current realm with no arguments.
+///
+/// Returns `None` when no such function exists or when the call fails.
+pub(crate) fn call_host(scope: &mut PinScope<'_, '_>, name: &str) -> Option<()> {
+    let value = lookup(scope, name)?;
+    if !value.is_function() {
+        return None;
+    }
+    let function = value.cast::<Function>();
+    let undefined = v8::undefined(scope);
+    let receiver = host(scope)
+        .map(|object| object.into())
+        .unwrap_or_else(|| undefined.into());
+    function.call(scope, receiver, &[]).map(|_| ())
 }
 
-/// Compiles a script that is a function expression with the private host
-/// object and returns its result converted to text.
+/// Calls the host function `name` of the current realm with no arguments and
+/// returns its result converted to text.
 ///
-/// The function may be called during realm shutdown, so it must not leave an
-/// exception to the caller.
-pub(crate) fn run_with_host_result(scope: &mut PinScope<'_, '_>, source: &str) -> Option<String> {
-    let host = host(scope)?;
-    let text = V8String::new(scope, source)?;
-    let script = v8::Script::compile(scope, text, None)?;
-    let value = script.run(scope)?;
-    let function = Local::<Function>::try_from(value).ok()?;
-    let result = function.call(scope, host.into(), &[host.into()])?;
+/// Returns `None` when the function is missing, throws, or returns `null` or
+/// `undefined`.
+pub(crate) fn call_host_result(scope: &mut PinScope<'_, '_>, name: &str) -> Option<String> {
+    let value = lookup(scope, name)?;
+    if !value.is_function() {
+        return None;
+    }
+    let function = value.cast::<Function>();
+    let undefined = v8::undefined(scope);
+    let receiver = host(scope)
+        .map(|object| object.into())
+        .unwrap_or_else(|| undefined.into());
+    let result = function.call(scope, receiver, &[])?;
     if result.is_undefined() || result.is_null() {
         return None;
     }
     Some(result.to_rust_string_lossy(scope))
+}
+
+/// Runs one engine entry module, then calls the host function `name` of the
+/// current realm and returns its result converted to text.
+pub(crate) fn run_host_result(
+    scope: &mut PinScope<'_, '_>,
+    id: &str,
+    name: &str,
+) -> Option<String> {
+    run(scope, id).ok()?;
+    call_host_result(scope, name)
 }
 
 /// Returns the compiled module `id` of the current context, if it exists.

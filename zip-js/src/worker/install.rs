@@ -569,10 +569,8 @@ fn spawn(scope: &mut PinScope<'_, '_>, install: WorkerInstall<'_>) -> Result<u64
                 host.set(scope, key.into(), value.into());
             }
         }
-        let _ = crate::js_modules::run_with_host(
-            scope,
-            "(function (zipHost) { if (zipHost.__zipCSPWorkerDocument) { if (zipHost.__zipCSPOwnerDocument && typeof zipHost.__zipCSPInherit === 'function') { zipHost.__zipCSPInherit(zipHost.__zipCSPOwnerDocument, zipHost.__zipCSPWorkerDocument); } var window_state = globalThis[Symbol.for('zip.window.state')]; if (typeof zipHost.__zipWorkerCSP === 'string' && zipHost.__zipWorkerCSP !== '' && window_state && typeof window_state.cspAddPolicy === 'function') { window_state.cspAddPolicy(zipHost.__zipCSPWorkerDocument, zipHost.__zipWorkerCSP, 'enforce'); } } })",
-        );
+        crate::js_modules::run(scope, "src/worker/js/hooks.js")?;
+        let _ = crate::js_modules::call_host(scope, "__zipWorkerCSPInstall");
     }
     let context_handle = Global::new(scope, context);
     STATE.with(|cell| {
@@ -709,10 +707,8 @@ pub(super) fn install_worker(
             );
         }
     }
-    let _ = crate::js_modules::run_with_host(
-        scope,
-        "(function (zipHost) { var key = Symbol.for('zip.window.state'); var state = globalThis[key]; if (!state || typeof state !== 'object') { state = {}; Object.defineProperty(globalThis, key, { value: state, writable: true, configurable: true }); } var top = String(zipHost.__zipWorkerStorageTop || ''); var origin = String(zipHost.__zipWorkerStorageOrigin || ''); var hasAccess = zipHost.__zipWorkerStorageAccess === true; state.storageAccessContext = function () { return { topLevelOrigin: top, origin: origin, hasAccess: hasAccess }; }; })",
-    );
+    crate::js_modules::run(scope, "src/worker/js/hooks.js")?;
+    let _ = crate::js_modules::call_host(scope, "__zipWorkerStorageContext");
     if shared && let Some(key) = string(scope, "__zipWorkerShared") {
         if let Some(host) = crate::js_modules::host(scope) {
             host.set(scope, key.into(), v8::Boolean::new(scope, true).into());
@@ -741,10 +737,8 @@ pub(super) fn install_worker(
         && let Some(key) = string(scope, "__zipWorkerReferrerPolicy")
     {
         host.set(scope, key.into(), value.into());
-        let _ = crate::js_modules::run_with_host(
-            scope,
-            "(function (zipHost) { var key = Symbol.for('zip.window.state'); var state = globalThis[key]; if (!state || typeof state !== 'object') { state = {}; Object.defineProperty(globalThis, key, { value: state, writable: true, configurable: true }); } state.referrerPolicy = zipHost.__zipWorkerReferrerPolicy; })",
-        );
+        crate::js_modules::run(scope, "src/worker/js/hooks.js")?;
+        let _ = crate::js_modules::call_host(scope, "__zipWorkerReferrerPolicyHook");
     }
     crate::js_modules::set_function(scope, "__zipWorkerPostMessage", worker_post_message);
     crate::js_modules::set_function(scope, "__zipWorkerErrorToPage", worker_error_to_page);

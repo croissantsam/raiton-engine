@@ -13,7 +13,7 @@
 //! script. A name the helper does not know stays absent, so `window.nothing` is
 //! `undefined` and `typeof nothing` is `"undefined"`.
 
-use super::bindings::{error, string};
+use super::bindings::string;
 use crate::ScriptError;
 use std::cell::{Cell, RefCell};
 use v8::{
@@ -47,160 +47,6 @@ thread_local! {
     /// stack. The flag makes the nested lookup an ordinary miss.
     static RESOLVING: Cell<bool> = const { Cell::new(false) };
 }
-
-/// The JavaScript side of the lookup, and the collection of the child windows.
-///
-/// A frame element answers its window, as the named property of a window does,
-/// so `window.myFrame` is the window of `<iframe name="myFrame">`.
-const NAMED: &str = r#"
-(function (zipHost) {
-  'use strict';
-
-  if (zipHost.__zipNamedLookup !== undefined) {
-    return;
-  }
-
-  // The elements whose named property is the window of a nested document.
-  var FRAMES = 'iframe, frame, object, embed';
-
-  function isFrame(element) {
-    var tag = element.localName;
-    return tag === 'iframe' || tag === 'frame' ||
-           tag === 'object' || tag === 'embed';
-  }
-
-  // A frame element answers its window when the name matches its `name`
-  // attribute; a match on `id` answers the element itself, as the standard
-  // says.
-  function valueOf(element, byName) {
-    if (byName && isFrame(element)) {
-      var view = element.contentWindow;
-      if (view) {
-        return view;
-      }
-    }
-    return element;
-  }
-
-  var FRAME_ORDER = new WeakMap();
-  var NEXT_FRAME = 1;
-  function orderOf(element) {
-    var order = FRAME_ORDER.get(element);
-    if (order === undefined) {
-      order = NEXT_FRAME;
-      NEXT_FRAME += 1;
-      FRAME_ORDER.set(element, order);
-    }
-    return order;
-  }
-  function frameList(doc) {
-    var windows = [];
-    if (doc) {
-      var elements = Array.prototype.slice.call(doc.querySelectorAll(FRAMES));
-      for (var orderIndex = 0; orderIndex < elements.length; orderIndex++) {
-        orderOf(elements[orderIndex]);
-      }
-      elements.sort(function (first, second) {
-        return orderOf(first) - orderOf(second);
-      });
-      for (var index = 0; index < elements.length; index++) {
-        var view = elements[index].contentWindow;
-        if (view) {
-          windows.push(view);
-        }
-      }
-    }
-    var list = {};
-    for (var slot = 0; slot < windows.length; slot++) {
-      list[slot] = windows[slot];
-    }
-    // A frame with a name is a named property of the frames collection, as
-    // the named properties of the document are; the first frame wins.
-    var namedElements = doc ? Array.prototype.slice.call(doc.querySelectorAll(FRAMES)) : [];
-    for (var namedIndex = 0; namedIndex < namedElements.length; namedIndex++) {
-      var element = namedElements[namedIndex];
-      var frameName = element.getAttribute('name');
-      var namedView = element.contentWindow;
-      if (frameName && namedView && list[frameName] === undefined) {
-        list[frameName] = namedView;
-      }
-    }
-    list.length = windows.length;
-    list.item = function (index) {
-      return index < windows.length && index >= 0 ? windows[index] : null;
-    };
-    list.namedItem = function (name) {
-      return name === 'frames' ? undefined : lookup(globalThis.document, name);
-    };
-    return list;
-  }
-
-  // The elements that carry a `name` attribute, cached until the tree
-  // changes. A lookup of a name that names nothing happens for each absent
-  // global, so the scan of the document must not repeat.
-  var NAME_NODES = new WeakMap();
-  function namedNodes(doc) {
-    var revisionHook = zipHost.__zipDocumentRevision;
-    if (typeof revisionHook === 'function') {
-      var revision = revisionHook();
-      var cached = NAME_NODES.get(doc);
-      if (cached !== undefined && cached.revision === revision) {
-        return cached.nodes;
-      }
-      var found = Array.prototype.slice.call(doc.querySelectorAll('[name]'));
-      NAME_NODES.set(doc, { revision: revision, nodes: found });
-      return found;
-    }
-    return doc.querySelectorAll('[name]');
-  }
-
-  // The first element of the document with this id, then with this name, both
-  // in tree order. A name that no element carries names nothing.
-  function lookup(doc, name) {
-    if (!doc || name === '') {
-      return undefined;
-    }
-    var byId = doc.getElementById(name);
-    if (byId) {
-      return valueOf(byId, false);
-    }
-    var named = namedNodes(doc);
-    for (var index = 0; index < named.length; index++) {
-      if (named[index].getAttribute('name') === name) {
-        return valueOf(named[index], true);
-      }
-    }
-    return undefined;
-  }
-
-  // The window of a child browsing context: `window[0]` is the window of the
-  // first `iframe` of the document, as `window.frames[0]` is.
-  var INDEX = /^(0|[1-9][0-9]*)$/;
-
-  // The number of child browsing contexts of this document: the frames and
-  // iframes that finished their insertion steps.
-  zipHost.__zipDocumentFrameCount = function () {
-    return frameList(globalThis.document).length;
-  };
-
-  // A named property never throws: a name the document cannot answer is
-  // absent, whatever the document does while it looks.
-  zipHost.__zipNamedLookup = function (name) {
-    try {
-      if (name === 'frames') {
-        return frameList(globalThis.document);
-      }
-      if (INDEX.test(name)) {
-        var indexed = frameList(globalThis.document).item(Number(name));
-        return indexed === null ? undefined : indexed;
-      }
-      return lookup(globalThis.document, name);
-    } catch (error) {
-      return undefined;
-    }
-  };
-})
-"#;
 
 /// Builds the global template of the isolate and keeps it for its contexts.
 ///
@@ -278,8 +124,7 @@ pub(crate) fn clear() {
 
 /// Installs the JavaScript side of the lookup, after `document` exists.
 pub(crate) fn install(scope: &mut PinScope<'_, '_>) -> Result<(), ScriptError> {
-    crate::js_modules::run_with_host(scope, NAMED)
-        .ok_or_else(|| error("cannot install the named access"))?;
+    crate::js_modules::run(scope, "src/named.js")?;
     crate::js_modules::set_function(scope, "__zipResolveGlobal", resolve_global_js);
     Ok(())
 }

@@ -58,12 +58,7 @@ pub(super) fn drive_keyboard_page(
         if Instant::now() >= deadline {
             return Err("the keyboard manual page ran past its time limit".to_owned());
         }
-        let click = "(function () { \
-            var button = document.getElementById('continue'); \
-            if (!button || typeof button.click !== 'function') return 'missing'; \
-            button.click(); \
-            return 'ok'; \
-        })()";
+        let click = include_str!("keyboard_click.js");
         match evaluate(realm, click)?.as_deref() {
             Some("ok") => {}
             _ => return Err("the keyboard manual page has no clickable #continue".to_owned()),
@@ -71,14 +66,8 @@ pub(super) fn drive_keyboard_page(
         realm.pump();
         realm.run_microtasks();
         if let Some(Some(id)) = driver.targets.get(index) {
-            let source = format!(
-                "(function () {{ \
-                    var element = document.getElementById({id:?}); \
-                    if (!element || typeof element.focus !== 'function') return 'missing'; \
-                    element.focus(); \
-                    return 'ok'; \
-                }})()"
-            );
+            let source =
+                include_str!("keyboard_focus.js").replace("__ZIP_ID__", &format!("{id:?}"));
             match evaluate(realm, &source)?.as_deref() {
                 Some("ok") => {}
                 _ => {

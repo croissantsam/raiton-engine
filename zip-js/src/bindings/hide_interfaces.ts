@@ -1,0 +1,213 @@
+// Makes the interface objects of the global non-enumerable.
+//
+// WebIDL gives every interface object a non-enumerable property of the global,
+// so `for (var name in window)` does not list them. The modules install their
+// constructors by assignment, which makes them enumerable, so this pass runs
+// after every module and hides the names that exist.
+//
+// The property stays writable and configurable, so `delete window.Node` still
+// works.
+(function () {
+  'use strict';
+
+  var names = [
+    'Cache',
+    'CacheStorage',
+    'ServiceWorker',
+    'ServiceWorkerRegistration',
+    'ServiceWorkerContainer',
+    'NavigationPreloadManager',
+    'PushManager',
+    'PushSubscription',
+    'PushSubscriptionOptions',
+    'PushMessageData',
+    'PushEvent',
+    'PushSubscriptionChangeEvent',
+    'PermissionStatus',
+    'Notification',
+    'Navigator',
+    'WorkerNavigator',
+    'NetworkInformation',
+    'AudioSession',
+    'Accelerometer',
+    'Sensor',
+    'SensorErrorEvent',
+    'ProximitySensor',
+    'Bluetooth',
+    'BluetoothAdvertisingEvent',
+    'BluetoothCharacteristicProperties',
+    'BluetoothDevice',
+    'BluetoothManufacturerDataMap',
+    'BluetoothPermissionResult',
+    'BluetoothRemoteGATTCharacteristic',
+    'BluetoothRemoteGATTDescriptor',
+    'BluetoothRemoteGATTServer',
+    'BluetoothRemoteGATTService',
+    'BluetoothServiceDataMap',
+    'BluetoothUUID',
+    'ValueEvent',
+    'HID',
+    'HIDConnectionEvent',
+    'HIDDevice',
+    'HIDInputReportEvent',
+    'ServiceWorkerGlobalScope',
+    'ExtendableEvent',
+    'InstallEvent',
+    'Clients',
+    'Event',
+    'CustomEvent',
+    'ToggleEvent',
+    'CommandEvent',
+    'SecurityPolicyViolationEvent',
+    'Origin',
+    'VirtualKeyboard',
+    'VisualViewport',
+    'Viewport',
+    'EventTarget',
+    'AbortController',
+    'AbortSignal',
+    'EyeDropper',
+    'Ink',
+    'DelegatedInkTrailPresenter',
+    'Node',
+    'Document',
+    'HTMLDocument',
+    'XMLDocument',
+    'DOMImplementation',
+    'DocumentFragment',
+    'ProcessingInstruction',
+    'DocumentType',
+    'Element',
+    'MathMLElement',
+    'MathMLAnchorElement',
+    'Attr',
+    'CharacterData',
+    'Text',
+    'CDATASection',
+    'Comment',
+    'NodeIterator',
+    'TreeWalker',
+    'NodeFilter',
+    'NodeList',
+    'NamedNodeMap',
+    'HTMLCollection',
+    'HTMLAllCollection',
+    'HTMLFormControlsCollection',
+    'RadioNodeList',
+    'DOMTokenList',
+    'DOMStringMap',
+    'DOMException',
+    'MutationObserver',
+    'MutationRecord',
+    'Range',
+    'StaticRange',
+    'Selection',
+    'ShadowRoot',
+    'DOMParser',
+    'XMLSerializer',
+    'XPathEvaluator',
+    'XPathExpression',
+    'XPathResult',
+    'Observable',
+    'MessageEvent',
+    'MessagePort',
+    'MessageChannel',
+    'ErrorEvent',
+    'InputDeviceCapabilities',
+    'UIEvent',
+    'MouseEvent',
+    'DragEvent',
+    'FocusEvent',
+    'WheelEvent',
+    'KeyboardEvent',
+    'InputEvent',
+    'PointerEvent',
+    'TouchEvent',
+    'PopStateEvent',
+    'HashChangeEvent',
+    'StorageEvent',
+    'SubmitEvent',
+    'ProgressEvent',
+    'CloseEvent',
+    'XMLHttpRequest',
+    'XMLHttpRequestEventTarget',
+    'FileReader',
+    'Storage',
+    'CSSStyleDeclaration',
+    'URL',
+    'URLPattern',
+    'URLSearchParams',
+    'Blob',
+    'File',
+    'FileList',
+    'FormData',
+    'TextEncoder',
+    'TextDecoder',
+    'AudioBuffer',
+    'AudioParam',
+    'AudioNode',
+    'AudioScheduledSourceNode',
+    'AudioDestinationNode',
+    'GainNode',
+    'DelayNode',
+    'ConstantSourceNode',
+    'AudioBufferSourceNode',
+    'OscillatorNode',
+    'PeriodicWave',
+    'ChannelMergerNode',
+    'ChannelSplitterNode',
+    'StereoPannerNode',
+    'BiquadFilterNode',
+    'IIRFilterNode',
+    'WaveShaperNode',
+    'AnalyserNode',
+    'ConvolverNode',
+    'DynamicsCompressorNode',
+    'PannerNode',
+    'ScriptProcessorNode',
+    'MediaElementAudioSourceNode',
+    'MediaStreamAudioSourceNode',
+    'MediaStreamAudioDestinationNode',
+    'AudioWorkletNode',
+    'AudioListener',
+    'AudioProcessingEvent',
+    'OfflineAudioCompletionEvent',
+    'AudioPlaybackStats',
+    'BaseAudioContext',
+    'OfflineAudioContext',
+    'AudioContext',
+    'AudioWorklet',
+    'MediaStream',
+  ];
+
+  function hide(name: string): void {
+    var d = Object.getOwnPropertyDescriptor(globalThis, name);
+    if (d !== undefined && d.enumerable === true && d.configurable === true && 'value' in d) {
+      var value: unknown = d.value;
+      Object.defineProperty(globalThis, name, {
+        value: value,
+        writable: true,
+        enumerable: false,
+        configurable: true,
+      });
+    }
+  }
+  for (var i = 0; i < names.length; i++) hide(names[i]!);
+  // Every other interface object installed by assignment has the same
+  // non-enumerable global property; its prototype names the constructor.
+  var all = Object.getOwnPropertyNames(globalThis);
+  for (i = 0; i < all.length; i++) {
+    var key = all[i]!;
+    var d = Object.getOwnPropertyDescriptor(globalThis, key);
+    if (d === undefined || d.enumerable !== true || d.configurable !== true || !('value' in d)) {
+      continue;
+    }
+    var value: unknown = d.value;
+    if (typeof value !== 'function' || value.name !== key) continue;
+    var proto = Object.getOwnPropertyDescriptor(value, 'prototype');
+    if (proto === undefined || proto.value === null || typeof proto.value !== 'object') {
+      continue;
+    }
+    if ((proto.value as { constructor?: unknown }).constructor === value) hide(key);
+  }
+})();

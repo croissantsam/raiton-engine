@@ -14,7 +14,7 @@ mod pattern;
 mod token;
 
 use crate::ScriptError;
-use crate::bindings::{error, string, throw_type_error};
+use crate::bindings::{string, throw_type_error};
 use crate::realm_local::RealmLocal;
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -303,118 +303,11 @@ fn compare(
     return_value.set(v8::Integer::new(scope, order).into());
 }
 
-const CLASS_SOURCE: &str = r#"(function (zipHost) {
-  'use strict';
-  var FIELDS = ['protocol', 'username', 'password', 'hostname', 'port', 'pathname', 'search', 'hash'];
-  var META = new WeakMap();
-  function readInit(value, withBase) {
-    var out = {};
-    var list = withBase ? FIELDS.concat(['baseURL']) : FIELDS;
-    for (var i = 0; i < list.length; i++) {
-      var name = list[i];
-      var member = value[name];
-      if (member !== undefined) out[name] = String(member);
-    }
-    return out;
-  }
-  function isPlatformObject(value) {
-    return Object.prototype.toString.call(value) !== '[object Object]';
-  }
-  function URLPattern(input, arg2, arg3) {
-    if (!new.target) throw new TypeError("Failed to construct 'URLPattern': use 'new'");
-    var base = null;
-    var options = null;
-    if (typeof arg2 === 'string') {
-      base = arg2;
-      if (arg3 !== undefined && arg3 !== null) options = arg3;
-    } else if (arg2 !== undefined && arg2 !== null) {
-      options = arg2;
-    }
-    var ignoreCase = false;
-    if (options !== null && (typeof options === 'object' || typeof options === 'function')) {
-      ignoreCase = Boolean(options.ignoreCase);
-    }
-    var kind = 0, text = '', init = null;
-    if (input === undefined) {
-      init = {};
-    } else if (typeof input === 'string') {
-      kind = 1; text = input;
-    } else if (input === null) {
-      kind = 1; text = 'null';
-    } else if (typeof input === 'object') {
-      if (isPlatformObject(input)) throw new TypeError("Failed to construct 'URLPattern': the input is not a dictionary");
-      init = readInit(input, true);
-    } else {
-      kind = 1; text = String(input);
-    }
-    var meta = zipHost.__zipUrlPatternCreate(kind, text, init, base, ignoreCase);
-    META.set(this, meta);
-  }
-  FIELDS.forEach(function (name) {
-    var getter = function () {
-      var meta = META.get(this);
-      if (meta === undefined) throw new TypeError('Illegal invocation');
-      return meta[name];
-    };
-    Object.defineProperty(URLPattern.prototype, name, { get: getter, enumerable: true, configurable: true });
-  });
-  Object.defineProperty(URLPattern.prototype, 'hasRegExpGroups', {
-    get: function () {
-      var meta = META.get(this);
-      if (meta === undefined) throw new TypeError('Illegal invocation');
-      return meta.hasRegExpGroups;
-    },
-    enumerable: true, configurable: true
-  });
-  function idOf(pattern) {
-    var meta = META.get(pattern);
-    if (meta === undefined) throw new TypeError('Illegal invocation');
-    return meta.id;
-  }
-  function normalizeInput(input) {
-    if (input === undefined) return { kind: 0, text: '', init: {}, original: {} };
-    if (typeof input === 'string') return { kind: 1, text: input, init: null, original: input };
-    if (input === null) return { kind: 1, text: 'null', init: null, original: 'null' };
-    if (typeof input === 'object') {
-      if (isPlatformObject(input)) throw new TypeError('The input is not a dictionary');
-      var init = readInit(input, true);
-      return { kind: 0, text: '', init: init, original: init };
-    }
-    var text = String(input);
-    return { kind: 1, text: text, init: null, original: text };
-  }
-  function baseText(baseURL) {
-    if (baseURL === undefined) return null;
-    return String(baseURL);
-  }
-  URLPattern.prototype.test = function test(input, baseURL) {
-    var n = normalizeInput(input);
-    return zipHost.__zipUrlPatternMatch(idOf(this), n.kind, n.text, n.init, baseText(baseURL), n.original, true);
-  };
-  URLPattern.prototype.exec = function exec(input, baseURL) {
-    var n = normalizeInput(input);
-    return zipHost.__zipUrlPatternMatch(idOf(this), n.kind, n.text, n.init, baseText(baseURL), n.original, false);
-  };
-  URLPattern.prototype.generate = function generate(component, groups) {
-    if (arguments.length < 2) throw new TypeError("Failed to execute 'generate': 2 arguments required");
-    return zipHost.__zipUrlPatternGenerate(idOf(this), String(component), groups);
-  };
-  URLPattern.compareComponent = function compareComponent(component, left, right) {
-    if (arguments.length < 3) throw new TypeError("Failed to execute 'compareComponent': 3 arguments required");
-    return zipHost.__zipUrlPatternCompare(String(component), idOf(left), idOf(right));
-  };
-  Object.defineProperty(URLPattern.prototype, 'constructor', { value: URLPattern, writable: true, configurable: true });
-  Object.defineProperty(URLPattern.prototype, Symbol.toStringTag, { value: 'URLPattern', configurable: true });
-  Object.defineProperty(URLPattern, 'prototype', { value: URLPattern.prototype, writable: false, enumerable: false, configurable: false });
-  globalThis.URLPattern = URLPattern;
-})"#;
-
 /// Installs `URLPattern` into the current realm.
 pub(crate) fn install(scope: &mut PinScope<'_, '_>) -> Result<(), ScriptError> {
     crate::js_modules::set_function(scope, "__zipUrlPatternCreate", create);
     crate::js_modules::set_function(scope, "__zipUrlPatternMatch", match_command);
     crate::js_modules::set_function(scope, "__zipUrlPatternGenerate", generate);
     crate::js_modules::set_function(scope, "__zipUrlPatternCompare", compare);
-    crate::js_modules::run_with_host(scope, CLASS_SOURCE)
-        .ok_or_else(|| error("cannot install the URLPattern class"))
+    crate::js_modules::run(scope, "src/urlpattern/classes.js")
 }

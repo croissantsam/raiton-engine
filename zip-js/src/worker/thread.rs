@@ -693,10 +693,8 @@ fn run(
                         }
                     }
                 }
-                let _ = crate::js_modules::run_with_host(
-                    scope,
-                    "(function (zipHost) { var worker_doc = zipHost.__zipCSPWorkerDocument; var window_state = globalThis[Symbol.for('zip.window.state')]; if (worker_doc && window_state && typeof window_state.cspAddPolicy === 'function') { var inherited = zipHost.__zipInheritedCSP || []; for (var index = 0; index < inherited.length; index++) { var policy = inherited[index]; window_state.cspAddPolicy(worker_doc, policy[0], policy[1], policy[2] ? 'header' : undefined); } if (typeof zipHost.__zipWorkerCSP === 'string' && zipHost.__zipWorkerCSP !== '') { window_state.cspAddPolicy(worker_doc, zipHost.__zipWorkerCSP, 'enforce'); } } delete zipHost.__zipInheritedCSP; })",
-                );
+                let _ = crate::js_modules::run(scope, "src/worker/js/hooks.js");
+                let _ = crate::js_modules::call_host(scope, "__zipWorkerCSPInherited");
                 Some(v8::Global::new(scope, context))
             }
             Err(_) => None,

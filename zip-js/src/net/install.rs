@@ -13,10 +13,7 @@ pub(crate) fn install(scope: &mut PinScope<'_, '_>) -> Result<(), ScriptError> {
     crate::js_modules::set_function(scope, "__zipWebTransportCommand", command_host);
     let _ = global;
     crate::js_modules::set_function(scope, "__zipAdvanceNetworkTime", advance_network_time);
-    let _ = crate::js_modules::run_with_host(
-        scope,
-        "(function (zipHost) { var key = Symbol.for('zip.window.state'); var state = globalThis[key]; if (!state || typeof state !== 'object') { state = {}; Object.defineProperty(globalThis, key, { value: state, writable: true, configurable: true }); } state.advanceNetworkTime = zipHost.__zipAdvanceNetworkTime; })",
-    );
+    crate::js_modules::run(scope, "src/net/js/advance_time.js")?;
     Ok(())
 }
 

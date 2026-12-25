@@ -152,111 +152,11 @@ fn decode(text: &str) -> String {
 
 /// Runs the snapshot script and decodes its lines into typed values.
 pub(crate) fn snapshot(scope: &mut PinScope<'_, '_>) -> WebVttSnapshot {
-    const SCRIPT: &str = r#"(function () {
-  'use strict';
-  var doc = globalThis.document;
-  if (!doc || typeof doc.getElementsByTagName !== 'function') return '';
-  var videos = doc.getElementsByTagName('video');
-  if (!videos || !videos.length) return '';
-  var out = [];
-  var cueIndex = 0;
-  function enc(value) {
-    return encodeURIComponent(value === null || value === undefined ? '' : String(value));
-  }
-  function collect(cue, depth, node, nodes) {
-    if (!node) return;
-    var type = node.nodeType;
-    if (type === 3 || type === 4) {
-      var text = node.nodeValue;
-      if (typeof text !== 'string') text = node.textContent;
-      if (typeof text !== 'string') text = '';
-      nodes.push('N\t' + cue + '\t' + depth + '\tT\t' + enc(text) + '\t\t\t');
-      return;
-    }
-    if (type === 1) {
-      var name = node.localName || String(node.nodeName || '').toLowerCase();
-      var get = typeof node.getAttribute === 'function'
-        ? function (key) { return node.getAttribute(key); }
-        : function () { return null; };
-      nodes.push(
-        'N\t' + cue + '\t' + depth + '\tE\t' + enc(name) +
-          '\t' + enc(get('class')) +
-          '\t' + enc(get('title')) +
-          '\t' + enc(get('lang'))
-      );
-      var children = node.childNodes;
-      if (children) {
-        for (var i = 0; i < children.length; i += 1) {
-          collect(cue, depth + 1, children[i], nodes);
-        }
-      }
-      return;
-    }
-    if (type === 7) {
-      var data = node.data || node.nodeValue || '';
-      nodes.push('N\t' + cue + '\t' + depth + '\tP\t' + enc(data) + '\t\t\t');
-    }
-  }
-  for (var v = 0; v < videos.length; v += 1) {
-    var video = videos[v];
-    if (!video || typeof video.__node !== 'number') continue;
-    var list = null;
-    try { list = video.textTracks; } catch (error) { list = null; }
-    if (!list) continue;
-    for (var t = 0; t < list.length; t += 1) {
-      var track = list[t];
-      if (!track || track.__zipMode !== 'showing') continue;
-      var styles = track.__zipStyles || [];
-      for (var s = 0; s < styles.length; s += 1) {
-        out.push('STYLE\t' + video.__node + '\t' + t + '\t' + enc(styles[s]));
-      }
-      var active = null;
-      try { active = track.activeCues; } catch (error) { active = null; }
-      if (!active) continue;
-      for (var c = 0; c < active.length; c += 1) {
-        var cue = active[c];
-        if (!cue) continue;
-        var region = cue.__zipRegion || null;
-        var index = cueIndex;
-        cueIndex += 1;
-        out.push(
-          'CUE\t' + video.__node + '\t' + t +
-            '\t' + cue.__zipStartTime + '\t' + cue.__zipEndTime +
-            '\t' + enc(cue.__zipVertical) +
-            '\t' + (cue.__zipSnapToLines ? '1' : '0') +
-            '\t' + enc(cue.__zipLine) +
-            '\t' + enc(cue.__zipLineAlign) +
-            '\t' + enc(cue.__zipPosition) +
-            '\t' + enc(cue.__zipPositionAlign) +
-            '\t' + cue.__zipSize +
-            '\t' + enc(cue.__zipAlign) +
-            '\t' + (region ? '1' : '0') +
-            '\t' + (region ? region.__zipWidth : 100) +
-            '\t' + (region ? region.__zipLines : 3) +
-            '\t' + (region ? region.__zipRegionAnchorX : 0) +
-            '\t' + (region ? region.__zipRegionAnchorY : 100) +
-            '\t' + (region ? region.__zipViewportAnchorX : 0) +
-            '\t' + (region ? region.__zipViewportAnchorY : 100) +
-            '\t' + enc(region ? region.__zipId : '') +
-            '\t' + enc(region ? region.__zipScroll : '') +
-            '\t' + enc(cue.__zipId || '')
-        );
-        var nodes = [];
-        try {
-          var fragment = typeof cue.getCueAsHTML === 'function' ? cue.getCueAsHTML() : null;
-          if (fragment && fragment.childNodes) {
-            for (var n = 0; n < fragment.childNodes.length; n += 1) {
-              collect(index, 0, fragment.childNodes[n], nodes);
-            }
-          }
-        } catch (error) {}
-        for (var k = 0; k < nodes.length; k += 1) out.push(nodes[k]);
-      }
-    }
-  }
-  return out.join('\n');
-})"#;
-    let Some(text) = crate::js_modules::run_with_host_result(scope, SCRIPT) else {
+    let Some(text) = crate::js_modules::run_host_result(
+        scope,
+        "src/webvtt/snapshot.js",
+        "__zipWebVttSnapshotResult",
+    ) else {
         return WebVttSnapshot::default();
     };
     let mut snapshot = WebVttSnapshot::default();

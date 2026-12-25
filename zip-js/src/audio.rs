@@ -64,60 +64,6 @@ const AUDIO_GLOBALS: &[&str] = &[
     "MediaStream",
 ];
 
-/// The accessor that wakes the mediaDevices surface on first use.
-const MEDIA_DEVICES_ACCESSOR: &str = r#"
-(function (zipHost) {
-  var nav = globalThis.navigator;
-  if (nav === undefined || nav === null) {
-    try {
-      nav = {
-        userAgent: 'Zip/0.1',
-        platform: '',
-        language: 'en',
-        languages: ['en'],
-      };
-      Object.defineProperty(globalThis, 'navigator', {
-        value: nav,
-        writable: true,
-        configurable: true,
-      });
-    } catch (error) {
-      return;
-    }
-  }
-  var current = Object.getOwnPropertyDescriptor(nav, 'mediaDevices');
-  if (current !== undefined && current.value !== undefined && current.value !== null) {
-    return;
-  }
-  function ensure() {
-    if (typeof zipHost.__zipAudioEnsure === 'function') {
-      zipHost.__zipAudioEnsure();
-    }
-  }
-  var getter = function () {
-    ensure();
-    var desc = Object.getOwnPropertyDescriptor(nav, 'mediaDevices');
-    if (desc && desc.get === getter) {
-      return undefined;
-    }
-    return nav.mediaDevices;
-  };
-  Object.defineProperty(nav, 'mediaDevices', {
-    get: getter,
-    set: function (value) {
-      Object.defineProperty(nav, 'mediaDevices', {
-        value: value,
-        writable: true,
-        enumerable: true,
-        configurable: true,
-      });
-    },
-    enumerable: true,
-    configurable: true,
-  });
-})
-"#;
-
 /// Registers the Web Audio domain for lazy loading.
 ///
 /// `crossOriginIsolated` is a small global tied to the audio bundle; it is
@@ -134,10 +80,7 @@ pub(crate) fn install_lazy(scope: &mut PinScope<'_, '_>) -> Result<(), ScriptErr
         global.define_own_property(scope, key.into(), value, v8::PropertyAttribute::DONT_ENUM);
     }
     crate::js_modules::set_function(scope, "__zipAudioEnsure", ensure_audio);
-    crate::js_modules::run_with_host(scope, MEDIA_DEVICES_ACCESSOR).ok_or_else(|| ScriptError {
-        name: "Error".to_owned(),
-        message: "cannot install the mediaDevices accessor".to_owned(),
-    })?;
+    crate::js_modules::run(scope, "src/audio/media_devices.js")?;
     Ok(())
 }
 

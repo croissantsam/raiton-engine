@@ -151,21 +151,9 @@ fn run(options: &Options) -> ExitCode {
 
 /// Builds the script that fills the page's fields and clicks Go.
 fn fill_form(container: &str, annotation: &str) -> String {
-    format!(
-        "(function () {{\n\
-           var uri = document.getElementById('uri');\n\
-           var annotation = document.getElementById('annotation');\n\
-           var button = document.getElementById('endpoint-submit-button');\n\
-           if (!uri || !annotation || !button) {{\n\
-             throw new Error('annotation-protocol diagnostic: form controls not found');\n\
-           }}\n\
-           uri.value = '{}';\n\
-           annotation.value = '{}';\n\
-           button.click();\n\
-         }})();",
-        escape(container),
-        escape(annotation)
-    )
+    include_str!("annotation_fill_form.js")
+        .replace("__ZIP_CONTAINER__", &escape(container))
+        .replace("__ZIP_ANNOTATION__", &escape(annotation))
 }
 
 /// Escapes one URL for a single-quoted JavaScript string literal.

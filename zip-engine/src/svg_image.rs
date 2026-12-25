@@ -310,9 +310,7 @@ fn snapshot_animations(document: &Document, time: f64) -> zip_layout::SvgAnimati
         animations: zip_layout::SvgAnimations::default(),
     };
     if let Ok(mut realm) = zip_js::ScriptRealm::open(&mut host) {
-        let script = format!(
-            "(function () {{\n  var root = document.documentElement;\n  if (!root || typeof root.pauseAnimations !== 'function') return;\n  root.pauseAnimations();\n  root.setCurrentTime({time});\n}})()"
-        );
+        let script = include_str!("svg_image_time.js").replace("__ZIP_TIME__", &time.to_string());
         let _ = realm.eval(&script);
     }
     host.animations

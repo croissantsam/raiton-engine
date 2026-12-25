@@ -20,18 +20,12 @@
 //! absolute URLs with them, so a link that has them is what makes the URL
 //! reflection checkable.
 
-mod reflect_table;
-
 use crate::ScriptError;
 use v8::{Function, Local, Object, PinScope};
 
 /// Installs the reflection table and its accessors into the realm.
 pub(crate) fn install(scope: &mut PinScope<'_, '_>) -> Result<(), ScriptError> {
-    let error = || ScriptError {
-        name: "Error".to_owned(),
-        message: "cannot install attribute reflection".to_owned(),
-    };
-    crate::js_modules::run_with_host(scope, reflect_table::TABLE_JS).ok_or_else(error)?;
+    crate::js_modules::run(scope, "src/interfaces/reflect/table.js")?;
     crate::js_modules::run(scope, "src/interfaces/reflect/js/engine.js")
 }
 

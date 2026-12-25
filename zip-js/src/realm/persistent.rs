@@ -319,10 +319,7 @@ impl PersistentRealm {
     /// Runs the script elements of the page document once, in tree order.
     pub fn run_document_scripts(&mut self, host: &mut dyn ScriptHost) {
         let _ = self.run_in_session(host, |scope, _| {
-            let _ = crate::js_modules::run_with_host(
-                scope,
-                "(function (zipHost) { if (typeof zipHost.__zipRunDocumentScripts === 'function') zipHost.__zipRunDocumentScripts(); })",
-            );
+            let _ = crate::js_modules::call_host(scope, "__zipRunDocumentScripts");
             scope.perform_microtask_checkpoint();
         });
     }

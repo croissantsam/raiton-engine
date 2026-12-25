@@ -25,11 +25,7 @@ pub(crate) fn install(scope: &mut PinScope<'_, '_>) -> Result<(), ScriptError> {
         immutable_prototype_object,
     );
     crate::js_modules::run(scope, "src/events/js/listeners.js")?;
-    crate::js_modules::run_with_host(
-        scope,
-        "(function (zipHost) { if (typeof zipHost.__zipCSPInstallViolationEvent === 'function') zipHost.__zipCSPInstallViolationEvent(); })",
-    )
-    .ok_or_else(|| error("cannot install the violation event class"))?;
+    let _ = crate::js_modules::call_host(scope, "__zipCSPInstallViolationEvent");
     crate::js_modules::set_function(scope, "__zipRealmGlobalOf", realm_global_of);
     crate::js_modules::set_function(scope, "__zipEnteredRealmGlobal", entered_realm_global);
     crate::js_modules::set_function(scope, "__zipPushRealmGlobal", push_realm_global);
@@ -164,12 +160,4 @@ fn realm_global_of(
     };
     let global = context.global(scope);
     return_value.set(global.into());
-}
-
-/// Builds a typed error for a host binding failure.
-fn error(message: &str) -> ScriptError {
-    ScriptError {
-        name: "Error".to_owned(),
-        message: message.to_owned(),
-    }
 }

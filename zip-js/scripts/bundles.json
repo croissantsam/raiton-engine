@@ -398,5 +398,145 @@
   {
     "out": "src/window_management.js",
     "entry": "src/window_management.ts"
+  },
+  {
+    "out": "src/abort.js",
+    "entry": "src/abort.ts"
+  },
+  {
+    "out": "src/blob.js",
+    "entry": "src/blob.ts"
+  },
+  {
+    "out": "src/broadcast.js",
+    "entry": "src/broadcast.ts"
+  },
+  {
+    "out": "src/data_transfer.js",
+    "entry": "src/data_transfer.ts"
+  },
+  {
+    "out": "src/dataset.js",
+    "entry": "src/dataset.ts"
+  },
+  {
+    "out": "src/encode.js",
+    "entry": "src/encode.ts"
+  },
+  {
+    "out": "src/implementation.js",
+    "entry": "src/implementation.ts"
+  },
+  {
+    "out": "src/locks.js",
+    "entry": "src/locks.ts"
+  },
+  {
+    "out": "src/midi.js",
+    "entry": "src/midi.ts"
+  },
+  {
+    "out": "src/move_before.js",
+    "entry": "src/move_before.ts"
+  },
+  {
+    "out": "src/named.js",
+    "entry": "src/named.ts"
+  },
+  {
+    "out": "src/order.js",
+    "entry": "src/order.ts"
+  },
+  {
+    "out": "src/origin.js",
+    "entry": "src/origin.ts"
+  },
+  {
+    "out": "src/parser.js",
+    "entry": "src/parser.ts"
+  },
+  {
+    "out": "src/search_params.js",
+    "entry": "src/search_params.ts"
+  },
+  {
+    "out": "src/selection.js",
+    "entry": "src/selection.ts"
+  },
+  {
+    "out": "src/traversal.js",
+    "entry": "src/traversal.ts"
+  },
+  {
+    "out": "src/url_api.js",
+    "entry": "src/url_api.ts"
+  },
+  {
+    "out": "src/webcodecs.js",
+    "entry": "src/webcodecs.ts"
+  },
+  {
+    "out": "src/cookie.js",
+    "entry": "src/cookie.ts"
+  },
+  {
+    "out": "src/audio/media_devices.js",
+    "entry": "src/audio/media_devices.ts"
+  },
+  {
+    "out": "src/canvas/trigger.js",
+    "entry": "src/canvas/trigger.ts"
+  },
+  {
+    "out": "src/observable/trigger.js",
+    "entry": "src/observable/trigger.ts"
+  },
+  {
+    "out": "src/wasm_trigger.js",
+    "entry": "src/wasm_trigger.ts"
+  },
+  {
+    "out": "src/svg/geometry_lazy.js",
+    "entry": "src/svg/geometry_lazy.ts"
+  },
+  {
+    "out": "src/smil/lazy.js",
+    "entry": "src/smil/lazy.ts"
+  },
+  {
+    "out": "src/smil/snapshot.js",
+    "entry": "src/smil/snapshot.ts"
+  },
+  {
+    "out": "src/webvtt/snapshot.js",
+    "entry": "src/webvtt/snapshot.ts"
+  },
+  {
+    "out": "src/urlpattern/classes.js",
+    "entry": "src/urlpattern/classes.ts"
+  },
+  {
+    "out": "src/interfaces/reflect/table.js",
+    "entry": "src/interfaces/reflect/table.ts"
+  },
+  {
+    "out": "src/bindings/node/text_surface.js",
+    "entry": "src/bindings/node/text_surface.ts"
+  },
+  {
+    "out": "src/bindings/hide_interfaces.js",
+    "entry": "src/bindings/hide_interfaces.ts"
+  },
+  {
+    "out": "src/live_parser/hooks.js",
+    "entry": "src/live_parser/hooks.ts"
+  },
+  {
+    "out": "src/net/js/advance_time.js",
+    "entry": "src/net/js/advance_time.ts"
+  },
+  {
+    "out": "src/worker/js/hooks.js",
+    "entry": "src/worker/js/hooks.ts"
   }
 ]

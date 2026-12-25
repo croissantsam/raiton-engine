@@ -47,55 +47,9 @@ pub(crate) fn install_node_methods(scope: &mut PinScope<'_, '_>) -> Result<(), S
 /// `Node.prototype`, above the receiver it must read. The getter of
 /// `textContent` is the one `classes.js` installed, which already reads the
 /// receiver; this adds the setter next to it.
-const TEXT_SURFACE: &str = r#"
-(function (zipHost) {
-  'use strict';
-
-  var descriptor = Object.getOwnPropertyDescriptor(Node.prototype, 'textContent');
-  // The setter takes `null` and `undefined` for the empty string, as the
-  // nullable DOMString of the standard says, so neither writes the text
-  // "null" or "undefined" into a node.
-  Object.defineProperty(Node.prototype, 'textContent', {
-    get: descriptor.get,
-    set: function (value) {
-      var empty = value === null || value === undefined;
-      zipHost.__zipSetTextContent(this, empty ? null : String(value));
-    },
-    configurable: true
-  });
-
-  // A suite case reads `insertBefore.length` to decide how many arguments to
-  // pass, so the tree methods must report their WebIDL arity. `frame` wraps the
-  // tree methods of an element and of a fragment, so the wrapper needs the
-  // number too.
-  var holders = [Node.prototype, Element.prototype, DocumentFragment.prototype];
-  [['appendChild', 1], ['removeChild', 1], ['insertBefore', 2], ['replaceChild', 2]]
-    .forEach(function (pair) {
-      holders.forEach(function (holder) {
-        var method = holder[pair[0]];
-        if (typeof method === 'function') {
-          Object.defineProperty(method, 'length', {
-            value: pair[1], configurable: true
-          });
-        }
-      });
-    });
-
-  var prototypes = zipHost.__zipPrototypes;
-  var text = prototypes === undefined ? undefined : prototypes.text;
-  if (text !== undefined) {
-    Object.defineProperty(text, 'wholeText', {
-      get: function () { return zipHost.__zipWholeText(this); },
-      configurable: true
-    });
-  }
-})
-"#;
-
 /// Compiles the `textContent` setter and the `wholeText` getter.
 pub(crate) fn install_text_surface(scope: &mut PinScope<'_, '_>) -> Result<(), ScriptError> {
-    crate::js_modules::run_with_host(scope, TEXT_SURFACE)
-        .ok_or_else(|| error("cannot install the text surface"))
+    crate::js_modules::run(scope, "src/bindings/node/text_surface.js")
 }
 
 /// Reports whether a value is a genuine node wrapper (brand check).

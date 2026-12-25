@@ -248,10 +248,7 @@ impl<'a> ScriptRealm<'a> {
         let scope = &mut handle_scope.init();
         let context = Local::new(scope, &self.context);
         let scope = &mut v8::ContextScope::new(scope, context);
-        let _ = crate::js_modules::run_with_host(
-            scope,
-            "(function (zipHost) { if (typeof zipHost.__zipRunDocumentScripts === 'function') zipHost.__zipRunDocumentScripts(); })",
-        );
+        let _ = crate::js_modules::call_host(scope, "__zipRunDocumentScripts");
         scope.perform_microtask_checkpoint();
     }
 

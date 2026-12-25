@@ -119,19 +119,7 @@ pub(super) fn run_manual_page(
 
 /// Clicks `#color` with transient activation, as a user click does.
 fn click_picker_button(realm: &mut ScriptRealm<'_>) -> Result<(), String> {
-    let source = "(function () { \
-        var state = globalThis[Symbol.for('zip.window.state')]; \
-        var button = document.getElementById('color'); \
-        if (!button) return 'missing'; \
-        if (state) state.userActivationActive = true; \
-        try { \
-            if (state) state.userInitiatedClick = true; \
-            button.click(); \
-        } finally { \
-            if (state) state.userInitiatedClick = false; \
-        } \
-        return 'ok'; \
-    })()";
+    let source = include_str!("manual_click_button.js");
     match evaluate(realm, source)? {
         Some(text) if text == "ok" => Ok(()),
         other => Err(format!(
@@ -168,16 +156,7 @@ fn wait_request(
 
 /// Reads the page's own PASS, FAIL or WAIT state.
 fn page_state(realm: &mut ScriptRealm<'_>) -> Result<PageState, String> {
-    let source = "(function () { \
-        var doc = document; \
-        var marker = doc.querySelector('span.passed') || doc.querySelector('span.failed'); \
-        if (marker) { \
-            var parent = marker.parentElement || doc.getElementById('action'); \
-            var text = parent ? String(parent.textContent || '') : ''; \
-            return (marker.getAttribute('class') === 'passed' ? 'PASS|' : 'FAIL|') + text; \
-        } \
-        return 'WAIT|'; \
-    })()";
+    let source = include_str!("manual_page_state.js");
     let value = evaluate(realm, source)?.unwrap_or_default();
     let (kind, text) = value.split_once('|').unwrap_or((value.as_str(), ""));
     match kind {
@@ -197,23 +176,7 @@ fn sample_color(
         ManualTarget::Canvas => "document.getElementById('canvas')".to_owned(),
         ManualTarget::Swatch => format!("document.querySelectorAll('.swatch')[{completed}]"),
     };
-    let source = format!(
-        "(function () {{ \
-            var element = {element}; \
-            if (!element) return ''; \
-            var style = null; \
-            try {{ style = getComputedStyle(element); }} catch (error) {{}} \
-            var value = ''; \
-            if (style) {{ \
-                try {{ value = String(style.getPropertyValue('background-color') || ''); }} catch (error) {{}} \
-                if (!value) {{ try {{ value = String(style.backgroundColor || ''); }} catch (error) {{}} }} \
-            }} \
-            if (!value) {{ \
-                try {{ value = String((element.style && element.style.backgroundColor) || ''); }} catch (error) {{}} \
-            }} \
-            return value; \
-        }})()"
-    );
+    let source = include_str!("manual_sample_color.js").replace("__ZIP_ELEMENT__", &element);
     evaluate(realm, &source)?
         .ok_or_else(|| "the page color at the target box could not be read".to_owned())
 }
