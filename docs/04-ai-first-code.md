@@ -42,16 +42,26 @@ zip-js/
   AGENTS.md
 zip-engine/
   AGENTS.md
-zip-ffi/
-  AGENTS.md
-zip-cli/
-  AGENTS.md
-zip-shell/
-  AGENTS.md
 third-party/
   AGENTS.md
 third-party/<brick>/
   AGENTS.md
+tests/
+docs/
+```
+
+The browser crates live in the Zip repository, which uses the engine by path:
+
+```text
+Zip repository
+  AGENTS.md
+  zip-ffi/
+    AGENTS.md
+  zip-cli/
+    AGENTS.md
+  zip-shell/
+    AGENTS.md
+  third-party/raiton-engine/
 ```
 
 The shell and engine must have separate development instructions.

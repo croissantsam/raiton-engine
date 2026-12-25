@@ -104,7 +104,7 @@ and its notes. `README.md` at the repository root keeps none.
 
 A part of the engine that one suite can test whole is a brick under
 `third-party/`, in a repository of its own (§4). The brick runs its own suite and
-its own `cargo test`, because the root workspace excludes it. A failing case
+its own `cargo test`, because the Raiton workspace excludes `third-party/`. A failing case
 that belongs to the brick is fixed in the brick, suite first, and committed
 there.
 

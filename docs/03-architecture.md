@@ -11,6 +11,7 @@ Keep the existing crate structure unless there is a concrete technical reason to
 | `html5lib-parser` | HTML tokenizer and tree builder over a tree sink. It is the first brick: it lives in `third-party/html5lib-parser`, a repository of its own, and the workspace uses it by path |
 | `whatwg-url-parser` | The URL parser with relative resolution. It is the second brick: it lives in `third-party/whatwg-url-parser`, a repository of its own |
 | `dom-tree` | DOM tree, `TreeSink` and parse entry points. It is the third brick: it lives in `third-party/dom-tree`, a repository of its own |
+| `markup-validator` | Markup conformance checker over `dom-tree`. It is the fourth brick: it lives in `third-party/markup-validator`, a repository of its own |
 | `zip-dom` | Re-exports the `dom-tree` brick for the engine, and adds the XML entry points |
 | `zip-css` | CSS tokenizer, parser and selectors |
 | `zip-style` | Cascade, inheritance and computed styles |
@@ -24,6 +25,9 @@ for the browser APIs beyond the current bindings, and `zip-webdriver` for
 WebDriver.
 
 ### Integration and Applications
+
+These components live in the Zip repository, which uses the engine by path and
+as a Git submodule. They are not part of the engine repository.
 
 | Component | Responsibility |
 |---|---|
@@ -55,6 +59,8 @@ by path. `third-party/html5lib-parser` is the HTML parser, and the WPT html5lib
 tree construction cases test it alone. `third-party/whatwg-url-parser` is the URL
 parser, and the WPT `url/` cases test it alone. `third-party/dom-tree` is the
 tree the parser builds, and the same html5lib cases test it over the tree.
+`third-party/markup-validator` checks markup, and the WPT `conformance-checkers/`
+cases test it alone.
 
 - The repositories belong to the project. Their code, tests and docs are
   editable and pushable. They are not vendor code: do not treat them like
