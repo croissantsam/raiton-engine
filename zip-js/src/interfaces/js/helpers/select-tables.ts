@@ -213,12 +213,26 @@ export function optionListOf(select: El) {
     var option = found[index] as unknown as El;
     var owner: El | null = option.parentNode as unknown as El | null;
     var excluded = false;
+    var sawOptgroup = false;
     while (owner !== null && owner !== undefined && (owner as unknown) !== (select as unknown)) {
       if (owner.nodeType === 1) {
         var name = String(owner.localName || '').toLowerCase();
-        if (name === 'selectedcontent' || name === 'select') {
+        if (
+          name === 'selectedcontent' ||
+          name === 'select' ||
+          name === 'option' ||
+          name === 'hr' ||
+          name === 'datalist'
+        ) {
           excluded = true;
           break;
+        }
+        if (name === 'optgroup') {
+          if (sawOptgroup) {
+            excluded = true;
+            break;
+          }
+          sawOptgroup = true;
         }
       }
       owner = owner.parentNode as unknown as El | null;
@@ -270,45 +284,66 @@ function cloneIntoSelectedContent(source: El, target: El, document_: SelectedCon
   }
 }
 
+function selectedcontentDisabled(candidate: El) {
+  var owner = candidate.parentNode as unknown as El | null;
+  var selectAncestors = 0;
+  while (owner !== null && owner !== undefined && owner.nodeType === 1) {
+    var name = String(owner.localName || '').toLowerCase();
+    if (name === 'selectedcontent') return true;
+    if (name === 'select') {
+      selectAncestors += 1;
+      if (selectAncestors > 1) return true;
+    }
+    owner = owner.parentNode as unknown as El | null;
+  }
+  return false;
+}
+
 function selectedContentsOf(select: El) {
   var result: El[] = [];
   if (typeof select.querySelectorAll !== 'function') return result;
+  if (select.querySelector('selectedcontent') === null) return result;
   var found = select.querySelectorAll('selectedcontent');
   for (var index = 0; index < found.length; index++) {
     var candidate = found[index] as unknown as El;
     var owner = candidate.parentNode as unknown as El | null;
-    var nested = false;
-    while (owner !== null && owner !== undefined && (owner as unknown) !== (select as unknown)) {
-      if (owner.nodeType === 1) {
-        var name = String(owner.localName || '').toLowerCase();
-        if (name === 'selectedcontent' || name === 'select') {
-          nested = true;
-          break;
-        }
+    var direct = false;
+    while (owner !== null && owner !== undefined) {
+      if ((owner as unknown) === (select as unknown)) {
+        direct = true;
+        break;
       }
       owner = owner.parentNode as unknown as El | null;
     }
-    if (!nested && (owner as unknown) === (select as unknown)) result.push(candidate);
+    if (direct && !selectedcontentDisabled(candidate)) result.push(candidate);
   }
   return result;
 }
 
-export function syncSelectedContent(select: El) {
+var SELECTED_CONTENT_SOURCE = new WeakMap<El, El | null>();
+
+export function syncSelectedContent(select: El, force?: boolean) {
   var contents = selectedContentsOf(select);
   if (contents.length === 0) return;
   var chosen = selectedOptionsFor(select);
+  var option = chosen.length === 0 ? null : (chosen[0] as unknown as El);
   var document_ = select.ownerDocument;
+  var optionHTML = option === null ? '' : String(option.innerHTML ?? '');
   for (var at = 0; at < contents.length; at++) {
     var content = contents[at]!;
+    var previous = SELECTED_CONTENT_SOURCE.get(content);
+    if (force !== true && previous !== undefined && previous === option) continue;
+    var currentHTML = String(content.innerHTML ?? '');
+    if (force !== true && previous === undefined && currentHTML === optionHTML) {
+      SELECTED_CONTENT_SOURCE.set(content, option);
+      continue;
+    }
+    SELECTED_CONTENT_SOURCE.set(content, option);
     while (content.firstChild !== null && content.firstChild !== undefined) {
       content.removeChild(content.firstChild);
     }
-    if (chosen.length === 0 || document_ === null || document_ === undefined) continue;
-    cloneIntoSelectedContent(
-      chosen[0] as unknown as El,
-      content,
-      document_ as unknown as SelectedContentDocument,
-    );
+    if (option === null || document_ === null || document_ === undefined) continue;
+    cloneIntoSelectedContent(option, content, document_ as unknown as SelectedContentDocument);
   }
 }
 
@@ -412,10 +447,23 @@ export function optionElements(select: El) {
 
 function insideSelectedContentOrSelect(option: El, select: El) {
   var owner = option.parentNode as unknown as El | null;
+  var sawOptgroup = false;
   while (owner !== null && owner !== undefined && (owner as unknown) !== (select as unknown)) {
     if (owner.nodeType === 1) {
       var name = String(owner.localName || '').toLowerCase();
-      if (name === 'selectedcontent' || name === 'select') return true;
+      if (
+        name === 'selectedcontent' ||
+        name === 'select' ||
+        name === 'option' ||
+        name === 'hr' ||
+        name === 'datalist'
+      ) {
+        return true;
+      }
+      if (name === 'optgroup') {
+        if (sawOptgroup) return true;
+        sawOptgroup = true;
+      }
     }
     owner = owner.parentNode as unknown as El | null;
   }
@@ -480,10 +528,44 @@ export function selectOptionsInserted(nodes: El[] | El | null | undefined) {
     for (var i = 0; i < insertedOptions.length; i++) {
       if (selectednessOf(insertedOptions[i]!)) chosen = insertedOptions[i]!;
     }
-    if (chosen === null) continue;
-    SELECT_NONE_STATE.delete(target);
-    deselectOthers(target, chosen);
-    syncSelectedContent(target);
+    if (chosen !== null) {
+      SELECT_NONE_STATE.delete(target);
+      deselectOthers(target, chosen);
+    }
+    var selectedContentChild =
+      target.isConnected === true && typeof target.querySelector === 'function'
+        ? target.querySelector('selectedcontent')
+        : null;
+    if (
+      selectedContentChild !== null &&
+      (chosen !== null ||
+        selectedContentChild.firstChild === null ||
+        selectedContentChild.firstChild === undefined ||
+        SELECT_NONE_STATE.has(target))
+    ) {
+      syncSelectedContent(target, false);
+    }
+  }
+  for (var nodeIndex = 0; nodeIndex < list.length; nodeIndex++) {
+    var insertedNode = list[nodeIndex]!;
+    if (insertedNode === null || insertedNode === undefined || insertedNode.nodeType !== 1) continue;
+    var name = String(insertedNode.localName || '').toLowerCase();
+    if (name === 'selectedcontent') {
+      var ownerSelect = selectOfNode(insertedNode);
+      if (ownerSelect !== null && ownerSelect.isConnected === true)
+        syncSelectedContent(ownerSelect, false);
+    } else if (name === 'select') {
+      if (insertedNode.isConnected === true) syncSelectedContent(insertedNode, false);
+    } else if (name !== 'option' && name !== 'optgroup') {
+      var nearbySelect = selectOfNode(insertedNode);
+      if (
+        nearbySelect !== null &&
+        nearbySelect.isConnected === true &&
+        insertedNode.querySelector('selectedcontent') !== null
+      ) {
+        syncSelectedContent(nearbySelect, false);
+      }
+    }
   }
 }
 

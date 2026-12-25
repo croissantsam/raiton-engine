@@ -7,7 +7,8 @@ import type { El } from './focus-inert';
 import { inputType } from './focus-inert';
 import { CHECKED, checkedOf, uncheckRadioGroup } from './focus-helpers';
 import { sanitizeInputValue } from './form-controls';
-import { optionSelectedAttributeChanged } from './select-tables';
+import { optionSelectedAttributeChanged, syncSelectedContent } from './select-tables';
+import { SELECT_NONE_STATE } from './form-state';
 import {
   POPOVER_OPEN,
   detailsNameChanged,
@@ -56,6 +57,10 @@ zipHost.__zipFormControlAttributeChanged = function (node: El | null | undefined
   }
   if (node.localName === 'option' && attribute === 'selected') {
     optionSelectedAttributeChanged(node, plainHas(node, 'selected'));
+  }
+  if (node.localName === 'select' && attribute === 'multiple') {
+    SELECT_NONE_STATE.delete(node);
+    syncSelectedContent(node);
   }
   if (attribute === 'form') {
     PARSER_FORMS.delete(node);

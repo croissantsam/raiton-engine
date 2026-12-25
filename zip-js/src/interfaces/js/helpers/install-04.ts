@@ -435,20 +435,46 @@ var READONLY_INPUT_TYPES: Record<string, boolean> = {
 // the call needs transient user activation, which it consumes. Zip has no
 // picker UI, so a successful call shows nothing and does not focus the input.
 define(Element.prototype, 'showPicker', function showPicker() {
-  if (this === null || typeof this !== 'object' || this.localName !== 'input') {
+  if (this === null || typeof this !== 'object') {
     throw new TypeError('Illegal invocation');
   }
-  if (this.isConnected !== true || isDisabledControl(this)) {
-    throw new DOMException('The input is not mutable', 'InvalidStateError');
-  }
-  if (READONLY_INPUT_TYPES[inputType(this)] === true && plainHas(this, 'readonly')) {
-    throw new DOMException('The input is not mutable', 'InvalidStateError');
+  if (this.localName === 'input') {
+    if (this.isConnected !== true || isDisabledControl(this)) {
+      throw new DOMException('The input is not mutable', 'InvalidStateError');
+    }
+    if (READONLY_INPUT_TYPES[inputType(this)] === true && plainHas(this, 'readonly')) {
+      throw new DOMException('The input is not mutable', 'InvalidStateError');
+    }
+  } else if (this.localName === 'select') {
+    if (this.isConnected !== true || isDisabledControl(this)) {
+      throw new DOMException('The select is not mutable', 'InvalidStateError');
+    }
+    if (typeof globalThis.getComputedStyle === 'function') {
+      var current: El | null = this;
+      while (current !== null && current !== undefined && current.nodeType === 1) {
+        var style = globalThis.getComputedStyle(current as unknown as Element);
+        if (
+          style !== null &&
+          style !== undefined &&
+          (style.display === 'none' ||
+            style.getPropertyValue('content-visibility') === 'hidden' ||
+            (style as unknown as { contentVisibility?: string }).contentVisibility === 'hidden')
+        ) {
+          throw new DOMException('The select is not being rendered', 'NotSupportedError');
+        }
+        current = current.parentElement as unknown as typeof current;
+      }
+    }
+  } else {
+    throw new TypeError('Illegal invocation');
   }
   var state = windowState(globalThis);
   if (state['userActivationActive'] !== true) {
     throw new DOMException('The picker needs a user gesture', 'NotAllowedError');
   }
   state['userActivationActive'] = false;
+  var tree = state['activationTree'] as { isActive?: boolean } | undefined;
+  if (tree !== null && tree !== undefined && typeof tree === 'object') tree.isActive = false;
 });
 
 booleanAttribute('focusGroupStart', 'focusgroupstart', null);

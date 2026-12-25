@@ -266,14 +266,25 @@ export function valueMissingOf(element: El) {
     if (chosenOptions.length === 0) return true;
     var allOptions = optionElements(element);
     if (allOptions.length === 0) return true;
-    var firstOption = allOptions[0];
-    var placeholder =
+    var placeholder: El | null = null;
+    if (
       plainHas(element, 'multiple') !== true &&
-      selectDisplaySize(element) === 1 &&
-      firstOption!.parentNode === element &&
-      optionValue(firstOption! as unknown as El) === ''
-        ? firstOption
-        : null;
+      selectDisplaySize(element) === 1
+    ) {
+      var firstCandidate = allOptions[0]! as unknown as El;
+      if (optionValue(firstCandidate) === '') {
+        var owner = firstCandidate.parentNode as unknown as El | null;
+        var inOptgroup = false;
+        while (owner !== null && owner !== undefined && owner !== (element as unknown as El)) {
+          if (owner.localName === 'optgroup') {
+            inOptgroup = true;
+            break;
+          }
+          owner = owner.parentNode as unknown as El | null;
+        }
+        if (!inOptgroup) placeholder = firstCandidate;
+      }
+    }
     return placeholder !== null && chosenOptions[0] === placeholder;
   }
   if (name === 'input' && inputType(element) === 'radio') {
