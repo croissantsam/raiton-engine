@@ -63,6 +63,7 @@ export function serializeOffer(
     lines.push(`a=mid:${transceiver.mid}`);
     lines.push(`a=${transceiver.direction}`);
     lines.push('a=rtcp-mux');
+    lines.push('a=setup:actpass');
     lines.push(
       `${ENCODING_PREFIX}${encodeURIComponent(JSON.stringify(transceiver.sender.__encodings))}`,
     );
@@ -85,6 +86,7 @@ export function serializeOffer(
     lines.push('m=application 9 UDP/DTLS/SCTP webrtc-datachannel');
     lines.push('c=IN IP4 0.0.0.0');
     lines.push('a=mid:data');
+    lines.push('a=setup:actpass');
     lines.push('a=sctp-port:5000');
     lines.push('a=max-message-size:262144');
     for (const channel of channels) {
@@ -129,6 +131,7 @@ export function serializeAnswer(
       lines.push('m=application 9 UDP/DTLS/SCTP webrtc-datachannel');
       lines.push('c=IN IP4 0.0.0.0');
       lines.push(`a=mid:${media.mid}`);
+      lines.push('a=setup:active');
       lines.push('a=sctp-port:5000');
       lines.push('a=max-message-size:262144');
     } else {
@@ -140,6 +143,7 @@ export function serializeAnswer(
       lines.push(`a=mid:${media.mid}`);
       lines.push(`a=${direction}`);
       lines.push('a=rtcp-mux');
+      lines.push('a=setup:active');
       if (local !== undefined) {
         lines.push(
           `${ENCODING_PREFIX}${encodeURIComponent(JSON.stringify(local.sender.__encodings))}`,

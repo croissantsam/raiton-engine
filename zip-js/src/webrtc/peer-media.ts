@@ -1,6 +1,6 @@
 // Loopback session, remote media and data-channel delivery of
 // RTCPeerConnection.
-import { createDataChannel } from './datachannel';
+import { createDataChannel, RTCDataChannelEvent } from './datachannel';
 import { LoopbackMediaSession } from './media';
 import {
   adaptEncodingToCodec,
@@ -81,6 +81,7 @@ export function becomeConnected(peer: RTCPeerConnection): void {
   peer.iceConnectionState = 'connected';
   peer.iceGatheringState = 'complete';
   peer.__connectTransports();
+  pairDataChannels(peer);
   for (const transceiver of peer.__transceivers) {
     const localDir =
       transceiver.mid === null ? null : directionOf(peer.localDescription.sdp, transceiver.mid);
@@ -253,22 +254,141 @@ export function applyCodecPreferences(peer: RTCPeerConnection): void {
   }
 }
 
+type DataChannel = ReturnType<typeof createDataChannel>;
+
+function idParity(peer: RTCPeerConnection): number {
+  const sdp = peer.remoteDescription?.sdp ?? '';
+  const match = /a=setup:(\w+)/.exec(sdp);
+  if (match !== null && match[1] === 'active') return 1;
+  return 0;
+}
+
+function ensureChannelIds(
+  creator: RTCPeerConnection,
+  peer: RTCPeerConnection,
+  channel: DataChannel,
+  other: DataChannel,
+): void {
+  if (channel.id !== null && other.id !== null) return;
+  const remote = peer.__remotePeer;
+  const used = new Set<number>();
+  for (const entry of peer.__dataChannels) if (entry.id !== null) used.add(entry.id);
+  if (remote !== null)
+    for (const entry of remote.__dataChannels) if (entry.id !== null) used.add(entry.id);
+  let candidate = idParity(creator);
+  while (used.has(candidate)) candidate += 2;
+  const recordA = channel as unknown as { id: number | null };
+  const recordB = other as unknown as { id: number | null };
+  recordA.id = candidate;
+  recordB.id = candidate;
+}
+
+// Pairs the two ends of every loopback data channel and opens each pair.
+export function pairDataChannels(peer: RTCPeerConnection): void {
+  const remote = peer.__remotePeer;
+  if (remote === null) {
+    if (peer.connectionState === 'connected') assignUnpairedIds(peer);
+    return;
+  }
+  for (const side of [peer, remote]) {
+    const other = side === peer ? remote : peer;
+    for (const channel of side.__dataChannels) {
+      if (channel.__paired !== null) continue;
+      const candidates = other.__dataChannels.filter(
+        (candidate) => candidate !== channel && candidate.__paired === null,
+      );
+      let match: DataChannel | undefined;
+      if (channel.negotiated) {
+        match = candidates.find(
+          (candidate) => candidate.negotiated && channel.id !== null && candidate.id === channel.id,
+        );
+      } else if (channel.__local) {
+        match =
+          candidates.find(
+            (candidate) =>
+              !candidate.negotiated && !candidate.__local && candidate.label === channel.label,
+          ) ??
+          candidates.find(
+            (candidate) => !candidate.negotiated && candidate.label === channel.label,
+          );
+      } else {
+        match =
+          candidates.find(
+            (candidate) =>
+              !candidate.negotiated && candidate.__local && candidate.label === channel.label,
+          ) ??
+          candidates.find(
+            (candidate) => !candidate.negotiated && candidate.label === channel.label,
+          );
+      }
+      if (match === undefined) continue;
+      if (!channel.negotiated) {
+        ensureChannelIds(channel.__local ? side : other, side, channel, match);
+      }
+      channel.__pair(match as DataChannel);
+    }
+  }
+  assignUnpairedIds(peer);
+  assignUnpairedIds(remote);
+}
+
+function assignUnpairedIds(peer: RTCPeerConnection): void {
+  const used = new Set<number>();
+  for (const entry of peer.__dataChannels) if (entry.id !== null) used.add(entry.id);
+  for (const channel of peer.__dataChannels) {
+    if (channel.id !== null || !channel.__local || channel.negotiated) continue;
+    let candidate = idParity(peer);
+    while (used.has(candidate)) candidate += 2;
+    used.add(candidate);
+    (channel as unknown as { id: number | null }).id = candidate;
+  }
+}
+
+// Announces a new local data channel to the connected loopback peer without
+// renegotiation when the SCTP association already exists.
+export function announceLocalChannel(peer: RTCPeerConnection, channel: DataChannel): void {
+  const remote = peer.__remotePeer;
+  if (!channel.negotiated && remote !== null && peer.connectionState === 'connected') {
+    const config = peer.__channels[peer.__channels.length - 1];
+    if (config !== undefined) {
+      const remoteChannel = createDataChannel(config);
+      remoteChannel.__local = false;
+      remoteChannel.__peer = remote;
+      remote.__dataChannels.push(remoteChannel);
+      setTimeout(() => {
+        if (remote.signalingState === 'closed') return;
+        remote.dispatchEvent(new RTCDataChannelEvent('datachannel', { channel: remoteChannel }));
+      }, 0);
+      pairDataChannels(peer);
+      pairDataChannels(remote);
+      return;
+    }
+  }
+  pairDataChannels(peer);
+  void channel;
+}
+
 // Delivers the remote channels of the offer once the answer is set, on a
 // microtask so the negotiation promise settles first.
 export function queueRemoteChannels(peer: RTCPeerConnection): void {
   const pending = peer.__pendingRemoteChannels.splice(0);
   if (pending.length === 0) return;
-  void Promise.resolve().then(() => {
-    if (peer.signalingState === 'closed') return;
-    for (const config of pending) {
-      const channel = createDataChannel(config);
-      const event = new Event('datachannel');
-      Object.defineProperty(event, 'channel', {
-        value: channel,
-        enumerable: true,
-        configurable: true,
-      });
-      peer.dispatchEvent(event);
-    }
-  });
+  if (peer.signalingState === 'closed') return;
+  const created: DataChannel[] = [];
+  for (const config of pending) {
+    const channel = createDataChannel(config);
+    channel.__local = false;
+    channel.__peer = peer;
+    peer.__dataChannels.push(channel);
+    created.push(channel);
+  }
+  for (const channel of created) {
+    setTimeout(() => {
+      if (peer.signalingState === 'closed') return;
+      peer.dispatchEvent(new RTCDataChannelEvent('datachannel', { channel }));
+    }, 0);
+  }
+  pairDataChannels(peer);
+  const remote = peer.__remotePeer;
+  if (remote !== null) pairDataChannels(remote);
 }

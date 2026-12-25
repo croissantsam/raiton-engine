@@ -138,6 +138,15 @@ function rtcerrorStateOf(value: unknown, name: string): RTCErrorState {
   return state;
 }
 
+export class RTCErrorEvent extends Event {
+  readonly error: unknown;
+
+  constructor(type: string, init?: { error?: unknown }) {
+    super(String(type));
+    this.error = init?.error ?? null;
+  }
+}
+
 // ---------------------------------------------------------------------------
 // RTCIdentityAssertion
 
@@ -333,6 +342,7 @@ export function installIdentity(): void {
     configurable: true,
   });
   installGlobal('RTCError', RTCError);
+  installGlobal('RTCErrorEvent', RTCErrorEvent);
   installGlobal('RTCIdentityAssertion', RTCIdentityAssertion);
 }
 

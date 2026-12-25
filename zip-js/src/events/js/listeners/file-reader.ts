@@ -1,4 +1,5 @@
 import { EventTarget } from './dispatch';
+import { Event } from './event';
 import type { FileReaderInstance, FileReaderConstructor } from './types';
 
 export function FileReader(this: FileReaderInstance) {
@@ -45,15 +46,25 @@ export function fileReaderBytes(value: unknown): Uint8Array {
   return new Uint8Array(0);
 }
 export function fileReaderFinish(reader: FileReaderInstance, result: unknown) {
-  reader.result = result;
-  reader.readyState = FileReader.DONE;
-  var event = { type: 'load', target: reader, currentTarget: reader };
-  if (typeof reader.onload === 'function') {
-    reader.onload(event);
-  }
-  if (typeof reader.onloadend === 'function') {
-    reader.onloadend({ type: 'loadend', target: reader, currentTarget: reader });
-  }
+  void Promise.resolve().then(() => {
+    reader.result = result;
+    reader.readyState = FileReader.DONE;
+    var loadEvent = new Event('load');
+    if (typeof reader.onload === 'function') {
+      reader.onload(loadEvent);
+    }
+    var target = reader as unknown as { dispatchEvent?: (event: unknown) => void };
+    if (typeof target.dispatchEvent === 'function') {
+      target.dispatchEvent(loadEvent);
+    }
+    var endEvent = new Event('loadend');
+    if (typeof reader.onloadend === 'function') {
+      reader.onloadend(endEvent);
+    }
+    if (typeof target.dispatchEvent === 'function') {
+      target.dispatchEvent(endEvent);
+    }
+  });
 }
 FileReader.prototype.readAsText = function readAsText(
   this: FileReaderInstance,

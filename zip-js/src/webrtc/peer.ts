@@ -74,6 +74,7 @@ import {
 } from './peer-description';
 import {
   acceptRemoteOfferMedia,
+  announceLocalChannel,
   applyCodecPreferences,
   becomeConnected,
   dropSession,
@@ -101,6 +102,7 @@ export class RTCPeerConnection extends EventTarget {
   localDescription: SessionDescription | null;
   remoteDescription: SessionDescription | null;
   __channels: DataChannelConfig[];
+  __dataChannels: RTCDataChannelObject[];
   __transceivers: RTCRtpTransceiver[];
   __pendingRemoteChannels: DataChannelConfig[];
   __nextMid: number;
@@ -159,6 +161,7 @@ export class RTCPeerConnection extends EventTarget {
     this.__sctp = null;
     this.__implicitRollbackPending = false;
     this.__channels = [];
+    this.__dataChannels = [];
     this.__transceivers = [];
     this.__pendingRemoteChannels = [];
     this.__nextMid = 0;
@@ -463,7 +466,12 @@ export class RTCPeerConnection extends EventTarget {
       priority,
     };
     this.__channels.push(config);
-    return createDataChannel(config);
+    const channel = createDataChannel(config);
+    channel.__local = true;
+    channel.__peer = this;
+    this.__dataChannels.push(channel);
+    announceLocalChannel(this, channel);
+    return channel;
   }
 
   addTransceiver(trackOrKind: unknown, ...rest: unknown[]): RTCRtpTransceiver {
@@ -689,6 +697,12 @@ export class RTCPeerConnection extends EventTarget {
     this.iceGatheringState = 'complete';
     this.__pendingLocalDescription = null;
     this.__pendingRemoteDescription = null;
+    for (const channel of this.__dataChannels) {
+      const paired = channel.__paired;
+      if (paired !== null) paired.__abort();
+      channel.__localCloseSilent();
+    }
+    this.__dataChannels = [];
     this.__channels = [];
     this.__pendingRemoteChannels = [];
     this.__remotePeer = null;
