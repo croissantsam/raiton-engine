@@ -16,6 +16,7 @@ impl TreeSink for LiveHtmlSink {
     fn create_element(&mut self, namespace: SinkNamespace, name: &str) -> Self::Node {
         let namespace = dom_namespace(namespace);
         let node = self.document.create_element_in(namespace, name);
+        self.pending_elements.push(node);
         if matches!(namespace, Namespace::Html | Namespace::Svg)
             && name.eq_ignore_ascii_case("script")
         {

@@ -16,6 +16,9 @@ pub(super) struct LiveHtmlSink {
     pub(super) template_namespaces: std::collections::HashMap<NodeId, Namespace>,
     pub(super) patched_scripts: std::collections::VecDeque<NodeId>,
     pub(super) patched_elements: Vec<NodeId>,
+    /// Elements the parser created, to upgrade and connect before the next
+    /// script runs.
+    pub(super) pending_elements: Vec<NodeId>,
     pub(super) dsd_winners: std::collections::HashSet<NodeId>,
     pub(super) dsd_hosts: std::collections::HashSet<NodeId>,
     pub(super) redirects: std::collections::HashMap<NodeId, (NodeId, Option<NodeId>)>,
@@ -41,6 +44,7 @@ impl LiveHtmlSink {
             template_namespaces: std::collections::HashMap::new(),
             patched_scripts: std::collections::VecDeque::new(),
             patched_elements: Vec::new(),
+            pending_elements: Vec::new(),
             dsd_winners: std::collections::HashSet::new(),
             dsd_hosts: std::collections::HashSet::new(),
             redirects: std::collections::HashMap::new(),

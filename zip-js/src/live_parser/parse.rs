@@ -1,7 +1,7 @@
 use super::helpers::{
     call_global, call_global_node, enter_parser_document, flush_metas, flush_pending,
-    hide_parser_nonces, leave_parser_document, parser_script_text, report_script_error,
-    script_started, sync_parser_forms,
+    hide_parser_nonces, in_template_contents_in, leave_parser_document, parser_script_text,
+    report_script_error, script_started, sync_parser_forms,
 };
 use super::script::{process_pending_removals, run_html_script};
 use super::sink::LiveHtmlSink;
@@ -44,6 +44,12 @@ pub(crate) fn parse_html_live(scope: &mut PinScope<'_, '_>, input: &str) {
     hide_parser_nonces(scope, &mut sink);
     let patched = std::mem::take(&mut sink.patched_elements);
     crate::custom_elements::upgrade_nodes(scope, &patched);
+    let created = std::mem::take(&mut sink.pending_elements);
+    let created: Vec<_> = created
+        .into_iter()
+        .filter(|node| !in_template_contents_in(&sink.document, *node))
+        .collect();
+    crate::custom_elements::connect_parser_nodes(scope, &created);
     if sink.has_declarative_shadow {
         let document = crate::bindings::document_object(scope);
         crate::shadow::attach_initial_roots(scope, document);

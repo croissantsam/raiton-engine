@@ -227,6 +227,88 @@ function dispatch(target: El | null | undefined, event: unknown): boolean {
   }
 }
 
+// The elements with an `accesskey` attribute reachable from the document,
+// including the elements of open and closed shadow trees.
+function accessKeyCandidates(document_: El | null | undefined): El[] {
+  var out: El[] = [];
+  if (document_ === null || document_ === undefined) return out;
+  var pending: El[] = [document_ as unknown as El];
+  var guard = 0;
+  while (pending.length > 0 && guard < 2048) {
+    guard += 1;
+    var root = pending.shift() as El;
+    if (typeof root.querySelectorAll !== 'function') continue;
+    var all: ElList | null = null;
+    try {
+      all = root.querySelectorAll('*') as ElList;
+    } catch (error) {
+      all = null;
+    }
+    if (all === null || all === undefined) continue;
+    for (var index = 0; index < all.length; index += 1) {
+      var element = all[index] as El;
+      out.push(element);
+      var record = (element as unknown as { __zipHostShadowRecord?: { root?: El } })
+        .__zipHostShadowRecord;
+      if (record !== null && record !== undefined && record.root) {
+        pending.push(record.root);
+      }
+    }
+  }
+  return out;
+}
+
+// Runs the accesskey default action of a keydown: focus and activate the first
+// element whose accesskey label matches the key.
+function runAccessKey(document_: El | null | undefined, key: string): boolean {
+  if (key === '' || key.charCodeAt(0) >= 0xe000) return false;
+  var state = pageState();
+  var userAgent = '';
+  try {
+    var navigator_ = (globalThis as unknown as { navigator?: { userAgent?: unknown } }).navigator;
+    if (navigator_ && typeof navigator_.userAgent === 'string') userAgent = navigator_.userAgent;
+  } catch (error) {}
+  var mac = userAgent.indexOf('Mac') !== -1;
+  var modifiersOk = mac
+    ? state['controlPressed'] === true && state['altPressed'] === true
+    : state['altPressed'] === true && state['shiftPressed'] === true;
+  if (!modifiersOk) return false;
+  var wanted = key.toLowerCase();
+  var candidates = accessKeyCandidates(document_);
+  for (var index = 0; index < candidates.length; index += 1) {
+    var element = candidates[index] as El;
+    if (element.nodeType !== 1 || element['disabled'] === true) continue;
+    var raw = element.getAttribute ? element.getAttribute('accesskey') : null;
+    if (raw === null || raw === undefined || String(raw).trim() === '') continue;
+    var labels = String(raw).split(/[\t\n\f\r ]+/);
+    var matches = false;
+    for (var li = 0; li < labels.length; li += 1) {
+      if (labels[li]!.toLowerCase() === wanted) {
+        matches = true;
+        break;
+      }
+    }
+    if (!matches) continue;
+    try {
+      if (typeof element.focus === 'function') element.focus();
+    } catch (error) {}
+    var tag = String(element.localName || '').toLowerCase();
+    var activatable =
+      tag === 'button' ||
+      tag === 'summary' ||
+      (tag === 'a' && typeof element.hasAttribute === 'function' && element.hasAttribute('href')) ||
+      (tag === 'area' && typeof element.hasAttribute === 'function' && element.hasAttribute('href')) ||
+      (tag === 'input' && String(element['type'] || '').toLowerCase() !== 'hidden');
+    if (activatable) {
+      try {
+        if (typeof element.click === 'function') element.click();
+      } catch (error) {}
+    }
+    return true;
+  }
+  return false;
+}
+
 // One key-down or key-up action of a WebDriver action sequence.
 function keyboardAction(type: string, value: unknown): void {
   var eventType = type === 'keyDown' ? 'keydown' : 'keyup';
@@ -249,6 +331,9 @@ function keyboardAction(type: string, value: unknown): void {
   var keyState = pageState();
   if (type === 'keyDown') {
     if (keyText === '\uE008') keyState['shiftPressed'] = true;
+    if (keyText === '\uE009') keyState['controlPressed'] = true;
+    if (keyText === '\uE00A') keyState['altPressed'] = true;
+    if (keyText === '\uE03D') keyState['metaPressed'] = true;
     if (keyText === '\uE004') {
       // Moving the focus with Tab clears the active state.
       keyState['activePointerTarget'] = null;
@@ -263,6 +348,9 @@ function keyboardAction(type: string, value: unknown): void {
     }
   } else {
     if (keyText === '\uE008') keyState['shiftPressed'] = false;
+    if (keyText === '\uE009') keyState['controlPressed'] = false;
+    if (keyText === '\uE00A') keyState['altPressed'] = false;
+    if (keyText === '\uE03D') keyState['metaPressed'] = false;
     if (keyText === ' ' || keyText === '\uE00D') {
       if (keyState['activeKeyTarget'] === keyTarget) keyState['activeKeyTarget'] = null;
     }
@@ -271,6 +359,17 @@ function keyboardAction(type: string, value: unknown): void {
     activateTransientlyIn(keyRealm);
   }
   dispatch(keyTarget, event);
+  if (type === 'keyDown' && event['defaultPrevented'] !== true) {
+    var accessDocument: El | null =
+      keyDocument !== null && keyDocument !== undefined
+        ? keyDocument
+        : ((globalThis as unknown as { document?: El }).document ?? null);
+    if (runAccessKey(accessDocument, keyText)) {
+      try {
+        (event as { preventDefault?: () => void }).preventDefault?.();
+      } catch (error) {}
+    }
+  }
   if (
     type === 'keyDown' &&
     (keyText === ' ' || keyText === '\uE00D') &&

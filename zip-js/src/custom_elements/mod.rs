@@ -170,6 +170,27 @@ fn host_create(
     return_value.set(object.into());
 }
 
+/// Upgrades and connects the custom elements the parser created, as the
+/// parser connects them before the next script runs.
+pub(crate) fn connect_parser_nodes(scope: &mut PinScope<'_, '_>, nodes: &[NodeId]) {
+    if !active() || nodes.is_empty() {
+        return;
+    }
+    let Some(hook) = hook(scope, "__zipCustomElementConnected") else {
+        return;
+    };
+    let array = Array::new(scope, nodes.len() as i32);
+    for (index, node) in nodes.iter().enumerate() {
+        let object = node_object(scope, *node);
+        array.set_index(scope, index as u32, object.into());
+    }
+    let this = global(scope);
+    let connected = v8::Boolean::new(scope, true);
+    let try_catch = std::pin::pin!(v8::TryCatch::new(scope));
+    let try_catch = try_catch.init();
+    hook.call(&try_catch, this.into(), &[array.into(), connected.into()]);
+}
+
 /// Runs the disconnected callbacks of `nodes` before a tree write removes them.
 ///
 /// Called before the write, while the nodes are still connected: a node of a
