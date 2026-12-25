@@ -35,6 +35,7 @@ import {
   getter,
   radioGroup,
   rendered,
+  resolvedReferenceTarget,
   setter,
 } from './focus-helpers';
 import {
@@ -42,6 +43,7 @@ import {
   followsLink,
   interactiveContent,
   labeledControl,
+  labelsFor,
   pickerInput,
   resetButton,
   setChecked,
@@ -55,14 +57,25 @@ import {
   activationTarget,
   commandForElementOf,
   commandKeywordOf,
+  commandTargetById,
   fire,
   followLink,
   formBase,
   forwardsToControl,
+  hasPopoverTarget,
   isCommandButton,
+  popoverTargetResolved,
   selectPrototype,
   setCommandForElement,
+  ANCHOR_TARGET_CHOSEN,
+  INTEREST_TARGET_CHOSEN,
+  POPOVER_TARGET_CHOSEN,
 } from './forms-submit';
+import {
+  POPOVER_OPEN,
+  hidePopoverFor,
+  showPopoverFor,
+} from './popovers-dialog';
 import {
   applyEmailEdit,
   applyNumberEdit,
@@ -187,22 +200,7 @@ getter(Element.prototype, 'labels', function () {
   if (this.localName === 'input' && inputType(this) === 'hidden') return null;
   var element = this;
   function collect() {
-    var found: El[] = [];
-    var root = (element.getRootNode === undefined
-      ? element.ownerDocument
-      : element.getRootNode()) as unknown as El;
-    if (root === null || root === undefined || typeof root.querySelectorAll !== 'function') {
-      return found;
-    }
-    if (root.localName === 'label' && labeledControl(root) === element) {
-      found.push(root);
-    }
-    var all = root.querySelectorAll('label');
-    for (var index = 0; index < all.length; index++) {
-      if (labeledControl(all[index]! as unknown as El) === element)
-        found.push(all[index]! as unknown as El);
-    }
-    return found;
+    return labelsFor(element);
   }
   var cached = LABEL_LISTS.get(element);
   if (cached !== undefined) return cached;
@@ -263,6 +261,7 @@ function clickKind(target: El, path: El[]) {
     return 'none';
   }
   // An explicit submit or reset type wins over the command attributes.
+  if (hasPopoverTarget(target)) return 'popover';
   if (submitButton(target)) return 'submit';
   if (resetButton(target)) return 'reset';
   if (isCommandButton(target)) return 'command';
@@ -407,9 +406,23 @@ zipHost.__zipClickFinish = function (
     if (!canceled) toggleDetails(target);
     return;
   }
+  if (kind === 'popover') {
+    if (canceled || target.disabled === true) return;
+    var popover = popoverTargetResolved(target);
+    if (popover === null || popover === undefined) return;
+    if (POPOVER_OPEN.has(popover)) hidePopoverFor(popover, target);
+    else showPopoverFor(popover, target);
+    return;
+  }
   if (kind === 'picker') {
     // Opening a picker uses up the transient user activation.
-    if (!canceled) windowState(globalThis)['userActivationActive'] = false;
+    if (!canceled) {
+      var pickerState = windowState(globalThis);
+      pickerState['userActivationActive'] = false;
+      var pickerTree = pickerState['activationTree'] as { isActive?: boolean } | undefined;
+      if (pickerTree !== null && pickerTree !== undefined && typeof pickerTree === 'object')
+        pickerTree.isActive = false;
+    }
     return;
   }
   if (kind === 'command') {
@@ -605,6 +618,97 @@ setter(Element.prototype, 'commandForElement', function (value) {
   if (this.localName !== 'button' && this.localName !== 'menuitem') return;
   setCommandForElement(this, value);
 });
+
+function elementRefGetter(element: El, attr: string, map: WeakMap<object, El>) {
+  if (typeof element.getAttribute !== 'function') return null;
+  var id = element.getAttribute(attr);
+  var rawId = id === null || id === undefined ? '' : String(id);
+  var chosen = map.get(element);
+  if (chosen !== undefined) {
+    var chosenId = typeof chosen.getAttribute === 'function' ? chosen.getAttribute('id') : null;
+    if ((chosenId === null ? '' : String(chosenId)) === rawId && rawId !== '') return chosen;
+    map.delete(element);
+  }
+  if (rawId === '') return null;
+  return commandTargetById(element, rawId);
+}
+
+function elementRefSetter(element: El, attr: string, map: WeakMap<object, El>, value: unknown) {
+  if (value === null) {
+    map.delete(element);
+    element.removeAttribute(attr);
+    return;
+  }
+  if (value === undefined || typeof value !== 'object' || (value as El).nodeType !== 1) {
+    throw new TypeError('The value must be an Element');
+  }
+  var chosen = value as El;
+  map.set(element, chosen);
+  var id = typeof chosen.getAttribute === 'function' ? chosen.getAttribute('id') : null;
+  element.setAttribute(attr, id === null || id === undefined ? '' : String(id));
+}
+
+var ELEMENT_REFS: Array<[string, string, WeakMap<object, El>]> = [
+  ['popoverTargetElement', 'popovertarget', POPOVER_TARGET_CHOSEN],
+  ['interestForElement', 'interestfor', INTEREST_TARGET_CHOSEN],
+  ['anchorElement', 'anchor', ANCHOR_TARGET_CHOSEN],
+];
+ELEMENT_REFS.forEach(function (entry) {
+  var idl = entry[0];
+  var attr = entry[1];
+  var map = entry[2];
+  Object.defineProperty(Element.prototype, idl, {
+    get: function (this: El) {
+      if (this === null || typeof this !== 'object') return undefined;
+      return elementRefGetter(this, attr, map);
+    },
+    set: function (this: El, value: unknown) {
+      if (this === null || typeof this !== 'object') return;
+      elementRefSetter(this, attr, map, value);
+    },
+    enumerable: true,
+    configurable: true,
+  });
+});
+
+var priorHtmlFor = Object.getOwnPropertyDescriptor(Element.prototype, 'htmlFor');
+Object.defineProperty(Element.prototype, 'htmlFor', {
+  get: function (this: El) {
+    if (this === null || typeof this !== 'object') return undefined;
+    if (this.localName === 'output') {
+      return priorHtmlFor && typeof priorHtmlFor.get === 'function'
+        ? priorHtmlFor.get.call(this)
+        : '';
+    }
+    if (this.localName === 'label') {
+      var value = plainGet(this, 'for');
+      return value === null || value === undefined ? '' : String(value);
+    }
+    return undefined;
+  },
+  set: function (this: El, value: unknown) {
+    if (this === null || typeof this !== 'object') return;
+    if (this.localName === 'output') {
+      if (priorHtmlFor && typeof priorHtmlFor.set === 'function') priorHtmlFor.set.call(this, value);
+      return;
+    }
+    if (this.localName === 'label') this.setAttribute('for', String(value));
+  },
+  enumerable: true,
+  configurable: true,
+});
+
+(zipHost as unknown as { __zipInterestInvoke: unknown }).__zipInterestInvoke = function (target: El) {
+  if (target === null || target === undefined || typeof target.getAttribute !== 'function') return;
+  var attr = target.getAttribute('interestfor');
+  if (attr === null || attr === undefined || attr === '') return;
+  var raw = commandTargetById(target, String(attr));
+  var resolved = resolvedReferenceTarget(raw);
+  if (resolved === null || resolved === undefined) return;
+  var popover = resolved as El;
+  if (typeof popover.hasAttribute !== 'function' || !popover.hasAttribute('popover')) return;
+  if (!POPOVER_OPEN.has(popover)) showPopoverFor(popover, target);
+};
 
 getter(Element.prototype, 'checked', function () {
   if (isMenuCheckable(this)) return menuChecked(this);
