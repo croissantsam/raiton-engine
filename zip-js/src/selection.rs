@@ -118,9 +118,38 @@ const CLASSES: &str = r#"
     }, writable: true, configurable: true
   });
 
+  function isRange(range) {
+    if (range === null || typeof range !== 'object') {
+      return false;
+    }
+    if (typeof globalThis.Range === 'function' && range instanceof globalThis.Range) {
+      return true;
+    }
+    return Object.prototype.toString.call(range) === '[object Range]';
+  }
+
+  // Reports whether the tree root of a node is a shadow root.
+  function flatRootIsShadow(node) {
+    var current = node;
+    for (var step = 0; step < 10000 && current !== null && current !== undefined; step++) {
+      if (current.__zipShadowRoot === true) {
+        return true;
+      }
+      current = current.parentNode;
+    }
+    return false;
+  }
+
+  function rangeTouchesShadow(range) {
+    if (range === null || range === undefined) {
+      return false;
+    }
+    return flatRootIsShadow(range.startContainer) || flatRootIsShadow(range.endContainer);
+  }
+
   Object.defineProperty(Selection.prototype, 'addRange', {
     value: function (range) {
-      if (!(range instanceof globalThis.Range)) {
+      if (!isRange(range)) {
         throw new TypeError('The argument is not a Range.');
       }
       // The standard adds the range only when the selection is empty.
@@ -276,6 +305,9 @@ const CLASSES: &str = r#"
   }
   Object.defineProperty(Selection.prototype, 'toString', {
     value: function () {
+      if (this.__shadowVisible !== true && this.__range !== null && rangeTouchesShadow(this.__range)) {
+        return '';
+      }
       if (this.__range === null) {
         // A focused text control owns the selection: its selected text is what
         // `toString()` answers, even when the document has no range.

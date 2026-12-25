@@ -39,4 +39,23 @@ export function installDocumentCollections(): void {
     },
     configurable: true,
   });
+  // `document.applets` is the live collection of obsolete applet elements.
+  Object.defineProperty(Document.prototype, 'applets', {
+    get: function () {
+      return typeof zipHost.__zipDocumentApplets === 'function'
+        ? zipHost.__zipDocumentApplets(this)
+        : null;
+    },
+    configurable: true,
+  });
+  // `document.anchors` is the live collection of `a` elements that hold a
+  // `name` attribute.
+  Object.defineProperty(Document.prototype, 'anchors', {
+    get: function () {
+      return typeof zipHost.__zipDocumentAnchors === 'function'
+        ? zipHost.__zipDocumentAnchors(this)
+        : null;
+    },
+    configurable: true,
+  });
 }

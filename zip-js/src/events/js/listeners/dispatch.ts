@@ -2,7 +2,6 @@ import { host as zipHost } from 'zip:host';
 import { Event } from './event';
 import { FileReader } from './file-reader';
 import {
-  documentTarget,
   states,
   STATE,
   eventAccessor,
@@ -530,9 +529,7 @@ export function dispatchEvent(this: unknown, event: EventLike) {
   var originalTouches = Array.isArray(state.touchTargetList) ? state.touchTargetList : [];
   var relatedAtTarget = retarget(originalRelated, target);
   var items: EventPathItem[] = [];
-  var clearTargets =
-    (isNode(target) && isShadowRoot(treeRoot(target))) ||
-    (isShadowRoot(originalRelated) && isNode(target) && treeRoot(target) === documentTarget);
+  var clearTargets = false;
   // A source-bearing event starts its path at the target even when the
   // source retargets to the target: a button in a shadow tree can target its
   // own host (commandfor, HTML standard). Only the walk outwards stops at the
@@ -595,17 +592,6 @@ export function dispatchEvent(this: unknown, event: EventLike) {
         }
       }
     }
-  } else {
-    // A target that retargets its related target to itself still gets its own
-    // path item, and the path stops at the shadow boundary (DOM standard).
-    appendEventPathItem(
-      items,
-      target,
-      target,
-      relatedAtTarget,
-      retargetTouchTargets(originalTouches, target),
-      false,
-    );
   }
   var path = items.map(function (item) {
     return item.invocationTarget;

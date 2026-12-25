@@ -57,6 +57,46 @@ export var DOCUMENT_LINKS = new WeakMap<object, object>();
   return collection;
 };
 
+// `document.anchors`: the live collection of `a` elements that hold a `name`
+// attribute, in tree order.
+export var DOCUMENT_ANCHORS = new WeakMap<object, object>();
+(zipHost as unknown as { __zipDocumentAnchors: unknown }).__zipDocumentAnchors = function (
+  document: CollectionNode,
+) {
+  var existing = DOCUMENT_ANCHORS.get(document);
+  if (existing !== undefined) {
+    return existing;
+  }
+  var collection = collectionFrom(function () {
+    return descendants(document, function (element) {
+      return (
+        intrinsic(element, 'localName') === 'a' &&
+        intrinsic(element, 'namespaceURI') === XHTML_NS &&
+        element.hasAttribute('name')
+      );
+    });
+  });
+  DOCUMENT_ANCHORS.set(document, collection);
+  return collection;
+};
+
+// `document.applets`: applet support is retired, so the collection is always
+// empty, as it is in browsers today.
+export var DOCUMENT_APPLETS = new WeakMap<object, object>();
+(zipHost as unknown as { __zipDocumentApplets: unknown }).__zipDocumentApplets = function (
+  document: CollectionNode,
+) {
+  var existing = DOCUMENT_APPLETS.get(document);
+  if (existing !== undefined) {
+    return existing;
+  }
+  var collection = collectionFrom(function () {
+    return [];
+  });
+  DOCUMENT_APPLETS.set(document, collection);
+  return collection;
+};
+
 // `document.embeds` and `document.plugins`: the same live collection of the
 // embed elements of the document.
 export var DOCUMENT_EMBEDS = new WeakMap<object, object>();

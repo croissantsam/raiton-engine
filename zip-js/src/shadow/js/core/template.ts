@@ -38,6 +38,19 @@ export function templateReflect(prototype: object): void {
     enumerable: true,
     configurable: true,
   });
+  Object.defineProperty(prototype, 'shadowRootAdoptedStyleSheets', {
+    get: function (this: ShadowElement) {
+      if (!isTemplateHost(this)) return undefined;
+      var value = this.getAttribute('shadowrootadoptedstylesheets');
+      return value === null || value === undefined ? '' : String(value);
+    },
+    set: function (this: ShadowElement, value: unknown) {
+      if (!isTemplateHost(this)) return;
+      this.setAttribute('shadowrootadoptedstylesheets', String(value));
+    },
+    enumerable: true,
+    configurable: true,
+  });
   (
     [
       ['shadowRootDelegatesFocus', 'shadowrootdelegatesfocus'],

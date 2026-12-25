@@ -3,7 +3,6 @@ suite wpt
 revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
 fail shadow-dom/Document-caretPositionFromPoint-input-type-change.tentative.html @wpt.shadow-dom 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
 fail shadow-dom/Document-caretPositionFromPoint.tentative.html @wpt.shadow-dom 14 tests, 0 passed, 14 failed, 0 timed out, 0.2s
-fail shadow-dom/Document-prototype-currentScript.html @wpt.shadow-dom 8 tests, 2 passed, 6 failed, 0 timed out, 0.1s
 fail shadow-dom/DocumentOrShadowRoot-prototype-elementFromPoint.html @wpt.shadow-dom 41 tests, 0 passed, 41 failed, 0 timed out, 0.3s
 fail shadow-dom/HighlightRegistry-highlightsFromPoint.html @wpt.shadow-dom 4 tests, 0 passed, 4 failed, 0 timed out, 0.1s
 fail shadow-dom/MouseEvent-prototype-offsetX-offsetY.html @wpt.shadow-dom 3 tests, 0 passed, 3 failed, 0 timed out, 0.1s
@@ -65,9 +64,6 @@ fail shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootado
 fail shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-clonenode.html @wpt.shadow-dom 13 tests, 0 passed, 13 failed, 0 timed out, 0.1s
 skip shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-document-parse-crash.html @wpt.shadow-dom 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
 fail shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-fetched-module.html @wpt.shadow-dom observed failure
-fail shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-idl-absent-and-empty.html @wpt.shadow-dom 2 tests, 0 passed, 2 failed, 0 timed out, 0.1s
-fail shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-idl-feature-detection.html @wpt.shadow-dom 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
-fail shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-idl-reflection.html @wpt.shadow-dom 2 tests, 0 passed, 2 failed, 0 timed out, 0.1s
 fail shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-invalid-specifier.html @wpt.shadow-dom 2 tests, 0 passed, 2 failed, 0 timed out, 0.1s
 fail shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-modulepreload-async.html @wpt.shadow-dom observed failure
 fail shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-modulepreload-basic.html @wpt.shadow-dom observed failure
@@ -206,9 +202,7 @@ skip shadow-dom/invalidate-shadow-dom-crash.html @wpt.shadow-dom 0 tests, 0 pass
 skip shadow-dom/invalidate-sibling-different-slots.html @wpt.shadow-dom 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
 skip shadow-dom/layout-slot-no-longer-assigned.html @wpt.shadow-dom 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
 skip shadow-dom/layout-slot-no-longer-fallback.html @wpt.shadow-dom 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
-fail shadow-dom/leaktests/html-collection.html @wpt.shadow-dom 9 tests, 3 passed, 6 failed, 0 timed out, 0.1s
 fail shadow-dom/leaktests/selection.html @wpt.shadow-dom 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
-fail shadow-dom/leaktests/window-frames.html @wpt.shadow-dom 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
 skip shadow-dom/manual-slot-assignment-no-wrong-unassign.html @wpt.shadow-dom 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
 skip shadow-dom/nested-hover-pseudo-class-removal.html @wpt.shadow-dom 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
 skip shadow-dom/nested-slot-remove-crash.html @wpt.shadow-dom 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
@@ -256,15 +250,11 @@ skip shadow-dom/slot-reassignment-with-pending-style-change.html @wpt.shadow-dom
 skip shadow-dom/slot-with-slottable-slot-in-display-none-subtree-crash.html @wpt.shadow-dom 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
 fail shadow-dom/slotchange-customelements.html @wpt.shadow-dom 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
 fail shadow-dom/untriaged/elements-and-dom-objects/extensions-to-element-interface/methods/test-002.html @wpt.shadow-dom 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
-fail shadow-dom/untriaged/elements-and-dom-objects/shadowroot-object/shadowroot-methods/test-004.html @wpt.shadow-dom 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
-fail shadow-dom/untriaged/elements-and-dom-objects/shadowroot-object/shadowroot-methods/test-006.html @wpt.shadow-dom 2 tests, 1 passed, 1 failed, 0 timed out, 0.1s
-fail shadow-dom/untriaged/elements-and-dom-objects/shadowroot-object/shadowroot-methods/test-007.html @wpt.shadow-dom 2 tests, 0 passed, 2 failed, 0 timed out, 0.1s
 fail shadow-dom/untriaged/html-elements-in-shadow-trees/inert-html-elements/test-001.html @wpt.shadow-dom 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
 skip shadow-dom/untriaged/shadow-trees/nested-shadow-trees/nested_tree_reftest.html @wpt.shadow-dom 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
 skip shadow-dom/untriaged/shadow-trees/reprojection/reprojection-001.html @wpt.shadow-dom 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
 skip shadow-dom/untriaged/shadow-trees/shadow-root-001.html @wpt.shadow-dom 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
 skip shadow-dom/untriaged/shadow-trees/shadow-root-002.html @wpt.shadow-dom 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
-fail shadow-dom/untriaged/shadow-trees/upper-boundary-encapsulation/dom-tree-accessors-001.html @wpt.shadow-dom 14 tests, 1 passed, 13 failed, 0 timed out, 0.1s
 fail shadow-dom/untriaged/shadow-trees/upper-boundary-encapsulation/ownerdocument-001.html @wpt.shadow-dom 6 tests, 4 passed, 2 failed, 0 timed out, 0.1s
 fail shadow-dom/untriaged/shadow-trees/upper-boundary-encapsulation/ownerdocument-002.html @wpt.shadow-dom 18 tests, 0 passed, 18 failed, 0 timed out, 0.1s
 skip shadow-dom/untriaged/styles/not-apply-in-shadow-root-001.html @wpt.shadow-dom 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
@@ -273,6 +263,5 @@ fail shadow-dom/untriaged/styles/test-005.html @wpt.shadow-dom 1 tests, 0 passed
 fail shadow-dom/untriaged/styles/test-008.html @wpt.shadow-dom 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
 fail shadow-dom/untriaged/user-interaction/editing/inheritance-of-content-editable-001.html @wpt.shadow-dom 3 tests, 2 passed, 1 failed, 0 timed out, 0.1s
 fail shadow-dom/untriaged/user-interaction/ranges-and-selections/test-001.html @wpt.shadow-dom 2 tests, 0 passed, 2 failed, 0 timed out, 0.1s
-fail shadow-dom/untriaged/user-interaction/ranges-and-selections/test-002.html @wpt.shadow-dom 2 tests, 0 passed, 2 failed, 0 timed out, 0.1s
 skip shadow-dom/user-agent-shadow-root-crash.html @wpt.shadow-dom 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
 fail shadow-dom/wheel-event-related-target.html @wpt.shadow-dom 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s

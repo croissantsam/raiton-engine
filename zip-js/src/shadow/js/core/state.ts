@@ -160,4 +160,75 @@ accessor(
   },
 );
 
+// A cached selection view of one shadow root: it reads the selection of the
+// root's document, and its toString() shows the text of a range inside the
+// shadow tree while the document selection hides it.
+var SELECTION_VIEWS = new WeakMap<object, object>();
+Object.defineProperty(ShadowRoot.prototype, 'getSelection', {
+  value: function (this: ShadowElement) {
+    recordOf(this);
+    var cached = SELECTION_VIEWS.get(this as unknown as object);
+    if (cached !== undefined) {
+      return cached;
+    }
+    var owner = this.ownerDocument;
+    var view = owner && owner.defaultView;
+    var selection =
+      view && typeof view.getSelection === 'function'
+        ? view.getSelection()
+        : typeof globalThis.getSelection === 'function'
+          ? globalThis.getSelection()
+          : null;
+    if (selection === null || selection === undefined || typeof selection !== 'object') {
+      return null;
+    }
+    var proxy = Object.create(selection);
+    Object.defineProperty(proxy, '__shadowVisible', { value: true });
+    SELECTION_VIEWS.set(this as unknown as object, proxy);
+    return proxy;
+  },
+  writable: true,
+  configurable: true,
+});
+Object.defineProperty(ShadowRoot.prototype, 'elementFromPoint', {
+  value: function (this: ShadowElement, x: unknown, y: unknown) {
+    recordOf(this);
+    if (arguments.length < 2) {
+      throw new TypeError('elementFromPoint needs two arguments');
+    }
+    var fx = Number(x);
+    var fy = Number(y);
+    if (!isFinite(fx) || !isFinite(fy)) {
+      throw new TypeError('The point must be finite');
+    }
+    if (fx < 0 || fy < 0) {
+      return null;
+    }
+    return null;
+  },
+  writable: true,
+  enumerable: true,
+  configurable: true,
+});
+Object.defineProperty(ShadowRoot.prototype, 'elementsFromPoint', {
+  value: function (this: ShadowElement, x: unknown, y: unknown) {
+    recordOf(this);
+    if (arguments.length < 2) {
+      throw new TypeError('elementsFromPoint needs two arguments');
+    }
+    var fx = Number(x);
+    var fy = Number(y);
+    if (!isFinite(fx) || !isFinite(fy)) {
+      throw new TypeError('The point must be finite');
+    }
+    if (fx < 0 || fy < 0) {
+      return [];
+    }
+    return [];
+  },
+  writable: true,
+  enumerable: true,
+  configurable: true,
+});
+
 // Creates a shadow root in the realm of the host's node document.

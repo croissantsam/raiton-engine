@@ -114,6 +114,17 @@ const NAMED: &str = r#"
     for (var slot = 0; slot < windows.length; slot++) {
       list[slot] = windows[slot];
     }
+    // A frame with a name is a named property of the frames collection, as
+    // the named properties of the document are; the first frame wins.
+    var namedElements = doc ? Array.prototype.slice.call(doc.querySelectorAll(FRAMES)) : [];
+    for (var namedIndex = 0; namedIndex < namedElements.length; namedIndex++) {
+      var element = namedElements[namedIndex];
+      var frameName = element.getAttribute('name');
+      var namedView = element.contentWindow;
+      if (frameName && namedView && list[frameName] === undefined) {
+        list[frameName] = namedView;
+      }
+    }
     list.length = windows.length;
     list.item = function (index) {
       return index < windows.length && index >= 0 ? windows[index] : null;

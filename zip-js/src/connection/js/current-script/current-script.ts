@@ -19,7 +19,14 @@ function enterCurrentScript(node: ConnNode | null | undefined): ConnDocument | n
   var value: ConnNode | null = null;
   try {
     var root = typeof node?.getRootNode === 'function' ? (node as ConnNode).getRootNode!() : doc;
-    value = root === doc ? (node as ConnNode) : null;
+    // A script is the current script unless it is inside a shadow tree; a
+    // script removed from the document is still the current script while it
+    // runs.
+    var rootIsShadow =
+      root !== null &&
+      root !== undefined &&
+      (root as unknown as { __zipShadowRoot?: boolean }).__zipShadowRoot === true;
+    value = rootIsShadow ? null : (node as ConnNode);
   } catch (error) {}
   CURRENT_SCRIPT_VALUES.set(doc, value);
   return doc;
