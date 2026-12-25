@@ -2,7 +2,7 @@
 # The counts recorded by the last full run of each WPT root directory.
 # Generated pages: docs/conformance/<area>.md. Never edit a page by hand.
 # global	total	pass	fail	skip	not_run
-global	64648	32675	26777	5045	151
+global	64648	32678	26774	5045	151
 # area	files	pass	fail	skip	not_run	date
 FileAPI	40	4	35	1	0	2026-12-22
 IndexedDB	16	0	16	0	0	2026-12-22
@@ -46,7 +46,7 @@ cookiestore	11	0	11	0	0	2026-12-22
 core-aam	169	1	0	168	0	2026-12-25
 cors	23	16	7	0	0	2026-12-22
 credential-management	15	4	11	0	0	2026-12-22
-css	34842	16796	16270	1626	150	2026-12-25
+css	34842	16799	16267	1626	150	2026-12-25
 custom-elements	212	48	160	4	0	2026-12-22
 delegated-ink	3	3	0	0	0	2026-12-25
 density-size-correction	22	0	2	20	0	2026-12-22

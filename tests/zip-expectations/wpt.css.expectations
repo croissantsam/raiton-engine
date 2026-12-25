@@ -1956,9 +1956,6 @@ fail css/css-fonts/variations/font-weight-lighter-bolder.html @wpt.css 22 tests,
 fail css/css-fonts/variations/font-weight-matching-installed-fonts.html @wpt.css 6 tests, 0 passed, 6 failed, 0 timed out, 0.2s
 fail css/css-fonts/variations/font-weight-matching.html @wpt.css 14 tests, 0 passed, 14 failed, 0 timed out, 0.3s
 fail css/css-fonts/variations/font-weight-parsing.html @wpt.css 26 tests, 12 passed, 14 failed, 0 timed out, 0.1s
-fail css/css-forced-color-adjust/inheritance.html @wpt.css 2 tests, 0 passed, 2 failed, 0 timed out, 0.1s
-fail css/css-forced-color-adjust/parsing/forced-color-adjust-computed.html @wpt.css 3 tests, 0 passed, 3 failed, 0 timed out, 0.1s
-fail css/css-forced-color-adjust/parsing/forced-color-adjust-valid.html @wpt.css 3 tests, 0 passed, 3 failed, 0 timed out, 0.1s
 fail css/css-forms/appearance-base-basic.html @wpt.css 12 tests, 0 passed, 12 failed, 0 timed out, 0.1s
 fail css/css-forms/appearance-base-cursor.html @wpt.css 25 tests, 0 passed, 25 failed, 0 timed out, 0.3s
 fail css/css-forms/checkbox-checkmark-animation.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s

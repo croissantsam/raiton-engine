@@ -1045,3 +1045,10 @@ For the current full-run numbers, see [`conformance/README.md`](conformance/READ
   `css/css-color/parsing` has no unexpected failures against the expectations
   in its focused run; the `url/` suite (1376 cases) and the html5lib parser
   cases (62 files, 1973 cases) stay green.
+
+- Forced color adjust property (2026-12-25): `forced-color-adjust` accepts
+  `auto`, `none` and `preserve-parent-color`, rejects other values, inherits,
+  and reports its initial value `auto`. `css/css-forced-color-adjust` passes
+  whole (4 files, 14 tests) and its three recorded lines are removed from
+  `wpt.css.expectations`. The `css/` count moves to 16,799 pass and 16,267 fail;
+  the global count moves to 32,678 pass and 26,774 fail.

@@ -22,6 +22,7 @@ var KEYWORD_PROPERTIES: Record<string, string> = {
   'flex-direction': 'row row-reverse column column-reverse',
   'flex-wrap': 'nowrap wrap wrap-reverse',
   float: 'none left right inline-start inline-end',
+  'forced-color-adjust': 'auto none preserve-parent-color',
   isolation: 'auto isolate',
   'list-style-position': 'inside outside',
   'mix-blend-mode':
