@@ -22,6 +22,7 @@ import { installPart3 } from './install-03';
 import { installPart4 } from './install-04';
 import { installCssom } from './cssom';
 import { installPseudo } from './pseudo';
+import { installParserApi } from './parser-api';
 
 installPart1();
 installPart2();
@@ -29,3 +30,4 @@ installPart3();
 installPart4();
 installCssom();
 installPseudo();
+installParserApi();
