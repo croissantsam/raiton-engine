@@ -19,7 +19,7 @@ fn main() {
         "scripts/editor-types.mjs",
         "scripts/webidl-dts.mjs",
         "scripts/webidl-supplement.d.ts",
-        "../../../tests/wpt/resources/webidl2/lib/webidl2.js",
+        "../tests/wpt/resources/webidl2/lib/webidl2.js",
     ] {
         let path = manifest_dir.join(name);
         if path.exists() {
@@ -27,7 +27,7 @@ fn main() {
         }
     }
 
-    let interfaces_dir = manifest_dir.join("../../../tests/wpt/interfaces");
+    let interfaces_dir = manifest_dir.join("../tests/wpt/interfaces");
     println!("cargo:rerun-if-changed={}", interfaces_dir.display());
     let mut interfaces = Vec::new();
     collect(&interfaces_dir, ".idl", &mut interfaces);

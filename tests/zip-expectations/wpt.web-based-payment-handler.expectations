@@ -1,0 +1,19 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail web-based-payment-handler/can-make-payment-event-constructor.https.serviceworker.html @wpt.web-based-payment-handler 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+skip web-based-payment-handler/can-make-payment-event-constructor.https.worker.js @wpt.web-based-payment-handler 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail web-based-payment-handler/can-make-payment-event.https.html @wpt.web-based-payment-handler 7 tests, 0 passed, 7 failed, 0 timed out, 0.2s
+fail web-based-payment-handler/change-payment-method-manual.https.html @wpt.web-based-payment-handler 4 tests, 0 passed, 4 failed, 0 timed out, 0.2s
+fail web-based-payment-handler/change-shipping-address-manual.https.html @wpt.web-based-payment-handler 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
+fail web-based-payment-handler/change-shipping-option-manual.https.html @wpt.web-based-payment-handler 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
+fail web-based-payment-handler/idlharness.https.any.js @wpt.web-based-payment-handler 26 tests, 10 passed, 16 failed, 0 timed out, 0.3s
+skip web-based-payment-handler/payment-app/payment.html @wpt.web-based-payment-handler 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip web-based-payment-handler/payment-app/reject-errors.html @wpt.web-based-payment-handler 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail web-based-payment-handler/payment-request-event-constructor.https.serviceworker.html @wpt.web-based-payment-handler 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+skip web-based-payment-handler/payment-request-event-constructor.https.worker.js @wpt.web-based-payment-handler 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail web-based-payment-handler/payment-request-event-manual.https.html @wpt.web-based-payment-handler 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail web-based-payment-handler/payment-request-reject-operation-error-manual.https.html @wpt.web-based-payment-handler 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
+fail web-based-payment-handler/same-object-attributes.https.html @wpt.web-based-payment-handler 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail web-based-payment-handler/supports-shipping-contact-delegation-manual.https.html @wpt.web-based-payment-handler 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
+fail web-based-payment-handler/untrusted-event.https.html @wpt.web-based-payment-handler 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s

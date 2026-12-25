@@ -1,0 +1,13 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail mediasession/artwork-url-encoding-euc-kr.html @wpt.mediasession 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+skip mediasession/helper/artwork-generator.html @wpt.mediasession 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail mediasession/idlharness.window.js @wpt.mediasession 70 tests, 14 passed, 56 failed, 0 timed out, 0.2s
+fail mediasession/media-session-artwork-fetch.https.html @wpt.mediasession 4 tests, 1 passed, 3 failed, 0 timed out, 0.3s
+fail mediasession/mediametadata.html @wpt.mediasession 20 tests, 0 passed, 20 failed, 0 timed out, 0.2s
+fail mediasession/playbackstate.html @wpt.mediasession 3 tests, 0 passed, 3 failed, 0 timed out, 0.2s
+fail mediasession/positionstate.html @wpt.mediasession 12 tests, 5 passed, 7 failed, 0 timed out, 0.2s
+fail mediasession/setactionhandler.html @wpt.mediasession 18 tests, 1 passed, 17 failed, 0 timed out, 0.2s
+fail mediasession/setcameraactive.html @wpt.mediasession 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail mediasession/setmicrophoneactive.html @wpt.mediasession 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s

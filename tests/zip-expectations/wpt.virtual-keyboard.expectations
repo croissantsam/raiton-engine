@@ -1,0 +1,5 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail virtual-keyboard/virtual-keyboard-css-env-manual.html @wpt.virtual-keyboard upstream manual page listens for the non-existent event type "onfocusin" and hides the keyboard only with a manual-policy handler that never runs
+fail virtual-keyboard/virtual-keyboard-show-hide-manual.html @wpt.virtual-keyboard upstream manual page listens for the non-existent event type "onfocusin", so its manual-policy show() and hide() steps cannot run; the auto-policy show and hide steps pass

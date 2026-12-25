@@ -1,0 +1,17 @@
+[package]
+name = "zip-wpt-harness"
+description = "Browser test harness for the WPT testharness.js cases."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+zip-conformance = { path = "../zip-conformance" }
+zip-dom = { path = "../../../zip-dom" }
+zip-engine = { path = "../../../zip-engine" }
+zip-net = { path = "../../../zip-net" }
+html5lib-parser = { path = "../../../third-party/html5lib-parser" }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+
+[lints]
+workspace = true

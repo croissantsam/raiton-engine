@@ -1,0 +1,37 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail web-locks/acquire.https.any.js @wpt.web-locks 11 tests, 0 passed, 11 failed, 0 timed out, 0.2s
+fail web-locks/bfcache/abort.tentative.https.html @wpt.web-locks 0 tests, 0 passed, 0 failed, 0 timed out, 20.2s
+skip web-locks/bfcache/contention.https.window.js @wpt.web-locks 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail web-locks/bfcache/held.tentative.https.html @wpt.web-locks 0 tests, 0 passed, 0 failed, 0 timed out, 20.1s
+fail web-locks/bfcache/release-across-thread.tentative.https.html @wpt.web-locks 3 tests, 0 passed, 3 failed, 0 timed out, 5.5s
+fail web-locks/bfcache/release.tentative.https.html @wpt.web-locks 0 tests, 0 passed, 0 failed, 0 timed out, 20.1s
+fail web-locks/bfcache/sharedworker-multiple.tentative.https.html @wpt.web-locks 0 tests, 0 passed, 0 failed, 0 timed out, 20.2s
+fail web-locks/clientids.https.html @wpt.web-locks 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+skip web-locks/crashtests/after-worker-termination.https.html @wpt.web-locks 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip web-locks/crashtests/iframe-append-2.https.html @wpt.web-locks 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip web-locks/crashtests/iframe-append.https.html @wpt.web-locks 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip web-locks/crashtests/settle-after-steal.https.html @wpt.web-locks 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip web-locks/crashtests/worker-termination.https.html @wpt.web-locks 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail web-locks/frames.https.html @wpt.web-locks 8 tests, 0 passed, 8 failed, 0 timed out, 0.2s
+fail web-locks/held.https.any.js @wpt.web-locks 4 tests, 0 passed, 4 failed, 0 timed out, 0.2s
+fail web-locks/idlharness.https.any.js @wpt.web-locks 47 tests, 17 passed, 30 failed, 0 timed out, 0.3s
+fail web-locks/ifAvailable.https.any.js @wpt.web-locks 10 tests, 0 passed, 10 failed, 0 timed out, 0.2s
+fail web-locks/lock-attributes.https.any.js @wpt.web-locks 2 tests, 0 passed, 2 failed, 0 timed out, 0.3s
+fail web-locks/mode-exclusive.https.any.js @wpt.web-locks 2 tests, 0 passed, 2 failed, 0 timed out, 0.3s
+fail web-locks/mode-mixed.https.any.js @wpt.web-locks 3 tests, 0 passed, 3 failed, 0 timed out, 0.3s
+fail web-locks/mode-shared.https.any.js @wpt.web-locks 2 tests, 0 passed, 2 failed, 0 timed out, 0.3s
+fail web-locks/non-fully-active.https.html @wpt.web-locks 5 tests, 0 passed, 4 failed, 1 timed out, 0.8s
+fail web-locks/opaque-origin.https.html @wpt.web-locks 4 tests, 0 passed, 4 failed, 0 timed out, 0.5s
+fail web-locks/partitioned-web-locks.tentative.https.html @wpt.web-locks 2 tests, 0 passed, 2 failed, 0 timed out, 0.3s
+fail web-locks/query-empty.https.any.js @wpt.web-locks 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail web-locks/query-ordering.https.html @wpt.web-locks 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail web-locks/query.https.any.js @wpt.web-locks 9 tests, 0 passed, 7 failed, 2 timed out, 0.4s
+fail web-locks/resource-names.https.any.js @wpt.web-locks 8 tests, 0 passed, 8 failed, 0 timed out, 0.2s
+fail web-locks/secure-context.https.any.js @wpt.web-locks 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail web-locks/signal.https.any.js @wpt.web-locks 13 tests, 0 passed, 13 failed, 0 timed out, 0.2s
+fail web-locks/steal.https.any.js @wpt.web-locks 5 tests, 0 passed, 5 failed, 0 timed out, 0.2s
+fail web-locks/storage-buckets.tentative.https.any.js @wpt.web-locks 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail web-locks/windows.https.window.js @wpt.web-locks 2 tests, 0 passed, 0 failed, 2 timed out, 0.5s
+fail web-locks/workers.https.html @wpt.web-locks 4 tests, 0 passed, 4 failed, 0 timed out, 0.2s

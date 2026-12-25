@@ -1,0 +1,6 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+skip webstorage/inherited-origin.window.js @wpt.webstorage 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip webstorage/storage_local-manual.html @wpt.webstorage 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip webstorage/storage_session-manual.html @wpt.webstorage 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s

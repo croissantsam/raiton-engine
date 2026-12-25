@@ -1,0 +1,20 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail url/failure.html @wpt.url-harness 1387 tests, 468 passed, 919 failed, 0 timed out, 4.2s
+fail url/historical.any.js @wpt.url-harness 8 tests, 4 passed, 4 failed, 0 timed out, 0.1s
+fail url/idlharness.any.js @wpt.url-harness 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
+fail url/javascript-urls.window.js @wpt.url-harness 6 tests, 2 passed, 4 failed, 0 timed out, 0.1s
+fail url/percent-encoding.window.js @wpt.url-harness 19 tests, 10 passed, 9 failed, 0 timed out, 0.9s
+skip url/url-constructor.any.js @wpt.url-harness 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail url/url-searchparams.any.js @wpt.url-harness 4 tests, 3 passed, 1 failed, 0 timed out, 0.1s
+skip url/url-setters-a-area.window.js @wpt.url-harness 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip url/url-setters.any.js @wpt.url-harness 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail url/url-statics-parse.any.js @wpt.url-harness 8 tests, 0 passed, 8 failed, 0 timed out, 0.1s
+fail url/urlencoded-parser.any.js @wpt.url-harness 105 tests, 99 passed, 6 failed, 0 timed out, 0.1s
+fail url/urlsearchparams-constructor.any.js @wpt.url-harness 32 tests, 26 passed, 6 failed, 0 timed out, 0.1s
+fail url/urlsearchparams-delete.any.js @wpt.url-harness 8 tests, 6 passed, 2 failed, 0 timed out, 0.1s
+fail url/urlsearchparams-foreach.any.js @wpt.url-harness 8 tests, 4 passed, 4 failed, 0 timed out, 0.1s
+fail url/urlsearchparams-has.any.js @wpt.url-harness 4 tests, 2 passed, 2 failed, 0 timed out, 0.1s
+fail url/a-element-xhtml.xhtml @wpt.url-harness 989 tests, 987 passed, 2 failed, 0 timed out
+fail url/a-element.html @wpt.url-harness 999 tests, 997 passed, 2 failed, 0 timed out

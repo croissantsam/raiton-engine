@@ -1,0 +1,16 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+skip visual-viewport/helper-resize-event-on-load-overflowing-page.html @wpt.visual-viewport 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail visual-viewport/page-and-offset-in-iframe.html @wpt.visual-viewport 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s; needs pinch-zoom input
+fail visual-viewport/scroll-event-order.html @wpt.visual-viewport 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s; needs pinch-zoom input
+skip visual-viewport/viewport-attribute-event-handlers-manual.html @wpt.visual-viewport manual test: needs a user
+skip visual-viewport/viewport-dimensions-custom-scrollbars-manual.html @wpt.visual-viewport manual test: needs a user
+skip visual-viewport/viewport-dimensions-scrollbars-manual.html @wpt.visual-viewport manual test: needs a user
+skip visual-viewport/viewport-offset-manual.html @wpt.visual-viewport manual test: needs a user
+skip visual-viewport/viewport-page-manual.html @wpt.visual-viewport manual test: needs a user
+skip visual-viewport/viewport-resize-event-manual.html @wpt.visual-viewport manual test: needs a user
+skip visual-viewport/viewport-scale-iframe-manual.html @wpt.visual-viewport manual test: needs a user
+skip visual-viewport/viewport-scale-manual.html @wpt.visual-viewport manual test: needs a user
+skip visual-viewport/viewport-scroll-event-manual.html @wpt.visual-viewport manual test: needs a user
+skip visual-viewport/viewport-url-bar-changes-height-manual.html @wpt.visual-viewport manual test: needs a user

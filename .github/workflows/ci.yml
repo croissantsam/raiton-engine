@@ -1,0 +1,221 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # Run chosen WPT scopes on any branch without a new commit:
+  # gh workflow run ci.yml --ref <branch> -f scopes="html/semantics css/css-grid"
+  # Or let the diff with main choose the scopes:
+  # gh workflow run ci.yml --ref <branch> -f scopes=auto
+  workflow_dispatch:
+    inputs:
+      scopes:
+        description: "Subfolder scopes separated by spaces or commas (for example html/semantics css/css-grid). Empty runs every scope on main."
+        type: string
+        default: ""
+      base:
+        description: "Base ref or commit for scopes=auto (empty uses main)."
+        type: string
+        default: ""
+  # Complete runs also happen nightly on main.
+  schedule:
+    - cron: "0 4 * * *"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}-${{ inputs.scopes || 'full' }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+env:
+  CARGO_TERM_COLOR: always
+  # Every rustc call goes through sccache, which stores results in the GitHub
+  # Actions cache. sccache cannot cache incremental compilations.
+  SCCACHE_GHA_ENABLED: "true"
+  RUSTC_WRAPPER: sccache
+  CARGO_INCREMENTAL: "0"
+
+# Stage 1: fast checks (format and clippy, types, expectations), in parallel.
+# `rust-tests` runs the workspace tests in parallel and does not block the WPT
+# stage. Stage 2: WPT scopes, only after the fast checks pass.
+jobs:
+  lint:
+    name: Rust format and clippy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - name: Set up sccache
+        uses: mozilla-actions/sccache-action@v0.0.11
+      - name: Format
+        run: cargo fmt --all -- --check
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+  rust-tests:
+    name: Rust workspace tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: ./.github/actions/setup-node
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Set up sccache
+        uses: mozilla-actions/sccache-action@v0.0.11
+      - name: Test
+        run: cargo test --workspace
+
+  typescript:
+    name: TypeScript bindings
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: zip-js
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: zip-js/package-lock.json
+      - name: Install TypeScript
+        run: npm ci
+      - name: Build JavaScript bundles
+        run: npm run build
+      - name: Check generated JavaScript is fresh
+        run: npm run check
+      - name: Lint bundles with Oxc
+        run: npm run lint
+      - name: Check formatting with Oxc
+        run: npm run format:check
+      - name: Typecheck bundles
+        run: npm run typecheck
+      - name: Check TypeScript file size
+        run: npm run size
+
+  conformance:
+    name: Conformance expectations
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Set up sccache
+        uses: mozilla-actions/sccache-action@v0.0.11
+      - name: Check expectation files
+        run: cargo run -p zip-conformance -- check
+      - name: Check generated conformance pages
+        run: python3 tests/tools/conformance-pages.py --check
+
+  wpt-plan:
+    name: WPT scope plan
+    needs: [lint, typescript, conformance]
+    runs-on: ubuntu-latest
+    outputs:
+      include: ${{ steps.scopes.outputs.include }}
+      parser: ${{ steps.scopes.outputs.parser }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+      - name: Plan the WPT scopes
+        id: scopes
+        env:
+          SCOPES: ${{ github.event_name == 'pull_request' && 'auto' || inputs.scopes }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BASE_REF: ${{ inputs.base }}
+        run: |
+          BASE="${BASE_SHA:-$BASE_REF}"
+          if [ "$SCOPES" = auto ]; then
+            if [ -z "$BASE" ]; then
+              git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
+              BASE=origin/main
+            elif ! git rev-parse --verify --quiet "$BASE^{commit}" >/dev/null; then
+              git fetch --no-tags origin "$BASE"
+              BASE=FETCH_HEAD
+            fi
+          fi
+          python3 tests/tools/ci-scopes.py --input "$SCOPES" --base "$BASE" >> "$GITHUB_OUTPUT"
+
+  wpt:
+    if: ${{ needs.wpt-plan.result == 'success' && needs.wpt-plan.outputs.include != '[]' }}
+    name: WPT (${{ matrix.label }})
+    needs: wpt-plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.wpt-plan.outputs.include) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: ./.github/actions/setup-node
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Set up sccache
+        uses: mozilla-actions/sccache-action@v0.0.11
+      - name: Run the WPT scopes in this job
+        env:
+          BATCH: ${{ matrix.batch }}
+        run: |
+          status=0
+          for scope in $BATCH; do
+            echo "::group::WPT ${scope}"
+            tests/tools/run-subdir.sh "$scope" || status=1
+            echo "::endgroup::"
+          done
+          exit "$status"
+
+  wpt-parser:
+    if: ${{ needs.wpt-plan.result == 'success' && needs.wpt-plan.outputs.parser == 'true' }}
+    name: WPT HTML parser
+    needs: wpt-plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Set up sccache
+        uses: mozilla-actions/sccache-action@v0.0.11
+      - name: Run parser cases
+        run: cargo run -p zip-wpt-html-parser -- --out target/wpt.results
+      - name: Compare with expectations
+        run: >
+          cargo run -p zip-conformance -- compare
+          --expectations tests/zip-expectations/wpt.expectations
+          --results target/wpt.results --complete
+
+  benchmark:
+    if: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.scopes == '')) }}
+    name: WPT benchmark
+    needs: [lint, typescript, conformance]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: ./.github/actions/setup-node
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Set up sccache
+        uses: mozilla-actions/sccache-action@v0.0.11
+      - name: Build the benchmark
+        run: cargo build --release -p zip-wpt-bench
+      - name: Run the WPT benchmark
+        run: ./target/release/zip-wpt-bench --runs 1 --out target/wpt-bench.results
+      - name: Upload the results
+        uses: actions/upload-artifact@v4
+        with:
+          name: wpt-benchmark
+          path: target/wpt-bench.results

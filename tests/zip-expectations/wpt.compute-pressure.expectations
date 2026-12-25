@@ -1,0 +1,28 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+skip compute-pressure/compute_pressure_basic.https.window.js @wpt.compute-pressure 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip compute-pressure/compute_pressure_detached_iframe.https.window.js @wpt.compute-pressure 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip compute-pressure/compute_pressure_disconnect.https.window.js @wpt.compute-pressure 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip compute-pressure/compute_pressure_disconnect_idempotent.https.window.js @wpt.compute-pressure 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip compute-pressure/compute_pressure_disconnect_immediately.https.window.js @wpt.compute-pressure 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip compute-pressure/compute_pressure_duplicate_updates.https.window.js @wpt.compute-pressure 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail compute-pressure/compute_pressure_known_sources.https.any.js @wpt.compute-pressure 3 tests, 0 passed, 3 failed, 0 timed out, 0.2s
+skip compute-pressure/compute_pressure_multiple.https.window.js @wpt.compute-pressure 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip compute-pressure/compute_pressure_observe_idempotent.https.window.js @wpt.compute-pressure 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail compute-pressure/compute_pressure_observe_unobserve_failure.https.any.js @wpt.compute-pressure 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
+skip compute-pressure/compute_pressure_options.https.window.js @wpt.compute-pressure 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip compute-pressure/compute_pressure_take_records.https.window.js @wpt.compute-pressure 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip compute-pressure/compute_pressure_timestamp.https.window.js @wpt.compute-pressure 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip compute-pressure/compute_pressure_timestamp_continuously_increasing.https.window.js @wpt.compute-pressure 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip compute-pressure/compute_pressure_timestamp_faster_collector.https.window.js @wpt.compute-pressure 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip compute-pressure/compute_pressure_update_toJSON.https.window.js @wpt.compute-pressure 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail compute-pressure/idlharness.https.any.js @wpt.compute-pressure 32 tests, 1 passed, 31 failed, 0 timed out, 0.3s
+skip compute-pressure/observe_return_type.https.window.js @wpt.compute-pressure 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail compute-pressure/permissions-policy/compute-pressure-allowed-by-permissions-policy-attribute-redirect-on-load.https.html @wpt.compute-pressure 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
+fail compute-pressure/permissions-policy/compute-pressure-allowed-by-permissions-policy-attribute.https.html @wpt.compute-pressure 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
+fail compute-pressure/permissions-policy/compute-pressure-allowed-by-permissions-policy.https.html @wpt.compute-pressure 5 tests, 0 passed, 3 failed, 2 timed out, 0.5s
+fail compute-pressure/permissions-policy/compute-pressure-allowed-on-self-origin-by-permissions-policy.https.html @wpt.compute-pressure 3 tests, 0 passed, 1 failed, 2 timed out, 0.5s
+fail compute-pressure/permissions-policy/compute-pressure-default-permissions-policy.https.html @wpt.compute-pressure 2 tests, 0 passed, 0 failed, 2 timed out, 0.5s
+fail compute-pressure/permissions-policy/compute-pressure-disabled-by-permissions-policy.https.html @wpt.compute-pressure 6 tests, 0 passed, 4 failed, 2 timed out, 0.5s
+fail compute-pressure/permissions-policy/compute-pressure-supported-by-permissions-policy.html @wpt.compute-pressure 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s

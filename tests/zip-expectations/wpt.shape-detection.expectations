@@ -1,0 +1,28 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail shape-detection/detected-boundingBox-read-only.https.html @wpt.shape-detection 3 tests, 0 passed, 3 failed, 0 timed out, 0.4s
+fail shape-detection/detected-postMessage.https.html @wpt.shape-detection 3 tests, 0 passed, 3 failed, 0 timed out, 0.4s
+fail shape-detection/detection-Blob.https.window.js @wpt.shape-detection 3 tests, 0 passed, 3 failed, 0 timed out, 0.4s
+fail shape-detection/detection-HTMLCanvasElement.https.html @wpt.shape-detection 9 tests, 0 passed, 9 failed, 0 timed out, 0.5s
+fail shape-detection/detection-HTMLImageElement-empty-src.https.html @wpt.shape-detection 3 tests, 0 passed, 0 failed, 3 timed out, 0.5s
+fail shape-detection/detection-HTMLImageElement-zero-dimension-image.https.html @wpt.shape-detection 3 tests, 0 passed, 3 failed, 0 timed out, 0.4s
+fail shape-detection/detection-HTMLImageElement.https.html @wpt.shape-detection 3 tests, 0 passed, 3 failed, 0 timed out, 0.5s
+fail shape-detection/detection-HTMLVideoElement.https.html @wpt.shape-detection 3 tests, 0 passed, 3 failed, 0 timed out, 0.4s
+fail shape-detection/detection-ImageBitmap-closed.https.window.js @wpt.shape-detection 3 tests, 0 passed, 3 failed, 0 timed out, 0.4s
+fail shape-detection/detection-ImageBitmap.https.html @wpt.shape-detection 3 tests, 0 passed, 3 failed, 0 timed out, 0.4s
+fail shape-detection/detection-ImageData-detached.https.html @wpt.shape-detection 3 tests, 0 passed, 3 failed, 0 timed out, 0.4s
+fail shape-detection/detection-ImageData.https.html @wpt.shape-detection 3 tests, 0 passed, 3 failed, 0 timed out, 0.4s
+fail shape-detection/detection-SVGImageElement.https.window.js @wpt.shape-detection 3 tests, 0 passed, 3 failed, 0 timed out, 0.5s
+fail shape-detection/detection-VideoFrame.https.window.js @wpt.shape-detection 3 tests, 0 passed, 3 failed, 0 timed out, 0.5s
+fail shape-detection/detection-getSupportedFormats.https.html @wpt.shape-detection 2 tests, 0 passed, 2 failed, 0 timed out, 0.5s
+skip shape-detection/detection-on-worker.https.worker.js @wpt.shape-detection 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail shape-detection/detection-options.https.html @wpt.shape-detection 2 tests, 0 passed, 2 failed, 0 timed out, 0.5s
+fail shape-detection/detection-security-test.https.html @wpt.shape-detection 6 tests, 0 passed, 0 failed, 6 timed out, 0.7s
+fail shape-detection/detector-same-object.https.html @wpt.shape-detection 3 tests, 0 passed, 3 failed, 0 timed out, 0.5s
+fail shape-detection/idlharness.https.any.js @wpt.shape-detection 43 tests, 2 passed, 41 failed, 0 timed out, 0.7s
+fail shape-detection/shapedetection-cross-origin.sub.https.html @wpt.shape-detection 9 tests, 0 passed, 9 failed, 0 timed out, 0.6s
+fail shape-detection/single-barcode-detection.https.html @wpt.shape-detection 0 tests, 0 passed, 0 failed, 0 timed out, 0.3s
+fail shape-detection/single-face-detection.https.html @wpt.shape-detection 0 tests, 0 passed, 0 failed, 0 timed out, 0.3s
+fail shape-detection/single-text-detection.https.html @wpt.shape-detection 0 tests, 0 passed, 0 failed, 0 timed out, 0.3s
+fail shape-detection/text-detector-create.https.html @wpt.shape-detection 2 tests, 0 passed, 2 failed, 0 timed out, 0.3s

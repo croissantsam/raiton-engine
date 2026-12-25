@@ -1,0 +1,17 @@
+[package]
+name = "zip-wpt-reftest"
+description = "Native runner for the WPT reftest cases."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+html5lib-parser = { path = "../../../third-party/html5lib-parser" }
+png = "0.17"
+zip-conformance = { path = "../zip-conformance" }
+zip-dom = { path = "../../../zip-dom" }
+zip-engine = { path = "../../../zip-engine" }
+woff2-patched = "0.4.0"
+
+[lints]
+workspace = true

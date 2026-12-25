@@ -1,0 +1,17 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail vibration/api-is-present.html @wpt.vibration 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
+skip vibration/cancel-when-hidden-manual.html @wpt.vibration 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip vibration/cancel-with-0-manual.html @wpt.vibration 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip vibration/cancel-with-array-0-manual.html @wpt.vibration 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip vibration/cancel-with-empty-array-manual.html @wpt.vibration 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip vibration/cancel-with-new-manual.html @wpt.vibration 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail vibration/idlharness.window.js @wpt.vibration 16 tests, 13 passed, 3 failed, 0 timed out, 0.2s
+fail vibration/invalid-values.html @wpt.vibration 8 tests, 0 passed, 8 failed, 0 timed out, 0.2s
+skip vibration/pattern-array-extra-manual.html @wpt.vibration 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip vibration/pattern-array-manual.html @wpt.vibration 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip vibration/pattern-array-with-0-manual.html @wpt.vibration 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail vibration/silent-ignore.html @wpt.vibration 0 tests, 0 passed, 0 failed, 0 timed out, 0.1s
+skip vibration/simple-array-manual.html @wpt.vibration 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip vibration/simple-scalar-manual.html @wpt.vibration 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s

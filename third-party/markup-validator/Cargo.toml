@@ -1,0 +1,28 @@
+[package]
+name = "markup-validator"
+description = "A markup conformance checker for HTML documents."
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT"
+repository = "https://github.com/croissantsam/markup-validator"
+readme = "README.md"
+keywords = ["html", "validator", "conformance", "markup"]
+categories = ["parser-implementations", "web-programming"]
+include = [
+    "/src",
+    "/tests",
+    "/README.md",
+    "/LICENSE",
+    "/AGENTS.md",
+]
+
+[dependencies]
+dom-tree = { version = "0.1.4", path = "../dom-tree" }
+
+[lints.rust]
+missing_docs = "deny"
+unsafe_op_in_unsafe_fn = "deny"
+
+[lints.clippy]
+all = "warn"

@@ -1,0 +1,39 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail webusb/getDevices/reject_opaque_origin.https.html @wpt.webusb 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail webusb/getDevices/sandboxed_iframe.https.window.js @wpt.webusb 1 tests, 0 passed, 0 failed, 1 timed out, 0.4s
+fail webusb/idlharness.https.any.js @wpt.webusb 279 tests, 23 passed, 256 failed, 0 timed out, 0.3s
+fail webusb/protected-interface-classes.https.any.js @wpt.webusb 7 tests, 0 passed, 7 failed, 0 timed out, 0.2s
+fail webusb/requestDevice/reject_opaque_origin.https.html @wpt.webusb 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail webusb/requestDevice/sandboxed_iframe.https.window.js @wpt.webusb 1 tests, 0 passed, 0 failed, 1 timed out, 0.5s
+fail webusb/usb-allowed-by-permissions-policy-attribute-redirect-on-load.https.sub.html @wpt.webusb 4 tests, 0 passed, 4 failed, 0 timed out, 0.2s
+fail webusb/usb-allowed-by-permissions-policy-attribute.https.sub.html @wpt.webusb 5 tests, 0 passed, 5 failed, 0 timed out, 0.2s
+fail webusb/usb-allowed-by-permissions-policy.https.sub.html @wpt.webusb 6 tests, 0 passed, 5 failed, 1 timed out, 0.5s
+fail webusb/usb-default-permissions-policy.https.sub.html @wpt.webusb 3 tests, 1 passed, 2 failed, 0 timed out, 0.2s
+fail webusb/usb-disabled-by-permissions-policy.https.sub.html @wpt.webusb 7 tests, 2 passed, 3 failed, 2 timed out, 0.5s
+fail webusb/usb-garbage-collection.https.window.js @wpt.webusb 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail webusb/usb-supported-by-permissions-policy.html @wpt.webusb 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
+fail webusb/usb.https.any.js @wpt.webusb 4 tests, 0 passed, 4 failed, 0 timed out, 0.2s
+fail webusb/usb.https.window.js @wpt.webusb 7 tests, 0 passed, 7 failed, 0 timed out, 0.2s
+fail webusb/usb.serviceworker.https.html @wpt.webusb 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail webusb/usbAlternateInterface.https.any.js @wpt.webusb 2 tests, 0 passed, 2 failed, 0 timed out, 0.1s
+fail webusb/usbConfiguration.https.any.js @wpt.webusb 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
+fail webusb/usbConnectionEvent.https.any.js @wpt.webusb 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
+fail webusb/usbDevice-iframe.https.html @wpt.webusb 3 tests, 0 passed, 3 failed, 0 timed out, 0.2s
+fail webusb/usbDevice-same-objecct.https.any.js @wpt.webusb 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail webusb/usbDevice-worker.https.html @wpt.webusb 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail webusb/usbDevice.https.any.js @wpt.webusb 75 tests, 0 passed, 75 failed, 0 timed out, 0.1s
+fail webusb/usbDevice_claimInterface-manual.https.html @wpt.webusb 1 tests, 0 passed, 0 failed, 1 timed out, 0.2s
+fail webusb/usbDevice_controlTransferIn-manual.https.html @wpt.webusb 1 tests, 0 passed, 0 failed, 1 timed out, 0.3s
+fail webusb/usbDevice_forget-manual.https.html @wpt.webusb 1 tests, 0 passed, 0 failed, 1 timed out, 0.3s
+fail webusb/usbDevice_reset-manual.https.html @wpt.webusb 1 tests, 0 passed, 0 failed, 1 timed out, 0.3s
+fail webusb/usbDevice_transferIn-manual.https.html @wpt.webusb 2 tests, 0 passed, 0 failed, 2 timed out, 0.3s
+fail webusb/usbEndpoint.https.any.js @wpt.webusb 2 tests, 0 passed, 2 failed, 0 timed out, 0.1s
+fail webusb/usbInTransferResult.https.any.js @wpt.webusb 4 tests, 0 passed, 4 failed, 0 timed out, 0.2s
+fail webusb/usbInterface.https.any.js @wpt.webusb 4 tests, 0 passed, 4 failed, 0 timed out, 0.2s
+fail webusb/usbIsochronousInTransferPacket.https.any.js @wpt.webusb 4 tests, 0 passed, 4 failed, 0 timed out, 0.1s
+fail webusb/usbIsochronousInTransferResult.https.any.js @wpt.webusb 3 tests, 0 passed, 3 failed, 0 timed out, 0.1s
+fail webusb/usbIsochronousOutTransferPacket.https.any.js @wpt.webusb 3 tests, 0 passed, 3 failed, 0 timed out, 0.1s
+fail webusb/usbIsochronousOutTransferResult.https.any.js @wpt.webusb 2 tests, 0 passed, 2 failed, 0 timed out, 0.1s
+fail webusb/usbOutTransferResult.https.any.js @wpt.webusb 3 tests, 0 passed, 3 failed, 0 timed out, 0.1s

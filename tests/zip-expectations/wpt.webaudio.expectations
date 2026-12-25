@@ -1,0 +1,16 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+skip webaudio/the-audio-api/the-audiobuffer-interface/crashtests/copyFromChannel-bufferOffset-1.html @wpt.webaudio 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip webaudio/the-audio-api/the-audiobuffer-interface/crashtests/copyToChannel-bufferOffset-1.html @wpt.webaudio 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip webaudio/the-audio-api/the-audiobuffersourcenode-interface/audiobuffersource-loop-out-of-bounds-crash.html @wpt.webaudio 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip webaudio/the-audio-api/the-audiocontext-interface/audiocontext-suspend-resume-close.html @wpt.webaudio 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip webaudio/the-audio-api/the-audiocontext-interface/suspend-with-navigation.html @wpt.webaudio 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip webaudio/the-audio-api/the-audiocontext-interface/crashtests/currentTime-after-close.html @wpt.webaudio 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip webaudio/the-audio-api/the-audiocontext-interface/crashtests/currentTime-after-discard.html @wpt.webaudio 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip webaudio/the-audio-api/the-iirfilternode-interface/iir-filter-silent-block-crash.html @wpt.webaudio 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip webaudio/the-audio-api/the-mediaelementaudiosourcenode-interface/mediaElementAudioSource-mediaStreamAudioDestination-stream-crash.html @wpt.webaudio 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip webaudio/the-audio-api/the-mediaelementaudiosourcenode-interface/mediaElementAudioSource_closed_context-crash.html @wpt.webaudio 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip webaudio/the-audio-api/the-mediaelementaudiosourcenode-interface/no-cors.https.html @wpt.webaudio 13 tests, 7 passed, 6 failed, 0 timed out, 0.0s (CORS tainting not implemented)
+skip webaudio/the-audio-api/the-convolvernode-interface/transferred-buffer-output.html @wpt.webaudio 16 tests, 16 passed, 0 failed, 0 timed out, 0.0s (harness: duplicate test names)
+skip webaudio/the-audio-api/the-oscillatornode-interface/crashtests/stop-before-start.html @wpt.webaudio 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s

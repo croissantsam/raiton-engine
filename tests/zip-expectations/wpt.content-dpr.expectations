@@ -1,0 +1,9 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+skip content-dpr/content-dpr-various-elements.html @wpt.content-dpr 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip content-dpr/image-pseudo-element-content-dpr.html @wpt.content-dpr 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip content-dpr/image-with-content-dpr-and-explicit-dimensions.html @wpt.content-dpr 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail content-dpr/image-with-dpr-header.html @wpt.content-dpr 1 tests, 0 passed, 1 failed, 0 timed out, 0.6s
+skip content-dpr/tiled-background-image-with-content-dpr.html @wpt.content-dpr 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip content-dpr/tiled-background-svg-image-with-content-dpr.html @wpt.content-dpr 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s

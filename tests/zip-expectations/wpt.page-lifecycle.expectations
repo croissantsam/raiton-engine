@@ -1,0 +1,9 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail page-lifecycle/child-display-none.tentative.html @wpt.page-lifecycle 1 tests, 0 passed, 0 failed, 1 timed out, 0.5s
+fail page-lifecycle/child-out-of-viewport.tentative.html @wpt.page-lifecycle 1 tests, 0 passed, 0 failed, 1 timed out, 0.5s
+fail page-lifecycle/freeze.html @wpt.page-lifecycle 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail page-lifecycle/idlharness.html @wpt.page-lifecycle 19 tests, 13 passed, 6 failed, 0 timed out, 0.2s
+skip page-lifecycle/set-composited-layer-position.html @wpt.page-lifecycle 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail page-lifecycle/worker-dispay-none.tentative.html @wpt.page-lifecycle 1 tests, 0 passed, 0 failed, 1 timed out, 0.4s

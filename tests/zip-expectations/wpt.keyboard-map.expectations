@@ -1,0 +1,11 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail keyboard-map/idlharness.https.window.js @wpt.keyboard-map 17 tests, 3 passed, 14 failed, 0 timed out, 0.3s
+fail keyboard-map/navigator-keyboard-map-allowed-from-cross-origin-iframe.https.html @wpt.keyboard-map 1 tests, 0 passed, 0 failed, 1 timed out, 0.5s
+fail keyboard-map/navigator-keyboard-map-allowed-from-iframe.https.html @wpt.keyboard-map 1 tests, 0 passed, 0 failed, 1 timed out, 0.5s
+fail keyboard-map/navigator-keyboard-map-blocked-from-cross-origin-iframe.https.html @wpt.keyboard-map 1 tests, 0 passed, 0 failed, 1 timed out, 0.5s
+fail keyboard-map/navigator-keyboard-map-blocked-from-iframe.https.html @wpt.keyboard-map 1 tests, 0 passed, 0 failed, 1 timed out, 0.5s
+fail keyboard-map/navigator-keyboard-map-two-parallel-requests.https.html @wpt.keyboard-map 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail keyboard-map/navigator-keyboard-map-two-sequential-requests.https.html @wpt.keyboard-map 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail keyboard-map/navigator-keyboard-map.https.html @wpt.keyboard-map 4 tests, 1 passed, 3 failed, 0 timed out, 0.2s

@@ -1,0 +1,26 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail mediacapture-image/ImageCapture-MediaTrackSupportedConstraints.https.html @wpt.mediacapture-image 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
+fail mediacapture-image/ImageCapture-creation.https.html @wpt.mediacapture-image 4 tests, 0 passed, 4 failed, 0 timed out, 0.5s
+skip mediacapture-image/ImageCapture-grabFrame-crash.https.html @wpt.mediacapture-image 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail mediacapture-image/ImageCapture-grabFrame.https.html @wpt.mediacapture-image 1 tests, 0 passed, 1 failed, 0 timed out, 0.4s
+fail mediacapture-image/ImageCapture-track.https.html @wpt.mediacapture-image 1 tests, 0 passed, 1 failed, 0 timed out, 0.4s
+fail mediacapture-image/MediaStreamTrack-applyConstraints-fast.html @wpt.mediacapture-image 3 tests, 0 passed, 3 failed, 0 timed out, 0.3s
+fail mediacapture-image/MediaStreamTrack-applyConstraints-getSettings.https.html @wpt.mediacapture-image 4 tests, 0 passed, 4 failed, 0 timed out, 0.5s
+fail mediacapture-image/MediaStreamTrack-applyConstraints-reject.https.html @wpt.mediacapture-image 48 tests, 24 passed, 24 failed, 0 timed out, 0.9s
+fail mediacapture-image/MediaStreamTrack-applyConstraints.https.html @wpt.mediacapture-image 1 tests, 0 passed, 1 failed, 0 timed out, 0.5s
+fail mediacapture-image/MediaStreamTrack-clone.https.html @wpt.mediacapture-image 3 tests, 0 passed, 3 failed, 0 timed out, 0.7s
+fail mediacapture-image/MediaStreamTrack-getCapabilities-fast.html @wpt.mediacapture-image 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
+fail mediacapture-image/MediaStreamTrack-getCapabilities.https.html @wpt.mediacapture-image 4 tests, 2 passed, 2 failed, 0 timed out, 0.4s
+fail mediacapture-image/MediaStreamTrack-getConstraints.https.html @wpt.mediacapture-image 32 tests, 16 passed, 16 failed, 0 timed out, 0.7s
+fail mediacapture-image/MediaStreamTrack-getSettings-fast.html @wpt.mediacapture-image 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
+fail mediacapture-image/MediaStreamTrack-getSettings.https.html @wpt.mediacapture-image 4 tests, 2 passed, 2 failed, 0 timed out, 0.4s
+fail mediacapture-image/getPhotoCapabilities.https.html @wpt.mediacapture-image 3 tests, 0 passed, 3 failed, 0 timed out, 0.3s
+fail mediacapture-image/getPhotoSettings.https.html @wpt.mediacapture-image 3 tests, 0 passed, 3 failed, 0 timed out, 0.5s
+fail mediacapture-image/getusermedia.https.html @wpt.mediacapture-image 9 tests, 0 passed, 9 failed, 0 timed out, 0.3s
+fail mediacapture-image/idlharness.https.window.js @wpt.mediacapture-image 29 tests, 9 passed, 20 failed, 0 timed out, 0.6s
+fail mediacapture-image/takePhoto-reject.https.html @wpt.mediacapture-image 6 tests, 0 passed, 6 failed, 0 timed out, 0.4s
+fail mediacapture-image/takePhoto-with-PhotoSettings.https.html @wpt.mediacapture-image 1 tests, 0 passed, 1 failed, 0 timed out, 0.4s
+fail mediacapture-image/takePhoto-without-PhotoCapabilities.https.window.js @wpt.mediacapture-image 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
+fail mediacapture-image/takePhoto.https.html @wpt.mediacapture-image 3 tests, 0 passed, 3 failed, 0 timed out, 0.4s

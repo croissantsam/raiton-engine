@@ -1,0 +1,15 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail network-error-logging/no-report-on-failed-cors-preflight.https.html @wpt.network-error-logging 1 tests, 0 passed, 1 failed, 0 timed out, 1.6s
+fail network-error-logging/no-report-on-subdomain-404.https.html @wpt.network-error-logging 1 tests, 0 passed, 1 failed, 0 timed out, 1.5s
+fail network-error-logging/no-report-on-subdomain-success.https.html @wpt.network-error-logging 1 tests, 0 passed, 1 failed, 0 timed out, 1.6s
+fail network-error-logging/no-report-on-unexpired-cached-response.https.html @wpt.network-error-logging 1 tests, 0 passed, 1 failed, 0 timed out, 1.5s
+fail network-error-logging/reports-are-not-observable.https.html @wpt.network-error-logging 1 tests, 0 passed, 1 failed, 0 timed out, 1.5s
+fail network-error-logging/sends-report-on-404.https.html @wpt.network-error-logging 1 tests, 0 passed, 1 failed, 0 timed out, 1.6s
+fail network-error-logging/sends-report-on-cache-validation.https.html @wpt.network-error-logging 1 tests, 0 passed, 1 failed, 0 timed out, 1.6s
+fail network-error-logging/sends-report-on-redirect.https.html @wpt.network-error-logging 1 tests, 0 passed, 1 failed, 0 timed out, 1.5s
+fail network-error-logging/sends-report-on-subdomain-dns-failure.https.html @wpt.network-error-logging 1 tests, 0 passed, 1 failed, 0 timed out, 1.5s
+fail network-error-logging/sends-report-on-success-v1.https.html @wpt.network-error-logging 1 tests, 0 passed, 1 failed, 0 timed out, 1.7s
+fail network-error-logging/sends-report-on-success-with-subdomain-policy.https.html @wpt.network-error-logging 1 tests, 0 passed, 1 failed, 0 timed out, 1.3s
+fail network-error-logging/sends-report-on-success.https.html @wpt.network-error-logging 1 tests, 0 passed, 1 failed, 0 timed out, 1.4s

@@ -1,0 +1,15 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail idle-detection/basics.tentative.https.window.js @wpt.idle-detection 12 tests, 0 passed, 0 failed, 0 timed out, 0.3s
+fail idle-detection/idle-detection-allowed-by-permissions-policy-attribute-redirect-on-load.https.sub.html @wpt.idle-detection 4 tests, 0 passed, 0 failed, 0 timed out, 0.3s
+fail idle-detection/idle-detection-allowed-by-permissions-policy-attribute.https.sub.html @wpt.idle-detection 4 tests, 0 passed, 0 failed, 0 timed out, 0.3s
+fail idle-detection/idle-detection-allowed-by-permissions-policy.https.sub.html @wpt.idle-detection 5 tests, 0 passed, 0 failed, 0 timed out, 0.3s
+fail idle-detection/idle-detection-default-permissions-policy.https.sub.html @wpt.idle-detection 3 tests, 0 passed, 0 failed, 0 timed out, 0.3s
+fail idle-detection/idle-detection-detached-frame.https.html @wpt.idle-detection 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
+fail idle-detection/idle-detection-disabled-by-permissions-policy.https.sub.html @wpt.idle-detection 6 tests, 0 passed, 2 failed, 4 timed out, 0.7s
+fail idle-detection/idle-permission.tentative.https.window.js @wpt.idle-detection 3 tests, 0 passed, 3 failed, 0 timed out, 0.3s
+fail idle-detection/idlharness-worker.https.window.js @wpt.idle-detection 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
+fail idle-detection/idlharness.https.window.js @wpt.idle-detection 13 tests, 1 passed, 12 failed, 0 timed out, 0.4s
+fail idle-detection/interceptor.https.html @wpt.idle-detection 10 tests, 0 passed, 0 failed, 0 timed out, 0.2s
+fail idle-detection/page-visibility.https.html @wpt.idle-detection 1 tests, 0 passed, 0 failed, 0 timed out, 0.2s

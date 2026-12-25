@@ -1,0 +1,12 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+skip old-tests/submission/Microsoft/foreigncontent/foreign_content_002.html @wpt.old-tests 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip old-tests/submission/Microsoft/foreigncontent/foreign_content_007.html @wpt.old-tests 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip old-tests/submission/Microsoft/foreigncontent/foreign_content_012.html @wpt.old-tests 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail old-tests/submission/Microsoft/foreigncontent/foreign_content_015.html @wpt.old-tests 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail old-tests/submission/Microsoft/selection/insertNodeIntoSelection.htm @wpt.old-tests 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail old-tests/submission/Microsoft/selection/select.htm @wpt.old-tests 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
+fail old-tests/submission/Microsoft/selection/selectAllChildren.htm @wpt.old-tests 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
+fail old-tests/submission/Microsoft/selection/selectionStartEnd.htm @wpt.old-tests 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
+fail old-tests/submission/Microsoft/selection/setSelectionRange.htm @wpt.old-tests 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s

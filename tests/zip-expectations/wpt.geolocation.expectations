@@ -1,0 +1,25 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail geolocation/PositionOptions.https.html @wpt.geolocation 6 tests, 0 passed, 0 failed, 0 timed out, 0.3s
+fail geolocation/clearWatch_TypeError.https.html @wpt.geolocation 7 tests, 0 passed, 7 failed, 0 timed out, 0.3s
+fail geolocation/disabled-by-permissions-policy.https.sub.html @wpt.geolocation 3 tests, 0 passed, 0 failed, 0 timed out, 0.5s
+fail geolocation/enabled-by-permission-policy-attribute-redirect-on-load.https.sub.html @wpt.geolocation 2 tests, 0 passed, 0 failed, 0 timed out, 0.5s
+fail geolocation/enabled-by-permission-policy-attribute.https.sub.html @wpt.geolocation 2 tests, 0 passed, 0 failed, 0 timed out, 0.5s
+fail geolocation/enabled-by-permissions-policy.https.sub.html @wpt.geolocation 3 tests, 0 passed, 0 failed, 0 timed out, 0.5s
+fail geolocation/enabled-on-self-origin-by-permissions-policy.https.sub.html @wpt.geolocation 3 tests, 0 passed, 0 failed, 0 timed out, 0.5s
+fail geolocation/getCurrentPosition-accuracyMode-cache.https.html @wpt.geolocation 2 tests, 0 passed, 0 failed, 0 timed out, 0.3s
+fail geolocation/getCurrentPosition-accuracyMode.https.html @wpt.geolocation 2 tests, 0 passed, 0 failed, 0 timed out, 0.2s
+fail geolocation/getCurrentPosition-error.https.html @wpt.geolocation 1 tests, 0 passed, 0 failed, 0 timed out, 0.2s
+fail geolocation/getCurrentPosition-success.https.html @wpt.geolocation 2 tests, 0 passed, 0 failed, 0 timed out, 0.3s
+fail geolocation/getCurrentPosition_permission_deny.https.html @wpt.geolocation 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
+fail geolocation/heading-stationary.https.html @wpt.geolocation 2 tests, 0 passed, 0 failed, 0 timed out, 0.3s
+fail geolocation/idlharness.https.window.js @wpt.geolocation 68 tests, 13 passed, 55 failed, 0 timed out, 0.8s
+fail geolocation/non-fully-active.https.html @wpt.geolocation 4 tests, 0 passed, 0 failed, 0 timed out, 0.4s
+fail geolocation/non-secure-context-https-iframe.http.sub.html @wpt.geolocation 1 tests, 0 passed, 0 failed, 1 timed out, 0.7s
+fail geolocation/non-secure-contexts.http.html @wpt.geolocation 4 tests, 0 passed, 4 failed, 0 timed out, 0.3s
+fail geolocation/permission.https.html @wpt.geolocation 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
+fail geolocation/tojson.https.window.js @wpt.geolocation 1 tests, 0 passed, 0 failed, 0 timed out, 0.3s
+fail geolocation/watchPosition-accuracyMode.https.html @wpt.geolocation 2 tests, 0 passed, 0 failed, 0 timed out, 0.3s
+fail geolocation/watchPosition_permission_deny.https.html @wpt.geolocation 2 tests, 0 passed, 1 failed, 1 timed out, 0.5s
+fail geolocation/watchposition-timeout.https.window.js @wpt.geolocation 1 tests, 0 passed, 0 failed, 0 timed out, 0.4s

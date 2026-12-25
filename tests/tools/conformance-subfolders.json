@@ -1,0 +1,7150 @@
+{
+ "FileAPI": [
+  {
+   "filename": "wpt.fileapi.results",
+   "label": "",
+   "rows": [
+    [
+     "FileAPI/",
+     0,
+     5,
+     0
+    ],
+    [
+     "FileAPI/BlobURL",
+     1,
+     5,
+     0
+    ],
+    [
+     "FileAPI/FileReader",
+     0,
+     5,
+     0
+    ],
+    [
+     "FileAPI/blob",
+     1,
+     1,
+     2
+    ],
+    [
+     "FileAPI/file",
+     1,
+     8,
+     0
+    ],
+    [
+     "FileAPI/filelist-section",
+     1,
+     2,
+     0
+    ],
+    [
+     "FileAPI/reading-data-section",
+     0,
+     3,
+     0
+    ],
+    [
+     "FileAPI/url",
+     0,
+     6,
+     2
+    ]
+   ]
+  }
+ ],
+ "IndexedDB": [
+  {
+   "filename": "wpt.indexeddb.results",
+   "label": "",
+   "rows": [
+    [
+     "IndexedDB/",
+     0,
+     16,
+     0
+    ]
+   ]
+  }
+ ],
+ "WebCryptoAPI": [
+  {
+   "filename": "wpt.webcryptoapi.results",
+   "label": "",
+   "rows": [
+    [
+     "WebCryptoAPI/secure_context",
+     1,
+     0,
+     0
+    ]
+   ]
+  }
+ ],
+ "accelerometer": [
+  {
+   "filename": "wpt.accelerometer.results",
+   "label": "",
+   "rows": [
+    [
+     "accelerometer/",
+     2,
+     10,
+     0
+    ]
+   ]
+  }
+ ],
+ "accessibility": [
+  {
+   "filename": "wpt.accessibility.results",
+   "label": "",
+   "rows": [
+    [
+     "accessibility/",
+     1,
+     0,
+     0
+    ],
+    [
+     "accessibility/crashtests",
+     57,
+     2,
+     0
+    ]
+   ]
+  }
+ ],
+ "accname": [
+  {
+   "filename": "wpt.accname.results",
+   "label": "",
+   "rows": [
+    [
+     "accname/",
+     0,
+     2,
+     0
+    ],
+    [
+     "accname/manual",
+     0,
+     0,
+     159
+    ],
+    [
+     "accname/name",
+     0,
+     20,
+     0
+    ]
+   ]
+  }
+ ],
+ "acid": [
+  {
+   "filename": "wpt.acid.results",
+   "label": "",
+   "rows": [
+    [
+     "acid/acid2",
+     0,
+     0,
+     5
+    ],
+    [
+     "acid/acid3",
+     0,
+     1,
+     3
+    ]
+   ]
+  }
+ ],
+ "ai": [
+  {
+   "filename": "wpt.ai.results",
+   "label": "",
+   "rows": [
+    [
+     "ai/language-model",
+     0,
+     1,
+     0
+    ],
+    [
+     "ai/language_detection",
+     0,
+     1,
+     1
+    ],
+    [
+     "ai/rewriter",
+     0,
+     1,
+     0
+    ],
+    [
+     "ai/semantic_embedder",
+     0,
+     1,
+     0
+    ],
+    [
+     "ai/summarizer",
+     0,
+     1,
+     0
+    ],
+    [
+     "ai/writer",
+     0,
+     1,
+     0
+    ]
+   ]
+  }
+ ],
+ "ambient-light": [
+  {
+   "filename": "wpt.ambient-light.results",
+   "label": "",
+   "rows": [
+    [
+     "ambient-light/",
+     1,
+     8,
+     0
+    ]
+   ]
+  }
+ ],
+ "animation-worklet": [
+  {
+   "filename": "wpt.animation-worklet.results",
+   "label": "",
+   "rows": [
+    [
+     "animation-worklet/",
+     0,
+     22,
+     15
+    ]
+   ]
+  }
+ ],
+ "annotation-model": [
+  {
+   "filename": "wpt.annotation-model.results",
+   "label": "",
+   "rows": [
+    [
+     "annotation-model/annotations",
+     0,
+     0,
+     3
+    ],
+    [
+     "annotation-model/collections",
+     0,
+     0,
+     4
+    ]
+   ]
+  }
+ ],
+ "annotation-protocol": [
+  {
+   "filename": "wpt.annotation-protocol.results",
+   "label": "",
+   "rows": [
+    [
+     "annotation-protocol/files",
+     0,
+     0,
+     1
+    ],
+    [
+     "annotation-protocol/server",
+     0,
+     0,
+     1
+    ]
+   ]
+  }
+ ],
+ "annotation-vocab": [
+  {
+   "filename": "wpt.annotation-vocab.results",
+   "label": "",
+   "rows": [
+    [
+     "annotation-vocab/",
+     0,
+     0,
+     6
+    ]
+   ]
+  }
+ ],
+ "apng": [
+  {
+   "filename": "wpt.apng.harness.results",
+   "label": "testharness",
+   "rows": [
+    [
+     "apng/",
+     1,
+     0,
+     1
+    ]
+   ]
+  },
+  {
+   "filename": "wpt.apng.reftest.results",
+   "label": "reftests",
+   "rows": [
+    [
+     "apng/",
+     1,
+     0,
+     0
+    ]
+   ]
+  }
+ ],
+ "appmanifest": [
+  {
+   "filename": "wpt.appmanifest.results",
+   "label": "",
+   "rows": [
+    [
+     "appmanifest/display-member",
+     0,
+     0,
+     4
+    ],
+    [
+     "appmanifest/display-override-member",
+     0,
+     2,
+     7
+    ],
+    [
+     "appmanifest/file_handlers-member",
+     0,
+     1,
+     0
+    ],
+    [
+     "appmanifest/icons-member",
+     0,
+     0,
+     7
+    ],
+    [
+     "appmanifest/icons_localized-member",
+     0,
+     0,
+     3
+    ],
+    [
+     "appmanifest/id-member",
+     0,
+     0,
+     3
+    ],
+    [
+     "appmanifest/name-member",
+     0,
+     0,
+     1
+    ],
+    [
+     "appmanifest/name_localized-member",
+     0,
+     0,
+     3
+    ],
+    [
+     "appmanifest/orientation-member",
+     0,
+     0,
+     2
+    ],
+    [
+     "appmanifest/protocol_handlers-member",
+     0,
+     0,
+     1
+    ],
+    [
+     "appmanifest/scope_extensions-member",
+     0,
+     0,
+     2
+    ],
+    [
+     "appmanifest/short_name-member",
+     0,
+     0,
+     1
+    ],
+    [
+     "appmanifest/short_name_localized-member",
+     0,
+     0,
+     3
+    ],
+    [
+     "appmanifest/shortcuts-member",
+     0,
+     0,
+     12
+    ],
+    [
+     "appmanifest/shortcuts_localized-member",
+     0,
+     0,
+     4
+    ],
+    [
+     "appmanifest/start_url-member",
+     0,
+     0,
+     4
+    ],
+    [
+     "appmanifest/theme_color-member",
+     0,
+     0,
+     6
+    ],
+    [
+     "appmanifest/unrecognized-member",
+     0,
+     0,
+     1
+    ],
+    [
+     "appmanifest/user_preferences-member",
+     0,
+     0,
+     1
+    ]
+   ]
+  }
+ ],
+ "audio-output": [
+  {
+   "filename": "wpt.audio-output.results",
+   "label": "",
+   "rows": [
+    [
+     "audio-output/",
+     1,
+     9,
+     0
+    ]
+   ]
+  }
+ ],
+ "audio-session": [
+  {
+   "filename": "wpt.audio-session.results",
+   "label": "",
+   "rows": [
+    [
+     "audio-session/",
+     2,
+     0,
+     0
+    ]
+   ]
+  }
+ ],
+ "autoplay-policy-detection": [
+  {
+   "filename": "wpt.autoplay-policy-detection.results",
+   "label": "",
+   "rows": [
+    [
+     "autoplay-policy-detection/",
+     2,
+     0,
+     0
+    ]
+   ]
+  }
+ ],
+ "avif": [
+  {
+   "filename": "wpt.avif.reftest.results",
+   "label": "",
+   "rows": [
+    [
+     "avif/",
+     2,
+     0,
+     0
+    ]
+   ]
+  }
+ ],
+ "badging": [
+  {
+   "filename": "wpt.badging.results",
+   "label": "",
+   "rows": [
+    [
+     "badging/",
+     2,
+     0,
+     0
+    ]
+   ]
+  }
+ ],
+ "battery-status": [
+  {
+   "filename": "wpt.battery-status.results",
+   "label": "",
+   "rows": [
+    [
+     "battery-status/",
+     0,
+     21,
+     0
+    ]
+   ]
+  }
+ ],
+ "beacon": [
+  {
+   "filename": "wpt.beacon.results",
+   "label": "",
+   "rows": [
+    [
+     "beacon/",
+     1,
+     0,
+     0
+    ],
+    [
+     "beacon/headers",
+     10,
+     0,
+     0
+    ]
+   ]
+  }
+ ],
+ "bluetooth": [
+  {
+   "filename": "wpt.bluetooth.results",
+   "label": "",
+   "rows": [
+    [
+     "bluetooth/bidi",
+     2,
+     0,
+     0
+    ]
+   ]
+  }
+ ],
+ "captured-mouse-events": [
+  {
+   "filename": "wpt.captured-mouse-events.results",
+   "label": "",
+   "rows": [
+    [
+     "captured-mouse-events/",
+     4,
+     0,
+     0
+    ]
+   ]
+  }
+ ],
+ "clear-site-data": [
+  {
+   "filename": "wpt.clear-site-data.results",
+   "label": "",
+   "rows": [
+    [
+     "clear-site-data/",
+     1,
+     14,
+     0
+    ]
+   ]
+  }
+ ],
+ "client-hints": [
+  {
+   "filename": "wpt.client-hints.results",
+   "label": "",
+   "rows": [
+    [
+     "client-hints/",
+     8,
+     10,
+     0
+    ],
+    [
+     "client-hints/accept-ch",
+     2,
+     7,
+     0
+    ],
+    [
+     "client-hints/accept-ch-stickiness",
+     26,
+     10,
+     0
+    ],
+    [
+     "client-hints/clear-site-data",
+     8,
+     8,
+     0
+    ],
+    [
+     "client-hints/critical-ch",
+     0,
+     2,
+     0
+    ],
+    [
+     "client-hints/inner-delegation",
+     1,
+     4,
+     0
+    ],
+    [
+     "client-hints/permissions-policy",
+     0,
+     6,
+     0
+    ],
+    [
+     "client-hints/sandbox",
+     0,
+     7,
+     0
+    ],
+    [
+     "client-hints/service-workers",
+     0,
+     4,
+     1
+    ],
+    [
+     "client-hints/viewport-size",
+     0,
+     4,
+     0
+    ]
+   ]
+  }
+ ],
+ "clipboard-apis": [
+  {
+   "filename": "wpt.clipboard-apis.results",
+   "label": "",
+   "rows": [
+    [
+     "clipboard-apis/",
+     1,
+     31,
+     0
+    ],
+    [
+     "clipboard-apis/detached-iframe",
+     1,
+     5,
+     0
+    ],
+    [
+     "clipboard-apis/events",
+     0,
+     3,
+     0
+    ],
+    [
+     "clipboard-apis/permissions",
+     0,
+     4,
+     0
+    ],
+    [
+     "clipboard-apis/permissions-policy",
+     2,
+     10,
+     0
+    ],
+    [
+     "clipboard-apis/text-write-read",
+     0,
+     4,
+     0
+    ]
+   ]
+  }
+ ],
+ "close-watcher": [
+  {
+   "filename": "wpt.close-watcher.results",
+   "label": "",
+   "rows": [
+    [
+     "close-watcher/",
+     0,
+     5,
+     0
+    ],
+    [
+     "close-watcher/esc-key",
+     0,
+     5,
+     0
+    ],
+    [
+     "close-watcher/iframes",
+     0,
+     6,
+     0
+    ],
+    [
+     "close-watcher/user-activation",
+     3,
+     34,
+     0
+    ]
+   ]
+  }
+ ],
+ "compat": [
+  {
+   "filename": "wpt.compat.results",
+   "label": "",
+   "rows": [
+    [
+     "compat/",
+     6,
+     7,
+     35
+    ]
+   ]
+  }
+ ],
+ "compute-pressure": [
+  {
+   "filename": "wpt.compute-pressure.results",
+   "label": "",
+   "rows": [
+    [
+     "compute-pressure/permissions-policy",
+     0,
+     7,
+     0
+    ]
+   ]
+  }
+ ],
+ "conformance-checkers": [
+  {
+   "filename": "wpt.conformance-checkers.results",
+   "label": "",
+   "rows": [
+    [
+     "conformance-checkers/",
+     0,
+     0,
+     1
+    ],
+    [
+     "conformance-checkers/html",
+     2551,
+     0,
+     0
+    ],
+    [
+     "conformance-checkers/html-aria",
+     623,
+     0,
+     0
+    ],
+    [
+     "conformance-checkers/html-its",
+     0,
+     0,
+     90
+    ],
+    [
+     "conformance-checkers/html-rdfa",
+     212,
+     0,
+     0
+    ],
+    [
+     "conformance-checkers/html-rdfalite",
+     56,
+     0,
+     0
+    ],
+    [
+     "conformance-checkers/html-svg",
+     517,
+     0,
+     0
+    ],
+    [
+     "conformance-checkers/select",
+     6,
+     0,
+     0
+    ],
+    [
+     "conformance-checkers/textarea",
+     6,
+     0,
+     0
+    ],
+    [
+     "conformance-checkers/xhtml",
+     110,
+     0,
+     0
+    ]
+   ]
+  }
+ ],
+ "connection-allowlist": [
+  {
+   "filename": "wpt.connection-allowlist.results",
+   "label": "",
+   "rows": [
+    [
+     "connection-allowlist/tentative",
+     1,
+     13,
+     0
+    ]
+   ]
+  }
+ ],
+ "console": [
+  {
+   "filename": "wpt.console.results",
+   "label": "",
+   "rows": [
+    [
+     "console/",
+     0,
+     5,
+     1
+    ]
+   ]
+  }
+ ],
+ "container-timing": [
+  {
+   "filename": "wpt.container-timing.results",
+   "label": "",
+   "rows": [
+    [
+     "container-timing/tentative",
+     0,
+     51,
+     0
+    ]
+   ]
+  }
+ ],
+ "content-dpr": [
+  {
+   "filename": "wpt.content-dpr.results",
+   "label": "",
+   "rows": [
+    [
+     "content-dpr/",
+     0,
+     1,
+     5
+    ]
+   ]
+  }
+ ],
+ "content-security-policy": [
+  {
+   "filename": "wpt.content-security-policy.results",
+   "label": "",
+   "rows": [
+    [
+     "content-security-policy/",
+     0,
+     0,
+     1
+    ],
+    [
+     "content-security-policy/base-uri",
+     6,
+     0,
+     0
+    ],
+    [
+     "content-security-policy/blob",
+     6,
+     0,
+     0
+    ],
+    [
+     "content-security-policy/child-src",
+     9,
+     0,
+     0
+    ],
+    [
+     "content-security-policy/connect-src",
+     28,
+     3,
+     0
+    ],
+    [
+     "content-security-policy/default-src",
+     3,
+     1,
+     0
+    ],
+    [
+     "content-security-policy/embedded-enforcement",
+     19,
+     3,
+     0
+    ],
+    [
+     "content-security-policy/font-src",
+     5,
+     2,
+     0
+    ],
+    [
+     "content-security-policy/form-action",
+     13,
+     0,
+     0
+    ],
+    [
+     "content-security-policy/frame-ancestors",
+     29,
+     5,
+     0
+    ],
+    [
+     "content-security-policy/frame-src",
+     10,
+     1,
+     0
+    ],
+    [
+     "content-security-policy/gen",
+     258,
+     2,
+     0
+    ],
+    [
+     "content-security-policy/generic",
+     19,
+     8,
+     1
+    ],
+    [
+     "content-security-policy/img-src",
+     10,
+     6,
+     6
+    ],
+    [
+     "content-security-policy/inheritance",
+     3,
+     24,
+     0
+    ],
+    [
+     "content-security-policy/inside-worker",
+     0,
+     10,
+     0
+    ],
+    [
+     "content-security-policy/media-src",
+     2,
+     8,
+     0
+    ],
+    [
+     "content-security-policy/meta",
+     5,
+     0,
+     0
+    ],
+    [
+     "content-security-policy/navigation",
+     3,
+     5,
+     0
+    ],
+    [
+     "content-security-policy/nonce-hiding",
+     7,
+     1,
+     0
+    ],
+    [
+     "content-security-policy/object-src",
+     12,
+     2,
+     0
+    ],
+    [
+     "content-security-policy/parsing",
+     1,
+     2,
+     0
+    ],
+    [
+     "content-security-policy/plugin-types",
+     2,
+     0,
+     0
+    ],
+    [
+     "content-security-policy/report-hash",
+     0,
+     1,
+     0
+    ],
+    [
+     "content-security-policy/reporting",
+     26,
+     5,
+     0
+    ],
+    [
+     "content-security-policy/reporting-api",
+     13,
+     3,
+     0
+    ],
+    [
+     "content-security-policy/resource-hints",
+     0,
+     9,
+     0
+    ],
+    [
+     "content-security-policy/sandbox",
+     14,
+     3,
+     0
+    ],
+    [
+     "content-security-policy/script-src",
+     72,
+     21,
+     0
+    ],
+    [
+     "content-security-policy/script-src-attr-elem",
+     8,
+     0,
+     0
+    ],
+    [
+     "content-security-policy/securitypolicyviolation",
+     38,
+     4,
+     0
+    ],
+    [
+     "content-security-policy/style-src",
+     44,
+     1,
+     0
+    ],
+    [
+     "content-security-policy/style-src-attr-elem",
+     7,
+     0,
+     0
+    ],
+    [
+     "content-security-policy/svg",
+     5,
+     0,
+     3
+    ],
+    [
+     "content-security-policy/unsafe-eval",
+     18,
+     1,
+     0
+    ],
+    [
+     "content-security-policy/unsafe-hashes",
+     24,
+     0,
+     0
+    ],
+    [
+     "content-security-policy/wasm-unsafe-eval",
+     1,
+     0,
+     0
+    ],
+    [
+     "content-security-policy/webrtc",
+     0,
+     5,
+     0
+    ],
+    [
+     "content-security-policy/worker-src",
+     8,
+     23,
+     0
+    ],
+    [
+     "content-security-policy/xslt",
+     0,
+     3,
+     0
+    ]
+   ]
+  }
+ ],
+ "contenteditable": [
+  {
+   "filename": "wpt.contenteditable.results",
+   "label": "",
+   "rows": [
+    [
+     "contenteditable/",
+     1,
+     3,
+     2
+    ]
+   ]
+  }
+ ],
+ "cookies": [
+  {
+   "filename": "wpt.cookies.results",
+   "label": "",
+   "rows": [
+    [
+     "cookies/",
+     2,
+     1,
+     0
+    ],
+    [
+     "cookies/attributes",
+     7,
+     2,
+     0
+    ],
+    [
+     "cookies/domain",
+     5,
+     0,
+     0
+    ],
+    [
+     "cookies/encoding",
+     1,
+     0,
+     0
+    ],
+    [
+     "cookies/name",
+     2,
+     0,
+     0
+    ],
+    [
+     "cookies/ordering",
+     0,
+     1,
+     0
+    ],
+    [
+     "cookies/origin-bound-cookies",
+     0,
+     2,
+     0
+    ],
+    [
+     "cookies/partitioned-cookies",
+     2,
+     5,
+     0
+    ],
+    [
+     "cookies/path",
+     2,
+     0,
+     0
+    ],
+    [
+     "cookies/prefix",
+     9,
+     2,
+     0
+    ],
+    [
+     "cookies/samesite",
+     2,
+     20,
+     0
+    ],
+    [
+     "cookies/samesite-none-secure",
+     0,
+     1,
+     0
+    ],
+    [
+     "cookies/schemeful-same-site",
+     0,
+     4,
+     0
+    ],
+    [
+     "cookies/secure",
+     0,
+     6,
+     0
+    ],
+    [
+     "cookies/size",
+     1,
+     1,
+     0
+    ],
+    [
+     "cookies/third-party-cookies",
+     2,
+     0,
+     0
+    ],
+    [
+     "cookies/value",
+     1,
+     1,
+     0
+    ]
+   ]
+  }
+ ],
+ "cookiestore": [
+  {
+   "filename": "wpt.cookiestore.results",
+   "label": "",
+   "rows": [
+    [
+     "cookiestore/",
+     0,
+     11,
+     0
+    ]
+   ]
+  }
+ ],
+ "core-aam": [
+  {
+   "filename": "wpt.core-aam.results",
+   "label": "",
+   "rows": [
+    [
+     "core-aam/arianotify",
+     0,
+     0,
+     10
+    ],
+    [
+     "core-aam/manual",
+     0,
+     0,
+     168
+    ],
+    [
+     "core-aam/role",
+     0,
+     1,
+     0
+    ]
+   ]
+  }
+ ],
+ "cors": [
+  {
+   "filename": "wpt.cors.results",
+   "label": "",
+   "rows": [
+    [
+     "cors/",
+     16,
+     7,
+     0
+    ]
+   ]
+  }
+ ],
+ "credential-management": [
+  {
+   "filename": "wpt.credential-management.results",
+   "label": "",
+   "rows": [
+    [
+     "credential-management/",
+     4,
+     11,
+     0
+    ]
+   ]
+  }
+ ],
+ "css": [
+  {
+   "filename": "wpt.reftest.results",
+   "label": "reftests",
+   "rows": [
+    [
+     "css/CSS2",
+     5040,
+     1232,
+     40
+    ],
+    [
+     "css/WOFF2",
+     279,
+     19,
+     0
+    ],
+    [
+     "css/compositing",
+     15,
+     36,
+     9
+    ],
+    [
+     "css/css-align",
+     27,
+     44,
+     0
+    ],
+    [
+     "css/css-anchor-position",
+     64,
+     178,
+     6
+    ],
+    [
+     "css/css-animations",
+     3,
+     20,
+     14
+    ],
+    [
+     "css/css-backgrounds",
+     378,
+     147,
+     60
+    ],
+    [
+     "css/css-borders",
+     84,
+     182,
+     7
+    ],
+    [
+     "css/css-box",
+     2,
+     40,
+     0
+    ],
+    [
+     "css/css-break",
+     366,
+     859,
+     5
+    ],
+    [
+     "css/css-cascade",
+     16,
+     33,
+     3
+    ],
+    [
+     "css/css-color",
+     268,
+     49,
+     4
+    ],
+    [
+     "css/css-color-adjust",
+     4,
+     5,
+     16
+    ],
+    [
+     "css/css-color-hdr",
+     0,
+     18,
+     0
+    ],
+    [
+     "css/css-conditional",
+     71,
+     48,
+     54
+    ],
+    [
+     "css/css-contain",
+     186,
+     213,
+     45
+    ],
+    [
+     "css/css-content",
+     44,
+     19,
+     4
+    ],
+    [
+     "css/css-counter-styles",
+     336,
+     63,
+     24
+    ],
+    [
+     "css/css-display",
+     70,
+     153,
+     3
+    ],
+    [
+     "css/css-exclusions",
+     0,
+     4,
+     0
+    ],
+    [
+     "css/css-flexbox",
+     667,
+     318,
+     46
+    ],
+    [
+     "css/css-font-loading",
+     2,
+     2,
+     3
+    ],
+    [
+     "css/css-fonts",
+     121,
+     195,
+     74
+    ],
+    [
+     "css/css-forms",
+     3,
+     14,
+     0
+    ],
+    [
+     "css/css-gaps",
+     307,
+     272,
+     4
+    ],
+    [
+     "css/css-grid",
+     1044,
+     740,
+     51
+    ],
+    [
+     "css/css-highlight-api",
+     15,
+     94,
+     6
+    ],
+    [
+     "css/css-image-animation",
+     1,
+     15,
+     6
+    ],
+    [
+     "css/css-images",
+     220,
+     125,
+     158
+    ],
+    [
+     "css/css-inline",
+     63,
+     150,
+     3
+    ],
+    [
+     "css/css-layout-api",
+     0,
+     4,
+     131
+    ],
+    [
+     "css/css-lists",
+     147,
+     46,
+     12
+    ],
+    [
+     "css/css-logical",
+     2,
+     4,
+     0
+    ],
+    [
+     "css/css-masking",
+     199,
+     127,
+     77
+    ],
+    [
+     "css/css-multicol",
+     213,
+     257,
+     5
+    ],
+    [
+     "css/css-navigation",
+     0,
+     3,
+     0
+    ],
+    [
+     "css/css-nesting",
+     5,
+     12,
+     0
+    ],
+    [
+     "css/css-overflow",
+     331,
+     387,
+     49
+    ],
+    [
+     "css/css-page",
+     78,
+     137,
+     16
+    ],
+    [
+     "css/css-paint-api",
+     0,
+     0,
+     116
+    ],
+    [
+     "css/css-painting",
+     1,
+     0,
+     0
+    ],
+    [
+     "css/css-position",
+     76,
+     175,
+     15
+    ],
+    [
+     "css/css-properties-values-api",
+     2,
+     3,
+     2
+    ],
+    [
+     "css/css-pseudo",
+     112,
+     152,
+     17
+    ],
+    [
+     "css/css-rhythm",
+     3,
+     12,
+     3
+    ],
+    [
+     "css/css-ruby",
+     42,
+     88,
+     14
+    ],
+    [
+     "css/css-scroll-anchoring",
+     0,
+     0,
+     4
+    ],
+    [
+     "css/css-scroll-snap",
+     2,
+     19,
+     5
+    ],
+    [
+     "css/css-scrollbars",
+     20,
+     0,
+     11
+    ],
+    [
+     "css/css-shadow",
+     9,
+     104,
+     2
+    ],
+    [
+     "css/css-shapes",
+     49,
+     196,
+     0
+    ],
+    [
+     "css/css-sizing",
+     311,
+     215,
+     92
+    ],
+    [
+     "css/css-style-attr",
+     13,
+     1,
+     2
+    ],
+    [
+     "css/css-syntax",
+     1,
+     0,
+     0
+    ],
+    [
+     "css/css-tables",
+     107,
+     65,
+     6
+    ],
+    [
+     "css/css-text",
+     1119,
+     418,
+     63
+    ],
+    [
+     "css/css-text-decor",
+     144,
+     182,
+     13
+    ],
+    [
+     "css/css-transforms",
+     545,
+     230,
+     23
+    ],
+    [
+     "css/css-transitions",
+     3,
+     0,
+     3
+    ],
+    [
+     "css/css-typed-om",
+     1,
+     4,
+     0
+    ],
+    [
+     "css/css-ui",
+     927,
+     33,
+     5
+    ],
+    [
+     "css/css-values",
+     66,
+     143,
+     22
+    ],
+    [
+     "css/css-variables",
+     166,
+     8,
+     9
+    ],
+    [
+     "css/css-view-transitions",
+     4,
+     271,
+     62
+    ],
+    [
+     "css/css-viewport",
+     12,
+     90,
+     11
+    ],
+    [
+     "css/css-will-change",
+     9,
+     37,
+     1
+    ],
+    [
+     "css/css-writing-modes",
+     366,
+     758,
+     49
+    ],
+    [
+     "css/cssom",
+     2,
+     7,
+     3
+    ],
+    [
+     "css/cssom-view",
+     3,
+     7,
+     1
+    ],
+    [
+     "css/fill-stroke",
+     0,
+     1,
+     0
+    ],
+    [
+     "css/filter-effects",
+     199,
+     172,
+     32
+    ],
+    [
+     "css/mediaqueries",
+     25,
+     32,
+     1
+    ],
+    [
+     "css/motion",
+     61,
+     46,
+     0
+    ],
+    [
+     "css/printing",
+     25,
+     9,
+     8
+    ],
+    [
+     "css/selectors",
+     154,
+     58,
+     17
+    ]
+   ]
+  },
+  {
+   "filename": "wpt.css.results",
+   "label": "testharness",
+   "rows": [
+    [
+     "css/CSS2",
+     16,
+     64,
+     2
+    ],
+    [
+     "css/compositing",
+     4,
+     13,
+     3
+    ],
+    [
+     "css/css-align",
+     15,
+     228,
+     0
+    ],
+    [
+     "css/css-anchor-position",
+     26,
+     243,
+     10
+    ],
+    [
+     "css/css-animations",
+     13,
+     122,
+     0
+    ],
+    [
+     "css/css-backgrounds",
+     12,
+     51,
+     2
+    ],
+    [
+     "css/css-borders",
+     31,
+     121,
+     2
+    ],
+    [
+     "css/css-box",
+     8,
+     45,
+     0
+    ],
+    [
+     "css/css-break",
+     9,
+     45,
+     1
+    ],
+    [
+     "css/css-cascade",
+     4,
+     93,
+     0
+    ],
+    [
+     "css/css-color",
+     3,
+     71,
+     0
+    ],
+    [
+     "css/css-color-adjust",
+     1,
+     14,
+     9
+    ],
+    [
+     "css/css-color-hdr",
+     0,
+     7,
+     0
+    ],
+    [
+     "css/css-conditional",
+     2,
+     241,
+     2
+    ],
+    [
+     "css/css-contain",
+     10,
+     101,
+     2
+    ],
+    [
+     "css/css-content",
+     1,
+     11,
+     0
+    ],
+    [
+     "css/css-counter-styles",
+     0,
+     16,
+     0
+    ],
+    [
+     "css/css-device-adapt",
+     1,
+     6,
+     0
+    ],
+    [
+     "css/css-display",
+     10,
+     37,
+     0
+    ],
+    [
+     "css/css-easing",
+     1,
+     12,
+     0
+    ],
+    [
+     "css/css-env",
+     0,
+     13,
+     0
+    ],
+    [
+     "css/css-exclusions",
+     0,
+     8,
+     0
+    ],
+    [
+     "css/css-flexbox",
+     59,
+     334,
+     0
+    ],
+    [
+     "css/css-font-loading",
+     3,
+     24,
+     2
+    ],
+    [
+     "css/css-fonts",
+     31,
+     148,
+     0
+    ],
+    [
+     "css/css-forced-color-adjust",
+     1,
+     3,
+     0
+    ],
+    [
+     "css/css-forms",
+     0,
+     9,
+     0
+    ],
+    [
+     "css/css-gaps",
+     13,
+     64,
+     0
+    ],
+    [
+     "css/css-grid",
+     20,
+     728,
+     32
+    ],
+    [
+     "css/css-highlight-api",
+     5,
+     18,
+     0
+    ],
+    [
+     "css/css-image-animation",
+     0,
+     1,
+     0
+    ],
+    [
+     "css/css-images",
+     9,
+     35,
+     9
+    ],
+    [
+     "css/css-inline",
+     11,
+     49,
+     0
+    ],
+    [
+     "css/css-layout-api",
+     0,
+     0,
+     154
+    ],
+    [
+     "css/css-link-params",
+     1,
+     8,
+     0
+    ],
+    [
+     "css/css-lists",
+     10,
+     25,
+     3
+    ],
+    [
+     "css/css-logical",
+     16,
+     59,
+     11
+    ],
+    [
+     "css/css-masking",
+     10,
+     63,
+     5
+    ],
+    [
+     "css/css-mixins",
+     2,
+     66,
+     0
+    ],
+    [
+     "css/css-multicol",
+     12,
+     88,
+     2
+    ],
+    [
+     "css/css-navigation",
+     0,
+     21,
+     0
+    ],
+    [
+     "css/css-nesting",
+     0,
+     25,
+     0
+    ],
+    [
+     "css/css-overflow",
+     32,
+     205,
+     2
+    ],
+    [
+     "css/css-overscroll-behavior",
+     1,
+     11,
+     0
+    ],
+    [
+     "css/css-page",
+     2,
+     21,
+     0
+    ],
+    [
+     "css/css-paint-api",
+     0,
+     1,
+     119
+    ],
+    [
+     "css/css-parser-api",
+     0,
+     1,
+     0
+    ],
+    [
+     "css/css-position",
+     29,
+     94,
+     2
+    ],
+    [
+     "css/css-properties-values-api",
+     1,
+     112,
+     0
+    ],
+    [
+     "css/css-pseudo",
+     5,
+     62,
+     0
+    ],
+    [
+     "css/css-rhythm",
+     5,
+     12,
+     0
+    ],
+    [
+     "css/css-ruby",
+     8,
+     16,
+     0
+    ],
+    [
+     "css/css-scroll-anchoring",
+     6,
+     70,
+     1
+    ],
+    [
+     "css/css-scroll-snap",
+     8,
+     189,
+     0
+    ],
+    [
+     "css/css-scrollbars",
+     0,
+     25,
+     0
+    ],
+    [
+     "css/css-shadow",
+     6,
+     95,
+     0
+    ],
+    [
+     "css/css-shapes",
+     33,
+     117,
+     0
+    ],
+    [
+     "css/css-size-adjust",
+     1,
+     4,
+     0
+    ],
+    [
+     "css/css-sizing",
+     16,
+     209,
+     4
+    ],
+    [
+     "css/css-syntax",
+     2,
+     44,
+     0
+    ],
+    [
+     "css/css-tables",
+     17,
+     128,
+     0
+    ],
+    [
+     "css/css-text",
+     151,
+     233,
+     0
+    ],
+    [
+     "css/css-text-decor",
+     13,
+     35,
+     0
+    ],
+    [
+     "css/css-transforms",
+     10,
+     102,
+     0
+    ],
+    [
+     "css/css-transitions",
+     8,
+     122,
+     0
+    ],
+    [
+     "css/css-typed-om",
+     3,
+     349,
+     0
+    ],
+    [
+     "css/css-ui",
+     21,
+     101,
+     0
+    ],
+    [
+     "css/css-values",
+     21,
+     269,
+     42
+    ],
+    [
+     "css/css-variables",
+     8,
+     57,
+     0
+    ],
+    [
+     "css/css-view-transitions",
+     6,
+     174,
+     10
+    ],
+    [
+     "css/css-viewport",
+     6,
+     28,
+     4
+    ],
+    [
+     "css/css-will-change",
+     1,
+     4,
+     0
+    ],
+    [
+     "css/css-writing-modes",
+     6,
+     85,
+     0
+    ],
+    [
+     "css/cssom",
+     36,
+     232,
+     9
+    ],
+    [
+     "css/cssom-view",
+     26,
+     211,
+     1
+    ],
+    [
+     "css/fetching",
+     0,
+     0,
+     1
+    ],
+    [
+     "css/fill-stroke",
+     0,
+     10,
+     0
+    ],
+    [
+     "css/filter-effects",
+     4,
+     33,
+     16
+    ],
+    [
+     "css/geometry",
+     0,
+     27,
+     0
+    ],
+    [
+     "css/mediaqueries",
+     1,
+     32,
+     5
+    ],
+    [
+     "css/motion",
+     6,
+     41,
+     0
+    ],
+    [
+     "css/selectors",
+     27,
+     284,
+     4
+    ]
+   ]
+  }
+ ],
+ "custom-elements": [
+  {
+   "filename": "wpt.custom-elements.results",
+   "label": "",
+   "rows": [
+    [
+     "custom-elements/",
+     6,
+     45,
+     10
+    ],
+    [
+     "custom-elements/form-associated",
+     0,
+     28,
+     3
+    ],
+    [
+     "custom-elements/htmlconstructor",
+     0,
+     2,
+     0
+    ],
+    [
+     "custom-elements/parser",
+     2,
+     16,
+     0
+    ],
+    [
+     "custom-elements/reactions",
+     35,
+     22,
+     0
+    ],
+    [
+     "custom-elements/registries",
+     5,
+     34,
+     1
+    ],
+    [
+     "custom-elements/state",
+     0,
+     6,
+     0
+    ],
+    [
+     "custom-elements/upgrading",
+     0,
+     7,
+     0
+    ]
+   ]
+  }
+ ],
+ "delegated-ink": [
+  {
+   "filename": "wpt.delegated-ink.results",
+   "label": "",
+   "rows": [
+    [
+     "delegated-ink/",
+     0,
+     3,
+     0
+    ]
+   ]
+  }
+ ],
+ "density-size-correction": [
+  {
+   "filename": "wpt.density-size-correction.results",
+   "label": "",
+   "rows": [
+    [
+     "density-size-correction/",
+     0,
+     2,
+     20
+    ]
+   ]
+  }
+ ],
+ "device-bound-session-credentials": [
+  {
+   "filename": "wpt.device-bound-session-credentials.results",
+   "label": "",
+   "rows": [
+    [
+     "device-bound-session-credentials/",
+     0,
+     34,
+     2
+    ]
+   ]
+  }
+ ],
+ "device-posture": [
+  {
+   "filename": "wpt.device-posture.results",
+   "label": "",
+   "rows": [
+    [
+     "device-posture/",
+     4,
+     0,
+     0
+    ]
+   ]
+  }
+ ],
+ "digital-credentials": [
+  {
+   "filename": "wpt.digital-credentials.results",
+   "label": "",
+   "rows": [
+    [
+     "digital-credentials/",
+     1,
+     32,
+     0
+    ],
+    [
+     "digital-credentials/permissions-policy",
+     0,
+     0,
+     2
+    ]
+   ]
+  }
+ ],
+ "direct-sockets": [
+  {
+   "filename": "wpt.direct-sockets.results",
+   "label": "",
+   "rows": [
+    [
+     "direct-sockets/",
+     0,
+     5,
+     0
+    ]
+   ]
+  }
+ ],
+ "document-picture-in-picture": [
+  {
+   "filename": "wpt.document-picture-in-picture.results",
+   "label": "",
+   "rows": [
+    [
+     "document-picture-in-picture/",
+     1,
+     21,
+     2
+    ]
+   ]
+  }
+ ],
+ "document-policy": [
+  {
+   "filename": "wpt.document-policy.results",
+   "label": "",
+   "rows": [
+    [
+     "document-policy/",
+     0,
+     0,
+     1
+    ],
+    [
+     "document-policy/experimental-features",
+     0,
+     3,
+     0
+    ],
+    [
+     "document-policy/reporting",
+     0,
+     2,
+     0
+    ],
+    [
+     "document-policy/required-policy",
+     0,
+     5,
+     0
+    ]
+   ]
+  }
+ ],
+ "dom": [
+  {
+   "filename": "wpt.dom.results",
+   "label": "",
+   "rows": [
+    [
+     "dom/",
+     9,
+     0,
+     1
+    ],
+    [
+     "dom/abort",
+     2,
+     0,
+     3
+    ],
+    [
+     "dom/collections",
+     11,
+     0,
+     1
+    ],
+    [
+     "dom/crashtests",
+     0,
+     0,
+     4
+    ],
+    [
+     "dom/events",
+     132,
+     35,
+     8
+    ],
+    [
+     "dom/lists",
+     5,
+     0,
+     0
+    ],
+    [
+     "dom/nodes",
+     372,
+     33,
+     72
+    ],
+    [
+     "dom/observable",
+     1,
+     2,
+     0
+    ],
+    [
+     "dom/ranges",
+     56,
+     12,
+     6
+    ],
+    [
+     "dom/traversal",
+     17,
+     0,
+     0
+    ]
+   ]
+  }
+ ],
+ "domparsing": [
+  {
+   "filename": "wpt.domparsing.results",
+   "label": "",
+   "rows": [
+    [
+     "domparsing/",
+     86,
+     10,
+     4
+    ]
+   ]
+  }
+ ],
+ "domxpath": [
+  {
+   "filename": "wpt.domxpath.results",
+   "label": "",
+   "rows": [
+    [
+     "domxpath/",
+     9,
+     26,
+     2
+    ]
+   ]
+  }
+ ],
+ "dpub-aam": [
+  {
+   "filename": "wpt.dpub-aam.results",
+   "label": "",
+   "rows": [
+    [
+     "dpub-aam/manual",
+     0,
+     0,
+     39
+    ],
+    [
+     "dpub-aam/role",
+     1,
+     0,
+     0
+    ]
+   ]
+  }
+ ],
+ "dpub-aria": [
+  {
+   "filename": "wpt.dpub-aria.results",
+   "label": "",
+   "rows": [
+    [
+     "dpub-aria/",
+     0,
+     0,
+     1
+    ]
+   ]
+  }
+ ],
+ "ecmascript": [
+  {
+   "filename": "wpt.ecmascript.results",
+   "label": "",
+   "rows": [
+    [
+     "ecmascript/",
+     2,
+     0,
+     0
+    ]
+   ]
+  }
+ ],
+ "editing": [
+  {
+   "filename": "wpt.editing.results",
+   "label": "",
+   "rows": [
+    [
+     "editing/",
+     0,
+     1,
+     0
+    ],
+    [
+     "editing/crashtests",
+     0,
+     0,
+     156
+    ],
+    [
+     "editing/edit-context",
+     0,
+     16,
+     2
+    ],
+    [
+     "editing/manual",
+     0,
+     0,
+     9
+    ],
+    [
+     "editing/other",
+     12,
+     92,
+     0
+    ],
+    [
+     "editing/plaintext-only",
+     1,
+     12,
+     1
+    ],
+    [
+     "editing/run",
+     0,
+     45,
+     0
+    ],
+    [
+     "editing/whitespaces",
+     2,
+     16,
+     0
+    ]
+   ]
+  }
+ ],
+ "element-timing": [
+  {
+   "filename": "wpt.element-timing.results",
+   "label": "",
+   "rows": [
+    [
+     "element-timing/",
+     0,
+     52,
+     0
+    ]
+   ]
+  }
+ ],
+ "encoding": [
+  {
+   "filename": "wpt.encoding.results",
+   "label": "",
+   "rows": [
+    [
+     "encoding/",
+     2,
+     8,
+     4
+    ],
+    [
+     "encoding/legacy-mb-japanese",
+     0,
+     51,
+     16
+    ],
+    [
+     "encoding/legacy-mb-korean",
+     0,
+     26,
+     11
+    ],
+    [
+     "encoding/legacy-mb-schinese",
+     0,
+     2,
+     0
+    ],
+    [
+     "encoding/legacy-mb-tchinese",
+     1,
+     22,
+     7
+    ],
+    [
+     "encoding/streams",
+     0,
+     0,
+     2
+    ]
+   ]
+  }
+ ],
+ "encoding-detection": [
+  {
+   "filename": "wpt.encoding-detection.results",
+   "label": "",
+   "rows": [
+    [
+     "encoding-detection/",
+     0,
+     75,
+     0
+    ]
+   ]
+  }
+ ],
+ "encrypted-media": [
+  {
+   "filename": "wpt.encrypted-media.results",
+   "label": "",
+   "rows": [
+    [
+     "encrypted-media/",
+     0,
+     99,
+     0
+    ]
+   ]
+  }
+ ],
+ "entries-api": [
+  {
+   "filename": "wpt.entries-api.results",
+   "label": "",
+   "rows": [
+    [
+     "entries-api/",
+     0,
+     19,
+     0
+    ]
+   ]
+  }
+ ],
+ "event-timing": [
+  {
+   "filename": "wpt.event-timing.results",
+   "label": "",
+   "rows": [
+    [
+     "event-timing/",
+     0,
+     72,
+     0
+    ]
+   ]
+  }
+ ],
+ "eventsource": [
+  {
+   "filename": "wpt.eventsource.results",
+   "label": "",
+   "rows": [
+    [
+     "eventsource/",
+     0,
+     2,
+     0
+    ],
+    [
+     "eventsource/dedicated-worker",
+     4,
+     3,
+     0
+    ],
+    [
+     "eventsource/shared-worker",
+     4,
+     3,
+     0
+    ]
+   ]
+  }
+ ],
+ "eyedropper": [
+  {
+   "filename": "wpt.eyedropper.results",
+   "label": "",
+   "rows": [
+    [
+     "eyedropper/",
+     1,
+     0,
+     0
+    ],
+    [
+     "eyedropper/manual",
+     0,
+     0,
+     3
+    ]
+   ]
+  }
+ ],
+ "fedcm": [
+  {
+   "filename": "wpt.fedcm.results",
+   "label": "",
+   "rows": [
+    [
+     "fedcm/",
+     0,
+     39,
+     0
+    ],
+    [
+     "fedcm/alternative-identifiers",
+     0,
+     1,
+     0
+    ],
+    [
+     "fedcm/fedcm-accounts-push",
+     0,
+     5,
+     0
+    ],
+    [
+     "fedcm/fedcm-authz",
+     1,
+     7,
+     0
+    ],
+    [
+     "fedcm/fedcm-button-and-other-account",
+     0,
+     8,
+     0
+    ],
+    [
+     "fedcm/fedcm-delegation",
+     0,
+     1,
+     0
+    ],
+    [
+     "fedcm/fedcm-error-attribute",
+     0,
+     1,
+     0
+    ],
+    [
+     "fedcm/fedcm-flexible-token",
+     0,
+     3,
+     0
+    ],
+    [
+     "fedcm/fedcm-login-status",
+     0,
+     5,
+     0
+    ],
+    [
+     "fedcm/fedcm-multi-idp",
+     0,
+     6,
+     0
+    ],
+    [
+     "fedcm/fedcm-navigation-interception",
+     0,
+     1,
+     0
+    ],
+    [
+     "fedcm/fedcm-register",
+     0,
+     1,
+     0
+    ],
+    [
+     "fedcm/fedcm-well-known-validation",
+     0,
+     1,
+     0
+    ],
+    [
+     "fedcm/third-party-iframe",
+     0,
+     2,
+     0
+    ]
+   ]
+  }
+ ],
+ "fenced-frame": [
+  {
+   "filename": "wpt.fenced-frame.results",
+   "label": "",
+   "rows": [
+    [
+     "fenced-frame/",
+     9,
+     0,
+     0
+    ]
+   ]
+  }
+ ],
+ "fetch": [
+  {
+   "filename": "wpt.fetch.results",
+   "label": "",
+   "rows": [
+    [
+     "fetch/api",
+     31,
+     12,
+     9
+    ],
+    [
+     "fetch/compression-dictionary",
+     3,
+     28,
+     1
+    ],
+    [
+     "fetch/connection-pool",
+     0,
+     1,
+     0
+    ],
+    [
+     "fetch/content-length",
+     1,
+     0,
+     0
+    ],
+    [
+     "fetch/corb",
+     12,
+     2,
+     8
+    ],
+    [
+     "fetch/cross-origin-resource-policy",
+     4,
+     0,
+     0
+    ],
+    [
+     "fetch/fetch-later",
+     0,
+     8,
+     0
+    ],
+    [
+     "fetch/h1-parsing",
+     0,
+     1,
+     0
+    ],
+    [
+     "fetch/http-cache",
+     1,
+     1,
+     1
+    ],
+    [
+     "fetch/images",
+     0,
+     1,
+     0
+    ],
+    [
+     "fetch/local-network-access",
+     0,
+     8,
+     0
+    ],
+    [
+     "fetch/metadata",
+     32,
+     87,
+     0
+    ],
+    [
+     "fetch/nosniff",
+     5,
+     0,
+     0
+    ],
+    [
+     "fetch/orb",
+     7,
+     1,
+     2
+    ],
+    [
+     "fetch/range",
+     2,
+     0,
+     0
+    ],
+    [
+     "fetch/redirect-navigate",
+     1,
+     1,
+     0
+    ],
+    [
+     "fetch/redirects",
+     0,
+     1,
+     0
+    ],
+    [
+     "fetch/security",
+     1,
+     10,
+     0
+    ],
+    [
+     "fetch/stale-while-revalidate",
+     1,
+     4,
+     0
+    ]
+   ]
+  }
+ ],
+ "file-system-access": [
+  {
+   "filename": "wpt.file-system-access.results",
+   "label": "",
+   "rows": [
+    [
+     "file-system-access/",
+     0,
+     29,
+     0
+    ]
+   ]
+  }
+ ],
+ "focus": [
+  {
+   "filename": "wpt.focus.results",
+   "label": "",
+   "rows": [
+    [
+     "focus/",
+     5,
+     34,
+     4
+    ]
+   ]
+  }
+ ],
+ "font-access": [
+  {
+   "filename": "wpt.font-access.results",
+   "label": "",
+   "rows": [
+    [
+     "font-access/permissions-policy",
+     0,
+     6,
+     0
+    ]
+   ]
+  }
+ ],
+ "forced-colors-mode": [
+  {
+   "filename": "wpt.forced-colors-mode.results",
+   "label": "",
+   "rows": [
+    [
+     "forced-colors-mode/",
+     1,
+     17,
+     40
+    ],
+    [
+     "forced-colors-mode/backplate",
+     0,
+     0,
+     10
+    ]
+   ]
+  }
+ ],
+ "fullscreen": [
+  {
+   "filename": "wpt.fullscreen.results",
+   "label": "",
+   "rows": [
+    [
+     "fullscreen/api",
+     2,
+     64,
+     0
+    ],
+    [
+     "fullscreen/crashtests",
+     0,
+     0,
+     6
+    ],
+    [
+     "fullscreen/model",
+     0,
+     12,
+     0
+    ],
+    [
+     "fullscreen/rendering",
+     0,
+     8,
+     6
+    ]
+   ]
+  }
+ ],
+ "gamepad": [
+  {
+   "filename": "wpt.gamepad.results",
+   "label": "",
+   "rows": [
+    [
+     "gamepad/",
+     1,
+     10,
+     1
+    ]
+   ]
+  }
+ ],
+ "generic-sensor": [
+  {
+   "filename": "wpt.generic-sensor.results",
+   "label": "",
+   "rows": [
+    [
+     "generic-sensor/",
+     2,
+     0,
+     0
+    ]
+   ]
+  }
+ ],
+ "geolocation": [
+  {
+   "filename": "wpt.geolocation.results",
+   "label": "",
+   "rows": [
+    [
+     "geolocation/",
+     2,
+     19,
+     0
+    ]
+   ]
+  }
+ ],
+ "geolocation-sensor": [
+  {
+   "filename": "wpt.geolocation-sensor.results",
+   "label": "",
+   "rows": [
+    [
+     "geolocation-sensor/",
+     1,
+     0,
+     0
+    ]
+   ]
+  }
+ ],
+ "gif": [
+  {
+   "filename": "wpt.gif.reftest.results",
+   "label": "",
+   "rows": [
+    [
+     "gif/",
+     1,
+     0,
+     0
+    ]
+   ]
+  }
+ ],
+ "gpc": [
+  {
+   "filename": "wpt.gpc.results",
+   "label": "",
+   "rows": [
+    [
+     "gpc/",
+     3,
+     0,
+     0
+    ]
+   ]
+  }
+ ],
+ "graphics-aam": [
+  {
+   "filename": "wpt.graphics-aam.results",
+   "label": "",
+   "rows": [
+    [
+     "graphics-aam/",
+     0,
+     0,
+     6
+    ]
+   ]
+  }
+ ],
+ "graphics-aria": [
+  {
+   "filename": "wpt.graphics-aria.results",
+   "label": "",
+   "rows": [
+    [
+     "graphics-aria/",
+     1,
+     0,
+     0
+    ]
+   ]
+  }
+ ],
+ "gyroscope": [
+  {
+   "filename": "wpt.gyroscope.results",
+   "label": "",
+   "rows": [
+    [
+     "gyroscope/",
+     1,
+     8,
+     0
+    ]
+   ]
+  }
+ ],
+ "hr-time": [
+  {
+   "filename": "wpt.hr-time.results",
+   "label": "",
+   "rows": [
+    [
+     "hr-time/",
+     3,
+     12,
+     0
+    ]
+   ]
+  }
+ ],
+ "hsts": [
+  {
+   "filename": "wpt.hsts.results",
+   "label": "",
+   "rows": [
+    [
+     "hsts/",
+     1,
+     0,
+     0
+    ]
+   ]
+  }
+ ],
+ "html": [
+  {
+   "filename": "wpt.html.results",
+   "label": "",
+   "rows": [
+    [
+     "html/browsers",
+     158,
+     446,
+     285
+    ],
+    [
+     "html/canvas",
+     2126,
+     402,
+     631
+    ],
+    [
+     "html/capability-delegation",
+     0,
+     7,
+     0
+    ],
+    [
+     "html/cross-origin-embedder-policy",
+     4,
+     46,
+     2
+    ],
+    [
+     "html/cross-origin-opener-policy",
+     6,
+     112,
+     0
+    ],
+    [
+     "html/document-isolation-policy",
+     1,
+     32,
+     0
+    ],
+    [
+     "html/dom",
+     143,
+     93,
+     140
+    ],
+    [
+     "html/editing",
+     54,
+     136,
+     825
+    ],
+    [
+     "html/infrastructure",
+     6,
+     42,
+     3
+    ],
+    [
+     "html/interaction",
+     53,
+     153,
+     10
+    ],
+    [
+     "html/links",
+     4,
+     2,
+     10
+    ],
+    [
+     "html/meta",
+     0,
+     1,
+     0
+    ],
+    [
+     "html/obsolete",
+     8,
+     7,
+     12
+    ],
+    [
+     "html/rendering",
+     46,
+     114,
+     393
+    ],
+    [
+     "html/semantics",
+     908,
+     1381,
+     876
+    ],
+    [
+     "html/syntax",
+     58,
+     177,
+     45
+    ],
+    [
+     "html/the-xhtml-syntax",
+     0,
+     13,
+     3
+    ],
+    [
+     "html/user-activation",
+     3,
+     52,
+     0
+    ],
+    [
+     "html/webappapis",
+     98,
+     185,
+     28
+    ]
+   ]
+  }
+ ],
+ "html-aam": [
+  {
+   "filename": "wpt.html-aam.results",
+   "label": "",
+   "rows": [
+    [
+     "html-aam/",
+     1,
+     17,
+     0
+    ],
+    [
+     "html-aam/accname-computation-by-element",
+     0,
+     17,
+     0
+    ],
+    [
+     "html-aam/heading",
+     0,
+     1,
+     0
+    ]
+   ]
+  }
+ ],
+ "html-media-capture": [
+  {
+   "filename": "wpt.html-media-capture.results",
+   "label": "",
+   "rows": [
+    [
+     "html-media-capture/",
+     0,
+     11,
+     3
+    ]
+   ]
+  }
+ ],
+ "html-ruby-extensions": [
+  {
+   "filename": "wpt.html-ruby-extensions.results",
+   "label": "",
+   "rows": [
+    [
+     "html-ruby-extensions/",
+     0,
+     0,
+     84
+    ]
+   ]
+  }
+ ],
+ "https-upgrades": [
+  {
+   "filename": "wpt.https-upgrades.results",
+   "label": "",
+   "rows": [
+    [
+     "https-upgrades/tentative",
+     6,
+     0,
+     0
+    ]
+   ]
+  }
+ ],
+ "idle-detection": [
+  {
+   "filename": "wpt.idle-detection.results",
+   "label": "",
+   "rows": [
+    [
+     "idle-detection/",
+     0,
+     8,
+     0
+    ]
+   ]
+  }
+ ],
+ "imagebitmap-renderingcontext": [
+  {
+   "filename": "wpt.imagebitmap-renderingcontext.results",
+   "label": "",
+   "rows": [
+    [
+     "imagebitmap-renderingcontext/",
+     14,
+     0,
+     0
+    ]
+   ]
+  }
+ ],
+ "import-maps": [
+  {
+   "filename": "wpt.import-maps.results",
+   "label": "",
+   "rows": [
+    [
+     "import-maps/",
+     4,
+     12,
+     0
+    ],
+    [
+     "import-maps/acquiring",
+     0,
+     6,
+     0
+    ],
+    [
+     "import-maps/csp",
+     1,
+     6,
+     0
+    ],
+    [
+     "import-maps/data-driven",
+     0,
+     1,
+     0
+    ],
+    [
+     "import-maps/multiple-import-maps",
+     1,
+     9,
+     0
+    ],
+    [
+     "import-maps/not-overridden",
+     0,
+     9,
+     0
+    ]
+   ]
+  }
+ ],
+ "inert": [
+  {
+   "filename": "wpt.inert.results",
+   "label": "",
+   "rows": [
+    [
+     "inert/",
+     4,
+     25,
+     0
+    ]
+   ]
+  }
+ ],
+ "infrastructure": [
+  {
+   "filename": "wpt.infrastructure.results",
+   "label": "",
+   "rows": [
+    [
+     "infrastructure/",
+     0,
+     0,
+     1
+    ],
+    [
+     "infrastructure/assumptions",
+     1,
+     3,
+     6
+    ],
+    [
+     "infrastructure/channels",
+     0,
+     3,
+     3
+    ],
+    [
+     "infrastructure/crash-tests",
+     0,
+     0,
+     2
+    ],
+    [
+     "infrastructure/crashtests",
+     0,
+     0,
+     2
+    ],
+    [
+     "infrastructure/expected-fail",
+     2,
+     8,
+     0
+    ],
+    [
+     "infrastructure/reftest",
+     0,
+     0,
+     48
+    ],
+    [
+     "infrastructure/server",
+     0,
+     4,
+     0
+    ],
+    [
+     "infrastructure/testdriver",
+     9,
+     59,
+     8
+    ],
+    [
+     "infrastructure/testharness",
+     1,
+     1,
+     0
+    ],
+    [
+     "infrastructure/window",
+     0,
+     2,
+     0
+    ],
+    [
+     "infrastructure/wpt-metadata",
+     0,
+     1,
+     6
+    ]
+   ]
+  }
+ ],
+ "input-device-capabilities": [
+  {
+   "filename": "wpt.input-device-capabilities.results",
+   "label": "",
+   "rows": [
+    [
+     "input-device-capabilities/",
+     2,
+     0,
+     0
+    ]
+   ]
+  }
+ ],
+ "input-events": [
+  {
+   "filename": "wpt.input-events.results",
+   "label": "",
+   "rows": [
+    [
+     "input-events/",
+     2,
+     24,
+     1
+    ]
+   ]
+  }
+ ],
+ "intersection-observer": [
+  {
+   "filename": "wpt.intersection-observer.results",
+   "label": "",
+   "rows": [
+    [
+     "intersection-observer/",
+     1,
+     113,
+     5
+    ],
+    [
+     "intersection-observer/v2",
+     0,
+     49,
+     0
+    ]
+   ]
+  }
+ ],
+ "is-input-pending": [
+  {
+   "filename": "wpt.is-input-pending.results",
+   "label": "",
+   "rows": [
+    [
+     "is-input-pending/security",
+     0,
+     9,
+     0
+    ],
+    [
+     "is-input-pending/tentative",
+     0,
+     2,
+     0
+    ]
+   ]
+  }
+ ],
+ "jpegxl": [
+  {
+   "filename": "wpt.jpegxl.results",
+   "label": "",
+   "rows": [
+    [
+     "jpegxl/",
+     2,
+     10,
+     56
+    ]
+   ]
+  }
+ ],
+ "js": [
+  {
+   "filename": "wpt.js.results",
+   "label": "",
+   "rows": [
+    [
+     "js/behaviours",
+     1,
+     0,
+     1
+    ],
+    [
+     "js/builtins",
+     12,
+     1,
+     2
+    ]
+   ]
+  }
+ ],
+ "js-self-profiling": [
+  {
+   "filename": "wpt.js-self-profiling.results",
+   "label": "",
+   "rows": [
+    [
+     "js-self-profiling/",
+     0,
+     15,
+     0
+    ],
+    [
+     "js-self-profiling/js-profiling-mode",
+     0,
+     3,
+     0
+    ],
+    [
+     "js-self-profiling/with-document-policy",
+     0,
+     6,
+     0
+    ],
+    [
+     "js-self-profiling/without-document-policy",
+     0,
+     2,
+     0
+    ]
+   ]
+  }
+ ],
+ "keyboard-lock": [
+  {
+   "filename": "wpt.keyboard-lock.results",
+   "label": "",
+   "rows": [
+    [
+     "keyboard-lock/",
+     0,
+     6,
+     0
+    ]
+   ]
+  }
+ ],
+ "keyboard-map": [
+  {
+   "filename": "wpt.keyboard-map.results",
+   "label": "",
+   "rows": [
+    [
+     "keyboard-map/",
+     0,
+     7,
+     0
+    ]
+   ]
+  }
+ ],
+ "largest-contentful-paint": [
+  {
+   "filename": "wpt.largest-contentful-paint.results",
+   "label": "",
+   "rows": [
+    [
+     "largest-contentful-paint/",
+     0,
+     68,
+     0
+    ],
+    [
+     "largest-contentful-paint/animated",
+     0,
+     7,
+     0
+    ]
+   ]
+  }
+ ],
+ "layout-instability": [
+  {
+   "filename": "wpt.layout-instability.results",
+   "label": "",
+   "rows": [
+    [
+     "layout-instability/",
+     0,
+     83,
+     0
+    ]
+   ]
+  }
+ ],
+ "loading": [
+  {
+   "filename": "wpt.loading.results",
+   "label": "",
+   "rows": [
+    [
+     "loading/",
+     0,
+     7,
+     0
+    ],
+    [
+     "loading/early-hints",
+     0,
+     2,
+     0
+    ]
+   ]
+  }
+ ],
+ "long-animation-frame": [
+  {
+   "filename": "wpt.long-animation-frame.results",
+   "label": "",
+   "rows": [
+    [
+     "long-animation-frame/",
+     0,
+     57,
+     0
+    ]
+   ]
+  }
+ ],
+ "longtask-timing": [
+  {
+   "filename": "wpt.longtask-timing.results",
+   "label": "",
+   "rows": [
+    [
+     "longtask-timing/",
+     0,
+     16,
+     0
+    ],
+    [
+     "longtask-timing/shared-renderer",
+     0,
+     1,
+     0
+    ]
+   ]
+  }
+ ],
+ "magnetometer": [
+  {
+   "filename": "wpt.magnetometer.results",
+   "label": "",
+   "rows": [
+    [
+     "magnetometer/",
+     1,
+     8,
+     0
+    ]
+   ]
+  }
+ ],
+ "mathml": [
+  {
+   "filename": "wpt.mathml.results",
+   "label": "testharness",
+   "rows": [
+    [
+     "mathml/crashtests",
+     0,
+     0,
+     114
+    ],
+    [
+     "mathml/presentation-markup",
+     102,
+     16,
+     189
+    ],
+    [
+     "mathml/relations",
+     75,
+     24,
+     97
+    ]
+   ]
+  },
+  {
+   "filename": "wpt.mathml-reftest.results",
+   "label": "reftests",
+   "rows": [
+    [
+     "mathml/presentation-markup",
+     118,
+     43,
+     27
+    ],
+    [
+     "mathml/relations",
+     40,
+     45,
+     10
+    ]
+   ]
+  }
+ ],
+ "media-capabilities": [
+  {
+   "filename": "wpt.media-capabilities.results",
+   "label": "",
+   "rows": [
+    [
+     "media-capabilities/",
+     2,
+     0,
+     0
+    ]
+   ]
+  }
+ ],
+ "media-source": [
+  {
+   "filename": "wpt.media-source.results",
+   "label": "",
+   "rows": [
+    [
+     "media-source/",
+     1,
+     75,
+     1
+    ],
+    [
+     "media-source/dedicated-worker",
+     0,
+     9,
+     0
+    ],
+    [
+     "media-source/managed",
+     0,
+     7,
+     0
+    ],
+    [
+     "media-source/mse-for-webcodecs",
+     0,
+     3,
+     0
+    ]
+   ]
+  }
+ ],
+ "mediacapture-extensions": [
+  {
+   "filename": "wpt.mediacapture-extensions.results",
+   "label": "",
+   "rows": [
+    [
+     "mediacapture-extensions/",
+     0,
+     13,
+     0
+    ]
+   ]
+  }
+ ],
+ "mediacapture-fromelement": [
+  {
+   "filename": "wpt.mediacapture-fromelement.results",
+   "label": "",
+   "rows": [
+    [
+     "mediacapture-fromelement/",
+     1,
+     10,
+     0
+    ]
+   ]
+  }
+ ],
+ "mediacapture-image": [
+  {
+   "filename": "wpt.mediacapture-image.results",
+   "label": "",
+   "rows": [
+    [
+     "mediacapture-image/",
+     1,
+     20,
+     1
+    ]
+   ]
+  }
+ ],
+ "mediacapture-insertable-streams": [
+  {
+   "filename": "wpt.mediacapture-insertable-streams.results",
+   "label": "",
+   "rows": [
+    [
+     "mediacapture-insertable-streams/",
+     0,
+     4,
+     0
+    ],
+    [
+     "mediacapture-insertable-streams/legacy",
+     0,
+     8,
+     0
+    ],
+    [
+     "mediacapture-insertable-streams/tentative",
+     0,
+     2,
+     0
+    ]
+   ]
+  }
+ ],
+ "mediacapture-record": [
+  {
+   "filename": "wpt.mediacapture-record.results",
+   "label": "",
+   "rows": [
+    [
+     "mediacapture-record/",
+     0,
+     18,
+     0
+    ],
+    [
+     "mediacapture-record/legacy",
+     0,
+     1,
+     0
+    ],
+    [
+     "mediacapture-record/passthrough",
+     0,
+     1,
+     0
+    ]
+   ]
+  }
+ ],
+ "mediacapture-region": [
+  {
+   "filename": "wpt.mediacapture-region.results",
+   "label": "",
+   "rows": [
+    [
+     "mediacapture-region/",
+     1,
+     0,
+     0
+    ]
+   ]
+  }
+ ],
+ "mediacapture-streams": [
+  {
+   "filename": "wpt.mediacapture-streams.results",
+   "label": "",
+   "rows": [
+    [
+     "mediacapture-streams/",
+     3,
+     57,
+     3
+    ],
+    [
+     "mediacapture-streams/crashtests",
+     0,
+     0,
+     1
+    ]
+   ]
+  }
+ ],
+ "mediasession": [
+  {
+   "filename": "wpt.mediasession.results",
+   "label": "",
+   "rows": [
+    [
+     "mediasession/",
+     0,
+     8,
+     0
+    ],
+    [
+     "mediasession/helper",
+     0,
+     0,
+     1
+    ]
+   ]
+  }
+ ],
+ "merchant-validation": [
+  {
+   "filename": "wpt.merchant-validation.results",
+   "label": "",
+   "rows": [
+    [
+     "merchant-validation/",
+     4,
+     0,
+     0
+    ]
+   ]
+  }
+ ],
+ "mixed-content": [
+  {
+   "filename": "wpt.mixed-content.results",
+   "label": "",
+   "rows": [
+    [
+     "mixed-content/",
+     3,
+     0,
+     0
+    ],
+    [
+     "mixed-content/gen",
+     380,
+     0,
+     0
+    ],
+    [
+     "mixed-content/tentative",
+     4,
+     0,
+     0
+    ]
+   ]
+  }
+ ],
+ "mst-content-hint": [
+  {
+   "filename": "wpt.mst-content-hint.results",
+   "label": "",
+   "rows": [
+    [
+     "mst-content-hint/",
+     3,
+     0,
+     0
+    ]
+   ]
+  }
+ ],
+ "nav-tracking-mitigations": [
+  {
+   "filename": "wpt.nav-tracking-mitigations.results",
+   "label": "",
+   "rows": [
+    [
+     "nav-tracking-mitigations/",
+     2,
+     0,
+     0
+    ]
+   ]
+  }
+ ],
+ "navigation-api": [
+  {
+   "filename": "wpt.navigation-api.results",
+   "label": "",
+   "rows": [
+    [
+     "navigation-api/currententrychange-event",
+     21,
+     2,
+     0
+    ],
+    [
+     "navigation-api/focus-reset",
+     0,
+     8,
+     0
+    ],
+    [
+     "navigation-api/navigate-event",
+     100,
+     60,
+     4
+    ],
+    [
+     "navigation-api/navigation-activation",
+     10,
+     7,
+     0
+    ],
+    [
+     "navigation-api/navigation-history-entry",
+     27,
+     14,
+     0
+    ],
+    [
+     "navigation-api/navigation-methods",
+     103,
+     15,
+     0
+    ],
+    [
+     "navigation-api/ordering-and-transition",
+     16,
+     24,
+     0
+    ],
+    [
+     "navigation-api/per-entry-events",
+     8,
+     5,
+     0
+    ],
+    [
+     "navigation-api/precommit-handler",
+     21,
+     1,
+     0
+    ],
+    [
+     "navigation-api/scroll-behavior",
+     33,
+     0,
+     0
+    ],
+    [
+     "navigation-api/state",
+     8,
+     1,
+     0
+    ],
+    [
+     "navigation-api/updateCurrentEntry-method",
+     9,
+     1,
+     0
+    ]
+   ]
+  }
+ ],
+ "navigation-timing": [
+  {
+   "filename": "wpt.navigation-timing.results",
+   "label": "",
+   "rows": [
+    [
+     "navigation-timing/",
+     6,
+     53,
+     1
+    ]
+   ]
+  }
+ ],
+ "netinfo": [
+  {
+   "filename": "wpt.netinfo.results",
+   "label": "",
+   "rows": [
+    [
+     "netinfo/",
+     1,
+     0,
+     0
+    ]
+   ]
+  }
+ ],
+ "network-error-logging": [
+  {
+   "filename": "wpt.network-error-logging.results",
+   "label": "",
+   "rows": [
+    [
+     "network-error-logging/",
+     0,
+     12,
+     0
+    ]
+   ]
+  }
+ ],
+ "notifications": [
+  {
+   "filename": "wpt.notifications.results",
+   "label": "",
+   "rows": [
+    [
+     "notifications/",
+     0,
+     25,
+     1
+    ],
+    [
+     "notifications/crashtests",
+     0,
+     0,
+     1
+    ]
+   ]
+  }
+ ],
+ "old-tests": [
+  {
+   "filename": "wpt.old-tests.results",
+   "label": "",
+   "rows": [
+    [
+     "old-tests/submission",
+     9,
+     6,
+     3
+    ]
+   ]
+  }
+ ],
+ "orientation-event": [
+  {
+   "filename": "wpt.orientation-event.results",
+   "label": "",
+   "rows": [
+    [
+     "orientation-event/",
+     0,
+     2,
+     0
+    ],
+    [
+     "orientation-event/motion",
+     0,
+     14,
+     0
+    ],
+    [
+     "orientation-event/orientation",
+     0,
+     18,
+     0
+    ]
+   ]
+  }
+ ],
+ "orientation-sensor": [
+  {
+   "filename": "wpt.orientation-sensor.results",
+   "label": "",
+   "rows": [
+    [
+     "orientation-sensor/",
+     1,
+     14,
+     0
+    ]
+   ]
+  }
+ ],
+ "page-lifecycle": [
+  {
+   "filename": "wpt.page-lifecycle.results",
+   "label": "",
+   "rows": [
+    [
+     "page-lifecycle/",
+     0,
+     5,
+     1
+    ]
+   ]
+  }
+ ],
+ "page-visibility": [
+  {
+   "filename": "wpt.page-visibility.results",
+   "label": "",
+   "rows": [
+    [
+     "page-visibility/",
+     1,
+     12,
+     0
+    ]
+   ]
+  }
+ ],
+ "paint-timing": [
+  {
+   "filename": "wpt.paint-timing.results",
+   "label": "",
+   "rows": [
+    [
+     "paint-timing/",
+     0,
+     9,
+     0
+    ],
+    [
+     "paint-timing/fcp-only",
+     2,
+     35,
+     0
+    ],
+    [
+     "paint-timing/first-paint-only",
+     0,
+     5,
+     0
+    ],
+    [
+     "paint-timing/with-lcp",
+     0,
+     2,
+     0
+    ],
+    [
+     "paint-timing/with-paint-timing-mixin",
+     0,
+     2,
+     0
+    ]
+   ]
+  }
+ ],
+ "payment-method-basic-card": [
+  {
+   "filename": "wpt.payment-method-basic-card.results",
+   "label": "",
+   "rows": [
+    [
+     "payment-method-basic-card/",
+     0,
+     6,
+     0
+    ]
+   ]
+  }
+ ],
+ "payment-method-id": [
+  {
+   "filename": "wpt.payment-method-id.results",
+   "label": "",
+   "rows": [
+    [
+     "payment-method-id/",
+     1,
+     0,
+     0
+    ]
+   ]
+  }
+ ],
+ "payment-request": [
+  {
+   "filename": "wpt.payment-request.results",
+   "label": "",
+   "rows": [
+    [
+     "payment-request/",
+     5,
+     32,
+     1
+    ],
+    [
+     "payment-request/PaymentAddress",
+     1,
+     0,
+     0
+    ],
+    [
+     "payment-request/PaymentMethodChangeEvent",
+     0,
+     2,
+     0
+    ],
+    [
+     "payment-request/PaymentRequestUpdateEvent",
+     2,
+     6,
+     0
+    ],
+    [
+     "payment-request/PaymentValidationErrors",
+     3,
+     0,
+     0
+    ],
+    [
+     "payment-request/payment-response",
+     11,
+     4,
+     0
+    ]
+   ]
+  }
+ ],
+ "performance-timeline": [
+  {
+   "filename": "wpt.performance-timeline.results",
+   "label": "",
+   "rows": [
+    [
+     "performance-timeline/",
+     3,
+     16,
+     0
+    ]
+   ]
+  }
+ ],
+ "permissions": [
+  {
+   "filename": "wpt.permissions.results",
+   "label": "",
+   "rows": [
+    [
+     "permissions/",
+     0,
+     11,
+     1
+    ]
+   ]
+  }
+ ],
+ "permissions-policy": [
+  {
+   "filename": "wpt.permissions-policy.results",
+   "label": "",
+   "rows": [
+    [
+     "permissions-policy/",
+     2,
+     51,
+     1
+    ],
+    [
+     "permissions-policy/experimental-features",
+     0,
+     23,
+     1
+    ],
+    [
+     "permissions-policy/reporting",
+     0,
+     35,
+     0
+    ]
+   ]
+  }
+ ],
+ "picture-in-picture": [
+  {
+   "filename": "wpt.picture-in-picture.results",
+   "label": "",
+   "rows": [
+    [
+     "picture-in-picture/",
+     0,
+     17,
+     0
+    ]
+   ]
+  }
+ ],
+ "png": [
+  {
+   "filename": "wpt.png.harness.results",
+   "label": "testharness",
+   "rows": [
+    [
+     "png/",
+     3,
+     0,
+     1
+    ],
+    [
+     "png/apng",
+     0,
+     0,
+     37
+    ],
+    [
+     "png/errors",
+     1,
+     0,
+     2
+    ],
+    [
+     "png/progressive",
+     0,
+     0,
+     29
+    ]
+   ]
+  },
+  {
+   "filename": "wpt.png.reftest.results",
+   "label": "reftests",
+   "rows": [
+    [
+     "png/",
+     1,
+     0,
+     0
+    ],
+    [
+     "png/apng",
+     29,
+     0,
+     0
+    ],
+    [
+     "png/errors",
+     2,
+     0,
+     0
+    ],
+    [
+     "png/progressive",
+     29,
+     0,
+     0
+    ]
+   ]
+  }
+ ],
+ "pointerevents": [
+  {
+   "filename": "wpt.pointerevents.results",
+   "label": "",
+   "rows": [
+    [
+     "pointerevents/",
+     12,
+     150,
+     1
+    ],
+    [
+     "pointerevents/bugs",
+     0,
+     2,
+     0
+    ],
+    [
+     "pointerevents/compat",
+     2,
+     12,
+     0
+    ],
+    [
+     "pointerevents/crashtests",
+     0,
+     0,
+     1
+    ],
+    [
+     "pointerevents/parsing",
+     1,
+     2,
+     0
+    ],
+    [
+     "pointerevents/persistentDeviceId",
+     1,
+     3,
+     0
+    ],
+    [
+     "pointerevents/pointerlock",
+     0,
+     9,
+     0
+    ]
+   ]
+  }
+ ],
+ "pointerlock": [
+  {
+   "filename": "wpt.pointerlock.results",
+   "label": "",
+   "rows": [
+    [
+     "pointerlock/",
+     0,
+     24,
+     1
+    ]
+   ]
+  }
+ ],
+ "preload": [
+  {
+   "filename": "wpt.preload.results",
+   "label": "",
+   "rows": [
+    [
+     "preload/",
+     6,
+     66,
+     3
+    ]
+   ]
+  }
+ ],
+ "presentation-api": [
+  {
+   "filename": "wpt.presentation-api.results",
+   "label": "",
+   "rows": [
+    [
+     "presentation-api/controlling-ua",
+     0,
+     30,
+     0
+    ],
+    [
+     "presentation-api/receiving-ua",
+     0,
+     3,
+     4
+    ]
+   ]
+  }
+ ],
+ "proximity": [
+  {
+   "filename": "wpt.proximity.results",
+   "label": "",
+   "rows": [
+    [
+     "proximity/",
+     1,
+     2,
+     0
+    ]
+   ]
+  }
+ ],
+ "push-api": [
+  {
+   "filename": "wpt.push-api.results",
+   "label": "",
+   "rows": [
+    [
+     "push-api/",
+     2,
+     0,
+     0
+    ]
+   ]
+  }
+ ],
+ "quirks": [
+  {
+   "filename": "wpt.quirks.results",
+   "label": "",
+   "rows": [
+    [
+     "quirks/",
+     3,
+     9,
+     33
+    ],
+    [
+     "quirks/crashtests",
+     0,
+     0,
+     1
+    ],
+    [
+     "quirks/hashless-hex-color",
+     0,
+     3,
+     0
+    ],
+    [
+     "quirks/historical",
+     0,
+     0,
+     2
+    ],
+    [
+     "quirks/text-decoration-doesnt-propagate-into-tables",
+     0,
+     0,
+     2
+    ],
+    [
+     "quirks/unitless-length",
+     1,
+     5,
+     0
+    ]
+   ]
+  }
+ ],
+ "referrer-policy": [
+  {
+   "filename": "wpt.referrer-policy.results",
+   "label": "",
+   "rows": [
+    [
+     "referrer-policy/4K",
+     108,
+     0,
+     0
+    ],
+    [
+     "referrer-policy/4K+1",
+     108,
+     0,
+     0
+    ],
+    [
+     "referrer-policy/4K-1",
+     108,
+     0,
+     0
+    ],
+    [
+     "referrer-policy/css-integration",
+     24,
+     4,
+     1
+    ],
+    [
+     "referrer-policy/gen",
+     1011,
+     76,
+     0
+    ],
+    [
+     "referrer-policy/generic",
+     38,
+     5,
+     0
+    ]
+   ]
+  }
+ ],
+ "remote-playback": [
+  {
+   "filename": "wpt.remote-playback.results",
+   "label": "",
+   "rows": [
+    [
+     "remote-playback/",
+     0,
+     17,
+     0
+    ]
+   ]
+  }
+ ],
+ "reporting": [
+  {
+   "filename": "wpt.reporting.results",
+   "label": "",
+   "rows": [
+    [
+     "reporting/",
+     2,
+     25,
+     0
+    ]
+   ]
+  }
+ ],
+ "requestidlecallback": [
+  {
+   "filename": "wpt.requestidlecallback.results",
+   "label": "",
+   "rows": [
+    [
+     "requestidlecallback/",
+     0,
+     20,
+     0
+    ]
+   ]
+  }
+ ],
+ "resize-observer": [
+  {
+   "filename": "wpt.resize-observer.results",
+   "label": "",
+   "rows": [
+    [
+     "resize-observer/",
+     0,
+     36,
+     4
+    ]
+   ]
+  }
+ ],
+ "resource-timing": [
+  {
+   "filename": "wpt.resource-timing.results",
+   "label": "",
+   "rows": [
+    [
+     "resource-timing/",
+     10,
+     89,
+     1
+    ],
+    [
+     "resource-timing/initiator-type",
+     2,
+     16,
+     0
+    ],
+    [
+     "resource-timing/tentative",
+     0,
+     25,
+     0
+    ]
+   ]
+  }
+ ],
+ "resources": [
+  {
+   "filename": "wpt.resources.results",
+   "label": "",
+   "rows": [
+    [
+     "resources/",
+     0,
+     0,
+     1
+    ],
+    [
+     "resources/test",
+     42,
+     48,
+     1
+    ]
+   ]
+  }
+ ],
+ "sanitizer-api": [
+  {
+   "filename": "wpt.sanitizer-api.results",
+   "label": "",
+   "rows": [
+    [
+     "sanitizer-api/",
+     3,
+     46,
+     0
+    ]
+   ]
+  }
+ ],
+ "scheduler": [
+  {
+   "filename": "wpt.scheduler.results",
+   "label": "",
+   "rows": [
+    [
+     "scheduler/",
+     0,
+     2,
+     0
+    ],
+    [
+     "scheduler/tentative",
+     0,
+     5,
+     0
+    ]
+   ]
+  }
+ ],
+ "screen-capture": [
+  {
+   "filename": "wpt.screen-capture.results",
+   "label": "",
+   "rows": [
+    [
+     "screen-capture/",
+     1,
+     9,
+     0
+    ],
+    [
+     "screen-capture/tentative",
+     0,
+     1,
+     0
+    ]
+   ]
+  }
+ ],
+ "screen-orientation": [
+  {
+   "filename": "wpt.screen-orientation.results",
+   "label": "",
+   "rows": [
+    [
+     "screen-orientation/",
+     0,
+     15,
+     0
+    ]
+   ]
+  }
+ ],
+ "screen-wake-lock": [
+  {
+   "filename": "wpt.screen-wake-lock.results",
+   "label": "",
+   "rows": [
+    [
+     "screen-wake-lock/",
+     0,
+     12,
+     0
+    ]
+   ]
+  }
+ ],
+ "scroll-animations": [
+  {
+   "filename": "wpt.scroll-animations.results",
+   "label": "",
+   "rows": [
+    [
+     "scroll-animations/animation-trigger",
+     4,
+     47,
+     5
+    ],
+    [
+     "scroll-animations/crashtests",
+     0,
+     0,
+     14
+    ],
+    [
+     "scroll-animations/css",
+     0,
+     94,
+     22
+    ],
+    [
+     "scroll-animations/responsive",
+     0,
+     0,
+     1
+    ],
+    [
+     "scroll-animations/scroll-timelines",
+     0,
+     40,
+     15
+    ],
+    [
+     "scroll-animations/view-timelines",
+     0,
+     49,
+     2
+    ]
+   ]
+  }
+ ],
+ "scroll-to-text-fragment": [
+  {
+   "filename": "wpt.scroll-to-text-fragment.results",
+   "label": "",
+   "rows": [
+    [
+     "scroll-to-text-fragment/",
+     4,
+     21,
+     14
+    ]
+   ]
+  }
+ ],
+ "secure-contexts": [
+  {
+   "filename": "wpt.secure-contexts.results",
+   "label": "",
+   "rows": [
+    [
+     "secure-contexts/",
+     5,
+     8,
+     2
+    ]
+   ]
+  }
+ ],
+ "secure-payment-confirmation": [
+  {
+   "filename": "wpt.secure-payment-confirmation.results",
+   "label": "",
+   "rows": [
+    [
+     "secure-payment-confirmation/",
+     1,
+     19,
+     0
+    ]
+   ]
+  }
+ ],
+ "selection": [
+  {
+   "filename": "wpt.selection.results",
+   "label": "",
+   "rows": [
+    [
+     "selection/",
+     25,
+     66,
+     10
+    ],
+    [
+     "selection/anonymous",
+     2,
+     1,
+     0
+    ],
+    [
+     "selection/bidi",
+     0,
+     8,
+     0
+    ],
+    [
+     "selection/caret",
+     1,
+     3,
+     4
+    ],
+    [
+     "selection/contenteditable",
+     2,
+     8,
+     0
+    ],
+    [
+     "selection/crashtests",
+     0,
+     0,
+     37
+    ],
+    [
+     "selection/shadow-dom",
+     2,
+     12,
+     9
+    ],
+    [
+     "selection/textcontrols",
+     1,
+     6,
+     0
+    ]
+   ]
+  }
+ ],
+ "serial": [
+  {
+   "filename": "wpt.serial.results",
+   "label": "",
+   "rows": [
+    [
+     "serial/",
+     0,
+     11,
+     0
+    ]
+   ]
+  }
+ ],
+ "server-timing": [
+  {
+   "filename": "wpt.server-timing.results",
+   "label": "",
+   "rows": [
+    [
+     "server-timing/",
+     1,
+     7,
+     0
+    ]
+   ]
+  }
+ ],
+ "service-workers": [
+  {
+   "filename": "wpt.service-workers.results",
+   "label": "",
+   "rows": [
+    [
+     "service-workers/cache-storage",
+     2,
+     3,
+     1
+    ],
+    [
+     "service-workers/service-worker",
+     67,
+     205,
+     9
+    ]
+   ]
+  }
+ ],
+ "shadow-dom": [
+  {
+   "filename": "wpt.shadow-dom.results",
+   "label": "",
+   "rows": [
+    [
+     "shadow-dom/",
+     52,
+     21,
+     37
+    ],
+    [
+     "shadow-dom/crashtests",
+     0,
+     0,
+     27
+    ],
+    [
+     "shadow-dom/declarative",
+     15,
+     42,
+     1
+    ],
+    [
+     "shadow-dom/focus",
+     28,
+     10,
+     3
+    ],
+    [
+     "shadow-dom/focus-navigation",
+     31,
+     95,
+     0
+    ],
+    [
+     "shadow-dom/leaktests",
+     1,
+     3,
+     0
+    ],
+    [
+     "shadow-dom/reference-target",
+     0,
+     16,
+     0
+    ],
+    [
+     "shadow-dom/untriaged",
+     40,
+     14,
+     5
+    ]
+   ]
+  }
+ ],
+ "shape-detection": [
+  {
+   "filename": "wpt.shape-detection.results",
+   "label": "",
+   "rows": [
+    [
+     "shape-detection/",
+     0,
+     19,
+     0
+    ]
+   ]
+  }
+ ],
+ "signed-exchange": [
+  {
+   "filename": "wpt.signed-exchange.results",
+   "label": "",
+   "rows": [
+    [
+     "signed-exchange/",
+     0,
+     28,
+     0
+    ],
+    [
+     "signed-exchange/reporting",
+     0,
+     28,
+     0
+    ],
+    [
+     "signed-exchange/service-workers",
+     0,
+     2,
+     0
+    ],
+    [
+     "signed-exchange/subresource",
+     0,
+     2,
+     0
+    ]
+   ]
+  }
+ ],
+ "soft-navigation-heuristics": [
+  {
+   "filename": "wpt.soft-navigation-heuristics.results",
+   "label": "",
+   "rows": [
+    [
+     "soft-navigation-heuristics/",
+     0,
+     44,
+     0
+    ],
+    [
+     "soft-navigation-heuristics/detection",
+     0,
+     14,
+     0
+    ],
+    [
+     "soft-navigation-heuristics/icp",
+     0,
+     13,
+     0
+    ],
+    [
+     "soft-navigation-heuristics/lcp",
+     0,
+     9,
+     0
+    ],
+    [
+     "soft-navigation-heuristics/smoke",
+     1,
+     11,
+     0
+    ]
+   ]
+  }
+ ],
+ "speculation-rules": [
+  {
+   "filename": "wpt.speculation-rules.results",
+   "label": "",
+   "rows": [
+    [
+     "speculation-rules/",
+     0,
+     6,
+     0
+    ],
+    [
+     "speculation-rules/activation-header",
+     0,
+     2,
+     0
+    ],
+    [
+     "speculation-rules/prefetch",
+     0,
+     55,
+     0
+    ],
+    [
+     "speculation-rules/prerender",
+     0,
+     126,
+     0
+    ],
+    [
+     "speculation-rules/prerender-until-script",
+     0,
+     2,
+     0
+    ],
+    [
+     "speculation-rules/speculation-measurement",
+     0,
+     10,
+     0
+    ],
+    [
+     "speculation-rules/speculation-tags",
+     0,
+     10,
+     0
+    ]
+   ]
+  }
+ ],
+ "speech-api": [
+  {
+   "filename": "wpt.speech-api.results",
+   "label": "",
+   "rows": [
+    [
+     "speech-api/",
+     1,
+     22,
+     1
+    ]
+   ]
+  }
+ ],
+ "storage": [
+  {
+   "filename": "wpt.storage.results",
+   "label": "",
+   "rows": [
+    [
+     "storage/",
+     0,
+     4,
+     0
+    ],
+    [
+     "storage/buckets",
+     0,
+     1,
+     0
+    ]
+   ]
+  }
+ ],
+ "storage-access-api": [
+  {
+   "filename": "wpt.storage-access-api.results",
+   "label": "",
+   "rows": [
+    [
+     "storage-access-api/",
+     1,
+     0,
+     0
+    ]
+   ]
+  }
+ ],
+ "streams": [
+  {
+   "filename": "wpt.streams.results",
+   "label": "",
+   "rows": [
+    [
+     "streams/",
+     0,
+     1,
+     0
+    ],
+    [
+     "streams/piping",
+     0,
+     0,
+     3
+    ],
+    [
+     "streams/readable-byte-streams",
+     0,
+     0,
+     4
+    ],
+    [
+     "streams/readable-streams",
+     0,
+     1,
+     4
+    ],
+    [
+     "streams/transferable",
+     0,
+     9,
+     1
+    ]
+   ]
+  }
+ ],
+ "subapps": [
+  {
+   "filename": "wpt.subapps.results",
+   "label": "",
+   "rows": [
+    [
+     "subapps/",
+     0,
+     7,
+     0
+    ]
+   ]
+  }
+ ],
+ "subresource-integrity": [
+  {
+   "filename": "wpt.subresource-integrity.results",
+   "label": "",
+   "rows": [
+    [
+     "subresource-integrity/",
+     0,
+     2,
+     0
+    ],
+    [
+     "subresource-integrity/integrity-policy",
+     2,
+     5,
+     0
+    ],
+    [
+     "subresource-integrity/signatures",
+     0,
+     2,
+     0
+    ]
+   ]
+  }
+ ],
+ "svg": [
+  {
+   "filename": "wpt.svg.results",
+   "label": "testharness",
+   "rows": [
+    [
+     "svg/",
+     2,
+     0,
+     0
+    ],
+    [
+     "svg/animations",
+     308,
+     0,
+     31
+    ],
+    [
+     "svg/as-image",
+     0,
+     0,
+     8
+    ],
+    [
+     "svg/coordinate-systems",
+     12,
+     0,
+     31
+    ],
+    [
+     "svg/crashtests",
+     0,
+     0,
+     26
+    ],
+    [
+     "svg/embedded",
+     4,
+     0,
+     34
+    ],
+    [
+     "svg/extensibility",
+     8,
+     0,
+     19
+    ],
+    [
+     "svg/fonts",
+     3,
+     0,
+     1
+    ],
+    [
+     "svg/geometry",
+     61,
+     0,
+     25
+    ],
+    [
+     "svg/import",
+     0,
+     0,
+     513
+    ],
+    [
+     "svg/interact",
+     44,
+     0,
+     2
+    ],
+    [
+     "svg/layout",
+     0,
+     0,
+     13
+    ],
+    [
+     "svg/linking",
+     26,
+     0,
+     73
+    ],
+    [
+     "svg/painting",
+     71,
+     0,
+     154
+    ],
+    [
+     "svg/path",
+     50,
+     0,
+     25
+    ],
+    [
+     "svg/print",
+     0,
+     0,
+     1
+    ],
+    [
+     "svg/pservers",
+     12,
+     0,
+     42
+    ],
+    [
+     "svg/render",
+     3,
+     0,
+     30
+    ],
+    [
+     "svg/scripted",
+     10,
+     0,
+     1
+    ],
+    [
+     "svg/shapes",
+     7,
+     0,
+     29
+    ],
+    [
+     "svg/struct",
+     36,
+     0,
+     58
+    ],
+    [
+     "svg/styling",
+     20,
+     0,
+     102
+    ],
+    [
+     "svg/svg-in-svg",
+     1,
+     0,
+     0
+    ],
+    [
+     "svg/text",
+     58,
+     0,
+     99
+    ],
+    [
+     "svg/top-level-document",
+     0,
+     0,
+     1
+    ],
+    [
+     "svg/types",
+     106,
+     0,
+     2
+    ]
+   ]
+  },
+  {
+   "filename": "wpt.svg-reftest.results",
+   "label": "reftests",
+   "rows": [
+    [
+     "svg/animations",
+     16,
+     0,
+     5
+    ],
+    [
+     "svg/as-image",
+     0,
+     1,
+     3
+    ],
+    [
+     "svg/coordinate-systems",
+     19,
+     6,
+     6
+    ],
+    [
+     "svg/embedded",
+     15,
+     8,
+     10
+    ],
+    [
+     "svg/extensibility",
+     10,
+     6,
+     3
+    ],
+    [
+     "svg/fonts",
+     1,
+     0,
+     0
+    ],
+    [
+     "svg/geometry",
+     21,
+     0,
+     4
+    ],
+    [
+     "svg/interact",
+     0,
+     0,
+     1
+    ],
+    [
+     "svg/layout",
+     7,
+     2,
+     4
+    ],
+    [
+     "svg/linking",
+     62,
+     5,
+     5
+    ],
+    [
+     "svg/painting",
+     117,
+     20,
+     14
+    ],
+    [
+     "svg/path",
+     23,
+     1,
+     0
+    ],
+    [
+     "svg/print",
+     1,
+     0,
+     0
+    ],
+    [
+     "svg/pservers",
+     32,
+     6,
+     4
+    ],
+    [
+     "svg/render",
+     25,
+     3,
+     2
+    ],
+    [
+     "svg/scripted",
+     1,
+     0,
+     0
+    ],
+    [
+     "svg/shapes",
+     23,
+     0,
+     6
+    ],
+    [
+     "svg/struct",
+     50,
+     4,
+     2
+    ],
+    [
+     "svg/styling",
+     66,
+     11,
+     22
+    ],
+    [
+     "svg/text",
+     34,
+     1,
+     54
+    ],
+    [
+     "svg/top-level-document",
+     0,
+     0,
+     1
+    ]
+   ]
+  }
+ ],
+ "svg-aam": [
+  {
+   "filename": "wpt.svg-aam.results",
+   "label": "",
+   "rows": [
+    [
+     "svg-aam/name",
+     0,
+     3,
+     0
+    ],
+    [
+     "svg-aam/role",
+     0,
+     4,
+     0
+    ]
+   ]
+  }
+ ],
+ "touch-events": [
+  {
+   "filename": "wpt.touch-events.results",
+   "label": "",
+   "rows": [
+    [
+     "touch-events/",
+     1,
+     14,
+     1
+    ]
+   ]
+  }
+ ],
+ "trust-tokens": [
+  {
+   "filename": "wpt.trust-tokens.results",
+   "label": "",
+   "rows": [
+    [
+     "trust-tokens/",
+     2,
+     0,
+     0
+    ],
+    [
+     "trust-tokens/end-to-end",
+     1,
+     0,
+     0
+    ]
+   ]
+  }
+ ],
+ "trusted-types": [
+  {
+   "filename": "wpt.trusted-types.results",
+   "label": "",
+   "rows": [
+    [
+     "trusted-types/",
+     19,
+     215,
+     2
+    ]
+   ]
+  }
+ ],
+ "uievents": [
+  {
+   "filename": "wpt.uievents.results",
+   "label": "",
+   "rows": [
+    [
+     "uievents/",
+     1,
+     2,
+     0
+    ],
+    [
+     "uievents/click",
+     2,
+     5,
+     0
+    ],
+    [
+     "uievents/constructors",
+     0,
+     2,
+     0
+    ],
+    [
+     "uievents/focusevents",
+     0,
+     1,
+     0
+    ],
+    [
+     "uievents/interface",
+     0,
+     5,
+     0
+    ],
+    [
+     "uievents/keyboard",
+     1,
+     5,
+     2
+    ],
+    [
+     "uievents/legacy",
+     0,
+     1,
+     0
+    ],
+    [
+     "uievents/legacy-domevents-tests",
+     4,
+     0,
+     43
+    ],
+    [
+     "uievents/mouse",
+     1,
+     18,
+     1
+    ],
+    [
+     "uievents/order-of-events",
+     7,
+     10,
+     0
+    ],
+    [
+     "uievents/textInput",
+     0,
+     8,
+     0
+    ]
+   ]
+  }
+ ],
+ "upgrade-insecure-requests": [
+  {
+   "filename": "wpt.upgrade-insecure-requests.results",
+   "label": "",
+   "rows": [
+    [
+     "upgrade-insecure-requests/",
+     0,
+     2,
+     0
+    ],
+    [
+     "upgrade-insecure-requests/gen",
+     66,
+     127,
+     0
+    ],
+    [
+     "upgrade-insecure-requests/link-upgrade",
+     0,
+     0,
+     8
+    ]
+   ]
+  }
+ ],
+ "url": [
+  {
+   "filename": "wpt.url-harness.results",
+   "label": "documents",
+   "rows": [
+    [
+     "url/",
+     3,
+     3,
+     0
+    ]
+   ]
+  }
+ ],
+ "urlpattern": [
+  {
+   "filename": "wpt.urlpattern.results",
+   "label": "",
+   "rows": [
+    [
+     "urlpattern/",
+     2,
+     0,
+     0
+    ]
+   ]
+  }
+ ],
+ "user-timing": [
+  {
+   "filename": "wpt.user-timing.results",
+   "label": "",
+   "rows": [
+    [
+     "user-timing/",
+     1,
+     14,
+     0
+    ]
+   ]
+  }
+ ],
+ "vibration": [
+  {
+   "filename": "wpt.vibration.results",
+   "label": "",
+   "rows": [
+    [
+     "vibration/",
+     0,
+     3,
+     10
+    ]
+   ]
+  }
+ ],
+ "video-rvfc": [
+  {
+   "filename": "wpt.video-rvfc.results",
+   "label": "",
+   "rows": [
+    [
+     "video-rvfc/",
+     0,
+     7,
+     0
+    ]
+   ]
+  }
+ ],
+ "viewport": [
+  {
+   "filename": "wpt.viewport.results",
+   "label": "",
+   "rows": [
+    [
+     "viewport/",
+     1,
+     0,
+     0
+    ]
+   ]
+  }
+ ],
+ "viewport-segments": [
+  {
+   "filename": "wpt.viewport-segments.results",
+   "label": "",
+   "rows": [
+    [
+     "viewport-segments/",
+     3,
+     0,
+     0
+    ]
+   ]
+  }
+ ],
+ "virtual-keyboard": [
+  {
+   "filename": "wpt.virtual-keyboard.results",
+   "label": "",
+   "rows": [
+    [
+     "virtual-keyboard/",
+     2,
+     2,
+     0
+    ]
+   ]
+  }
+ ],
+ "visual-viewport": [
+  {
+   "filename": "wpt.visual-viewport.results",
+   "label": "",
+   "rows": [
+    [
+     "visual-viewport/",
+     19,
+     2,
+     11
+    ]
+   ]
+  }
+ ],
+ "wai-aria": [
+  {
+   "filename": "wpt.wai-aria.results",
+   "label": "",
+   "rows": [
+    [
+     "wai-aria/",
+     0,
+     1,
+     0
+    ],
+    [
+     "wai-aria/aria-actions",
+     0,
+     7,
+     0
+    ],
+    [
+     "wai-aria/checked",
+     0,
+     1,
+     0
+    ],
+    [
+     "wai-aria/heading",
+     0,
+     2,
+     0
+    ],
+    [
+     "wai-aria/manual",
+     0,
+     0,
+     233
+    ],
+    [
+     "wai-aria/pressed",
+     0,
+     1,
+     0
+    ],
+    [
+     "wai-aria/role",
+     23,
+     1,
+     0
+    ],
+    [
+     "wai-aria/subtree",
+     0,
+     1,
+     0
+    ]
+   ]
+  }
+ ],
+ "wasm": [
+  {
+   "filename": "wpt.wasm.results",
+   "label": "",
+   "rows": [
+    [
+     "wasm/core",
+     218,
+     42,
+     0
+    ],
+    [
+     "wasm/jsapi",
+     0,
+     4,
+     0
+    ],
+    [
+     "wasm/proposals",
+     1,
+     14,
+     0
+    ],
+    [
+     "wasm/serialization",
+     4,
+     15,
+     0
+    ],
+    [
+     "wasm/webapi",
+     0,
+     25,
+     0
+    ]
+   ]
+  }
+ ],
+ "web-animations": [
+  {
+   "filename": "wpt.web-animations.results",
+   "label": "",
+   "rows": [
+    [
+     "web-animations/animation-model",
+     3,
+     24,
+     8
+    ],
+    [
+     "web-animations/animation-trigger",
+     0,
+     4,
+     0
+    ],
+    [
+     "web-animations/crashtests",
+     0,
+     0,
+     42
+    ],
+    [
+     "web-animations/interfaces",
+     8,
+     37,
+     2
+    ],
+    [
+     "web-animations/responsive",
+     1,
+     39,
+     6
+    ],
+    [
+     "web-animations/timing-model",
+     14,
+     14,
+     6
+    ]
+   ]
+  }
+ ],
+ "web-based-payment-handler": [
+  {
+   "filename": "wpt.web-based-payment-handler.results",
+   "label": "",
+   "rows": [
+    [
+     "web-based-payment-handler/",
+     2,
+     11,
+     0
+    ],
+    [
+     "web-based-payment-handler/payment-app",
+     0,
+     0,
+     2
+    ]
+   ]
+  }
+ ],
+ "web-bundle": [
+  {
+   "filename": "wpt.web-bundle.results",
+   "label": "",
+   "rows": [
+    [
+     "web-bundle/subresource-loading",
+     0,
+     29,
+     0
+    ]
+   ]
+  }
+ ],
+ "web-install": [
+  {
+   "filename": "wpt.web-install.results",
+   "label": "",
+   "rows": [
+    [
+     "web-install/",
+     5,
+     0,
+     0
+    ]
+   ]
+  }
+ ],
+ "web-locks": [
+  {
+   "filename": "wpt.web-locks.results",
+   "label": "",
+   "rows": [
+    [
+     "web-locks/",
+     0,
+     7,
+     0
+    ],
+    [
+     "web-locks/bfcache",
+     0,
+     5,
+     0
+    ],
+    [
+     "web-locks/crashtests",
+     0,
+     0,
+     5
+    ]
+   ]
+  }
+ ],
+ "web-monetization": [
+  {
+   "filename": "wpt.web-monetization.results",
+   "label": "",
+   "rows": [
+    [
+     "web-monetization/",
+     1,
+     0,
+     0
+    ]
+   ]
+  }
+ ],
+ "web-nfc": [
+  {
+   "filename": "wpt.web-nfc.results",
+   "label": "",
+   "rows": [
+    [
+     "web-nfc/",
+     1,
+     7,
+     0
+    ]
+   ]
+  }
+ ],
+ "web-share": [
+  {
+   "filename": "wpt.web-share.results",
+   "label": "",
+   "rows": [
+    [
+     "web-share/",
+     2,
+     27,
+     0
+    ]
+   ]
+  }
+ ],
+ "webaudio": [
+  {
+   "filename": "wpt.webaudio.results",
+   "label": "",
+   "rows": [
+    [
+     "webaudio/",
+     1,
+     0,
+     0
+    ],
+    [
+     "webaudio/the-audio-api",
+     297,
+     3,
+     9
+    ]
+   ]
+  }
+ ],
+ "webauthn": [
+  {
+   "filename": "wpt.webauthn.results",
+   "label": "",
+   "rows": [
+    [
+     "webauthn/",
+     1,
+     51,
+     0
+    ]
+   ]
+  }
+ ],
+ "webcodecs": [
+  {
+   "filename": "wpt.webcodecs.results",
+   "label": "",
+   "rows": [
+    [
+     "webcodecs/",
+     1,
+     12,
+     8
+    ]
+   ]
+  }
+ ],
+ "webgl": [
+  {
+   "filename": "wpt.webgl.results",
+   "label": "",
+   "rows": [
+    [
+     "webgl/",
+     0,
+     25,
+     4
+    ]
+   ]
+  }
+ ],
+ "webhid": [
+  {
+   "filename": "wpt.webhid.results",
+   "label": "",
+   "rows": [
+    [
+     "webhid/",
+     3,
+     0,
+     0
+    ]
+   ]
+  }
+ ],
+ "webidl": [
+  {
+   "filename": "wpt.webidl.results",
+   "label": "",
+   "rows": [
+    [
+     "webidl/",
+     1,
+     0,
+     0
+    ],
+    [
+     "webidl/ecmascript-binding",
+     27,
+     0,
+     0
+    ]
+   ]
+  }
+ ],
+ "webmcp": [
+  {
+   "filename": "wpt.webmcp.results",
+   "label": "",
+   "rows": [
+    [
+     "webmcp/",
+     0,
+     2,
+     0
+    ],
+    [
+     "webmcp/declarative",
+     0,
+     26,
+     0
+    ],
+    [
+     "webmcp/imperative",
+     1,
+     56,
+     5
+    ]
+   ]
+  }
+ ],
+ "webmessaging": [
+  {
+   "filename": "wpt.webmessaging.results",
+   "label": "",
+   "rows": [
+    [
+     "webmessaging/",
+     11,
+     19,
+     0
+    ],
+    [
+     "webmessaging/broadcastchannel",
+     3,
+     7,
+     0
+    ],
+    [
+     "webmessaging/message-channels",
+     0,
+     2,
+     0
+    ],
+    [
+     "webmessaging/multi-globals",
+     2,
+     2,
+     0
+    ],
+    [
+     "webmessaging/with-options",
+     5,
+     4,
+     0
+    ],
+    [
+     "webmessaging/with-ports",
+     9,
+     15,
+     0
+    ],
+    [
+     "webmessaging/without-ports",
+     12,
+     15,
+     2
+    ]
+   ]
+  }
+ ],
+ "webnn": [
+  {
+   "filename": "wpt.webnn.results",
+   "label": "",
+   "rows": [
+    [
+     "webnn/permissions-policy",
+     0,
+     7,
+     1
+    ]
+   ]
+  }
+ ],
+ "webrtc": [
+  {
+   "filename": "wpt.webrtc.results",
+   "label": "",
+   "rows": [
+    [
+     "webrtc/",
+     1,
+     158,
+     0
+    ],
+    [
+     "webrtc/legacy",
+     0,
+     5,
+     0
+    ],
+    [
+     "webrtc/protocol",
+     0,
+     48,
+     0
+    ],
+    [
+     "webrtc/simulcast",
+     0,
+     13,
+     0
+    ]
+   ]
+  }
+ ],
+ "webrtc-encoded-transform": [
+  {
+   "filename": "wpt.webrtc-encoded-transform.results",
+   "label": "",
+   "rows": [
+    [
+     "webrtc-encoded-transform/",
+     0,
+     23,
+     0
+    ],
+    [
+     "webrtc-encoded-transform/tentative",
+     0,
+     18,
+     0
+    ]
+   ]
+  }
+ ],
+ "webrtc-extensions": [
+  {
+   "filename": "wpt.webrtc-extensions.results",
+   "label": "",
+   "rows": [
+    [
+     "webrtc-extensions/",
+     0,
+     14,
+     0
+    ]
+   ]
+  }
+ ],
+ "webrtc-ice": [
+  {
+   "filename": "wpt.webrtc-ice.results",
+   "label": "",
+   "rows": [
+    [
+     "webrtc-ice/",
+     1,
+     0,
+     0
+    ]
+   ]
+  }
+ ],
+ "webrtc-identity": [
+  {
+   "filename": "wpt.webrtc-identity.results",
+   "label": "",
+   "rows": [
+    [
+     "webrtc-identity/",
+     0,
+     3,
+     0
+    ]
+   ]
+  }
+ ],
+ "webrtc-priority": [
+  {
+   "filename": "wpt.webrtc-priority.results",
+   "label": "",
+   "rows": [
+    [
+     "webrtc-priority/",
+     2,
+     0,
+     0
+    ]
+   ]
+  }
+ ],
+ "webrtc-stats": [
+  {
+   "filename": "wpt.webrtc-stats.results",
+   "label": "",
+   "rows": [
+    [
+     "webrtc-stats/",
+     0,
+     10,
+     0
+    ]
+   ]
+  }
+ ],
+ "webrtc-svc": [
+  {
+   "filename": "wpt.webrtc-svc.results",
+   "label": "",
+   "rows": [
+    [
+     "webrtc-svc/",
+     0,
+     5,
+     0
+    ]
+   ]
+  }
+ ],
+ "websockets": [
+  {
+   "filename": "wpt.websockets.results",
+   "label": "",
+   "rows": [
+    [
+     "websockets/",
+     0,
+     3,
+     0
+    ],
+    [
+     "websockets/binary",
+     0,
+     4,
+     0
+    ],
+    [
+     "websockets/closing-handshake",
+     0,
+     3,
+     0
+    ],
+    [
+     "websockets/constructor",
+     5,
+     14,
+     0
+    ],
+    [
+     "websockets/cookies",
+     0,
+     9,
+     0
+    ],
+    [
+     "websockets/interfaces",
+     30,
+     43,
+     0
+    ],
+    [
+     "websockets/keeping-connection-open",
+     0,
+     1,
+     0
+    ],
+    [
+     "websockets/multi-globals",
+     0,
+     2,
+     2
+    ],
+    [
+     "websockets/opening-handshake",
+     1,
+     5,
+     0
+    ],
+    [
+     "websockets/security",
+     1,
+     1,
+     0
+    ],
+    [
+     "websockets/unload-a-document",
+     0,
+     5,
+     5
+    ]
+   ]
+  }
+ ],
+ "webstorage": [
+  {
+   "filename": "wpt.webstorage.results",
+   "label": "",
+   "rows": [
+    [
+     "webstorage/",
+     4,
+     20,
+     2
+    ]
+   ]
+  }
+ ],
+ "webtransport": [
+  {
+   "filename": "wpt.webtransport.results",
+   "label": "",
+   "rows": [
+    [
+     "webtransport/",
+     2,
+     0,
+     0
+    ]
+   ]
+  }
+ ],
+ "webusb": [
+  {
+   "filename": "wpt.webusb.results",
+   "label": "",
+   "rows": [
+    [
+     "webusb/",
+     0,
+     14,
+     0
+    ],
+    [
+     "webusb/getDevices",
+     0,
+     1,
+     0
+    ],
+    [
+     "webusb/requestDevice",
+     0,
+     1,
+     0
+    ]
+   ]
+  }
+ ],
+ "webvtt": [
+  {
+   "filename": "wpt.webvtt.results",
+   "label": "testharness",
+   "rows": [
+    [
+     "webvtt/api",
+     25,
+     0,
+     0
+    ],
+    [
+     "webvtt/parsing",
+     49,
+     0,
+     0
+    ],
+    [
+     "webvtt/rendering",
+     0,
+     0,
+     258
+    ]
+   ]
+  },
+  {
+   "filename": "wpt.webvtt-reftest.results",
+   "label": "reftests",
+   "rows": [
+    [
+     "webvtt/rendering",
+     167,
+     32,
+     55
+    ]
+   ]
+  }
+ ],
+ "webxr": [
+  {
+   "filename": "wpt.webxr.results",
+   "label": "",
+   "rows": [
+    [
+     "webxr/",
+     2,
+     89,
+     0
+    ],
+    [
+     "webxr/anchors",
+     0,
+     6,
+     0
+    ],
+    [
+     "webxr/ar-module",
+     0,
+     4,
+     0
+    ],
+    [
+     "webxr/camera-access",
+     0,
+     1,
+     0
+    ],
+    [
+     "webxr/depth-sensing",
+     0,
+     18,
+     0
+    ],
+    [
+     "webxr/dom-overlay",
+     0,
+     3,
+     0
+    ],
+    [
+     "webxr/gamepads-module",
+     0,
+     2,
+     0
+    ],
+    [
+     "webxr/hit-test",
+     0,
+     12,
+     0
+    ],
+    [
+     "webxr/layers",
+     0,
+     24,
+     0
+    ],
+    [
+     "webxr/light-estimation",
+     0,
+     7,
+     0
+    ],
+    [
+     "webxr/plane-detection",
+     0,
+     6,
+     0
+    ]
+   ]
+  }
+ ],
+ "window-management": [
+  {
+   "filename": "wpt.window-management.results",
+   "label": "",
+   "rows": [
+    [
+     "window-management/",
+     5,
+     0,
+     0
+    ]
+   ]
+  }
+ ],
+ "workers": [
+  {
+   "filename": "wpt.workers.results",
+   "label": "",
+   "rows": [
+    [
+     "workers/",
+     89,
+     6,
+     1
+    ],
+    [
+     "workers/baseurl",
+     7,
+     0,
+     0
+    ],
+    [
+     "workers/constructors",
+     32,
+     0,
+     0
+    ],
+    [
+     "workers/examples",
+     1,
+     0,
+     0
+    ],
+    [
+     "workers/interfaces",
+     53,
+     0,
+     0
+    ],
+    [
+     "workers/modules",
+     17,
+     0,
+     0
+    ],
+    [
+     "workers/multi-globals",
+     1,
+     0,
+     2
+    ],
+    [
+     "workers/non-automated",
+     0,
+     0,
+     4
+    ],
+    [
+     "workers/semantics",
+     24,
+     2,
+     4
+    ]
+   ]
+  }
+ ],
+ "worklets": [
+  {
+   "filename": "wpt.worklets.results",
+   "label": "",
+   "rows": [
+    [
+     "worklets/",
+     16,
+     5,
+     0
+    ]
+   ]
+  }
+ ],
+ "x-frame-options": [
+  {
+   "filename": "wpt.x-frame-options.results",
+   "label": "",
+   "rows": [
+    [
+     "x-frame-options/",
+     7,
+     0,
+     0
+    ]
+   ]
+  }
+ ],
+ "xhr": [
+  {
+   "filename": "wpt.xhr.results",
+   "label": "",
+   "rows": [
+    [
+     "xhr/",
+     153,
+     83,
+     2
+    ],
+    [
+     "xhr/formdata",
+     6,
+     3,
+     0
+    ]
+   ]
+  }
+ ],
+ "xml": [
+  {
+   "filename": "wpt.xml.results",
+   "label": "",
+   "rows": [
+    [
+     "xml/",
+     4,
+     4,
+     3
+    ],
+    [
+     "xml/xslt",
+     0,
+     4,
+     14
+    ]
+   ]
+  }
+ ]
+}

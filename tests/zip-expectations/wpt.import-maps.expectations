@@ -1,0 +1,46 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail import-maps/acquiring/dynamic-import.html @wpt.import-maps 2 tests, 1 passed, 1 failed, 0 timed out, 0.4s
+fail import-maps/acquiring/modulepreload-link-header.html @wpt.import-maps 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
+fail import-maps/acquiring/modulepreload.html @wpt.import-maps 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
+fail import-maps/acquiring/script-tag-inline.html @wpt.import-maps 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
+fail import-maps/acquiring/script-tag.html @wpt.import-maps 1 tests, 0 passed, 1 failed, 0 timed out, 0.4s
+fail import-maps/acquiring/worker-request.html @wpt.import-maps 1 tests, 0 passed, 1 failed, 0 timed out, 0.5s
+fail import-maps/csp/applied-to-target-dynamic.sub.html @wpt.import-maps 2 tests, 0 passed, 2 failed, 0 timed out, 0.4s
+fail import-maps/csp/applied-to-target.sub.html @wpt.import-maps 2 tests, 0 passed, 2 failed, 0 timed out, 0.4s
+fail import-maps/csp/hash.html @wpt.import-maps 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail import-maps/csp/nonce-failure.html @wpt.import-maps 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail import-maps/csp/nonce.html @wpt.import-maps 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail import-maps/csp/unsafe-inline.html @wpt.import-maps 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
+fail import-maps/data-driven/resolving.html @wpt.import-maps 239 tests, 62 passed, 177 failed, 0 timed out, 5.0s
+fail import-maps/dynamic-integrity.html @wpt.import-maps 12 tests, 7 passed, 5 failed, 0 timed out, 0.4s
+fail import-maps/dynamic-module-map-key.html @wpt.import-maps 5 tests, 3 passed, 2 failed, 0 timed out, 0.3s
+fail import-maps/external-import-map-errors.html @wpt.import-maps 3 tests, 0 passed, 0 failed, 3 timed out, 0.5s
+fail import-maps/import-maps-base-url.sub.html @wpt.import-maps 1 tests, 0 passed, 1 failed, 0 timed out, 0.9s
+fail import-maps/module-map-key.html @wpt.import-maps 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
+fail import-maps/multiple-import-maps/basic.html @wpt.import-maps 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail import-maps/multiple-import-maps/conflict-first-persists.html @wpt.import-maps 3 tests, 0 passed, 3 failed, 0 timed out, 0.2s
+fail import-maps/multiple-import-maps/exact-url-scope-immutability.html @wpt.import-maps 1 tests, 0 passed, 1 failed, 0 timed out, 0.4s
+fail import-maps/multiple-import-maps/resolution-consistency-in-module-tree-inline.html @wpt.import-maps 1 tests, 0 passed, 1 failed, 0 timed out, 0.4s
+fail import-maps/multiple-import-maps/resolution-consistency-in-module-tree.html @wpt.import-maps 1 tests, 0 passed, 1 failed, 0 timed out, 0.4s
+fail import-maps/multiple-import-maps/scope-ordering-reverse.html @wpt.import-maps 1 tests, 0 passed, 1 failed, 0 timed out, 0.4s
+fail import-maps/multiple-import-maps/scope-ordering.html @wpt.import-maps 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
+fail import-maps/multiple-import-maps/url-resolution-conflict.html @wpt.import-maps 1 tests, 0 passed, 1 failed, 0 timed out, 0.4s
+fail import-maps/multiple-import-maps/with-errors.html @wpt.import-maps 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
+fail import-maps/no-referencing-script-integrity.html @wpt.import-maps 1 tests, 0 passed, 1 failed, 0 timed out, 0.4s
+fail import-maps/nonimport-integrity.html @wpt.import-maps 10 tests, 4 passed, 2 failed, 4 timed out, 0.7s
+fail import-maps/not-as-classic-script.html @wpt.import-maps 5 tests, 4 passed, 1 failed, 0 timed out, 0.5s
+fail import-maps/not-overridden/dynamic.html @wpt.import-maps 2 tests, 1 passed, 1 failed, 0 timed out, 0.3s
+fail import-maps/not-overridden/external-script-bare-descendent.html @wpt.import-maps 3 tests, 0 passed, 3 failed, 0 timed out, 0.4s
+fail import-maps/not-overridden/external-script-descendent-with-scope.html @wpt.import-maps 0 tests, 0 passed, 0 failed, 0 timed out, 11.8s
+fail import-maps/not-overridden/external-script-descendent.html @wpt.import-maps 0 tests, 0 passed, 0 failed, 0 timed out, 1.0s
+fail import-maps/not-overridden/failed-resolution.html @wpt.import-maps 4 tests, 1 passed, 3 failed, 0 timed out, 0.4s
+fail import-maps/not-overridden/integrity.html @wpt.import-maps 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail import-maps/not-overridden/prefix.html @wpt.import-maps 2 tests, 1 passed, 1 failed, 0 timed out, 0.2s
+fail import-maps/not-overridden/script-descendent.html @wpt.import-maps 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail import-maps/not-overridden/url-resolution-conflict.html @wpt.import-maps 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail import-maps/script-supports-importmap.html @wpt.import-maps 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
+fail import-maps/static-after-innerText.html @wpt.import-maps 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail import-maps/static-integrity.html @wpt.import-maps 5 tests, 1 passed, 4 failed, 0 timed out, 0.2s
+fail import-maps/type-whitespace.html @wpt.import-maps 4 tests, 3 passed, 1 failed, 0 timed out, 0.2s

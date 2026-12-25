@@ -1,0 +1,14 @@
+[package]
+name = "zip-wpt-bench"
+description = "WPT-based time and memory benchmark for ZIP and Chromium."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+zip-conformance = { path = "../zip-conformance" }
+zip-engine = { path = "../../../zip-engine" }
+zip-wpt-harness = { path = "../wpt-harness" }
+
+[lints]
+workspace = true

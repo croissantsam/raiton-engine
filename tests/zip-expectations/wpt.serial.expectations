@@ -1,0 +1,17 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail serial/getPorts/sandboxed_iframe.https.window.js @wpt.serial 1 tests, 0 passed, 0 failed, 1 timed out, 0.5s
+fail serial/idlharness.https.any.js @wpt.serial 57 tests, 21 passed, 36 failed, 0 timed out, 0.4s
+fail serial/requestPort/sandboxed_iframe.https.window.js @wpt.serial 1 tests, 0 passed, 0 failed, 1 timed out, 0.5s
+fail serial/serial-allowed-by-permissions-policy-attribute-redirect-on-load.https.sub.html @wpt.serial 4 tests, 0 passed, 4 failed, 0 timed out, 0.2s
+fail serial/serial-allowed-by-permissions-policy-attribute.https.sub.html @wpt.serial 5 tests, 0 passed, 5 failed, 0 timed out, 0.2s
+fail serial/serial-allowed-by-permissions-policy.https.sub.html @wpt.serial 6 tests, 0 passed, 4 failed, 2 timed out, 0.6s
+fail serial/serial-default-permissions-policy.https.sub.html @wpt.serial 3 tests, 0 passed, 1 failed, 2 timed out, 0.6s
+fail serial/serial-disabled-by-permissions-policy.https.sub.html @wpt.serial 6 tests, 0 passed, 2 failed, 4 timed out, 0.7s
+fail serial/serialPort_disconnect-manual.https.html @wpt.serial 2 tests, 0 passed, 0 failed, 2 timed out, 0.4s
+fail serial/serialPort_loopback-manual.https.html @wpt.serial 3 tests, 0 passed, 0 failed, 3 timed out, 0.4s
+fail serial/serialPort_loopback_BreakError-manual.https.html @wpt.serial 1 tests, 0 passed, 0 failed, 1 timed out, 0.3s
+fail serial/serialPort_loopback_BufferOverrunError-manual.https.html @wpt.serial 1 tests, 0 passed, 0 failed, 1 timed out, 0.3s
+fail serial/serialPort_loopback_flowControl-manual.https.html @wpt.serial 2 tests, 0 passed, 0 failed, 2 timed out, 0.3s
+fail serial/serialPort_readable-manual.https.html @wpt.serial 1 tests, 0 passed, 0 failed, 1 timed out, 0.3s

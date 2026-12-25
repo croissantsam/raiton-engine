@@ -14,7 +14,7 @@ quinn = { version = "0.11", default-features = false, features = ["runtime-tokio
 rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "std", "tls12"] }
 tokio = { version = "1", features = ["rt-multi-thread", "net", "time", "sync", "io-util", "macros"] }
 webpki-roots = "1"
-whatwg-url-parser = { path = "../../whatwg-url-parser" }
+whatwg-url-parser = { path = "../third-party/whatwg-url-parser" }
 
 [lints]
 workspace = true

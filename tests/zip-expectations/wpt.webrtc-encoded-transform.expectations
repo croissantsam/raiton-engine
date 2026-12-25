@@ -1,0 +1,45 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail webrtc-encoded-transform/RTCEncodedFrame-copy-construction.https.html @wpt.webrtc-encoded-transform 49 tests, 0 passed, 49 failed, 0 timed out, 0.2s
+fail webrtc-encoded-transform/RTCEncodedFrame-shared-buffer.https.html @wpt.webrtc-encoded-transform 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
+fail webrtc-encoded-transform/RTCRtpScriptTransform-bad-chunk.https.html @wpt.webrtc-encoded-transform 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail webrtc-encoded-transform/RTCRtpScriptTransform-encoded-transform.https.html @wpt.webrtc-encoded-transform 13 tests, 0 passed, 13 failed, 0 timed out, 0.4s
+fail webrtc-encoded-transform/RTCRtpScriptTransform-late-transform.https.html @wpt.webrtc-encoded-transform 5 tests, 0 passed, 0 failed, 0 timed out, 0.2s
+fail webrtc-encoded-transform/RTCRtpScriptTransform-padding.https.html @wpt.webrtc-encoded-transform 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail webrtc-encoded-transform/RTCRtpScriptTransform-sender-worker-single-frame.https.html @wpt.webrtc-encoded-transform 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
+fail webrtc-encoded-transform/RTCRtpScriptTransform-write-rules.https.html @wpt.webrtc-encoded-transform 10 tests, 0 passed, 10 failed, 0 timed out, 0.3s
+fail webrtc-encoded-transform/RTCRtpScriptTransformer-generateKeyFrame.https.html @wpt.webrtc-encoded-transform 9 tests, 0 passed, 9 failed, 0 timed out, 0.3s
+skip webrtc-encoded-transform/idlharness.https.window.js @wpt.webrtc-encoded-transform 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail webrtc-encoded-transform/script-audio-transform.https.html @wpt.webrtc-encoded-transform 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail webrtc-encoded-transform/script-change-transform.https.html @wpt.webrtc-encoded-transform 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail webrtc-encoded-transform/script-late-transform.https.html @wpt.webrtc-encoded-transform 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail webrtc-encoded-transform/script-metadata-transform.https.html @wpt.webrtc-encoded-transform 25 tests, 0 passed, 25 failed, 0 timed out, 0.5s
+fail webrtc-encoded-transform/script-transform-generateKeyFrame-simulcast.https.html @wpt.webrtc-encoded-transform 3 tests, 0 passed, 3 failed, 0 timed out, 0.3s
+fail webrtc-encoded-transform/script-transform-generateKeyFrame.https.html @wpt.webrtc-encoded-transform 9 tests, 0 passed, 9 failed, 0 timed out, 0.3s
+fail webrtc-encoded-transform/script-transform-sendKeyFrameRequest.https.html @wpt.webrtc-encoded-transform 6 tests, 0 passed, 6 failed, 0 timed out, 0.3s
+fail webrtc-encoded-transform/script-transform.https.html @wpt.webrtc-encoded-transform 4 tests, 0 passed, 4 failed, 0 timed out, 0.2s
+fail webrtc-encoded-transform/script-write-twice-transform.https.html @wpt.webrtc-encoded-transform 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail webrtc-encoded-transform/sframe-keys.https.html @wpt.webrtc-encoded-transform 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
+fail webrtc-encoded-transform/sframe-transform-buffer-source.html @wpt.webrtc-encoded-transform 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail webrtc-encoded-transform/sframe-transform-in-worker.https.html @wpt.webrtc-encoded-transform 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail webrtc-encoded-transform/sframe-transform-readable.html @wpt.webrtc-encoded-transform 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail webrtc-encoded-transform/sframe-transform.html @wpt.webrtc-encoded-transform 5 tests, 0 passed, 5 failed, 0 timed out, 0.2s
+fail webrtc-encoded-transform/tentative/RTCEncodedAudioFrame-audiolevel.html @wpt.webrtc-encoded-transform 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
+fail webrtc-encoded-transform/tentative/RTCEncodedAudioFrame-clone.https.html @wpt.webrtc-encoded-transform 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail webrtc-encoded-transform/tentative/RTCEncodedAudioFrame-constructor.html @wpt.webrtc-encoded-transform 4 tests, 0 passed, 4 failed, 0 timed out, 0.2s
+fail webrtc-encoded-transform/tentative/RTCEncodedAudioFrame-metadata.https.html @wpt.webrtc-encoded-transform 4 tests, 0 passed, 4 failed, 0 timed out, 0.2s
+fail webrtc-encoded-transform/tentative/RTCEncodedAudioFrame-receive-cloned.https.html @wpt.webrtc-encoded-transform 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail webrtc-encoded-transform/tentative/RTCEncodedAudioFrame-send-incoming.https.html @wpt.webrtc-encoded-transform 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail webrtc-encoded-transform/tentative/RTCEncodedAudioFrame-serviceworker-failure.https.html @wpt.webrtc-encoded-transform 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail webrtc-encoded-transform/tentative/RTCEncodedFrame-timestamps.html @wpt.webrtc-encoded-transform 4 tests, 0 passed, 4 failed, 0 timed out, 0.2s
+fail webrtc-encoded-transform/tentative/RTCEncodedVideoFrame-clone.https.html @wpt.webrtc-encoded-transform 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail webrtc-encoded-transform/tentative/RTCEncodedVideoFrame-constructor.html @wpt.webrtc-encoded-transform 4 tests, 0 passed, 4 failed, 0 timed out, 0.2s
+fail webrtc-encoded-transform/tentative/RTCEncodedVideoFrame-metadata.https.html @wpt.webrtc-encoded-transform 4 tests, 0 passed, 4 failed, 0 timed out, 0.2s
+fail webrtc-encoded-transform/tentative/RTCEncodedVideoFrame-serviceworker-failure.https.html @wpt.webrtc-encoded-transform 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail webrtc-encoded-transform/tentative/RTCPeerConnection-insertable-streams-audio.https.html @wpt.webrtc-encoded-transform 8 tests, 0 passed, 8 failed, 0 timed out, 0.2s
+fail webrtc-encoded-transform/tentative/RTCPeerConnection-insertable-streams-errors.https.html @wpt.webrtc-encoded-transform 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail webrtc-encoded-transform/tentative/RTCPeerConnection-insertable-streams-simulcast.https.html @wpt.webrtc-encoded-transform 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail webrtc-encoded-transform/tentative/RTCPeerConnection-insertable-streams-video-frames.https.html @wpt.webrtc-encoded-transform 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail webrtc-encoded-transform/tentative/RTCPeerConnection-insertable-streams-video.https.html @wpt.webrtc-encoded-transform 6 tests, 0 passed, 6 failed, 0 timed out, 0.2s
+fail webrtc-encoded-transform/tentative/RTCPeerConnection-insertable-streams-worker.https.html @wpt.webrtc-encoded-transform 4 tests, 0 passed, 4 failed, 0 timed out, 0.2s

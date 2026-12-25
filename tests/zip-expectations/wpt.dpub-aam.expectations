@@ -1,0 +1,42 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+skip dpub-aam/manual/doc-abstract-manual.html @wpt.dpub-aam manual test: needs a user
+skip dpub-aam/manual/doc-acknowledgments-manual.html @wpt.dpub-aam manual test: needs a user
+skip dpub-aam/manual/doc-afterword-manual.html @wpt.dpub-aam manual test: needs a user
+skip dpub-aam/manual/doc-appendix-manual.html @wpt.dpub-aam manual test: needs a user
+skip dpub-aam/manual/doc-backlink-manual.html @wpt.dpub-aam manual test: needs a user
+skip dpub-aam/manual/doc-biblioentry-manual.html @wpt.dpub-aam manual test: needs a user
+skip dpub-aam/manual/doc-bibliography-manual.html @wpt.dpub-aam manual test: needs a user
+skip dpub-aam/manual/doc-biblioref-manual.html @wpt.dpub-aam manual test: needs a user
+skip dpub-aam/manual/doc-chapter-manual.html @wpt.dpub-aam manual test: needs a user
+skip dpub-aam/manual/doc-colophon-manual.html @wpt.dpub-aam manual test: needs a user
+skip dpub-aam/manual/doc-conclusion-manual.html @wpt.dpub-aam manual test: needs a user
+skip dpub-aam/manual/doc-cover-manual.html @wpt.dpub-aam manual test: needs a user
+skip dpub-aam/manual/doc-credit-manual.html @wpt.dpub-aam manual test: needs a user
+skip dpub-aam/manual/doc-credits-manual.html @wpt.dpub-aam manual test: needs a user
+skip dpub-aam/manual/doc-dedication-manual.html @wpt.dpub-aam manual test: needs a user
+skip dpub-aam/manual/doc-endnote-manual.html @wpt.dpub-aam manual test: needs a user
+skip dpub-aam/manual/doc-endnotes-manual.html @wpt.dpub-aam manual test: needs a user
+skip dpub-aam/manual/doc-epigraph-manual.html @wpt.dpub-aam manual test: needs a user
+skip dpub-aam/manual/doc-epilogue-manual.html @wpt.dpub-aam manual test: needs a user
+skip dpub-aam/manual/doc-errata-manual.html @wpt.dpub-aam manual test: needs a user
+skip dpub-aam/manual/doc-example-manual.html @wpt.dpub-aam manual test: needs a user
+skip dpub-aam/manual/doc-footnote-manual.html @wpt.dpub-aam manual test: needs a user
+skip dpub-aam/manual/doc-foreword-manual.html @wpt.dpub-aam manual test: needs a user
+skip dpub-aam/manual/doc-glossary-manual.html @wpt.dpub-aam manual test: needs a user
+skip dpub-aam/manual/doc-glossref-manual.html @wpt.dpub-aam manual test: needs a user
+skip dpub-aam/manual/doc-index-manual.html @wpt.dpub-aam manual test: needs a user
+skip dpub-aam/manual/doc-introduction-manual.html @wpt.dpub-aam manual test: needs a user
+skip dpub-aam/manual/doc-noteref-manual.html @wpt.dpub-aam manual test: needs a user
+skip dpub-aam/manual/doc-notice-manual.html @wpt.dpub-aam manual test: needs a user
+skip dpub-aam/manual/doc-pagebreak-manual.html @wpt.dpub-aam manual test: needs a user
+skip dpub-aam/manual/doc-pagelist-manual.html @wpt.dpub-aam manual test: needs a user
+skip dpub-aam/manual/doc-part-manual.html @wpt.dpub-aam manual test: needs a user
+skip dpub-aam/manual/doc-preface-manual.html @wpt.dpub-aam manual test: needs a user
+skip dpub-aam/manual/doc-prologue-manual.html @wpt.dpub-aam manual test: needs a user
+skip dpub-aam/manual/doc-pullquote-manual.html @wpt.dpub-aam manual test: needs a user
+skip dpub-aam/manual/doc-qna-manual.html @wpt.dpub-aam manual test: needs a user
+skip dpub-aam/manual/doc-subtitle-manual.html @wpt.dpub-aam manual test: needs a user
+skip dpub-aam/manual/doc-tip-manual.html @wpt.dpub-aam manual test: needs a user
+skip dpub-aam/manual/doc-toc-manual.html @wpt.dpub-aam manual test: needs a user

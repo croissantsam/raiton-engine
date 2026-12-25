@@ -1,0 +1,32 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail storage/buckets/bucket-quota-indexeddb.tentative.https.any.js @wpt.storage 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail storage/buckets/bucket-storage-policy.tentative.https.any.js @wpt.storage 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail storage/buckets/bucket_names.tentative.https.any.js @wpt.storage 29 tests, 0 passed, 29 failed, 0 timed out, 0.2s
+fail storage/buckets/buckets_basic.tentative.https.any.js @wpt.storage 3 tests, 0 passed, 3 failed, 0 timed out, 0.2s
+fail storage/buckets/buckets_storage_policy.tentative.https.any.js @wpt.storage 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail storage/buckets/detached-iframe.https.html @wpt.storage 3 tests, 0 passed, 3 failed, 0 timed out, 0.2s
+fail storage/buckets/idlharness-worker.https.any.js @wpt.storage 50 tests, 17 passed, 33 failed, 0 timed out, 0.3s
+fail storage/buckets/opaque-origin.https.window.js @wpt.storage 2 tests, 0 passed, 2 failed, 0 timed out, 0.3s
+fail storage/buckets/storage_bucket_object.tentative.https.any.js @wpt.storage 9 tests, 0 passed, 9 failed, 0 timed out, 0.2s
+fail storage/estimate-indexeddb.https.any.js @wpt.storage 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail storage/estimate-parallel.https.any.js @wpt.storage 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail storage/estimate-usage-details-caches.https.tentative.any.js @wpt.storage 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail storage/estimate-usage-details-indexeddb.https.tentative.any.js @wpt.storage 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
+fail storage/estimate-usage-details-service-workers.https.tentative.window.js @wpt.storage 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail storage/estimate-usage-details.https.tentative.any.js @wpt.storage 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail storage/idlharness.https.any.js @wpt.storage 33 tests, 17 passed, 16 failed, 0 timed out, 0.2s
+skip storage/inherited-origin.https.window.js @wpt.storage 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail storage/opaque-origin.https.window.js @wpt.storage 6 tests, 0 passed, 6 failed, 0 timed out, 0.3s
+fail storage/partitioned-estimate-usage-details-caches.tentative.https.sub.html @wpt.storage 1 tests, 0 passed, 0 failed, 1 timed out, 0.4s
+fail storage/partitioned-estimate-usage-details-indexeddb.tentative.https.sub.html @wpt.storage 1 tests, 0 passed, 0 failed, 1 timed out, 0.5s
+fail storage/partitioned-estimate-usage-details-service-workers.tentative.https.sub.html @wpt.storage 1 tests, 0 passed, 0 failed, 1 timed out, 0.4s
+fail storage/permission-query.https.any.js @wpt.storage 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail storage/persist-permission-manual.https.html @wpt.storage 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail storage/persisted.https.any.js @wpt.storage 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
+fail storage/storagemanager-estimate.https.any.js @wpt.storage 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
+fail storage/storagemanager-persist-persisted-match.https.window.js @wpt.storage 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail storage/storagemanager-persist.https.window.js @wpt.storage 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+skip storage/storagemanager-persist.https.worker.js @wpt.storage 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail storage/storagemanager-persisted.https.any.js @wpt.storage 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s

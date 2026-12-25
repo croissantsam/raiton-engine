@@ -1,0 +1,10 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail keyboard-lock/idlharness.https.window.js @wpt.keyboard-lock 28 tests, 13 passed, 15 failed, 0 timed out, 0.3s
+fail keyboard-lock/navigator-keyboard-lock-blocked-from-cross-origin-iframe.https.html @wpt.keyboard-lock 1 tests, 0 passed, 0 failed, 1 timed out, 0.4s
+fail keyboard-lock/navigator-keyboard-lock-blocked-from-iframe.https.html @wpt.keyboard-lock 1 tests, 0 passed, 0 failed, 1 timed out, 0.6s
+fail keyboard-lock/navigator-keyboard-lock-two-parallel-requests.https.html @wpt.keyboard-lock 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail keyboard-lock/navigator-keyboard-lock-two-sequential-requests.https.html @wpt.keyboard-lock 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail keyboard-lock/navigator-keyboard-lock.https.html @wpt.keyboard-lock 5 tests, 1 passed, 4 failed, 0 timed out, 0.2s
+fail keyboard-lock/navigator-keyboard-unlock.https.html @wpt.keyboard-lock 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s

@@ -1,0 +1,8 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail gpc/global_privacy_control.testdriver.html @wpt.gpc 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail gpc/idlharness.any.js @wpt.gpc 19 tests, 17 passed, 2 failed, 0 timed out, 0.2s
+fail gpc/navigator-globalPrivacyControl.https.html @wpt.gpc 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
+fail gpc/sec-gpc.https.html @wpt.gpc 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
+fail gpc/support/navigator-globalPrivacyControl.html @wpt.gpc 2 tests, 0 passed, 2 failed, 0 timed out, 0.1s

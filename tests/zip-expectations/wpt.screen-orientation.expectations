@@ -1,0 +1,19 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail screen-orientation/active-lock.html @wpt.screen-orientation 3 tests, 0 passed, 3 failed, 0 timed out, 0.2s
+fail screen-orientation/event-before-promise.html @wpt.screen-orientation 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail screen-orientation/fullscreen-interactions.html @wpt.screen-orientation 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
+fail screen-orientation/hidden_document.html @wpt.screen-orientation 4 tests, 0 passed, 1 failed, 3 timed out, 0.3s
+fail screen-orientation/idlharness.window.js @wpt.screen-orientation 25 tests, 4 passed, 21 failed, 0 timed out, 0.2s
+fail screen-orientation/lock-bad-argument.html @wpt.screen-orientation 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
+fail screen-orientation/lock-basic.html @wpt.screen-orientation 3 tests, 0 passed, 3 failed, 0 timed out, 0.2s
+fail screen-orientation/lock-sandboxed-iframe.html @wpt.screen-orientation 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
+fail screen-orientation/lock-unlock-check.html @wpt.screen-orientation 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
+fail screen-orientation/nested-documents.html @wpt.screen-orientation 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
+fail screen-orientation/non-fully-active.html @wpt.screen-orientation 3 tests, 0 passed, 3 failed, 0 timed out, 0.1s
+fail screen-orientation/onchange-event-subframe.html @wpt.screen-orientation 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
+fail screen-orientation/onchange-event.html @wpt.screen-orientation 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
+fail screen-orientation/orientation-reading.html @wpt.screen-orientation 6 tests, 0 passed, 6 failed, 0 timed out, 0.1s
+fail screen-orientation/page-visibility-manual.html @wpt.screen-orientation 5 tests, 0 passed, 0 failed, 5 timed out, 0.2s
+fail screen-orientation/unlock.html @wpt.screen-orientation 5 tests, 0 passed, 5 failed, 0 timed out, 0.2s

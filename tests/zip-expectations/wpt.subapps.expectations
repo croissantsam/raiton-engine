@@ -1,0 +1,11 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail subapps/add-error.tentative.https.html @wpt.subapps 6 tests, 0 passed, 3 failed, 3 timed out, 0.5s
+fail subapps/add-success.tentative.https.html @wpt.subapps 2 tests, 0 passed, 1 failed, 1 timed out, 0.4s
+fail subapps/disabled-by-permissions-policy.tentative.https.html @wpt.subapps 3 tests, 0 passed, 3 failed, 0 timed out, 0.2s
+fail subapps/idlharness.tentative.https.window.js @wpt.subapps 29 tests, 11 passed, 18 failed, 0 timed out, 0.3s
+fail subapps/list-error.tentative.https.html @wpt.subapps 2 tests, 0 passed, 2 failed, 0 timed out, 0.3s
+fail subapps/list-success.tentative.https.html @wpt.subapps 2 tests, 0 passed, 1 failed, 1 timed out, 0.4s
+fail subapps/remove-error.tentative.https.html @wpt.subapps 5 tests, 0 passed, 3 failed, 2 timed out, 0.5s
+fail subapps/remove-success.tentative.https.html @wpt.subapps 2 tests, 0 passed, 1 failed, 1 timed out, 0.4s

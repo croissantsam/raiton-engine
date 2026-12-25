@@ -1,0 +1,41 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail animation-worklet/animate-multiple-effects-on-different-targets-via-main-thread.https.html @wpt.animation-worklet 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail animation-worklet/animate-non-accelerated-property.https.html @wpt.animation-worklet 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail animation-worklet/animation-worklet-inside-iframe.https.html @wpt.animation-worklet 1 tests, 0 passed, 0 failed, 1 timed out, 0.6s
+fail animation-worklet/animator-with-options.https.html @wpt.animation-worklet 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
+fail animation-worklet/cancel-non-accelerated-property.https.html @wpt.animation-worklet 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail animation-worklet/current-time.https.html @wpt.animation-worklet 2 tests, 0 passed, 2 failed, 0 timed out, 0.3s
+fail animation-worklet/idlharness.any.js @wpt.animation-worklet 20 tests, 10 passed, 10 failed, 0 timed out, 0.4s
+fail animation-worklet/inactive-timeline.https.html @wpt.animation-worklet 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail animation-worklet/multiple-effects-on-same-target-driven-by-individual-local-time.https.html @wpt.animation-worklet 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
+fail animation-worklet/playback-rate.https.html @wpt.animation-worklet 12 tests, 0 passed, 12 failed, 0 timed out, 0.3s
+fail animation-worklet/scroll-timeline-writing-modes.https.html @wpt.animation-worklet 5 tests, 0 passed, 5 failed, 0 timed out, 0.2s
+fail animation-worklet/stateful-animator.https.html @wpt.animation-worklet 6 tests, 0 passed, 6 failed, 0 timed out, 0.2s
+fail animation-worklet/worklet-animation-animator-name.https.html @wpt.animation-worklet 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+skip animation-worklet/worklet-animation-cancel.https.html @wpt.animation-worklet 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail animation-worklet/worklet-animation-creation.https.html @wpt.animation-worklet 8 tests, 0 passed, 8 failed, 0 timed out, 0.3s
+fail animation-worklet/worklet-animation-duration.https.html @wpt.animation-worklet 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail animation-worklet/worklet-animation-get-computed-timing-progress-on-worklet-thread.https.html @wpt.animation-worklet 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+skip animation-worklet/worklet-animation-get-timing-on-worklet-thread.https.html @wpt.animation-worklet 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip animation-worklet/worklet-animation-local-time-after-duration.https.html @wpt.animation-worklet 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip animation-worklet/worklet-animation-local-time-before-start.https.html @wpt.animation-worklet 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail animation-worklet/worklet-animation-local-time-null-1.https.html @wpt.animation-worklet 4 tests, 0 passed, 4 failed, 0 timed out, 0.2s
+skip animation-worklet/worklet-animation-local-time-null-2.https.html @wpt.animation-worklet 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip animation-worklet/worklet-animation-pause-immediately.https.html @wpt.animation-worklet 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip animation-worklet/worklet-animation-pause-resume.https.html @wpt.animation-worklet 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail animation-worklet/worklet-animation-pause.https.html @wpt.animation-worklet 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
+fail animation-worklet/worklet-animation-play.https.html @wpt.animation-worklet 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
+skip animation-worklet/worklet-animation-set-keyframes.https.html @wpt.animation-worklet 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip animation-worklet/worklet-animation-set-timing.https.html @wpt.animation-worklet 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip animation-worklet/worklet-animation-start-delay.https.html @wpt.animation-worklet 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail animation-worklet/worklet-animation-with-effects-from-different-frames.https.html @wpt.animation-worklet 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail animation-worklet/worklet-animation-with-fill-mode.https.html @wpt.animation-worklet 6 tests, 0 passed, 6 failed, 0 timed out, 0.2s
+fail animation-worklet/worklet-animation-with-invalid-effect.https.html @wpt.animation-worklet 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+skip animation-worklet/worklet-animation-with-non-ascii-name.https.html @wpt.animation-worklet 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip animation-worklet/worklet-animation-with-scroll-timeline-and-display-none.https.html @wpt.animation-worklet 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip animation-worklet/worklet-animation-with-scroll-timeline-and-overflow-hidden.https.html @wpt.animation-worklet 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip animation-worklet/worklet-animation-with-scroll-timeline-root-scroller.https.html @wpt.animation-worklet 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip animation-worklet/worklet-animation-with-scroll-timeline.https.html @wpt.animation-worklet 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail animation-worklet/worklet-animation-without-target.https.html @wpt.animation-worklet 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s

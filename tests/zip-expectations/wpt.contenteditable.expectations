@@ -1,0 +1,8 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail contenteditable/anchor-contenteditable-navigate.html @wpt.contenteditable 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
+fail contenteditable/designmode-iscontenteditable.html @wpt.contenteditable 4 tests, 0 passed, 4 failed, 0 timed out, 0.1s
+fail contenteditable/plaintext-only.html @wpt.contenteditable 2 tests, 0 passed, 2 failed, 0 timed out, 0.1s
+skip contenteditable/select-text-change-crash.html @wpt.contenteditable 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip contenteditable/synthetic-height.html @wpt.contenteditable 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s

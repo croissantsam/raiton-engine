@@ -1,0 +1,15 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail page-visibility/iframe-session-history.html @wpt.page-visibility 1 tests, 0 passed, 0 failed, 1 timed out, 0.8s
+fail page-visibility/iframe-unload.html @wpt.page-visibility 1 tests, 0 passed, 1 failed, 0 timed out, 0.5s
+fail page-visibility/minimize.html @wpt.page-visibility 3 tests, 0 passed, 2 failed, 1 timed out, 0.6s
+fail page-visibility/test_attributes_exist.html @wpt.page-visibility 4 tests, 0 passed, 4 failed, 0 timed out, 0.3s
+fail page-visibility/test_child_document.html @wpt.page-visibility 14 tests, 3 passed, 11 failed, 0 timed out, 0.6s
+fail page-visibility/test_default_view.html @wpt.page-visibility 7 tests, 1 passed, 6 failed, 0 timed out, 0.3s
+fail page-visibility/test_minimize-manual.html @wpt.page-visibility 0 tests, 0 passed, 0 failed, 0 timed out, 0.5s
+fail page-visibility/test_read_only.html @wpt.page-visibility 4 tests, 0 passed, 4 failed, 0 timed out, 0.4s
+fail page-visibility/test_tab_state_change-manual.html @wpt.page-visibility 0 tests, 0 passed, 0 failed, 0 timed out, 0.5s
+fail page-visibility/unload-bubbles.html @wpt.page-visibility 1 tests, 0 passed, 0 failed, 1 timed out, 0.5s
+fail page-visibility/unload.html @wpt.page-visibility 1 tests, 0 passed, 0 failed, 1 timed out, 0.4s
+fail page-visibility/visibility-state-entry.tentative.html @wpt.page-visibility 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s

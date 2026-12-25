@@ -11,7 +11,18 @@ members = [
     "zip-net",
     "zip-paint",
     "zip-style",
+    "tests/tools/zip-conformance",
+    "tests/tools/wpt-html-parser",
+    "tests/tools/wpt-harness",
+    "tests/tools/wpt-url",
+    "tests/tools/wpt-validator",
+    "tests/tools/wpt-reftest",
+    "tests/tools/wpt-bench",
+    "tests/tools/wpt-annotation",
 ]
+# Bricks live in their own repositories under third-party and run their own
+# checks in their own directories.
+exclude = ["third-party"]
 
 [workspace.package]
 version = "0.1.0"

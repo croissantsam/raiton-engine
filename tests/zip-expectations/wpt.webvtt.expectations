@@ -1,0 +1,13 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+skip webvtt/rendering/cues-with-video/processing-model/basic-cue-rendering-expected.html @wpt.webvtt 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip webvtt/rendering/cues-with-video/processing-model/basic-cue-rendering.html @wpt.webvtt 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip webvtt/rendering/cues-with-video/processing-model/navigate_cue_position-1.html @wpt.webvtt 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip webvtt/rendering/cues-with-video/processing-model/navigate_cue_position-ref-1.html @wpt.webvtt 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip webvtt/rendering/cues-with-video/processing-model/portrait-ref.tentative.html @wpt.webvtt 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip webvtt/rendering/cues-with-video/processing-model/selectors/cue/fontsize_smaller_than_container-ref.tentative.html @wpt.webvtt 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip webvtt/rendering/cues-with-video/processing-model/support/embedded_style_media_queries-iframe.html @wpt.webvtt 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip webvtt/rendering/cues-with-video/processing-model/support/embedded_style_media_queries_resized-iframe.html @wpt.webvtt 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip webvtt/rendering/cues-with-video/processing-model/white-space-pre-line-expected.html @wpt.webvtt 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip webvtt/rendering/cues-with-video/processing-model/white-space-pre-line.html @wpt.webvtt 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s

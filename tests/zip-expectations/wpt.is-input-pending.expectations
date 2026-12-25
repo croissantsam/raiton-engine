@@ -1,0 +1,15 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail is-input-pending/idlharness.window.js @wpt.is-input-pending 25 tests, 13 passed, 12 failed, 0 timed out, 0.3s
+fail is-input-pending/security/cross-origin-subframe-complex-clip.sub.html @wpt.is-input-pending 1 tests, 0 passed, 0 failed, 1 timed out, 0.5s
+fail is-input-pending/security/cross-origin-subframe-masked-complex-clip.sub.html @wpt.is-input-pending 2 tests, 0 passed, 0 failed, 2 timed out, 0.5s
+fail is-input-pending/security/cross-origin-subframe-masked-pointer-events-mixed-2.sub.html @wpt.is-input-pending 2 tests, 0 passed, 0 failed, 2 timed out, 0.5s
+fail is-input-pending/security/cross-origin-subframe-masked-pointer-events-mixed.sub.html @wpt.is-input-pending 1 tests, 0 passed, 0 failed, 1 timed out, 0.5s
+fail is-input-pending/security/cross-origin-subframe-masked-pointer-events-none.sub.html @wpt.is-input-pending 1 tests, 0 passed, 0 failed, 1 timed out, 0.4s
+fail is-input-pending/security/cross-origin-subframe-overlap.sub.html @wpt.is-input-pending 2 tests, 0 passed, 0 failed, 2 timed out, 0.5s
+fail is-input-pending/security/cross-origin-subframe-pointer-events-none.sub.html @wpt.is-input-pending 1 tests, 0 passed, 0 failed, 1 timed out, 0.5s
+fail is-input-pending/security/cross-origin-subframe-transformed.sub.html @wpt.is-input-pending 2 tests, 0 passed, 0 failed, 2 timed out, 0.5s
+fail is-input-pending/security/cross-origin-subframe.sub.html @wpt.is-input-pending 1 tests, 0 passed, 0 failed, 1 timed out, 0.5s
+fail is-input-pending/tentative/same-origin-subframe.sub.html @wpt.is-input-pending 2 tests, 0 passed, 0 failed, 2 timed out, 0.4s
+fail is-input-pending/tentative/toplevel.html @wpt.is-input-pending 1 tests, 0 passed, 0 failed, 1 timed out, 0.2s

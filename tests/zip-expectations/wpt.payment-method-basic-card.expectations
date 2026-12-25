@@ -1,0 +1,9 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail payment-method-basic-card/apply_the_modifiers.html @wpt.payment-method-basic-card 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
+fail payment-method-basic-card/billing-address-is-null-manual.https.html @wpt.payment-method-basic-card 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail payment-method-basic-card/empty-data-manual.https.html @wpt.payment-method-basic-card 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
+fail payment-method-basic-card/historical.https.html @wpt.payment-method-basic-card 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail payment-method-basic-card/payment-request-canmakepayment-method.https.html @wpt.payment-method-basic-card 3 tests, 0 passed, 3 failed, 0 timed out, 0.2s
+fail payment-method-basic-card/steps_for_selecting_the_payment_handler.html @wpt.payment-method-basic-card 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s

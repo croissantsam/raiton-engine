@@ -1,0 +1,10 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+skip annotation-model/annotations/annotationMusts-manual.html @wpt.annotation-model manual test: needs a user
+skip annotation-model/annotations/annotationOptionals-manual.html @wpt.annotation-model manual test: needs a user
+skip annotation-model/annotations/annotationsAgentOptionals-manual.html @wpt.annotation-model manual test: needs a user
+skip annotation-model/collections/collectionMusts-manual.html @wpt.annotation-model manual test: needs a user
+skip annotation-model/collections/collectionOptionals-manual.html @wpt.annotation-model manual test: needs a user
+skip annotation-model/collections/pages/pageMusts-manual.html @wpt.annotation-model manual test: needs a user
+skip annotation-model/collections/pages/pageOptionals-manual.html @wpt.annotation-model manual test: needs a user

@@ -1,0 +1,12 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail ambient-light/AmbientLightSensor-disabled-by-permissions-policy.https.html @wpt.ambient-light 3 tests, 0 passed, 3 failed, 0 timed out, 0.2s
+fail ambient-light/AmbientLightSensor-enabled-by-permissions-policy-attribute-redirect-on-load.https.html @wpt.ambient-light 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
+fail ambient-light/AmbientLightSensor-enabled-by-permissions-policy-attribute.https.html @wpt.ambient-light 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
+fail ambient-light/AmbientLightSensor-enabled-by-permissions-policy.https.html @wpt.ambient-light 3 tests, 0 passed, 3 failed, 0 timed out, 0.2s
+fail ambient-light/AmbientLightSensor-enabled-on-self-origin-by-permissions-policy.https.html @wpt.ambient-light 3 tests, 0 passed, 3 failed, 0 timed out, 0.2s
+fail ambient-light/AmbientLightSensor-iframe-access.https.html @wpt.ambient-light 4 tests, 0 passed, 4 failed, 0 timed out, 0.3s
+fail ambient-light/AmbientLightSensor-supported-by-permissions-policy.html @wpt.ambient-light 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail ambient-light/AmbientLightSensor.https.html @wpt.ambient-light 19 tests, 1 passed, 18 failed, 0 timed out, 0.2s
+fail ambient-light/idlharness.https.window.js @wpt.ambient-light 12 tests, 2 passed, 10 failed, 0 timed out, 0.3s

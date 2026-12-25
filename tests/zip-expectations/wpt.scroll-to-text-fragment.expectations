@@ -1,0 +1,39 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+skip scroll-to-text-fragment/client-redirect.html @wpt.scroll-to-text-fragment 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail scroll-to-text-fragment/find-range-from-text-directive-no-reveal.html @wpt.scroll-to-text-fragment 1 tests, 0 passed, 0 failed, 1 timed out, 0.5s
+skip scroll-to-text-fragment/find-range-from-text-directive-target.html @wpt.scroll-to-text-fragment 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail scroll-to-text-fragment/find-range-from-text-directive.html @wpt.scroll-to-text-fragment 0 tests, 0 passed, 0 failed, 0 timed out, 25.0s
+skip scroll-to-text-fragment/force-load-at-top-target.html @wpt.scroll-to-text-fragment 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail scroll-to-text-fragment/force-load-at-top.html @wpt.scroll-to-text-fragment 0 tests, 0 passed, 0 failed, 0 timed out, 20.3s
+fail scroll-to-text-fragment/idlharness.window.js @wpt.scroll-to-text-fragment 21 tests, 11 passed, 10 failed, 0 timed out, 0.6s
+fail scroll-to-text-fragment/iframe-scroll.sub.html @wpt.scroll-to-text-fragment 2 tests, 0 passed, 0 failed, 2 timed out, 0.8s
+skip scroll-to-text-fragment/iframe-target.html @wpt.scroll-to-text-fragment 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail scroll-to-text-fragment/iframes.sub.html @wpt.scroll-to-text-fragment 5 tests, 0 passed, 4 failed, 1 timed out, 1.0s
+skip scroll-to-text-fragment/multi-directive-scroll-target.html @wpt.scroll-to-text-fragment 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail scroll-to-text-fragment/multi-directive-scroll.html @wpt.scroll-to-text-fragment 2 tests, 0 passed, 2 failed, 0 timed out, 1.7s
+skip scroll-to-text-fragment/navigate-back.html @wpt.scroll-to-text-fragment 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip scroll-to-text-fragment/no-force-load-at-top-target.html @wpt.scroll-to-text-fragment 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail scroll-to-text-fragment/non-html-documents.html @wpt.scroll-to-text-fragment 5 tests, 3 passed, 2 failed, 0 timed out, 1.8s
+fail scroll-to-text-fragment/percent-encoding.html @wpt.scroll-to-text-fragment 7 tests, 0 passed, 7 failed, 0 timed out, 0.2s
+skip scroll-to-text-fragment/redirects-target.html @wpt.scroll-to-text-fragment 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip scroll-to-text-fragment/redirects-target2.html @wpt.scroll-to-text-fragment 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail scroll-to-text-fragment/redirects.html @wpt.scroll-to-text-fragment 14 tests, 0 passed, 14 failed, 0 timed out, 6.9s
+fail scroll-to-text-fragment/same-document-test-sync-load.html @wpt.scroll-to-text-fragment 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail scroll-to-text-fragment/same-document-tests-force-load-at-top.html @wpt.scroll-to-text-fragment 4 tests, 0 passed, 4 failed, 0 timed out, 0.2s
+fail scroll-to-text-fragment/same-document-tests-no-force-load-at-top.html @wpt.scroll-to-text-fragment 4 tests, 0 passed, 4 failed, 0 timed out, 0.2s
+fail scroll-to-text-fragment/same-document-tests.html @wpt.scroll-to-text-fragment 4 tests, 0 passed, 4 failed, 0 timed out, 0.2s
+skip scroll-to-text-fragment/scroll-to-text-diretive-center.html @wpt.scroll-to-text-fragment 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip scroll-to-text-fragment/scroll-to-text-fragment-after-DOMContentLoaded-target.html @wpt.scroll-to-text-fragment 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail scroll-to-text-fragment/scroll-to-text-fragment-after-DOMContentLoaded.html @wpt.scroll-to-text-fragment 1 tests, 0 passed, 1 failed, 0 timed out, 0.8s
+fail scroll-to-text-fragment/scroll-to-text-fragment-api.html @wpt.scroll-to-text-fragment 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
+fail scroll-to-text-fragment/scroll-to-text-fragment-same-doc.html @wpt.scroll-to-text-fragment 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
+skip scroll-to-text-fragment/scroll-to-text-fragment-scroll-to-center-target.html @wpt.scroll-to-text-fragment 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip scroll-to-text-fragment/scroll-to-text-fragment-security-replacestate-target.html @wpt.scroll-to-text-fragment 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail scroll-to-text-fragment/scroll-to-text-fragment-security-replacestate.sub.html @wpt.scroll-to-text-fragment 7 tests, 5 passed, 2 failed, 0 timed out, 3.6s
+fail scroll-to-text-fragment/scroll-to-text-fragment-security.sub.html @wpt.scroll-to-text-fragment 5 tests, 0 passed, 5 failed, 0 timed out, 3.2s
+skip scroll-to-text-fragment/scroll-to-text-fragment-target.html @wpt.scroll-to-text-fragment 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail scroll-to-text-fragment/scroll-to-text-fragment.html @wpt.scroll-to-text-fragment 44 tests, 1 passed, 43 failed, 0 timed out, 19.3s
+fail scroll-to-text-fragment/sequential-focus.html @wpt.scroll-to-text-fragment 1 tests, 0 passed, 1 failed, 0 timed out, 0.5s
+fail scroll-to-text-fragment/text-directive-mime-type-parameter.html @wpt.scroll-to-text-fragment 2 tests, 0 passed, 2 failed, 0 timed out, 0.9s

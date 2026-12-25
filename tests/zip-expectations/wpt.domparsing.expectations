@@ -1,0 +1,18 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail domparsing/DOMParser-parseFromString-encoding.html @wpt.domparsing first baseline run: not triaged
+fail domparsing/XMLSerializer-serializeToString.html @wpt.domparsing first baseline run: not triaged
+skip domparsing/createContextualFragment-in-detached-xml-document-crash.html @wpt.domparsing first baseline run: not triaged
+fail domparsing/createContextualFragment.html @wpt.domparsing first baseline run: not triaged
+skip domparsing/insert_adjacent_html-001-crash.html @wpt.domparsing first baseline run: not triaged
+skip domparsing/move-head-during-prepend-before-close-crash.html @wpt.domparsing first baseline run: not triaged
+skip domparsing/outerhtml-03-support.html @wpt.domparsing first baseline run: not triaged
+fail domparsing/parsed-document-origin.window.js @wpt.domparsing first baseline run: not triaged
+fail domparsing/stream-html-defer-async-script.html @wpt.domparsing first baseline run: not triaged
+fail domparsing/stream-html-live-document.html @wpt.domparsing first baseline run: not triaged
+fail domparsing/stream-html-with-trusted-types-report-only.html @wpt.domparsing first baseline run: not triaged
+fail domparsing/stream-html-with-trusted-types-reporting.html @wpt.domparsing first baseline run: not triaged
+fail domparsing/style_attribute_html.html @wpt.domparsing first baseline run: not triaged
+fail domparsing/svg-template.html @wpt.domparsing first baseline run: not triaged
+fail domparsing/stream-html-parser-blocking-script.html @wpt.domparsing 30 tests, 29 passed, 1 failed, 0 timed out

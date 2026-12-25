@@ -1,0 +1,18 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail html-media-capture/capture_audio-manual.html @wpt.html-media-capture 1 tests, 0 passed, 0 failed, 1 timed out, 0.3s
+skip html-media-capture/capture_audio_cancel-manual.html @wpt.html-media-capture 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail html-media-capture/capture_fallback_file_upload-manual.html @wpt.html-media-capture 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
+skip html-media-capture/capture_image_cancel-manual.html @wpt.html-media-capture 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail html-media-capture/capture_image_environment-manual.html @wpt.html-media-capture 1 tests, 0 passed, 0 failed, 1 timed out, 0.3s
+fail html-media-capture/capture_image_invalid-manual.html @wpt.html-media-capture 1 tests, 0 passed, 0 failed, 1 timed out, 0.3s
+fail html-media-capture/capture_image_missing-manual.html @wpt.html-media-capture 1 tests, 0 passed, 0 failed, 1 timed out, 0.3s
+fail html-media-capture/capture_image_user-manual.html @wpt.html-media-capture 1 tests, 0 passed, 0 failed, 1 timed out, 0.3s
+fail html-media-capture/capture_reflect.html @wpt.html-media-capture 6 tests, 0 passed, 6 failed, 0 timed out, 0.2s
+skip html-media-capture/capture_video_cancel-manual.html @wpt.html-media-capture 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail html-media-capture/capture_video_environment-manual.html @wpt.html-media-capture 1 tests, 0 passed, 0 failed, 1 timed out, 0.3s
+fail html-media-capture/capture_video_invalid-manual.html @wpt.html-media-capture 1 tests, 0 passed, 0 failed, 1 timed out, 0.3s
+fail html-media-capture/capture_video_missing-manual.html @wpt.html-media-capture 1 tests, 0 passed, 0 failed, 1 timed out, 0.3s
+fail html-media-capture/capture_video_user-manual.html @wpt.html-media-capture 1 tests, 0 passed, 0 failed, 1 timed out, 0.2s
+fail html-media-capture/idlharness.window.js @wpt.html-media-capture 16 tests, 14 passed, 2 failed, 0 timed out, 0.1s

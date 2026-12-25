@@ -1,0 +1,24 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail requestidlecallback/basic.html @wpt.requestidlecallback 6 tests, 0 passed, 6 failed, 0 timed out, 0.2s
+fail requestidlecallback/callback-after-removed-frame-with-pending-timeout.html @wpt.requestidlecallback 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
+fail requestidlecallback/callback-exception.html @wpt.requestidlecallback 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail requestidlecallback/callback-idle-periods.html @wpt.requestidlecallback 1 tests, 0 passed, 0 failed, 1 timed out, 0.3s
+fail requestidlecallback/callback-iframe-different-origin.html @wpt.requestidlecallback 1 tests, 0 passed, 0 failed, 1 timed out, 0.6s
+fail requestidlecallback/callback-iframe.html @wpt.requestidlecallback 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail requestidlecallback/callback-invoked.html @wpt.requestidlecallback 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail requestidlecallback/callback-multiple-calls.html @wpt.requestidlecallback 2 tests, 0 passed, 2 failed, 0 timed out, 0.3s
+fail requestidlecallback/callback-removed-frame.html @wpt.requestidlecallback 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
+fail requestidlecallback/callback-suspended.html @wpt.requestidlecallback 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail requestidlecallback/callback-timeRemaining-cross-realm-method.html @wpt.requestidlecallback 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail requestidlecallback/callback-timeout-when-busy.html @wpt.requestidlecallback 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
+fail requestidlecallback/callback-timeout.html @wpt.requestidlecallback 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
+fail requestidlecallback/callback-xhr-sync.html @wpt.requestidlecallback 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail requestidlecallback/cancel-invoked.html @wpt.requestidlecallback 3 tests, 0 passed, 3 failed, 0 timed out, 0.2s
+fail requestidlecallback/deadline-after-expired-timer.html @wpt.requestidlecallback 1 tests, 0 passed, 0 failed, 1 timed out, 0.2s
+fail requestidlecallback/deadline-max-rAF-dynamic.html @wpt.requestidlecallback 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail requestidlecallback/deadline-max-rAF.html @wpt.requestidlecallback 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail requestidlecallback/deadline-max-timeout-dynamic.html @wpt.requestidlecallback 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail requestidlecallback/deadline-max.html @wpt.requestidlecallback 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail requestidlecallback/idlharness.window.js @wpt.requestidlecallback 29 tests, 10 passed, 19 failed, 0 timed out, 0.3s

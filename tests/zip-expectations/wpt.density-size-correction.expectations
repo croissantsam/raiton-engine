@@ -1,0 +1,25 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail density-size-correction/density-corrected-image-in-canvas.html @wpt.density-size-correction 5 tests, 0 passed, 0 failed, 5 timed out, 0.3s
+skip density-size-correction/density-corrected-image-svg-aspect-ratio-cross-origin.sub.html @wpt.density-size-correction 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip density-size-correction/density-corrected-image-svg-aspect-ratio.html @wpt.density-size-correction 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip density-size-correction/density-corrected-image-svg-cross-origin.sub.html @wpt.density-size-correction 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip density-size-correction/density-corrected-image-svg.html @wpt.density-size-correction 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail density-size-correction/density-corrected-natural-size.html @wpt.density-size-correction 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+skip density-size-correction/density-corrected-size-bg-cross-origin.sub.html @wpt.density-size-correction 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip density-size-correction/density-corrected-size-bg-with-radius.html @wpt.density-size-correction 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip density-size-correction/density-corrected-size-bg.html @wpt.density-size-correction 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip density-size-correction/density-corrected-size-img-cross-origin.sub.html @wpt.density-size-correction 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip density-size-correction/density-corrected-size-img.html @wpt.density-size-correction 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip density-size-correction/density-corrected-size-pseudo-elements-cross-origin.sub.html @wpt.density-size-correction 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip density-size-correction/density-corrected-size-pseudo-elements.html @wpt.density-size-correction 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip density-size-correction/density-corrected-various-elements-cross-origin.sub.html @wpt.density-size-correction 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip density-size-correction/density-corrected-various-elements.html @wpt.density-size-correction 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip density-size-correction/image-set-001-cross-origin.sub.html @wpt.density-size-correction 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip density-size-correction/image-set-001.html @wpt.density-size-correction 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip density-size-correction/image-set-002-cross-origin.sub.html @wpt.density-size-correction 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip density-size-correction/image-set-002.html @wpt.density-size-correction 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip density-size-correction/image-set-003.html @wpt.density-size-correction 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip density-size-correction/srcset-cross-origin.sub.html @wpt.density-size-correction 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip density-size-correction/srcset.html @wpt.density-size-correction 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s

@@ -1,0 +1,37 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail file-system-access/getDirectory.https.any.js @wpt.file-system-access 2 tests, 0 passed, 2 failed, 0 timed out, 0.4s
+fail file-system-access/idlharness.https.any.js @wpt.file-system-access 28 tests, 16 passed, 12 failed, 0 timed out, 0.6s
+fail file-system-access/local_FileSystemBaseHandle-IndexedDB-manual.https.html @wpt.file-system-access 8 tests, 0 passed, 8 failed, 0 timed out, 0.5s
+fail file-system-access/local_FileSystemBaseHandle-getUniqueId-manual.https.html @wpt.file-system-access 13 tests, 0 passed, 13 failed, 0 timed out, 0.5s
+fail file-system-access/local_FileSystemBaseHandle-isSameEntry-manual.https.html @wpt.file-system-access 16 tests, 0 passed, 16 failed, 0 timed out, 0.5s
+fail file-system-access/local_FileSystemBaseHandle-postMessage-BroadcastChannel-manual.https.html @wpt.file-system-access 3 tests, 0 passed, 3 failed, 0 timed out, 0.7s
+fail file-system-access/local_FileSystemBaseHandle-postMessage-Error-manual.https.html @wpt.file-system-access 12 tests, 0 passed, 12 failed, 0 timed out, 0.5s
+fail file-system-access/local_FileSystemBaseHandle-postMessage-MessagePort-frames-manual.https.html @wpt.file-system-access 6 tests, 0 passed, 6 failed, 0 timed out, 0.5s
+fail file-system-access/local_FileSystemBaseHandle-postMessage-MessagePort-windows-manual.https.html @wpt.file-system-access 5 tests, 0 passed, 5 failed, 0 timed out, 0.5s
+fail file-system-access/local_FileSystemBaseHandle-postMessage-MessagePort-workers-manual.https.html @wpt.file-system-access 5 tests, 0 passed, 5 failed, 0 timed out, 0.5s
+fail file-system-access/local_FileSystemBaseHandle-postMessage-frames-manual.https.html @wpt.file-system-access 6 tests, 0 passed, 6 failed, 0 timed out, 0.4s
+fail file-system-access/local_FileSystemBaseHandle-postMessage-windows-manual.https.html @wpt.file-system-access 5 tests, 0 passed, 5 failed, 0 timed out, 0.4s
+fail file-system-access/local_FileSystemBaseHandle-postMessage-workers-manual.https.html @wpt.file-system-access 5 tests, 0 passed, 5 failed, 0 timed out, 0.4s
+fail file-system-access/local_FileSystemBaseHandle-remove-manual.https.html @wpt.file-system-access 11 tests, 0 passed, 11 failed, 0 timed out, 0.4s
+fail file-system-access/local_FileSystemDirectoryHandle-getDirectoryHandle-manual.https.html @wpt.file-system-access 12 tests, 0 passed, 12 failed, 0 timed out, 0.4s
+fail file-system-access/local_FileSystemDirectoryHandle-getFileHandle-manual.https.html @wpt.file-system-access 15 tests, 0 passed, 15 failed, 0 timed out, 0.4s
+fail file-system-access/local_FileSystemDirectoryHandle-iteration-manual.https.html @wpt.file-system-access 8 tests, 0 passed, 8 failed, 0 timed out, 0.4s
+fail file-system-access/local_FileSystemDirectoryHandle-move-manual.https.html @wpt.file-system-access 19 tests, 0 passed, 19 failed, 0 timed out, 0.4s
+fail file-system-access/local_FileSystemDirectoryHandle-partitioned-manual.https.tentative.html @wpt.file-system-access 5 tests, 0 passed, 5 failed, 0 timed out, 11.3s
+fail file-system-access/local_FileSystemDirectoryHandle-removeEntry-manual.https.html @wpt.file-system-access 15 tests, 0 passed, 15 failed, 0 timed out, 0.4s
+fail file-system-access/local_FileSystemDirectoryHandle-resolve-manual.https.html @wpt.file-system-access 7 tests, 0 passed, 7 failed, 0 timed out, 0.4s
+fail file-system-access/local_FileSystemFileHandle-create-sync-access-handle-manual.https.tentative.html @wpt.file-system-access 3 tests, 0 passed, 3 failed, 0 timed out, 0.4s
+fail file-system-access/local_FileSystemFileHandle-getFile-manual.https.html @wpt.file-system-access 5 tests, 0 passed, 5 failed, 0 timed out, 0.4s
+fail file-system-access/local_FileSystemFileHandle-move-manual.https.html @wpt.file-system-access 26 tests, 0 passed, 26 failed, 0 timed out, 0.4s
+fail file-system-access/local_FileSystemFileHandle-partitioned-manual.https.tentative.html @wpt.file-system-access 5 tests, 0 passed, 5 failed, 0 timed out, 10.2s
+fail file-system-access/local_FileSystemWritableFileStream-manual.https.html @wpt.file-system-access 11 tests, 0 passed, 11 failed, 0 timed out, 0.4s
+fail file-system-access/local_FileSystemWritableFileStream-piped-manual.https.html @wpt.file-system-access 10 tests, 0 passed, 10 failed, 0 timed out, 0.4s
+fail file-system-access/local_FileSystemWritableFileStream-write-manual.https.html @wpt.file-system-access 33 tests, 0 passed, 33 failed, 0 timed out, 0.4s
+fail file-system-access/opaque-origin.https.window.js @wpt.file-system-access 4 tests, 0 passed, 4 failed, 0 timed out, 0.6s
+fail file-system-access/sandboxed_FileSystemDirectoryHandle-move.https.any.js @wpt.file-system-access 17 tests, 0 passed, 17 failed, 0 timed out, 0.2s
+fail file-system-access/showDirectoryPicker-manual.https.html @wpt.file-system-access 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
+fail file-system-access/showOpenFilePicker-manual.https.html @wpt.file-system-access 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
+fail file-system-access/showPicker-errors.https.window.js @wpt.file-system-access 71 tests, 0 passed, 71 failed, 0 timed out, 0.2s
+fail file-system-access/showSaveFilePicker-manual.https.html @wpt.file-system-access 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s

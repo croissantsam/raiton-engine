@@ -1,0 +1,20 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail screen-wake-lock/chrome-bug-1348019.https.html @wpt.screen-wake-lock 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail screen-wake-lock/idlharness.https.window.js @wpt.screen-wake-lock 42 tests, 12 passed, 30 failed, 0 timed out, 0.3s
+fail screen-wake-lock/wakelock-active-document.https.window.js @wpt.screen-wake-lock 3 tests, 0 passed, 3 failed, 0 timed out, 0.4s
+fail screen-wake-lock/wakelock-disabled-by-permissions-policy.https.html @wpt.screen-wake-lock 3 tests, 0 passed, 3 failed, 0 timed out, 0.2s
+fail screen-wake-lock/wakelock-document-detached-while-pending.https.window.js @wpt.screen-wake-lock 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail screen-wake-lock/wakelock-document-hidden.https.html @wpt.screen-wake-lock 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
+fail screen-wake-lock/wakelock-enabled-by-permissions-policy-attribute-redirect-on-load.https.html @wpt.screen-wake-lock 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
+fail screen-wake-lock/wakelock-enabled-by-permissions-policy-attribute.https.html @wpt.screen-wake-lock 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
+fail screen-wake-lock/wakelock-enabled-by-permissions-policy.https.html @wpt.screen-wake-lock 3 tests, 0 passed, 2 failed, 1 timed out, 0.5s
+fail screen-wake-lock/wakelock-enabled-on-self-origin-by-permissions-policy.https.html @wpt.screen-wake-lock 3 tests, 0 passed, 2 failed, 1 timed out, 0.5s
+fail screen-wake-lock/wakelock-onrelease.https.html @wpt.screen-wake-lock 3 tests, 0 passed, 3 failed, 0 timed out, 0.2s
+fail screen-wake-lock/wakelock-released.https.html @wpt.screen-wake-lock 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail screen-wake-lock/wakelock-request-denied.https.html @wpt.screen-wake-lock 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+skip screen-wake-lock/wakelock-screen-type-on-worker.https.worker.js @wpt.screen-wake-lock 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail screen-wake-lock/wakelock-supported-by-permissions-policy.html @wpt.screen-wake-lock 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail screen-wake-lock/wakelock-type.https.window.js @wpt.screen-wake-lock 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
+fail screen-wake-lock/wakelockpermissiondescriptor.https.html @wpt.screen-wake-lock 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s

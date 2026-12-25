@@ -1,0 +1,4 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail webtransport/stream-stats.https.any.js @webtransport 2 of 11 tests fail: stats-data-transfer.py handler is absent from upstream webtransport/handlers at pin 3d7a5a5 (404); 9 pass

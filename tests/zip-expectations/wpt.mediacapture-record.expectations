@@ -1,0 +1,24 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail mediacapture-record/BlobEvent-constructor.html @wpt.mediacapture-record 5 tests, 0 passed, 5 failed, 0 timed out, 0.2s
+fail mediacapture-record/MediaRecorder-bitrate.https.html @wpt.mediacapture-record 18 tests, 0 passed, 18 failed, 0 timed out, 0.5s
+fail mediacapture-record/MediaRecorder-blob-timecode.https.html @wpt.mediacapture-record 3 tests, 0 passed, 3 failed, 0 timed out, 0.5s
+fail mediacapture-record/MediaRecorder-canvas-media-source.https.html @wpt.mediacapture-record 16 tests, 0 passed, 16 failed, 0 timed out, 4.9s
+fail mediacapture-record/MediaRecorder-creation.https.html @wpt.mediacapture-record 3 tests, 0 passed, 3 failed, 0 timed out, 0.5s
+fail mediacapture-record/MediaRecorder-destroy-script-execution.html @wpt.mediacapture-record 4 tests, 0 passed, 1 failed, 3 timed out, 1.1s
+fail mediacapture-record/MediaRecorder-detached-context.html @wpt.mediacapture-record 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
+fail mediacapture-record/MediaRecorder-disabled-tracks.https.html @wpt.mediacapture-record 3 tests, 0 passed, 3 failed, 0 timed out, 0.5s
+fail mediacapture-record/MediaRecorder-error.html @wpt.mediacapture-record 4 tests, 0 passed, 1 failed, 3 timed out, 0.4s
+fail mediacapture-record/MediaRecorder-events-and-exceptions.html @wpt.mediacapture-record 16 tests, 0 passed, 16 failed, 0 timed out, 5.2s
+fail mediacapture-record/MediaRecorder-mimetype.html @wpt.mediacapture-record 7 tests, 0 passed, 7 failed, 0 timed out, 0.2s
+fail mediacapture-record/MediaRecorder-pause-resume.html @wpt.mediacapture-record 38 tests, 0 passed, 19 failed, 19 timed out, 7.8s
+fail mediacapture-record/MediaRecorder-peerconnection-no-sink.https.html @wpt.mediacapture-record 0 tests, 0 passed, 0 failed, 0 timed out, 0.4s
+fail mediacapture-record/MediaRecorder-peerconnection.https.html @wpt.mediacapture-record 44 tests, 0 passed, 0 failed, 0 timed out, 6.2s
+fail mediacapture-record/MediaRecorder-requestData.html @wpt.mediacapture-record 6 tests, 0 passed, 1 failed, 5 timed out, 0.4s
+fail mediacapture-record/MediaRecorder-start.html @wpt.mediacapture-record 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail mediacapture-record/MediaRecorder-stop.html @wpt.mediacapture-record 176 tests, 0 passed, 160 failed, 16 timed out, 6.9s
+fail mediacapture-record/MediaRecorder-video-key-frame-distance.html @wpt.mediacapture-record 2 tests, 0 passed, 1 failed, 1 timed out, 0.4s
+fail mediacapture-record/idlharness.window.js @wpt.mediacapture-record 60 tests, 2 passed, 58 failed, 0 timed out, 0.6s
+fail mediacapture-record/legacy/MediaRecorder-canvas-media-source-legacy.https.html @wpt.mediacapture-record 16 tests, 0 passed, 16 failed, 0 timed out, 4.5s
+fail mediacapture-record/passthrough/MediaRecorder-passthrough.https.html @wpt.mediacapture-record 5 tests, 0 passed, 5 failed, 0 timed out, 0.3s

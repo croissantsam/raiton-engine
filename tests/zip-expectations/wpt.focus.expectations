@@ -1,0 +1,41 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail focus/activeelement-after-calling-window-focus.sub.html @wpt.focus 5 tests, 0 passed, 5 failed, 0 timed out, 1.6s
+fail focus/activeelement-after-focusing-different-site-iframe-contentwindow.html @wpt.focus 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
+fail focus/activeelement-after-focusing-different-site-iframe-then-immediately-focusing-back.html @wpt.focus 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
+fail focus/activeelement-after-focusing-different-site-iframe.html @wpt.focus 0 tests, 0 passed, 0 failed, 0 timed out, 0.3s
+fail focus/activeelement-after-focusing-same-site-iframe-contentwindow.html @wpt.focus 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
+fail focus/activeelement-after-focusing-same-site-iframe.html @wpt.focus 0 tests, 0 passed, 0 failed, 0 timed out, 0.3s
+fail focus/activeelement-after-immediately-focusing-different-site-iframe-contentwindow.html @wpt.focus 0 tests, 0 passed, 0 failed, 0 timed out, 0.3s
+fail focus/activeelement-after-immediately-focusing-different-site-iframe.html @wpt.focus 0 tests, 0 passed, 0 failed, 0 timed out, 0.3s
+fail focus/activeelement-after-immediately-focusing-same-site-iframe-contentwindow.html @wpt.focus 0 tests, 0 passed, 0 failed, 0 timed out, 0.3s
+fail focus/activeelement-after-immediately-focusing-same-site-iframe.html @wpt.focus 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
+fail focus/activeelement-after-nested-loses-focus.html @wpt.focus 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
+fail focus/ancestor-activeelement-after-child-lose-focus.html @wpt.focus 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail focus/anchor-remove-href.html @wpt.focus 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail focus/cross-origin-ancestor-activeelement-after-child-lose-focus.sub.html @wpt.focus 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail focus/focus-centers-element.html @wpt.focus 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
+fail focus/focus-contenteditable-element-in-iframe-scroll-into-view.html @wpt.focus 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
+skip focus/focus-element-crash.html @wpt.focus 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail focus/focus-event-after-focusing-iframes.html @wpt.focus 2 tests, 0 passed, 2 failed, 0 timed out, 0.4s
+fail focus/focus-event-after-iframe-gets-focus.html @wpt.focus 3 tests, 0 passed, 3 failed, 0 timed out, 0.5s
+fail focus/focus-event-after-switching-iframes.sub.html @wpt.focus 4 tests, 0 passed, 0 failed, 4 timed out, 0.7s
+skip focus/focus-large-element-in-overflow-hidden-container.html @wpt.focus 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail focus/focus-restoration-in-different-site-iframes-window.html @wpt.focus 0 tests, 0 passed, 0 failed, 0 timed out, 0.3s
+fail focus/focus-restoration-in-different-site-iframes.html @wpt.focus 0 tests, 0 passed, 0 failed, 0 timed out, 0.3s
+fail focus/focus-restoration-in-same-site-iframes-window.html @wpt.focus 0 tests, 0 passed, 0 failed, 0 timed out, 0.3s
+fail focus/focus-sync-when-blur.html @wpt.focus 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+skip focus/focus-visible-element-in-overflow-hidden-container.html @wpt.focus 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail focus/hasfocus-different-site.html @wpt.focus 0 tests, 0 passed, 0 failed, 0 timed out, 0.3s
+fail focus/hasfocus-same-site.html @wpt.focus 0 tests, 0 passed, 0 failed, 0 timed out, 0.4s
+fail focus/iframe-activeelement-after-focusing-out-iframes.html @wpt.focus 2 tests, 0 passed, 0 failed, 2 timed out, 0.7s
+fail focus/iframe-contentwindow-focus-with-different-site-intermediate-frame.html @wpt.focus 0 tests, 0 passed, 0 failed, 0 timed out, 0.5s
+fail focus/iframe-contentwindow-focus-with-same-as-top-intermediate-frame.html @wpt.focus 0 tests, 0 passed, 0 failed, 0 timed out, 0.4s
+fail focus/iframe-focus-with-different-site-intermediate-frame.html @wpt.focus 0 tests, 0 passed, 0 failed, 0 timed out, 0.4s
+fail focus/iframe-focus-with-same-as-top-intermediate-frame.html @wpt.focus 0 tests, 0 passed, 0 failed, 0 timed out, 0.4s
+fail focus/iframe-focuses-parent-different-site.html @wpt.focus 0 tests, 0 passed, 0 failed, 0 timed out, 0.3s
+fail focus/iframe-focuses-parent-same-site.html @wpt.focus 0 tests, 0 passed, 0 failed, 0 timed out, 0.3s
+fail focus/nested-focus-within-iframe-focus-event.html @wpt.focus 1 tests, 0 passed, 0 failed, 1 timed out, 0.3s
+fail focus/scroll-matches-focus.html @wpt.focus 1 tests, 0 passed, 0 failed, 1 timed out, 0.3s
+skip focus/synthetic-focus-event-crash.html @wpt.focus 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s

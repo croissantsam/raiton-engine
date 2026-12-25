@@ -1,0 +1,5 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+skip annotation-protocol/files/index.html @wpt.annotation-protocol 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip annotation-protocol/server/server-manual.html @wpt.annotation-protocol manual test: needs a user

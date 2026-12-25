@@ -1,0 +1,24 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail entries-api/errors-manual.html @wpt.entries-api 4 tests, 0 passed, 0 failed, 4 timed out, 0.4s
+fail entries-api/file-webkitRelativePath-manual.html @wpt.entries-api 1 tests, 0 passed, 0 failed, 1 timed out, 0.4s
+fail entries-api/filesystem-manual.html @wpt.entries-api 2 tests, 0 passed, 0 failed, 2 timed out, 0.4s
+fail entries-api/filesystemdirectoryentry-attributes-manual.html @wpt.entries-api 2 tests, 0 passed, 0 failed, 2 timed out, 0.4s
+fail entries-api/filesystemdirectoryentry-createReader-manual.html @wpt.entries-api 2 tests, 0 passed, 0 failed, 2 timed out, 0.5s
+fail entries-api/filesystemdirectoryentry-getDirectory-manual.html @wpt.entries-api 44 tests, 0 passed, 0 failed, 44 timed out, 0.4s
+fail entries-api/filesystemdirectoryentry-getDirectory.html @wpt.entries-api 10 tests, 0 passed, 10 failed, 0 timed out, 0.2s
+fail entries-api/filesystemdirectoryentry-getFile-manual.html @wpt.entries-api 40 tests, 0 passed, 0 failed, 40 timed out, 0.4s
+fail entries-api/filesystemdirectoryentry-getFile.html @wpt.entries-api 12 tests, 0 passed, 12 failed, 0 timed out, 0.2s
+fail entries-api/filesystemdirectoryentry-getParent-manual.html @wpt.entries-api 1 tests, 0 passed, 0 failed, 1 timed out, 0.4s
+fail entries-api/filesystemdirectoryreader-manual.html @wpt.entries-api 4 tests, 0 passed, 0 failed, 4 timed out, 0.4s
+fail entries-api/filesystemdirectoryreader.html @wpt.entries-api 4 tests, 0 passed, 4 failed, 0 timed out, 0.2s
+fail entries-api/filesystementry-attributes-manual.html @wpt.entries-api 1 tests, 0 passed, 0 failed, 1 timed out, 0.3s
+fail entries-api/filesystementry-getParent-manual.html @wpt.entries-api 1 tests, 0 passed, 0 failed, 1 timed out, 0.3s
+fail entries-api/filesystementry-getParent.html @wpt.entries-api 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
+fail entries-api/filesystemfileentry-attributes-manual.html @wpt.entries-api 2 tests, 0 passed, 0 failed, 2 timed out, 0.3s
+fail entries-api/filesystemfileentry-file-manual.html @wpt.entries-api 1 tests, 0 passed, 0 failed, 1 timed out, 0.3s
+fail entries-api/filesystemfileentry-getParent-manual.html @wpt.entries-api 1 tests, 0 passed, 0 failed, 1 timed out, 0.3s
+fail entries-api/idlharness-manual.window.js @wpt.entries-api 3 tests, 1 passed, 0 failed, 2 timed out, 0.6s
+fail entries-api/idlharness.window.js @wpt.entries-api 68 tests, 18 passed, 50 failed, 0 timed out, 0.4s
+fail entries-api/webkitGetAsEntry.html @wpt.entries-api 4 tests, 0 passed, 4 failed, 0 timed out, 0.2s

@@ -1,0 +1,31 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail js-self-profiling/class-getter-names.https.html @wpt.js-self-profiling 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
+fail js-self-profiling/class-names.https.html @wpt.js-self-profiling 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
+fail js-self-profiling/class-setter-names.https.html @wpt.js-self-profiling 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
+fail js-self-profiling/concurrent-profilers.https.html @wpt.js-self-profiling 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail js-self-profiling/cross-origin-script-cors.sub.html @wpt.js-self-profiling 1 tests, 0 passed, 0 failed, 1 timed out, 0.4s
+fail js-self-profiling/cross-origin-script-no-cors.sub.html @wpt.js-self-profiling 1 tests, 0 passed, 0 failed, 1 timed out, 0.4s
+fail js-self-profiling/cross-origin-script-redirect-no-cors.sub.html @wpt.js-self-profiling 1 tests, 0 passed, 0 failed, 1 timed out, 0.4s
+fail js-self-profiling/external-script.https.html @wpt.js-self-profiling 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
+fail js-self-profiling/function-anonymous-names.https.html @wpt.js-self-profiling 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
+fail js-self-profiling/function-declaration-names.https.html @wpt.js-self-profiling 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail js-self-profiling/function-expression-names.https.html @wpt.js-self-profiling 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail js-self-profiling/idlharness.https.html @wpt.js-self-profiling 16 tests, 1 passed, 15 failed, 0 timed out, 0.3s
+fail js-self-profiling/iframe-context-filtration.https.html @wpt.js-self-profiling 2 tests, 1 passed, 1 failed, 0 timed out, 0.4s
+fail js-self-profiling/inline-script.html @wpt.js-self-profiling 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail js-self-profiling/js-profiling-mode/eager.https.html @wpt.js-self-profiling 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
+fail js-self-profiling/js-profiling-mode/lazy.https.html @wpt.js-self-profiling 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
+fail js-self-profiling/js-profiling-mode/unknown.https.html @wpt.js-self-profiling 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail js-self-profiling/marker-vm-state.https.html @wpt.js-self-profiling 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail js-self-profiling/max-buffer-size.window.js @wpt.js-self-profiling 3 tests, 0 passed, 3 failed, 0 timed out, 0.2s
+fail js-self-profiling/time-domain.window.js @wpt.js-self-profiling 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail js-self-profiling/with-document-policy/dedicated-module-worker.https.html @wpt.js-self-profiling 13 tests, 0 passed, 2 failed, 11 timed out, 0.6s
+fail js-self-profiling/with-document-policy/dedicated-worker-blob.https.html @wpt.js-self-profiling 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
+fail js-self-profiling/with-document-policy/dedicated-worker-data.https.html @wpt.js-self-profiling 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail js-self-profiling/with-document-policy/dedicated-worker-nested-blob.https.html @wpt.js-self-profiling 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail js-self-profiling/with-document-policy/dedicated-worker-no-policy.https.html @wpt.js-self-profiling 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
+fail js-self-profiling/with-document-policy/dedicated-worker.https.html @wpt.js-self-profiling 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
+fail js-self-profiling/without-document-policy/dedicated-module-worker.https.html @wpt.js-self-profiling 5 tests, 0 passed, 1 failed, 4 timed out, 0.5s
+fail js-self-profiling/without-document-policy/disabled.https.html @wpt.js-self-profiling 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s

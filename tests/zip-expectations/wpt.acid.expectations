@@ -1,0 +1,14 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+skip acid/acid2/404.html @wpt.acid 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip acid/acid2/px-reference.html @wpt.acid 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip acid/acid2/reference.html @wpt.acid 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip acid/acid2/reftest.html @wpt.acid 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip acid/acid2/test.html @wpt.acid 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip acid/acid3/empty.html @wpt.acid 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip acid/acid3/empty.xml @wpt.acid 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail acid/acid3/numbered-tests.html @wpt.acid 100 tests, 0 passed, 0 failed, 100 timed out, 0.4s
+skip acid/acid3/reference.sub.html @wpt.acid 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip acid/acid3/svg.xml @wpt.acid 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip acid/acid3/test.html @wpt.acid 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s

@@ -1,0 +1,13 @@
+[submodule "tests/wpt"]
+	path = tests/wpt
+	url = https://github.com/web-platform-tests/wpt
+	shallow = true
+[submodule "third-party/html5lib-parser"]
+	path = third-party/html5lib-parser
+	url = https://github.com/croissantsam/html5lib-parser
+[submodule "third-party/whatwg-url-parser"]
+	path = third-party/whatwg-url-parser
+	url = https://github.com/croissantsam/whatwg-url-parser
+[submodule "third-party/dom-tree"]
+	path = third-party/dom-tree
+	url = https://github.com/croissantsam/dom-tree

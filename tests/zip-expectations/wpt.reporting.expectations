@@ -1,0 +1,30 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail reporting/bufferSize.html @wpt.reporting 1 tests, 0 passed, 1 failed, 0 timed out, 0.4s
+fail reporting/buffered-observe-again.html @wpt.reporting 1 tests, 0 passed, 1 failed, 0 timed out, 0.4s
+fail reporting/callback-this.html @wpt.reporting 1 tests, 0 passed, 1 failed, 0 timed out, 0.4s
+fail reporting/crashReport-test.html @wpt.reporting 10 tests, 0 passed, 10 failed, 0 timed out, 1.4s
+fail reporting/cross-origin-same-site-credentials.https.sub.html @wpt.reporting 1 tests, 0 passed, 1 failed, 0 timed out, 1.3s
+fail reporting/disconnect.html @wpt.reporting 1 tests, 0 passed, 1 failed, 0 timed out, 0.4s
+fail reporting/document-reporting-bypass-report-to.https.sub.html @wpt.reporting 2 tests, 0 passed, 0 failed, 2 timed out, 0.7s
+fail reporting/document-reporting-default-endpoint.https.sub.html @wpt.reporting 2 tests, 0 passed, 1 failed, 1 timed out, 1.3s
+fail reporting/document-reporting-destroy-after-document-close.https.sub.html @wpt.reporting 1 tests, 0 passed, 1 failed, 0 timed out, 1.2s
+fail reporting/document-reporting-named-endpoints.https.sub.html @wpt.reporting 4 tests, 2 passed, 0 failed, 2 timed out, 0.5s
+fail reporting/document-reporting-not-batch-different-document.https.html @wpt.reporting 1 tests, 0 passed, 1 failed, 0 timed out, 1.4s
+fail reporting/document-reporting-override-endpoint.https.sub.html @wpt.reporting 2 tests, 0 passed, 0 failed, 2 timed out, 0.5s
+fail reporting/document-reporting-path-absolute.https.sub.html @wpt.reporting 2 tests, 0 passed, 1 failed, 1 timed out, 1.0s
+fail reporting/generateTestReport-honors-endpoint.https.sub.html @wpt.reporting 2 tests, 0 passed, 2 failed, 0 timed out, 0.8s
+fail reporting/generateTestReport-honors-loopback-endpoint.https.sub.html @wpt.reporting 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail reporting/generateTestReport.html @wpt.reporting 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail reporting/idlharness.any.js @wpt.reporting 11 tests, 4 passed, 7 failed, 0 timed out, 0.2s
+fail reporting/nestedReport.html @wpt.reporting 1 tests, 0 passed, 0 failed, 1 timed out, 0.3s
+fail reporting/order.html @wpt.reporting 1 tests, 0 passed, 0 failed, 1 timed out, 0.3s
+fail reporting/report-dictionary.html @wpt.reporting 1 tests, 0 passed, 0 failed, 1 timed out, 0.3s
+fail reporting/reporting-api-honors-limits.https.sub.html @wpt.reporting 6 tests, 3 passed, 1 failed, 2 timed out, 0.4s
+fail reporting/reporting-api-orders-reports-buffered.https.html @wpt.reporting 1 tests, 0 passed, 0 failed, 1 timed out, 0.4s
+fail reporting/reporting-isolated-across-navigations.https.sub.html @wpt.reporting 1 tests, 0 passed, 1 failed, 0 timed out, 0.7s
+fail reporting/same-origin-cross-site-credentials.https.sub.html @wpt.reporting 1 tests, 0 passed, 1 failed, 0 timed out, 0.8s
+fail reporting/same-origin-report-credentials.https.sub.html @wpt.reporting 1 tests, 0 passed, 1 failed, 0 timed out, 0.6s
+fail reporting/same-origin-same-site-credentials.https.sub.html @wpt.reporting 1 tests, 0 passed, 1 failed, 0 timed out, 0.8s
+fail reporting/takeRecords-before-callback.window.js @wpt.reporting 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s

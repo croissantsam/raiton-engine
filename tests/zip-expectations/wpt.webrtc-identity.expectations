@@ -1,0 +1,4 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail webrtc-identity/RTCPeerConnection-peerIdentity.https.html @wpt.webrtc-identity 2 of 6 tests fail on pinned upstream test defects that no implementation can pass without editing tests: the validation-mismatch test uses the nonstandard DOMException name IdpError that testharness.js rejects as a test bug, and the success test loads the missing fixture idp-test.js and compares the lowercase typo pc2.peeridentity against the promise. The other 4 tests pass.

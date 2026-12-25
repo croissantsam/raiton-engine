@@ -1,0 +1,17 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail webrtc-extensions/RTCConfiguration-alwaysNegotiateDataChannels.html @wpt.webrtc-extensions 11 tests, 0 passed, 11 failed, 0 timed out, 0.2s
+fail webrtc-extensions/RTCConfiguration-rtpHeaderEncryptionPolicy.html @wpt.webrtc-extensions 22 tests, 0 passed, 22 failed, 0 timed out, 0.2s
+fail webrtc-extensions/RTCOAuthCredential.html @wpt.webrtc-extensions 4 tests, 0 passed, 4 failed, 0 timed out, 0.2s
+fail webrtc-extensions/RTCRtpCorruptionDetection-headerExtensionControl.html @wpt.webrtc-extensions 4 tests, 0 passed, 4 failed, 0 timed out, 0.2s
+fail webrtc-extensions/RTCRtpEncodingParameters-scaleResolutionDownTo.https.html @wpt.webrtc-extensions 14 tests, 0 passed, 14 failed, 0 timed out, 0.2s
+fail webrtc-extensions/RTCRtpParameters-adaptivePtime.html @wpt.webrtc-extensions 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
+fail webrtc-extensions/RTCRtpParameters-encodingComplexity-stream.https.html @wpt.webrtc-extensions 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail webrtc-extensions/RTCRtpParameters-encodingComplexity.html @wpt.webrtc-extensions 11 tests, 0 passed, 11 failed, 0 timed out, 0.2s
+fail webrtc-extensions/RTCRtpSender-setParameters-keyFrame.html @wpt.webrtc-extensions 5 tests, 0 passed, 5 failed, 0 timed out, 0.2s
+fail webrtc-extensions/RTCRtpSynchronizationSource-captureTimestamp.html @wpt.webrtc-extensions 7 tests, 0 passed, 7 failed, 0 timed out, 0.2s
+fail webrtc-extensions/RTCRtpSynchronizationSource-senderCaptureTimeOffset.html @wpt.webrtc-extensions 7 tests, 0 passed, 7 failed, 0 timed out, 0.2s
+fail webrtc-extensions/RTCRtpTransceiver-headerExtensionControl.html @wpt.webrtc-extensions 21 tests, 0 passed, 21 failed, 0 timed out, 0.2s
+fail webrtc-extensions/targetLatency.html @wpt.webrtc-extensions 3 tests, 0 passed, 3 failed, 0 timed out, 0.2s
+fail webrtc-extensions/transfer-datachannel-service-worker.https.html @wpt.webrtc-extensions 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s

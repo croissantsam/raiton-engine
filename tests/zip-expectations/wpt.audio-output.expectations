@@ -1,0 +1,13 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail audio-output/enumerateDevices-permissions-policy.https.html @wpt.audio-output 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
+fail audio-output/enumerateDevices-with-selectAudioOutput.https.html @wpt.audio-output 3 tests, 0 passed, 3 failed, 0 timed out, 0.3s
+fail audio-output/idlharness.https.window.js @wpt.audio-output 20 tests, 15 passed, 5 failed, 0 timed out, 0.4s
+fail audio-output/secure-context.html @wpt.audio-output 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
+fail audio-output/selectAudioOutput-permissions-policy.https.sub.html @wpt.audio-output 5 tests, 1 passed, 4 failed, 0 timed out, 0.6s
+fail audio-output/selectAudioOutput-sans-user-activation.https.html @wpt.audio-output 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail audio-output/setSinkId-manual.https.html @wpt.audio-output 5 tests, 2 passed, 3 failed, 0 timed out, 0.2s
+fail audio-output/setSinkId-permissions-policy.https.sub.html @wpt.audio-output 5 tests, 0 passed, 5 failed, 0 timed out, 0.4s
+fail audio-output/setSinkId-with-selectAudioOutput.https.html @wpt.audio-output 4 tests, 2 passed, 2 failed, 0 timed out, 0.3s
+fail audio-output/setSinkId.https.html @wpt.audio-output 3 tests, 2 passed, 1 failed, 0 timed out, 0.2s

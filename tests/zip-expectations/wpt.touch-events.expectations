@@ -1,0 +1,19 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail touch-events/expose-legacy-touch-event-apis.html @wpt.touch-events 16 tests, 12 passed, 4 failed, 0 timed out, 0.2s
+fail touch-events/hover-state-caused-by-compatibility-mouse-events.tentative.html @wpt.touch-events 14 tests, 2 passed, 12 failed, 0 timed out, 0.2s
+fail touch-events/idlharness.window.js @wpt.touch-events 128 tests, 73 passed, 55 failed, 0 timed out, 0.3s
+fail touch-events/mouseevents-after-touchend.tentative.html @wpt.touch-events 7 tests, 0 passed, 7 failed, 0 timed out, 0.4s
+fail touch-events/multi-touch-interactions.html @wpt.touch-events 46 tests, 10 passed, 36 failed, 0 timed out, 0.3s
+fail touch-events/multi-touch-interfaces.html @wpt.touch-events 80 tests, 33 passed, 47 failed, 0 timed out, 0.3s
+fail touch-events/multi-touch-touchmove.html @wpt.touch-events 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail touch-events/pinch-zoom-change.html @wpt.touch-events 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail touch-events/single-tap-when-touchend-listener-use-sync-xhr.html @wpt.touch-events 1 tests, 0 passed, 1 failed, 0 timed out, 0.4s
+fail touch-events/single-touch-vertical-rl.html @wpt.touch-events 1 tests, 0 passed, 0 failed, 1 timed out, 0.3s
+fail touch-events/single-touch.html @wpt.touch-events 9 tests, 3 passed, 6 failed, 0 timed out, 0.3s
+skip touch-events/touch-action-document-crash.html @wpt.touch-events 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail touch-events/touch-globaleventhandler-interface.html @wpt.touch-events 3 tests, 0 passed, 3 failed, 0 timed out, 0.2s
+fail touch-events/touch-retargeting-dom-mutation.html @wpt.touch-events 7 tests, 2 passed, 5 failed, 0 timed out, 0.6s
+fail touch-events/touch-retargeting-manual.html @wpt.touch-events 1 tests, 0 passed, 0 failed, 1 timed out, 0.3s
+fail touch-events/touch-touchevent-constructor.html @wpt.touch-events 5 tests, 0 passed, 5 failed, 0 timed out, 0.1s

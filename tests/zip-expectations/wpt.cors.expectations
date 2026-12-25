@@ -1,0 +1,12 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail cors/304.htm @wpt.cors 4 tests, 1 passed, 3 failed, 0 timed out, 0.8s
+fail cors/access-control-expose-headers-parsing.window.js @wpt.cors 16 tests, 8 passed, 8 failed, 0 timed out, 1.8s
+fail cors/client-hint-request-headers-2.tentative.htm @wpt.cors 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
+fail cors/credentials-flag.htm @wpt.cors 15 tests, 9 passed, 4 failed, 2 timed out, 1.9s
+fail cors/origin.htm @wpt.cors 64 tests, 57 passed, 7 failed, 0 timed out, 0.5s
+skip cors/preflight-cache-partitioning.sub.window.js @wpt.cors 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail cors/remote-origin.htm @wpt.cors 45 tests, 4 passed, 41 failed, 0 timed out, 4.7s
+fail cors/response-headers.htm @wpt.cors 17 tests, 0 passed, 17 failed, 0 timed out, 0.6s
+fail cors/simple-requests-ch.tentative.htm @wpt.cors 3 tests, 0 passed, 3 failed, 0 timed out, 0.8s

@@ -1,0 +1,16 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail gamepad/events-manual.html @wpt.gamepad 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
+fail gamepad/gamepad-default-permissions-policy.https.sub.html @wpt.gamepad 3 tests, 0 passed, 1 failed, 2 timed out, 0.5s
+fail gamepad/gamepad-dual-rumble-effect-manual.https.html @wpt.gamepad 1 tests, 0 passed, 0 failed, 1 timed out, 0.3s
+fail gamepad/gamepad-grants-user-activation-manual.tentative.html @wpt.gamepad 1 tests, 0 passed, 0 failed, 1 timed out, 0.3s
+fail gamepad/gamepad-supported-by-permissions-policy.html @wpt.gamepad 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail gamepad/gamepad-trigger-rumble-effect-manual.https.html @wpt.gamepad 1 tests, 0 passed, 0 failed, 1 timed out, 0.3s
+fail gamepad/getgamepads-polling-manual.html @wpt.gamepad 0 tests, 0 passed, 0 failed, 0 timed out, 0.7s
+fail gamepad/idlharness-extensions.https.window.js @wpt.gamepad 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail gamepad/idlharness-manual.html @wpt.gamepad 29 tests, 28 passed, 1 failed, 0 timed out, 0.3s
+fail gamepad/idlharness.window.js @wpt.gamepad 85 tests, 34 passed, 51 failed, 0 timed out, 0.3s
+fail gamepad/not-fully-active.html @wpt.gamepad 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+skip gamepad/permissions-policy-gamepad.html @wpt.gamepad 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail gamepad/timestamp-manual.html @wpt.gamepad 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s

@@ -1,0 +1,13 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail webrtc-stats/RTCDataChannel-stats.html @wpt.webrtc-stats 15 tests, 0 passed, 15 failed, 0 timed out, 0.2s
+fail webrtc-stats/getStats-RTCAudioSourceStats.https.html @wpt.webrtc-stats 10 tests, 0 passed, 10 failed, 0 timed out, 0.2s
+fail webrtc-stats/getStats-remote-candidate-address.html @wpt.webrtc-stats 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
+fail webrtc-stats/getStats-remote-candidate-ufrag.html @wpt.webrtc-stats 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail webrtc-stats/hardware-capability-stats.https.html @wpt.webrtc-stats 12 tests, 0 passed, 12 failed, 0 timed out, 0.2s
+fail webrtc-stats/outbound-rtp.https.html @wpt.webrtc-stats 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail webrtc-stats/rtp-stats-creation.html @wpt.webrtc-stats 5 tests, 0 passed, 5 failed, 0 timed out, 0.2s
+fail webrtc-stats/stats-creation.html @wpt.webrtc-stats 5 tests, 0 passed, 5 failed, 0 timed out, 0.2s
+fail webrtc-stats/supported-stats.https.html @wpt.webrtc-stats 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
+fail webrtc-stats/video-psnr.https.html @wpt.webrtc-stats 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s

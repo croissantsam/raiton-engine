@@ -1,0 +1,42 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail orientation-event/device-orientation-events-of-detached-documents.https.html @wpt.orientation-event 1 tests, 0 passed, 1 failed, 0 timed out, 0.4s
+fail orientation-event/device-orientation-events-unavailable-on-insecure-origins.html @wpt.orientation-event 4 tests, 1 passed, 1 failed, 2 timed out, 0.3s
+fail orientation-event/idlharness.https.window.js @wpt.orientation-event 76 tests, 15 passed, 61 failed, 0 timed out, 0.7s
+fail orientation-event/motion/add-during-dispatch.https.html @wpt.orientation-event 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail orientation-event/motion/add-listener-from-callback.https.html @wpt.orientation-event 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail orientation-event/motion/create-event.https.html @wpt.orientation-event 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail orientation-event/motion/free-fall-manual.https.html @wpt.orientation-event 1 tests, 0 passed, 0 failed, 1 timed out, 0.3s
+fail orientation-event/motion/multiple-event-listeners.https.html @wpt.orientation-event 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail orientation-event/motion/null-values.https.html @wpt.orientation-event 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail orientation-event/motion/optional-event-properties.https.html @wpt.orientation-event 17 tests, 0 passed, 17 failed, 0 timed out, 0.2s
+fail orientation-event/motion/page-visibility.https.html @wpt.orientation-event 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail orientation-event/motion/permission-denied.https.html @wpt.orientation-event 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail orientation-event/motion/requestPermission-fully-active.https.window.js @wpt.orientation-event 2 tests, 0 passed, 2 failed, 0 timed out, 0.4s
+fail orientation-event/motion/requestPermission.https.window.js @wpt.orientation-event 4 tests, 0 passed, 4 failed, 0 timed out, 0.3s
+fail orientation-event/motion/rounding.https.html @wpt.orientation-event 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
+fail orientation-event/motion/screen-upmost-manual.https.html @wpt.orientation-event 1 tests, 0 passed, 0 failed, 1 timed out, 0.5s
+fail orientation-event/motion/screen-upright-manual.https.html @wpt.orientation-event 1 tests, 0 passed, 0 failed, 1 timed out, 0.4s
+fail orientation-event/motion/t025-manual.https.html @wpt.orientation-event 2 tests, 0 passed, 0 failed, 2 timed out, 0.5s
+fail orientation-event/motion/t028-manual.https.html @wpt.orientation-event 1 tests, 0 passed, 0 failed, 1 timed out, 0.5s
+fail orientation-event/orientation/absolute-fallback.https.html @wpt.orientation-event 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
+fail orientation-event/orientation/add-listener-from-callback.https.html @wpt.orientation-event 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
+fail orientation-event/orientation/basic-operation-absolute.https.html @wpt.orientation-event 2 tests, 0 passed, 1 failed, 1 timed out, 0.5s
+fail orientation-event/orientation/basic-operation.https.html @wpt.orientation-event 2 tests, 0 passed, 1 failed, 1 timed out, 0.5s
+fail orientation-event/orientation/create-event.https.html @wpt.orientation-event 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail orientation-event/orientation/horizontal-surface-manual.https.html @wpt.orientation-event 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
+fail orientation-event/orientation/multiple-event-listeners.https.html @wpt.orientation-event 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail orientation-event/orientation/no-synchronous-events.https.html @wpt.orientation-event 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail orientation-event/orientation/null-values.https.html @wpt.orientation-event 2 tests, 0 passed, 1 failed, 1 timed out, 0.4s
+fail orientation-event/orientation/optional-event-properties.https.html @wpt.orientation-event 8 tests, 0 passed, 8 failed, 0 timed out, 0.2s
+fail orientation-event/orientation/page-visibility.https.html @wpt.orientation-event 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail orientation-event/orientation/permission-denied.https.html @wpt.orientation-event 2 tests, 0 passed, 1 failed, 1 timed out, 0.4s
+fail orientation-event/orientation/requestPermission-fully-active.https.window.js @wpt.orientation-event 2 tests, 0 passed, 2 failed, 0 timed out, 0.3s
+fail orientation-event/orientation/requestPermission.https.window.js @wpt.orientation-event 4 tests, 0 passed, 4 failed, 0 timed out, 0.2s
+fail orientation-event/orientation/rounding.https.html @wpt.orientation-event 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
+fail orientation-event/orientation/t006-manual.https.html @wpt.orientation-event 1 tests, 0 passed, 0 failed, 1 timed out, 0.4s
+fail orientation-event/orientation/t009-manual.https.html @wpt.orientation-event 1 tests, 0 passed, 0 failed, 1 timed out, 0.3s
+fail orientation-event/orientation/t010-manual.https.html @wpt.orientation-event 1 tests, 0 passed, 0 failed, 1 timed out, 0.4s
+fail orientation-event/orientation/t012-manual.https.html @wpt.orientation-event 2 tests, 0 passed, 1 failed, 1 timed out, 0.3s
+fail orientation-event/orientation/updates.https.html @wpt.orientation-event 2 tests, 0 passed, 1 failed, 1 timed out, 0.4s

@@ -1,0 +1,5 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail proximity/ProximitySensor-iframe-access.https.html @wpt.proximity 0 tests: the pinned upstream test calls run_generic_sensor_iframe_tests('ProximitySensor') with the old string signature, so validate_sensor_data throws before a test registers; the harness has the virtual sensor backend now, so only the upstream signature fix is missing
+fail proximity/ProximitySensor.https.html @wpt.proximity 0 tests: the pinned upstream test calls runGenericSensorTests('ProximitySensor', kReadings, ...) with the old string signature, so validate_sensor_data throws before a test registers; the harness has the virtual sensor backend now, so only the upstream signature fix is missing

@@ -1,0 +1,28 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail speech-api/SpeechGrammarList-item.https.html @wpt.speech-api 2 tests, 0 passed, 2 failed, 0 timed out, 0.3s
+fail speech-api/SpeechRecognition-abort-manual.https.html @wpt.speech-api 2 tests, 0 passed, 0 failed, 2 timed out, 0.6s
+fail speech-api/SpeechRecognition-availableOnDevice.https.html @wpt.speech-api 5 tests, 0 passed, 5 failed, 0 timed out, 0.2s
+fail speech-api/SpeechRecognition-basics.https.html @wpt.speech-api 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
+fail speech-api/SpeechRecognition-concurrentMediaStreamTrack-manual.https.html @wpt.speech-api 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail speech-api/SpeechRecognition-detached-iframe.window.js @wpt.speech-api 2 tests, 1 passed, 1 failed, 0 timed out, 0.4s
+fail speech-api/SpeechRecognition-installOnDevice.https.html @wpt.speech-api 5 tests, 0 passed, 5 failed, 0 timed out, 0.4s
+fail speech-api/SpeechRecognition-mediaStreamTrack-manual.https.html @wpt.speech-api 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail speech-api/SpeechRecognition-onerror-manual.https.html @wpt.speech-api 2 tests, 0 passed, 0 failed, 2 timed out, 0.5s
+fail speech-api/SpeechRecognition-onerror.https.html @wpt.speech-api 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail speech-api/SpeechRecognition-onresult-manual.https.html @wpt.speech-api 2 tests, 0 passed, 0 failed, 2 timed out, 0.4s
+fail speech-api/SpeechRecognition-onstart-onend.https.html @wpt.speech-api 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail speech-api/SpeechRecognition-phrases-manual.https.html @wpt.speech-api 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
+fail speech-api/SpeechRecognition-stop-manual.https.html @wpt.speech-api 2 tests, 0 passed, 0 failed, 2 timed out, 0.4s
+fail speech-api/SpeechSynthesis-pause-resume.tentative.html @wpt.speech-api 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail speech-api/SpeechSynthesis-speak-events.html @wpt.speech-api 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
+fail speech-api/SpeechSynthesis-speak-twice.html @wpt.speech-api 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
+fail speech-api/SpeechSynthesis-speak-without-activation-fails.tentative.html @wpt.speech-api 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail speech-api/SpeechSynthesisErrorEvent-constructor.html @wpt.speech-api 8 tests, 0 passed, 8 failed, 0 timed out, 0.2s
+fail speech-api/SpeechSynthesisEvent-constructor.html @wpt.speech-api 6 tests, 0 passed, 6 failed, 0 timed out, 0.2s
+fail speech-api/SpeechSynthesisEvent-properties.html @wpt.speech-api 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail speech-api/SpeechSynthesisUtterance-basics.https.html @wpt.speech-api 10 tests, 0 passed, 10 failed, 0 timed out, 0.2s
+skip speech-api/SpeechSynthesisUtterance-volume-manual.html @wpt.speech-api 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail speech-api/historical.html @wpt.speech-api 9 tests, 6 passed, 3 failed, 0 timed out, 0.2s
+fail speech-api/idlharness.https.window.js @wpt.speech-api 255 tests, 11 passed, 244 failed, 0 timed out, 0.5s

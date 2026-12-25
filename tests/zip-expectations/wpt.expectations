@@ -1,0 +1,7 @@
+# zip-conformance expectations v1
+#
+# Cases: html/syntax/parsing/resources/*.dat of the pinned WPT checkout.
+# The counts come from `cargo run -p zip-wpt-html-parser -- --details`.
+# Remove an entry, or move it to the passing side, when Zip starts to pass it.
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753

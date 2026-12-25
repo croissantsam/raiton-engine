@@ -1,0 +1,22 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail storage-access-api/requestStorageAccess-service-worker.sub.https.tentative.window.js @wpt.storage-access-api 3 tests, 0 passed, 0 failed, 3 timed out, 0.8s
+fail storage-access-api/requestStorageAccess-shared-worker.sub.https.tentative.window.js @wpt.storage-access-api 3 tests, 0 passed, 0 failed, 3 timed out, 0.8s
+fail storage-access-api/requestStorageAccess-web-socket.sub.https.window.js @wpt.storage-access-api 2 tests, 1 passed, 1 failed, 0 timed out, 0.8s
+fail storage-access-api/storage-access-beyond-cookies.BlobURLDedicatedWorker.sub.https.tentative.window.js @wpt.storage-access-api 1 tests, 0 passed, 0 failed, 1 timed out, 0.6s
+fail storage-access-api/storage-access-beyond-cookies.BlobURLSharedWorker.sub.https.tentative.window.js @wpt.storage-access-api 1 tests, 0 passed, 0 failed, 1 timed out, 0.5s
+fail storage-access-api/storage-access-beyond-cookies.BroadcastChannel.sub.https.window.js @wpt.storage-access-api 1 tests, 0 passed, 0 failed, 1 timed out, 0.5s
+fail storage-access-api/storage-access-beyond-cookies.SharedWorker.sub.https.window.js @wpt.storage-access-api 1 tests, 0 passed, 0 failed, 1 timed out, 0.6s
+fail storage-access-api/storage-access-beyond-cookies.blobStorage.sub.https.window.js @wpt.storage-access-api 1 tests, 0 passed, 0 failed, 1 timed out, 0.5s
+fail storage-access-api/storage-access-beyond-cookies.caches.sub.https.window.js @wpt.storage-access-api 1 tests, 0 passed, 0 failed, 1 timed out, 0.5s
+fail storage-access-api/storage-access-beyond-cookies.cookies.sub.https.window.js @wpt.storage-access-api 1 tests, 0 passed, 0 failed, 1 timed out, 0.5s
+fail storage-access-api/storage-access-beyond-cookies.estimate.sub.https.window.js @wpt.storage-access-api 1 tests, 0 passed, 0 failed, 1 timed out, 0.4s
+fail storage-access-api/storage-access-beyond-cookies.getDirectory.sub.https.window.js @wpt.storage-access-api 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail storage-access-api/storage-access-beyond-cookies.indexedDB.sub.https.window.js @wpt.storage-access-api 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail storage-access-api/storage-access-beyond-cookies.localStorage.sub.https.window.js @wpt.storage-access-api 1 tests, 0 passed, 0 failed, 1 timed out, 0.5s
+fail storage-access-api/storage-access-beyond-cookies.locks.sub.https.window.js @wpt.storage-access-api 1 tests, 0 passed, 0 failed, 1 timed out, 0.4s
+fail storage-access-api/storage-access-beyond-cookies.none.sub.https.window.js @wpt.storage-access-api 1 tests, 0 passed, 0 failed, 1 timed out, 0.4s
+fail storage-access-api/storage-access-beyond-cookies.sessionStorage.sub.https.window.js @wpt.storage-access-api 1 tests, 0 passed, 0 failed, 1 timed out, 0.4s
+fail storage-access-api/storage-access-beyond-cookies.thirdPartyBlobStorage.sub.https.window.js @wpt.storage-access-api 1 tests, 0 passed, 0 failed, 1 timed out, 0.5s
+fail storage-access-api/storage-access-headers.tentative.https.sub.window.js @wpt.storage-access-api 17 tests, 3 passed, 14 failed, 0 timed out, 3.1s

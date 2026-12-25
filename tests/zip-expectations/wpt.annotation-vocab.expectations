@@ -1,0 +1,9 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+skip annotation-vocab/01-validJSON-LD-manual.html @wpt.annotation-vocab manual test: needs a user
+skip annotation-vocab/02-context-to-triples-manual.html @wpt.annotation-vocab manual test: needs a user
+skip annotation-vocab/03-graphs-are-isomorphic-manual.html @wpt.annotation-vocab manual test: needs a user
+skip annotation-vocab/04-graphs-convert-lossless-manual.html @wpt.annotation-vocab manual test: needs a user
+skip annotation-vocab/05-ontology-parsed-as-valid-manual.html @wpt.annotation-vocab manual test: needs a user
+skip annotation-vocab/06-ontology-internally-consistent-manual.html @wpt.annotation-vocab manual test: needs a user

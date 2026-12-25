@@ -1,0 +1,17 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail permissions/all-permissions.html @wpt.permissions 19 tests, 0 passed, 19 failed, 0 timed out, 0.3s
+skip permissions/camera-pan-tilt-zoom-permissions-policy.https.sub.window.js @wpt.permissions 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail permissions/edge-cases.https.html @wpt.permissions 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
+fail permissions/event-model.https.html @wpt.permissions 4 tests, 0 passed, 4 failed, 0 timed out, 0.3s
+fail permissions/idlharness.any.js @wpt.permissions 48 tests, 21 passed, 27 failed, 0 timed out, 0.4s
+fail permissions/midi-permission.html @wpt.permissions 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
+fail permissions/non-fully-active.https.html @wpt.permissions 2 tests, 0 passed, 2 failed, 0 timed out, 0.4s
+fail permissions/permissions-cg.https.html @wpt.permissions 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
+fail permissions/permissions-garbage-collect.https.html @wpt.permissions 1 tests, 0 passed, 1 failed, 0 timed out, 1.1s
+skip permissions/permissions-policy-permissions-query.html @wpt.permissions 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail permissions/permissions-query-permissions-policy-attribute.https.sub.html @wpt.permissions 4 tests, 0 passed, 4 failed, 0 timed out, 0.4s
+fail permissions/permissionsstatus-name.html @wpt.permissions 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail permissions/revocation.https.html @wpt.permissions 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
+fail permissions/worker.https.html @wpt.permissions 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s

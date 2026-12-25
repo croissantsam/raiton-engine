@@ -1,0 +1,144 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail wasm/core/memory64/memory64.wast.js.html @wpt.wasm 107 tests, 102 passed, 5 failed, 0 timed out, 0.1s
+fail wasm/core/memory64/memory_grow64.wast.js.html @wpt.wasm 66 tests, 64 passed, 2 failed, 0 timed out, 0.1s
+fail wasm/core/memory64/table64.wast.js.html @wpt.wasm 41 tests, 39 passed, 2 failed, 0 timed out, 0.1s
+fail wasm/core/memory64/table_grow64.wast.js.html @wpt.wasm 33 tests, 31 passed, 2 failed, 0 timed out, 0.1s
+fail wasm/core/simd/simd_i8x16_sat_arith.wast.js.html @wpt.wasm 650 tests, 649 passed, 0 failed, 1 timed out, 1.0s
+fail wasm/core/table.wast.js.html @wpt.wasm 104 tests, 102 passed, 2 failed, 0 timed out, 0.1s
+fail wasm/core/unreached-invalid.wast.js.html @wpt.wasm 254 tests, 246 passed, 8 failed, 0 timed out, 0.1s
+skip wasm/create_multiple_memory.worker.js @wpt.wasm 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail wasm/jsapi/custom-descriptors/configure-all.tentative.any.js @wpt.wasm 0 tests, 0 passed, 0 failed, 0 timed out, 0.1s
+fail wasm/jsapi/custom-descriptors/prototype.tentative.any.js @wpt.wasm 0 tests, 0 passed, 0 failed, 0 timed out, 0.1s
+fail wasm/jsapi/esm-integration/exports.tentative.any.js @wpt.wasm 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
+fail wasm/jsapi/esm-integration/global-exports-live-bindings.tentative.any.js @wpt.wasm 2 tests, 0 passed, 2 failed, 0 timed out, 0.1s
+fail wasm/jsapi/esm-integration/global-exports.tentative.any.js @wpt.wasm 5 tests, 0 passed, 5 failed, 0 timed out, 0.1s
+fail wasm/jsapi/esm-integration/js-wasm-cycle.tentative.any.js @wpt.wasm 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
+fail wasm/jsapi/esm-integration/mutable-global-sharing.tentative.any.js @wpt.wasm 5 tests, 0 passed, 5 failed, 0 timed out, 0.1s
+fail wasm/jsapi/esm-integration/namespace-import.tentative.any.js @wpt.wasm 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
+fail wasm/jsapi/esm-integration/namespace-instance.tentative.any.js @wpt.wasm 3 tests, 0 passed, 3 failed, 0 timed out, 0.1s
+fail wasm/jsapi/esm-integration/reserved-import-names.tentative.any.js @wpt.wasm 5 tests, 0 passed, 5 failed, 0 timed out, 0.1s
+fail wasm/jsapi/esm-integration/resolve-export.tentative.any.js @wpt.wasm 4 tests, 0 passed, 4 failed, 0 timed out, 0.1s
+fail wasm/jsapi/esm-integration/source-phase-string-builtins.tentative.any.js @wpt.wasm 0 tests, 0 passed, 0 failed, 0 timed out, 0.1s
+fail wasm/jsapi/esm-integration/source-phase-string-constants.tentative.any.js @wpt.wasm 0 tests, 0 passed, 0 failed, 0 timed out, 0.1s
+fail wasm/jsapi/esm-integration/source-phase.tentative.any.js @wpt.wasm 0 tests, 0 passed, 0 failed, 0 timed out, 0.1s
+fail wasm/jsapi/esm-integration/string-builtins.tentative.any.js @wpt.wasm 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
+fail wasm/jsapi/esm-integration/string-constants.tentative.any.js @wpt.wasm 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
+fail wasm/jsapi/esm-integration/v128-tdz.tentative.any.js @wpt.wasm 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
+fail wasm/jsapi/esm-integration/wasm-import-wasm-export.tentative.any.js @wpt.wasm 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
+fail wasm/jsapi/exception/getArg.tentative.any.js @wpt.wasm 5 tests, 4 passed, 1 failed, 0 timed out, 0.1s
+fail wasm/jsapi/function/call.tentative.any.js @wpt.wasm 2 tests, 0 passed, 2 failed, 0 timed out, 0.1s
+fail wasm/jsapi/function/constructor.tentative.any.js @wpt.wasm 11 tests, 0 passed, 11 failed, 0 timed out, 0.1s
+fail wasm/jsapi/function/table.tentative.any.js @wpt.wasm 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
+fail wasm/jsapi/function/type.tentative.any.js @wpt.wasm 2 tests, 0 passed, 2 failed, 0 timed out, 0.1s
+fail wasm/jsapi/functions/entry-different-function-realm.html @wpt.wasm 1 tests, 0 passed, 0 failed, 1 timed out, 0.7s
+fail wasm/jsapi/functions/entry.html @wpt.wasm 2 tests, 0 passed, 0 failed, 2 timed out, 0.8s
+fail wasm/jsapi/functions/incumbent.html @wpt.wasm 2 tests, 0 passed, 0 failed, 2 timed out, 0.8s
+fail wasm/jsapi/gc/exported-object.tentative.any.js @wpt.wasm 27 tests, 17 passed, 10 failed, 0 timed out, 0.1s
+fail wasm/jsapi/global/type.tentative.any.js @wpt.wasm 13 tests, 0 passed, 13 failed, 0 timed out, 0.1s
+fail wasm/jsapi/memory/constructor-types.tentative.any.js @wpt.wasm 3 tests, 0 passed, 3 failed, 0 timed out, 0.1s
+fail wasm/jsapi/memory/type.tentative.any.js @wpt.wasm 6 tests, 0 passed, 6 failed, 0 timed out, 0.1s
+fail wasm/jsapi/module/moduleSource.tentative.any.js @wpt.wasm 4 tests, 1 passed, 3 failed, 0 timed out, 0.1s
+fail wasm/jsapi/proto-from-ctor-realm.html @wpt.wasm 120 tests, 45 passed, 75 failed, 0 timed out, 0.2s
+fail wasm/jsapi/table/constructor-types.tentative.any.js @wpt.wasm 3 tests, 0 passed, 3 failed, 0 timed out, 0.1s
+fail wasm/jsapi/table/type.tentative.any.js @wpt.wasm 4 tests, 0 passed, 4 failed, 0 timed out, 0.1s
+fail wasm/jsapi/tag/type.tentative.any.js @wpt.wasm 3 tests, 0 passed, 3 failed, 0 timed out, 0.1s
+fail wasm/proposals/custom-descriptors/core/custom-descriptors/array_new_exact.wast.js.tentative.html @wpt.wasm 5 tests, 2 passed, 3 failed, 0 timed out, 0.1s
+fail wasm/proposals/custom-descriptors/core/custom-descriptors/binary-descriptors.wast.js.tentative.html @wpt.wasm 14 tests, 8 passed, 6 failed, 0 timed out, 0.1s
+fail wasm/proposals/custom-descriptors/core/custom-descriptors/br_on_cast_desc_eq.wast.js.tentative.html @wpt.wasm 157 tests, 48 passed, 109 failed, 0 timed out, 0.2s
+fail wasm/proposals/custom-descriptors/core/custom-descriptors/br_on_cast_desc_eq_fail.wast.js.tentative.html @wpt.wasm 157 tests, 48 passed, 109 failed, 0 timed out, 0.2s
+fail wasm/proposals/custom-descriptors/core/custom-descriptors/descriptors.wast.js.tentative.html @wpt.wasm 129 tests, 114 passed, 15 failed, 0 timed out, 0.1s
+fail wasm/proposals/custom-descriptors/core/custom-descriptors/exact-casts.wast.js.tentative.html @wpt.wasm 119 tests, 2 passed, 117 failed, 0 timed out, 0.2s
+fail wasm/proposals/custom-descriptors/core/custom-descriptors/exact-func-import.wast.js.tentative.html @wpt.wasm 60 tests, 23 passed, 37 failed, 0 timed out, 0.1s
+fail wasm/proposals/custom-descriptors/core/custom-descriptors/exact.wast.js.tentative.html @wpt.wasm 99 tests, 48 passed, 51 failed, 0 timed out, 0.2s
+fail wasm/proposals/custom-descriptors/core/custom-descriptors/ref_cast_desc_eq.wast.js.tentative.html @wpt.wasm 133 tests, 34 passed, 99 failed, 0 timed out, 0.2s
+fail wasm/proposals/custom-descriptors/core/custom-descriptors/ref_get_desc.wast.js.tentative.html @wpt.wasm 66 tests, 26 passed, 40 failed, 0 timed out, 0.1s
+fail wasm/proposals/custom-descriptors/core/custom-descriptors/struct_new_desc.wast.js.tentative.html @wpt.wasm 84 tests, 43 passed, 41 failed, 0 timed out, 0.1s
+fail wasm/proposals/custom-descriptors/core/gc/br_on_cast.wast.js.tentative.html @wpt.wasm 49 tests, 46 passed, 3 failed, 0 timed out, 0.1s
+fail wasm/proposals/custom-descriptors/core/gc/br_on_cast_fail.wast.js.tentative.html @wpt.wasm 49 tests, 46 passed, 3 failed, 0 timed out, 0.1s
+fail wasm/proposals/wide-arithmetic/core/wide-arithmetic.wast.js.tentative.html @wpt.wasm 123 tests, 18 passed, 105 failed, 0 timed out, 0.2s
+fail wasm/serialization/arraybuffer/transfer.window.js @wpt.wasm 2 tests, 1 passed, 1 failed, 0 timed out, 0.1s
+fail wasm/serialization/memory/clone-error.tentative.https.any.js @wpt.wasm 6 tests, 0 passed, 6 failed, 0 timed out, 0.1s
+fail wasm/serialization/memory/messageport-via-sharedworker-success.tentative.https.html @wpt.wasm 1 tests, 0 passed, 0 failed, 1 timed out
+fail wasm/serialization/memory/no-transferring.tentative.html @wpt.wasm 6 tests, 0 passed, 6 failed, 0 timed out, 0.1s
+fail wasm/serialization/memory/window-nested-dedicated-worker-failure.tentative.https.html @wpt.wasm 1 tests, 0 passed, 0 failed, 1 timed out
+fail wasm/serialization/memory/window-sharedworker-failure.tentative.https.html @wpt.wasm 3 tests, 0 passed, 1 failed, 2 timed out
+fail wasm/serialization/memory/window-success.tentative.https.html @wpt.wasm 3 tests, 0 passed, 2 failed, 1 timed out
+fail wasm/serialization/module/broadcastchannel-success-and-failure.html @wpt.wasm 1 tests, 0 passed, 0 failed, 1 timed out, 0.9s
+fail wasm/serialization/module/broadcastchannel-success.html @wpt.wasm 1 tests, 0 passed, 0 failed, 1 timed out, 0.8s
+fail wasm/serialization/module/identity-not-preserved.html @wpt.wasm 3 tests, 0 passed, 3 failed, 0 timed out, 0.1s
+skip wasm/serialization/module/nested-worker-success.any.js @wpt.wasm 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail wasm/serialization/module/no-transferring.html @wpt.wasm 3 tests, 0 passed, 3 failed, 0 timed out, 0.1s
+fail wasm/serialization/module/serialization-via-history.html @wpt.wasm 4 tests, 0 passed, 4 failed, 0 timed out, 0.1s
+fail wasm/serialization/module/serialization-via-idb.any.js @wpt.wasm 2 tests, 0 passed, 2 failed, 0 timed out, 0.1s
+fail wasm/serialization/module/serialization-via-notifications-api.any.js @wpt.wasm 2 tests, 0 passed, 2 failed, 0 timed out, 0.1s
+fail wasm/serialization/module/window-cross-origin-isolated.https.sub.html @wpt.wasm 3 tests, 1 passed, 1 failed, 1 timed out
+fail wasm/serialization/module/window-cross-site-failure.html @wpt.wasm 3 tests, 0 passed, 0 failed, 3 timed out, 0.7s
+fail wasm/serialization/module/window-messagechannel-success.html @wpt.wasm 1 tests, 0 passed, 0 failed, 1 timed out, 0.6s
+fail wasm/serialization/module/window-serviceworker-failure.https.html @wpt.wasm 1 tests, 0 passed, 1 failed, 0 timed out
+fail wasm/serialization/module/window-sharedworker-failure.html @wpt.wasm 1 tests, 0 passed, 0 failed, 1 timed out, 0.7s
+fail wasm/webapi/esm-integration/execute-start.tentative.html @wpt.wasm 1 tests, 0 passed, 1 failed, 0 timed out
+fail wasm/webapi/esm-integration/exported-names.tentative.html @wpt.wasm 0 tests, 0 passed, 0 failed, 0 timed out
+skip wasm/webapi/esm-integration/importscripts-wasm-mime.tentative.any.js @wpt.wasm 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail wasm/webapi/esm-integration/invalid-bytecode.tentative.html @wpt.wasm 1 tests, 0 passed, 1 failed, 0 timed out
+fail wasm/webapi/esm-integration/js-wasm-cycle-errors.tentative.html @wpt.wasm 1 tests, 0 passed, 1 failed, 0 timed out
+fail wasm/webapi/esm-integration/js-wasm-cycle.tentative.html @wpt.wasm 0 tests, 0 passed, 0 failed, 0 timed out
+fail wasm/webapi/esm-integration/module-parse-error.tentative.html @wpt.wasm 1 tests, 0 passed, 1 failed, 0 timed out
+fail wasm/webapi/esm-integration/resolve-export.tentative.html @wpt.wasm 1 tests, 0 passed, 1 failed, 0 timed out
+fail wasm/webapi/esm-integration/reuse-wasm-loaded-as-classic-script.tentative.html @wpt.wasm 1 tests, 0 passed, 0 failed, 1 timed out
+fail wasm/webapi/esm-integration/script-src-allows-source-phase-wasm.tentative.html @wpt.wasm 0 tests, 0 passed, 0 failed, 0 timed out
+fail wasm/webapi/esm-integration/script-src-allows-wasm.tentative.html @wpt.wasm 1 tests, 0 passed, 1 failed, 0 timed out
+fail wasm/webapi/esm-integration/script-src-blocks-wasm.tentative.sub.html @wpt.wasm 1 tests, 0 passed, 1 failed, 0 timed out
+fail wasm/webapi/esm-integration/source-phase-blocked-by-csp.tentative.html @wpt.wasm 1 tests, 0 passed, 0 failed, 1 timed out
+fail wasm/webapi/esm-integration/source-phase-import-non-UTF8.tentative.html @wpt.wasm 0 tests, 0 passed, 0 failed, 0 timed out
+fail wasm/webapi/esm-integration/source-phase-js-string.tentative.html @wpt.wasm 0 tests, 0 passed, 0 failed, 0 timed out
+fail wasm/webapi/esm-integration/source-phase-preload.tentative.html @wpt.wasm 2 tests, 0 passed, 0 failed, 2 timed out, 0.6s
+fail wasm/webapi/esm-integration/source-phase.tentative.html @wpt.wasm 0 tests, 0 passed, 0 failed, 0 timed out
+fail wasm/webapi/esm-integration/wasm-import-wasm-export.tentative.html @wpt.wasm 0 tests, 0 passed, 0 failed, 0 timed out
+fail wasm/webapi/esm-integration/wasm-import.tentative.html @wpt.wasm 1 tests, 0 passed, 1 failed, 0 timed out
+fail wasm/webapi/esm-integration/wasm-js-cycle.tentative.html @wpt.wasm 0 tests, 0 passed, 0 failed, 0 timed out
+fail wasm/webapi/esm-integration/wasm-to-wasm-link-error.tentative.html @wpt.wasm 1 tests, 0 passed, 1 failed, 0 timed out
+fail wasm/webapi/esm-integration/worker-import-source-phase.tentative.html @wpt.wasm 1 tests, 0 passed, 0 failed, 1 timed out
+fail wasm/webapi/esm-integration/worker-import.tentative.html @wpt.wasm 1 tests, 0 passed, 0 failed, 1 timed out
+fail wasm/webapi/esm-integration/worker.tentative.html @wpt.wasm 1 tests, 0 passed, 0 failed, 1 timed out
+fail wasm/webapi/esm-integration/worklet-import-source-phase.tentative.https.html @wpt.wasm 1 tests, 0 passed, 0 failed, 1 timed out
+fail wasm/webapi/historical.any.js @wpt.wasm 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
+fail wasm/webapi/idlharness.any.js @wpt.wasm 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
+skip wasm/webapi/origin.sub.any.js @wpt.wasm 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail wasm/core/const.wast.js.html @wpt.wasm 1067 tests, 1066 passed, 0 failed, 1 timed out
+fail wasm/core/conversions.wast.js.html @wpt.wasm 854 tests, 853 passed, 0 failed, 1 timed out
+fail wasm/core/exceptions/throw_ref.wast.js.html @wpt.wasm 20 tests, 19 passed, 0 failed, 1 timed out
+fail wasm/core/f32.wast.js.html @wpt.wasm 2989 tests, 2988 passed, 0 failed, 1 timed out
+fail wasm/core/f32_bitwise.wast.js.html @wpt.wasm 713 tests, 712 passed, 0 failed, 1 timed out
+fail wasm/core/f32_cmp.wast.js.html @wpt.wasm 2513 tests, 2512 passed, 0 failed, 1 timed out
+fail wasm/core/f64.wast.js.html @wpt.wasm 2551 tests, 2550 passed, 0 failed, 1 timed out
+fail wasm/core/f64_bitwise.wast.js.html @wpt.wasm 371 tests, 370 passed, 0 failed, 1 timed out
+fail wasm/core/f64_cmp.wast.js.html @wpt.wasm 2609 tests, 2608 passed, 0 failed, 1 timed out
+fail wasm/core/float_exprs.wast.js.html @wpt.wasm 1089 tests, 1088 passed, 0 failed, 1 timed out
+fail wasm/core/float_misc.wast.js.html @wpt.wasm 499 tests, 498 passed, 0 failed, 1 timed out
+fail wasm/core/int_exprs.wast.js.html @wpt.wasm 52 tests, 51 passed, 0 failed, 1 timed out
+fail wasm/core/memory64/table_init64.wast.js.html @wpt.wasm 214 tests, 213 passed, 0 failed, 1 timed out
+fail wasm/core/multi-memory/data0.wast.js.html @wpt.wasm 19 tests, 18 passed, 0 failed, 1 timed out
+fail wasm/core/simd/simd_bitwise.wast.js.html @wpt.wasm 205 tests, 204 passed, 0 failed, 1 timed out
+fail wasm/core/simd/simd_const.wast.js.html @wpt.wasm 1799 tests, 1798 passed, 0 failed, 1 timed out
+fail wasm/core/simd/simd_f32x4.wast.js.html @wpt.wasm 1385 tests, 1384 passed, 0 failed, 1 timed out
+fail wasm/core/simd/simd_f32x4_arith.wast.js.html @wpt.wasm 2474 tests, 2473 passed, 0 failed, 1 timed out
+fail wasm/core/simd/simd_f32x4_cmp.wast.js.html @wpt.wasm 2733 tests, 2732 passed, 0 failed, 1 timed out
+fail wasm/core/simd/simd_f32x4_pmin_pmax.wast.js.html @wpt.wasm 5682 tests, 5681 passed, 0 failed, 1 timed out
+fail wasm/core/simd/simd_f32x4_rounding.wast.js.html @wpt.wasm 589 tests, 588 passed, 0 failed, 1 timed out
+fail wasm/core/simd/simd_f64x2.wast.js.html @wpt.wasm 1353 tests, 1352 passed, 0 failed, 1 timed out
+fail wasm/core/simd/simd_f64x2_arith.wast.js.html @wpt.wasm 2003 tests, 2002 passed, 0 failed, 1 timed out
+fail wasm/core/simd/simd_f64x2_cmp.wast.js.html @wpt.wasm 3429 tests, 3428 passed, 0 failed, 1 timed out
+fail wasm/core/simd/simd_f64x2_pmin_pmax.wast.js.html @wpt.wasm 4038 tests, 4037 passed, 0 failed, 1 timed out
+fail wasm/core/simd/simd_i16x8_cmp.wast.js.html @wpt.wasm 570 tests, 569 passed, 0 failed, 1 timed out
+fail wasm/core/simd/simd_i16x8_extadd_pairwise_i8x16.wast.js.html @wpt.wasm 55 tests, 54 passed, 0 failed, 1 timed out
+fail wasm/core/simd/simd_i16x8_sat_arith.wast.js.html @wpt.wasm 391 tests, 390 passed, 0 failed, 1 timed out
+fail wasm/core/simd/simd_i32x4_arith.wast.js.html @wpt.wasm 267 tests, 266 passed, 0 failed, 1 timed out
+fail wasm/core/simd/simd_i32x4_arith2.wast.js.html @wpt.wasm 222 tests, 221 passed, 0 failed, 1 timed out
+fail wasm/core/simd/simd_i32x4_dot_i16x8.wast.js.html @wpt.wasm 39 tests, 38 passed, 0 failed, 1 timed out
+fail wasm/core/simd/simd_i32x4_trunc_sat_f32x4.wast.js.html @wpt.wasm 267 tests, 266 passed, 0 failed, 1 timed out
+fail wasm/core/simd/simd_i8x16_cmp.wast.js.html @wpt.wasm 742 tests, 741 passed, 0 failed, 1 timed out
+fail wasm/core/simd/simd_int_to_int_extend.wast.js.html @wpt.wasm 350 tests, 349 passed, 0 failed, 1 timed out
+fail wasm/core/simd/simd_splat.wast.js.html @wpt.wasm 414 tests, 413 passed, 0 failed, 1 timed out
+fail wasm/webapi/esm-integration/scripting-disabled.tentative.html @wpt.wasm 1 tests, 0 passed, 0 failed, 1 timed out

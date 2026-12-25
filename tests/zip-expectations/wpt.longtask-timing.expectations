@@ -1,0 +1,25 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail longtask-timing/buffered-flag.window.js @wpt.longtask-timing 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
+fail longtask-timing/container-attributes-cross-origin-parent.html @wpt.longtask-timing 3 tests, 0 passed, 3 failed, 0 timed out, 0.3s
+fail longtask-timing/containerNames.html @wpt.longtask-timing 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
+fail longtask-timing/containerTypes.html @wpt.longtask-timing 4 tests, 0 passed, 4 failed, 0 timed out, 0.3s
+fail longtask-timing/idlharness.window.js @wpt.longtask-timing 29 tests, 1 passed, 28 failed, 0 timed out, 0.5s
+fail longtask-timing/long-microtask.window.js @wpt.longtask-timing 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
+fail longtask-timing/longtask-attributes.html @wpt.longtask-timing 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
+fail longtask-timing/longtask-before-observer.window.js @wpt.longtask-timing 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
+fail longtask-timing/longtask-detach-frame.html @wpt.longtask-timing 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
+fail longtask-timing/longtask-in-childiframe-crossorigin.html @wpt.longtask-timing 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
+fail longtask-timing/longtask-in-childiframe.html @wpt.longtask-timing 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail longtask-timing/longtask-in-externalscript.html @wpt.longtask-timing 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail longtask-timing/longtask-in-parentiframe.html @wpt.longtask-timing 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail longtask-timing/longtask-in-raf.html @wpt.longtask-timing 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail longtask-timing/longtask-in-sibling-iframe-crossorigin.html @wpt.longtask-timing 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail longtask-timing/longtask-in-sibling-iframe.html @wpt.longtask-timing 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail longtask-timing/longtask-promise.html @wpt.longtask-timing 4 tests, 0 passed, 4 failed, 0 timed out, 0.2s
+fail longtask-timing/longtask-sync-xhr.html @wpt.longtask-timing 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
+fail longtask-timing/longtask-tojson.html @wpt.longtask-timing 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail longtask-timing/shared-renderer/longtask-in-new-window.html @wpt.longtask-timing 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail longtask-timing/spin-eventloop-not-longtask.html @wpt.longtask-timing 0 tests, 0 passed, 0 failed, 0 timed out, 0.4s
+fail longtask-timing/supported-longtask-types.window.js @wpt.longtask-timing 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s

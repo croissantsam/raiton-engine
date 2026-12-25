@@ -1,0 +1,14 @@
+name: Setup zip-js Node toolchain
+description: Install Node.js and the TypeScript build dependency of zip-js.
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 22
+        cache: npm
+        cache-dependency-path: zip-js/package-lock.json
+    - name: Install zip-js dependencies
+      shell: bash
+      run: npm ci
+      working-directory: zip-js

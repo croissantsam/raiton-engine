@@ -1,0 +1,9 @@
+[package]
+name = "zip-conformance"
+description = "Conformance expectation checker for the Zip test suites."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true

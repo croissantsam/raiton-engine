@@ -1,0 +1,8 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail worklets/animation-worklet-service-worker-interception.https.html @wpt.worklets 3 tests, 1 passed, 2 failed, 0 timed out, 0.4s
+fail worklets/audio-worklet-service-worker-interception.https.html @wpt.worklets 3 tests, 1 passed, 2 failed, 0 timed out, 0.4s
+fail worklets/idlharness.https.any.js @wpt.worklets 1 tests, 0 passed, 1 failed, 0 timed out, 0.6s
+fail worklets/layout-worklet-service-worker-interception.https.html @wpt.worklets 3 tests, 1 passed, 2 failed, 0 timed out, 0.4s
+fail worklets/paint-worklet-service-worker-interception.https.html @wpt.worklets 3 tests, 1 passed, 2 failed, 0 timed out, 0.4s

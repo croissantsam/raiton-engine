@@ -1,7 +1,9 @@
 # Raiton Engine
 
 Raiton is the web engine of Zip. It is a workspace of Rust crates that parses
-HTML and CSS, lays out and paints pages, and runs page scripts through V8.
+HTML and CSS, lays out and paints pages, and runs page scripts through V8. The
+same repository holds the WPT conformance suites, their runners and
+expectations, the bricks, and the engine documentation.
 
 The browser applications live in the Zip repository. They use Raiton by path
 through the `zip-*` crates; the C ABI lives in `zip-ffi` of the Zip repository.
@@ -21,8 +23,17 @@ through the `zip-*` crates; the C ABI lives in `zip-ffi` of the Zip repository.
 | `zip-js` | V8 realm and DOM bindings |
 | `zip-engine` | Contexts, pages, navigation lifecycle, events, embedding API |
 
-Raiton uses the bricks `html5lib-parser`, `dom-tree` and `whatwg-url-parser`
-from the `third-party/` directory of the host Zip checkout by path.
+The workspace also holds the conformance runners under `tests/tools/`.
+
+## Conformance and bricks
+
+`tests/wpt/` is the pinned upstream WPT suite. `tests/tools/` runs and compares
+it, and `tests/zip-expectations/` records the known failures. The conformance
+record lives in `docs/conformance/README.md`.
+
+The bricks `html5lib-parser`, `whatwg-url-parser`, `dom-tree` and
+`markup-validator` live in `third-party/`, each in its own repository where
+applicable, and are used by path.
 
 ## Checks
 
@@ -30,4 +41,10 @@ from the `third-party/` directory of the host Zip checkout by path.
 cargo fmt --all -- --check
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
+cargo run -p zip-conformance -- check
+python3 tests/tools/conformance-pages.py --check
+tests/tools/run-subdir.sh url/
+cargo run -p zip-wpt-html-parser -- --out target/wpt.results
 ```
+
+See `AGENTS.md` for the full rules and command list.

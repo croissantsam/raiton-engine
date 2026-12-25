@@ -1,0 +1,268 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail fetch/api/abort/serviceworker-intercepted.https.html @fetch 12 tests, 0 passed, 12 failed, 0 timed out
+skip fetch/api/basic/integrity.sub.any.js @fetch variant file included by another file
+fail fetch/api/basic/mediasource.window.js @fetch 1 check: MediaSource does not exist
+skip fetch/api/basic/mode-no-cors.sub.any.js @fetch variant file included by another file
+fail fetch/api/basic/request-upload.h2.any.js @fetch 9 of 12 checks fail against an HTTP/1.1 server (the file names .h2)
+skip fetch/api/basic/response-url.sub.any.js @fetch variant file included by another file
+skip fetch/api/basic/scheme-blob.sub.any.js @fetch variant file included by another file
+skip fetch/api/basic/scheme-others.sub.any.js @fetch variant file included by another file
+fail fetch/api/basic/status.h2.any.js @fetch 7 of 7 checks fail against an HTTP/1.1 server (the file names .h2)
+skip fetch/api/cors/cors-expose-star.sub.any.js @fetch 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip fetch/api/cors/cors-filtering.sub.any.js @fetch 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip fetch/api/cors/cors-multiple-origins.sub.any.js @fetch 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip fetch/api/crashtests/aborted-fetch-response.https.html @fetch 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip fetch/api/crashtests/body-window-destroy.html @fetch 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail fetch/api/crashtests/huge-fetch.any.js @fetch 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
+skip fetch/api/crashtests/request.html @fetch 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail fetch/api/credentials/authentication-redirection-stored-credentials.window.js @fetch 2 tests, 0 passed, 0 failed, 0 timed out, 0.1s
+fail fetch/api/idlharness.https.any.js @fetch 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail fetch/api/policies/referrer-no-referrer-service-worker.https.html @fetch 1 tests, 0 passed, 1 failed, 0 timed out
+fail fetch/api/policies/referrer-origin-service-worker.https.html @fetch 1 tests, 0 passed, 1 failed, 0 timed out
+fail fetch/api/policies/referrer-origin-when-cross-origin-service-worker.https.html @fetch 1 tests, 0 passed, 1 failed, 0 timed out
+fail fetch/api/policies/referrer-unsafe-url-service-worker.https.html @fetch 1 tests, 0 passed, 1 failed, 0 timed out
+fail fetch/api/redirect/redirect-keepalive.any.js @fetch 6 checks need a popup window (window.open and postMessage)
+fail fetch/api/redirect/redirect-upload.h2.any.js @fetch 5 of 5 checks fail against an HTTP/1.1 server (the file names .h2)
+fail fetch/api/request/destination/fetch-destination-frame.https.html @fetch 2 tests, 0 passed, 2 failed, 0 timed out
+fail fetch/api/request/destination/fetch-destination-iframe.https.html @fetch 2 tests, 0 passed, 2 failed, 0 timed out
+fail fetch/api/request/destination/fetch-destination-no-load-event.https.html @fetch 9 tests, 0 passed, 9 failed, 0 timed out
+fail fetch/api/request/destination/fetch-destination-prefetch.https.html @fetch 2 tests, 0 passed, 2 failed, 0 timed out
+fail fetch/api/request/destination/fetch-destination-worker.https.html @fetch 3 tests, 0 passed, 3 failed, 0 timed out
+fail fetch/api/request/destination/fetch-destination.https.html @fetch 30 tests, 0 passed, 30 failed, 0 timed out
+skip fetch/api/request/multi-globals/current/current.html @fetch 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip fetch/api/request/multi-globals/incumbent/incumbent.html @fetch 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail fetch/api/request/request-bad-port.any.js @fetch 84 tests, 83 passed, 1 failed, 0 timed out, 0.3s
+fail fetch/api/request/request-consume-empty.any.js @fetch 1 check fails: WPT expects an empty FormData body while the standard serializes the closing boundary
+fail fetch/api/request/request-reset-attributes.https.html @fetch 3 tests, 0 passed, 3 failed, 0 timed out
+skip fetch/api/response/many-empty-chunks-crash.html @fetch 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip fetch/api/response/multi-globals/current/current.html @fetch 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip fetch/api/response/multi-globals/incumbent/incumbent.html @fetch 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip fetch/api/response/multi-globals/relevant/relevant.html @fetch 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail fetch/api/response/response-consume-empty.any.js @fetch 1 check fails: WPT expects an empty FormData body while the standard serializes the closing boundary
+fail fetch/compression-dictionary/compressed-large-resources-001.tentative.https.html @fetch 6 tests, 0 passed, 4 failed, 2 timed out
+fail fetch/compression-dictionary/compressed-large-resources-002.tentative.https.html @fetch 6 tests, 0 passed, 4 failed, 2 timed out
+fail fetch/compression-dictionary/compressed-large-resources-dictionary-hashes.tentative.https.html @fetch 4 tests, 0 passed, 4 failed, 0 timed out
+fail fetch/compression-dictionary/dictionary-clear-site-data-cache.tentative.https.html @fetch 1 tests, 0 passed, 1 failed, 0 timed out
+fail fetch/compression-dictionary/dictionary-clear-site-data-cookies.tentative.https.html @fetch 1 tests, 0 passed, 1 failed, 0 timed out
+fail fetch/compression-dictionary/dictionary-clear-site-data-storage.tentative.https.html @fetch 1 tests, 0 passed, 1 failed, 0 timed out
+fail fetch/compression-dictionary/dictionary-compressed-fetch-with-link-match-dest.tentative.https.html @fetch 3 tests, 0 passed, 3 failed, 0 timed out
+fail fetch/compression-dictionary/dictionary-compressed.tentative.https.html @fetch 5 tests, 0 passed, 4 failed, 1 timed out
+fail fetch/compression-dictionary/dictionary-decompression.tentative.https.h2.html @fetch 4 tests: compression dictionaries are not implemented
+fail fetch/compression-dictionary/dictionary-decompression.tentative.https.html @fetch 5 tests, 0 passed, 4 failed, 1 timed out
+fail fetch/compression-dictionary/dictionary-fetch-no-cors.tentative.https.html @fetch 4 tests, 1 passed, 3 failed, 0 timed out
+fail fetch/compression-dictionary/dictionary-fetch-timing-001.tentative.https.html @fetch 0 tests, 0 passed, 0 failed, 0 timed out
+fail fetch/compression-dictionary/dictionary-fetch-timing-002.tentative.https.html @fetch 1 tests, 0 passed, 1 failed, 0 timed out
+fail fetch/compression-dictionary/dictionary-fetch-with-imagesrcset.tentative.https.html @fetch 1 tests, 0 passed, 1 failed, 0 timed out
+fail fetch/compression-dictionary/dictionary-fetch-with-link-connect-src-nonce.tentative.https.html @fetch 1 tests, 0 passed, 1 failed, 0 timed out
+fail fetch/compression-dictionary/dictionary-fetch-with-link-connect-src.tentative.https.html @fetch 1 tests, 0 passed, 1 failed, 0 timed out
+fail fetch/compression-dictionary/dictionary-fetch-with-link-element-baseURL.tentative.https.html @fetch 1 tests, 0 passed, 0 failed, 1 timed out
+fail fetch/compression-dictionary/dictionary-fetch-with-link-element-crossorigin.tentative.https.html @fetch 4 tests, 0 passed, 4 failed, 0 timed out
+fail fetch/compression-dictionary/dictionary-fetch-with-link-element-events.tentative.https.html @fetch 2 tests, 0 passed, 0 failed, 2 timed out
+fail fetch/compression-dictionary/dictionary-fetch-with-link-element-in-body.tentative.https.html @fetch 2 tests, 1 passed, 1 failed, 0 timed out
+fail fetch/compression-dictionary/dictionary-fetch-with-link-element.tentative.https.html @fetch 3 tests, 0 passed, 3 failed, 0 timed out
+skip fetch/compression-dictionary/dictionary-fetch-with-link-header-in-early-hints.tentative.https.h2.html @fetch 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail fetch/compression-dictionary/dictionary-fetch-with-link-header.tentative.https.html @fetch 1 tests, 0 passed, 1 failed, 0 timed out
+fail fetch/compression-dictionary/dictionary-fetch-with-link-integrity.tentative.https.html @fetch 2 tests, 0 passed, 2 failed, 0 timed out
+fail fetch/compression-dictionary/dictionary-fetch-with-link-referrer-and-referrerpolicy.tentative.https.html @fetch 12 tests, 0 passed, 12 failed, 0 timed out
+fail fetch/compression-dictionary/dictionary-fetch-with-type-attribute.tentative.https.html @fetch 1 tests, 0 passed, 1 failed, 0 timed out
+fail fetch/compression-dictionary/dictionary-match.tentative.https.html @fetch 8 tests, 0 passed, 4 failed, 4 timed out
+fail fetch/compression-dictionary/dictionary-registration.tentative.https.html @fetch 22 tests, 0 passed, 4 failed, 18 timed out
+fail fetch/compression-dictionary/fetch-destination.tentative.https.html @fetch 2 tests, 0 passed, 2 failed, 0 timed out
+fail fetch/connection-pool/network-partition-key.html @fetch 9 tests: connection reuse is not implemented
+fail fetch/content-type/response.window.js @fetch 121 tests, 120 passed, 1 failed, 0 timed out: single_header fixture joins values with ',' not ', '
+skip fetch/corb/img-html-correctly-labeled.sub.html @fetch 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail fetch/corb/img-mime-types-coverage.tentative.sub.html @fetch 36 tests, 35 passed, 1 failed, 0 timed out: application/dash+xml conflicts with the ORB test (which requires a block)
+skip fetch/corb/img-png-mislabeled-as-html-nosniff.tentative.sub.html @fetch 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip fetch/corb/img-png-mislabeled-as-html.sub.html @fetch 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip fetch/corb/img-svg-doctype-html-mimetype-empty.sub.html @fetch 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip fetch/corb/img-svg-doctype-html-mimetype-svg.sub.html @fetch 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip fetch/corb/img-svg-labeled-as-dash.sub.html @fetch 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip fetch/corb/img-svg-labeled-as-svg-xml.sub.html @fetch 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip fetch/corb/img-svg-xml-decl.sub.html @fetch 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail fetch/corb/script-resource-with-nonsniffable-types.tentative.sub.html @fetch 1 tests, 0 passed, 0 failed, 1 timed out: old CORB test waits for an empty-body onload; ORB blocks the script with an error
+fail fetch/fetch-later/activate-after.https.window.js @fetch 2 tests: FetchLater is not implemented
+fail fetch/fetch-later/basic.https.window.js @fetch 23 tests: FetchLater is not implemented
+skip fetch/fetch-later/basic.https.worker.js @fetch 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail fetch/fetch-later/headers/header-referrer-no-referrer-when-downgrade.https.html @fetch 1 tests, 0 passed, 1 failed, 0 timed out
+fail fetch/fetch-later/headers/header-referrer-no-referrer.https.html @fetch 1 tests, 0 passed, 1 failed, 0 timed out
+fail fetch/fetch-later/headers/header-referrer-origin-when-cross-origin.https.html @fetch 2 tests, 0 passed, 2 failed, 0 timed out
+fail fetch/fetch-later/headers/header-referrer-origin.https.html @fetch 1 tests, 0 passed, 1 failed, 0 timed out
+fail fetch/fetch-later/headers/header-referrer-same-origin.https.html @fetch 2 tests, 0 passed, 2 failed, 0 timed out
+fail fetch/fetch-later/headers/header-referrer-strict-origin-when-cross-origin.https.html @fetch 1 tests, 0 passed, 1 failed, 0 timed out
+fail fetch/fetch-later/headers/header-referrer-strict-origin.https.html @fetch 1 tests, 0 passed, 1 failed, 0 timed out
+fail fetch/fetch-later/headers/header-referrer-unsafe-url.https.html @fetch 1 tests, 0 passed, 1 failed, 0 timed out
+fail fetch/fetch-later/iframe.https.window.js @fetch 1 tests: FetchLater is not implemented
+fail fetch/fetch-later/new-window.https.window.js @fetch 12 tests: FetchLater is not implemented
+fail fetch/fetch-later/permissions-policy/deferred-fetch-allowed-by-permissions-policy-attribute-redirect.https.window.js @fetch 2 tests: FetchLater is not implemented
+fail fetch/fetch-later/permissions-policy/deferred-fetch-allowed-by-permissions-policy-attribute.https.window.js @fetch 2 tests: FetchLater is not implemented
+fail fetch/fetch-later/permissions-policy/deferred-fetch-allowed-by-permissions-policy.https.window.js @fetch 4 tests: FetchLater is not implemented
+fail fetch/fetch-later/permissions-policy/deferred-fetch-default-permissions-policy.https.window.js @fetch 3 tests: FetchLater is not implemented
+fail fetch/fetch-later/permissions-policy/deferred-fetch-supported-by-permissions-policy.window.js @fetch 1 tests: FetchLater is not implemented
+fail fetch/fetch-later/policies/csp-allowed.https.window.js @fetch 1 tests: FetchLater is not implemented
+fail fetch/fetch-later/policies/csp-blocked.https.window.js @fetch 1 tests: FetchLater is not implemented
+fail fetch/fetch-later/policies/csp-redirect-to-blocked.https.window.js @fetch 1 tests: FetchLater is not implemented
+fail fetch/fetch-later/quota/accumulated-oversized-payload.https.window.js @fetch 1 tests: FetchLater is not implemented
+fail fetch/fetch-later/quota/cross-origin-iframe/accumulated-oversized-payload.https.window.js @fetch 1 tests: FetchLater is not implemented
+fail fetch/fetch-later/quota/cross-origin-iframe/empty-payload.https.window.js @fetch 6 tests: FetchLater is not implemented
+fail fetch/fetch-later/quota/cross-origin-iframe/max-payload.https.window.js @fetch 4 tests: FetchLater is not implemented
+fail fetch/fetch-later/quota/cross-origin-iframe/multiple-iframes.https.window.js @fetch 1 tests: FetchLater is not implemented
+fail fetch/fetch-later/quota/cross-origin-iframe/oversized-payload.https.window.js @fetch 6 tests: FetchLater is not implemented
+fail fetch/fetch-later/quota/cross-origin-iframe/sandboxed-iframe.https.window.js @fetch 1 tests: FetchLater is not implemented
+fail fetch/fetch-later/quota/cross-origin-iframe/small-payload.https.window.js @fetch 6 tests: FetchLater is not implemented
+fail fetch/fetch-later/quota/empty-payload.https.window.js @fetch 9 tests: FetchLater is not implemented
+fail fetch/fetch-later/quota/max-payload.https.window.js @fetch 2 tests: FetchLater is not implemented
+fail fetch/fetch-later/quota/multiple-origins.https.window.js @fetch 6 tests: FetchLater is not implemented
+fail fetch/fetch-later/quota/oversized-payload.https.window.js @fetch 6 tests: FetchLater is not implemented
+fail fetch/fetch-later/quota/same-origin-iframe/accumulated-oversized-payload.https.window.js @fetch 1 tests: FetchLater is not implemented
+fail fetch/fetch-later/quota/same-origin-iframe/empty-payload.https.window.js @fetch 6 tests: FetchLater is not implemented
+fail fetch/fetch-later/quota/same-origin-iframe/max-payload.https.window.js @fetch 2 tests: FetchLater is not implemented
+fail fetch/fetch-later/quota/same-origin-iframe/multiple-iframes.https.window.js @fetch 1 tests: FetchLater is not implemented
+fail fetch/fetch-later/quota/same-origin-iframe/oversized-payload.https.window.js @fetch 6 tests: FetchLater is not implemented
+fail fetch/fetch-later/quota/same-origin-iframe/sandboxed-iframe.https.window.js @fetch 1 tests: FetchLater is not implemented
+fail fetch/fetch-later/quota/same-origin-iframe/small-payload.https.window.js @fetch 6 tests: FetchLater is not implemented
+fail fetch/fetch-later/quota/small-payload.https.window.js @fetch 6 tests: FetchLater is not implemented
+fail fetch/fetch-later/send-on-deactivate-with-background-sync.https.window.js @fetch 3 tests: FetchLater is not implemented
+fail fetch/fetch-later/send-on-deactivate.https.window.js @fetch 5 tests: FetchLater is not implemented
+fail fetch/fetch-later/send-on-discard/not-send-after-abort.https.window.js @fetch 1 tests: FetchLater is not implemented
+fail fetch/fetch-later/send-on-discard/send-multiple-with-activate-after.https.window.js @fetch 1 tests: FetchLater is not implemented
+fail fetch/fetch-later/send-on-discard/send-multiple.https.window.js @fetch 1 tests: FetchLater is not implemented
+fail fetch/h1-parsing/h1-parsing.tentative.html @fetch 11 checks: WPT expects HTTP/1.1 to reject a colon in a field value (RFC 9110 allows it), and SP after-num has the same bytes as SP before-reason
+skip fetch/http-cache/basic-auth-cache-test.html @fetch not a testharness test
+fail fetch/http-cache/post-patch.any.js @fetch 2 of 2 checks want a cache hit and a fresh body at once
+fail fetch/http-cache/split-cache.html @fetch 4 checks need window.open and postMessage
+fail fetch/images/canvas-remote-read-remote-image-redirect.html @fetch 1 tests, 0 passed, 0 failed, 1 timed out, 0.2s
+fail fetch/local-network-access/dedicated-worker.tentative.https.html @fetch 6 tests, 0 passed, 0 failed, 6 timed out
+fail fetch/local-network-access/fetch.tentative.https.html @fetch 4 tests, 0 passed, 0 failed, 4 timed out
+fail fetch/local-network-access/iframe-opener.tentative.https.html @fetch 2 tests, 0 passed, 0 failed, 2 timed out
+skip fetch/local-network-access/iframe.tentative.https.window.js @fetch 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip fetch/local-network-access/navigate.tentative.https.window.js @fetch 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip fetch/local-network-access/navigate.tentative.window.js @fetch 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail fetch/local-network-access/service-worker-background-fetch.tentative.https.html @fetch 2 tests, 0 passed, 0 failed, 2 timed out
+fail fetch/local-network-access/service-worker.tentative.https.html @fetch 9 tests, 0 passed, 0 failed, 9 timed out
+fail fetch/local-network-access/shared-worker.tentative.https.html @fetch 6 tests, 0 passed, 0 failed, 6 timed out
+fail fetch/local-network-access/websocket.tentative.https.html @fetch 4 tests, 0 passed, 0 failed, 4 timed out
+fail fetch/local-network-access/webtransport.tentative.https.html @fetch 1 of 4 tests fails (3 pass): Local Network Access permission is not enforced on WebTransport connections
+skip fetch/metadata/fetch-preflight.https.sub.any.js @fetch 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip fetch/metadata/fetch.https.sub.any.js @fetch 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail fetch/metadata/generated/audioworklet.https.sub.html @fetch 19 tests, 0 passed, 19 failed, 0 timed out
+fail fetch/metadata/generated/css-font-face.https.sub.tentative.html @fetch 19 tests, 0 passed, 19 failed, 0 timed out, 2.7s
+fail fetch/metadata/generated/css-images.https.sub.tentative.html @fetch 100 tests, 0 passed, 80 failed, 20 timed out, 13.9s
+fail fetch/metadata/generated/css-images.sub.tentative.html @fetch 90 tests, 0 passed, 72 failed, 18 timed out, 13.0s
+fail fetch/metadata/generated/element-a.https.sub.html @fetch 0 tests, 0 passed, 0 failed, 0 timed out
+fail fetch/metadata/generated/element-area.https.sub.html @fetch 0 tests, 0 passed, 0 failed, 0 timed out
+fail fetch/metadata/generated/element-audio.https.sub.html @fetch 23 tests, 0 passed, 0 failed, 23 timed out
+fail fetch/metadata/generated/element-embed.https.sub.html @fetch 19 tests, 0 passed, 19 failed, 0 timed out
+fail fetch/metadata/generated/element-frame.https.sub.html @fetch 20 tests, 0 passed, 20 failed, 0 timed out
+fail fetch/metadata/generated/element-img-environment-change.https.sub.html @fetch 22 tests, 0 passed, 0 failed, 22 timed out
+fail fetch/metadata/generated/element-img-environment-change.sub.html @fetch 18 tests, 0 passed, 0 failed, 18 timed out
+fail fetch/metadata/generated/element-img.https.sub.html @fetch 45 tests, 0 passed, 45 failed, 0 timed out
+fail fetch/metadata/generated/element-input-image.https.sub.html @fetch 20 tests, 0 passed, 0 failed, 20 timed out
+fail fetch/metadata/generated/element-input-image.sub.html @fetch 18 tests, 0 passed, 0 failed, 18 timed out
+fail fetch/metadata/generated/element-link-icon.https.sub.html @fetch 0 tests, 0 passed, 0 failed, 0 timed out
+fail fetch/metadata/generated/element-link-icon.sub.html @fetch 0 tests, 0 passed, 0 failed, 0 timed out
+fail fetch/metadata/generated/element-link-prefetch.https.optional.sub.html @fetch 0 tests, 0 passed, 0 failed, 0 timed out
+fail fetch/metadata/generated/element-meta-refresh.https.optional.sub.html @fetch 20 tests, 0 passed, 0 failed, 20 timed out
+fail fetch/metadata/generated/element-meta-refresh.optional.sub.html @fetch 18 tests, 0 passed, 0 failed, 18 timed out
+fail fetch/metadata/generated/element-video-poster.https.sub.html @fetch 0 tests, 0 passed, 0 failed, 0 timed out
+fail fetch/metadata/generated/element-video-poster.sub.html @fetch 0 tests, 0 passed, 0 failed, 0 timed out
+fail fetch/metadata/generated/element-video.https.sub.html @fetch 23 tests, 0 passed, 0 failed, 23 timed out
+fail fetch/metadata/generated/fetch-via-serviceworker.https.sub.html @fetch 44 tests, 0 passed, 44 failed, 0 timed out
+fail fetch/metadata/generated/form-submission.https.sub.html @fetch 42 tests, 0 passed, 0 failed, 42 timed out
+fail fetch/metadata/generated/form-submission.sub.html @fetch 36 tests, 0 passed, 0 failed, 36 timed out
+fail fetch/metadata/generated/header-link.https.sub.html @fetch 37 tests, 0 passed, 37 failed, 0 timed out
+fail fetch/metadata/generated/header-link.https.sub.tentative.html @fetch 1 tests, 0 passed, 1 failed, 0 timed out, 0.4s
+fail fetch/metadata/generated/header-link.sub.html @fetch 36 tests, 0 passed, 36 failed, 0 timed out
+fail fetch/metadata/generated/header-refresh.https.optional.sub.html @fetch 20 tests, 0 passed, 20 failed, 0 timed out
+fail fetch/metadata/generated/header-refresh.optional.sub.html @fetch 18 tests, 0 passed, 18 failed, 0 timed out
+fail fetch/metadata/generated/script-json-module-import-static.https.sub.html @fetch 17 tests, 0 passed, 17 failed, 0 timed out
+fail fetch/metadata/generated/script-json-module-import-static.sub.html @fetch 18 tests, 0 passed, 18 failed, 0 timed out
+fail fetch/metadata/generated/script-module-import-dynamic.https.sub.html @fetch 19 tests, 0 passed, 19 failed, 0 timed out
+fail fetch/metadata/generated/script-module-import-static.https.sub.html @fetch 19 tests, 0 passed, 19 failed, 0 timed out
+fail fetch/metadata/generated/script-module-import-static.sub.html @fetch 18 tests, 0 passed, 18 failed, 0 timed out
+fail fetch/metadata/generated/script-text-module-import-static.https.sub.html @fetch 17 tests, 0 passed, 17 failed, 0 timed out
+fail fetch/metadata/generated/script-text-module-import-static.sub.html @fetch 18 tests, 0 passed, 18 failed, 0 timed out
+fail fetch/metadata/generated/serviceworker.https.sub.html @fetch 10 tests, 0 passed, 10 failed, 0 timed out
+fail fetch/metadata/generated/svg-image.https.sub.html @fetch 23 tests, 0 passed, 23 failed, 0 timed out
+fail fetch/metadata/generated/window-history.https.sub.html @fetch 16 tests, 0 passed, 0 failed, 16 timed out
+fail fetch/metadata/generated/window-history.sub.html @fetch 30 tests, 0 passed, 0 failed, 30 timed out
+fail fetch/metadata/generated/window-location.https.sub.html @fetch 84 tests, 0 passed, 1 failed, 83 timed out
+fail fetch/metadata/generated/window-location.sub.html @fetch 72 tests, 0 passed, 1 failed, 71 timed out
+fail fetch/metadata/preload.https.sub.html @fetch 19 tests, 1 passed, 18 failed, 0 timed out
+fail fetch/metadata/redirect/multiple-redirect-https-downgrade-upgrade.sub.html @fetch 22 tests, 9 passed, 12 failed, 1 timed out
+fail fetch/metadata/redirect/redirect-http-upgrade.sub.html @fetch 22 tests, 9 passed, 12 failed, 1 timed out
+fail fetch/metadata/redirect/redirect-https-downgrade.sub.html @fetch 22 tests, 21 passed, 0 failed, 1 timed out
+fail fetch/metadata/serviceworker-accessors.https.sub.html @fetch 1 tests, 0 passed, 1 failed, 0 timed out
+fail fetch/metadata/sharedworker.https.sub.html @fetch 0 tests, 0 passed, 0 failed, 0 timed out
+fail fetch/metadata/tools/templates/audioworklet.https.sub.html @fetch 0 tests, 0 passed, 0 failed, 0 timed out
+fail fetch/metadata/tools/templates/css-font-face.sub.html @fetch 0 tests, 0 passed, 0 failed, 0 timed out
+fail fetch/metadata/tools/templates/css-images.sub.html @fetch 0 tests, 0 passed, 0 failed, 0 timed out
+fail fetch/metadata/tools/templates/element-a.sub.html @fetch 0 tests, 0 passed, 0 failed, 0 timed out
+fail fetch/metadata/tools/templates/element-area.sub.html @fetch 0 tests, 0 passed, 0 failed, 0 timed out
+fail fetch/metadata/tools/templates/element-audio.sub.html @fetch 0 tests, 0 passed, 0 failed, 0 timed out
+fail fetch/metadata/tools/templates/element-embed.sub.html @fetch 0 tests, 0 passed, 0 failed, 0 timed out
+fail fetch/metadata/tools/templates/element-frame.sub.html @fetch 0 tests, 0 passed, 0 failed, 0 timed out
+fail fetch/metadata/tools/templates/element-iframe.sub.html @fetch 0 tests, 0 passed, 0 failed, 0 timed out
+fail fetch/metadata/tools/templates/element-img-environment-change.sub.html @fetch 0 tests, 0 passed, 0 failed, 0 timed out
+fail fetch/metadata/tools/templates/element-img.sub.html @fetch 0 tests, 0 passed, 0 failed, 0 timed out
+fail fetch/metadata/tools/templates/element-input-image.sub.html @fetch 0 tests, 0 passed, 0 failed, 0 timed out
+fail fetch/metadata/tools/templates/element-link-icon.sub.html @fetch 0 tests, 0 passed, 0 failed, 0 timed out
+fail fetch/metadata/tools/templates/element-link-prefetch.optional.sub.html @fetch 0 tests, 0 passed, 0 failed, 0 timed out
+fail fetch/metadata/tools/templates/element-meta-refresh.optional.sub.html @fetch 0 tests, 0 passed, 0 failed, 0 timed out
+fail fetch/metadata/tools/templates/element-picture.sub.html @fetch 0 tests, 0 passed, 0 failed, 0 timed out
+fail fetch/metadata/tools/templates/element-script.sub.html @fetch 0 tests, 0 passed, 0 failed, 0 timed out
+fail fetch/metadata/tools/templates/element-video-poster.sub.html @fetch 0 tests, 0 passed, 0 failed, 0 timed out
+fail fetch/metadata/tools/templates/element-video.sub.html @fetch 0 tests, 0 passed, 0 failed, 0 timed out
+fail fetch/metadata/tools/templates/fetch-via-serviceworker.https.sub.html @fetch 0 tests, 0 passed, 0 failed, 0 timed out
+fail fetch/metadata/tools/templates/fetch.sub.html @fetch 0 tests, 0 passed, 0 failed, 0 timed out
+fail fetch/metadata/tools/templates/form-submission.sub.html @fetch 0 tests, 0 passed, 0 failed, 0 timed out
+fail fetch/metadata/tools/templates/header-link.sub.html @fetch 0 tests, 0 passed, 0 failed, 0 timed out
+fail fetch/metadata/tools/templates/header-refresh.optional.sub.html @fetch 0 tests, 0 passed, 0 failed, 0 timed out
+fail fetch/metadata/tools/templates/script-json-module-import-static.sub.html @fetch 0 tests, 0 passed, 0 failed, 0 timed out
+fail fetch/metadata/tools/templates/script-module-import-dynamic.sub.html @fetch 0 tests, 0 passed, 0 failed, 0 timed out
+fail fetch/metadata/tools/templates/script-module-import-static.sub.html @fetch 0 tests, 0 passed, 0 failed, 0 timed out
+fail fetch/metadata/tools/templates/script-text-module-import-static.sub.html @fetch 0 tests, 0 passed, 0 failed, 0 timed out
+fail fetch/metadata/tools/templates/serviceworker.https.sub.html @fetch 0 tests, 0 passed, 0 failed, 0 timed out
+fail fetch/metadata/tools/templates/svg-image.sub.html @fetch 0 tests, 0 passed, 0 failed, 0 timed out
+fail fetch/metadata/tools/templates/window-history.sub.html @fetch 0 tests, 0 passed, 0 failed, 0 timed out
+fail fetch/metadata/tools/templates/window-location.sub.html @fetch 0 tests, 0 passed, 0 failed, 0 timed out
+fail fetch/metadata/tools/templates/worker-dedicated-constructor.sub.html @fetch 0 tests, 0 passed, 0 failed, 0 timed out
+fail fetch/metadata/tools/templates/worker-dedicated-importscripts.sub.html @fetch 0 tests, 0 passed, 0 failed, 0 timed out
+fail fetch/metadata/generated/element-iframe.https.sub.html @fetch 20 tests, 19 passed, 1 failed, 0 timed out: sec-fetch-user with user activation retrieves before the frame request is recorded
+fail fetch/metadata/track.https.sub.html @fetch 4 tests, 0 passed, 0 failed, 4 timed out
+skip fetch/metadata/trailing-dot.https.sub.any.js @fetch 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail fetch/metadata/unload.https.sub.html @fetch 1 tests, 0 passed, 1 failed, 0 timed out
+fail fetch/metadata/window-open.https.sub.html @fetch 33 tests, 12 passed, 18 failed, 3 timed out
+skip fetch/orb/tentative/content-range.sub.any.js @fetch 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail fetch/orb/tentative/hls.html @fetch 0 tests, 0 passed, 0 failed, 0 timed out: HLS playback (video.canPlayType) is an optional feature that is not implemented
+skip fetch/orb/tentative/img-png-mislabeled-as-html.sub.html @fetch 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip fetch/orb/tentative/img-png-unlabeled.sub.html @fetch 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip fetch/orb/tentative/known-mime-type.sub.any.js @fetch 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip fetch/orb/tentative/nosniff.sub.any.js @fetch 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip fetch/orb/tentative/status.sub.any.js @fetch 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip fetch/orb/tentative/unknown-mime-type.sub.any.js @fetch 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail fetch/origin/assorted.window.js @fetch 43 tests, 2 passed, 0 failed, 41 timed out, 1.2s
+fail fetch/range/general.window.js @fetch 1 test times out: media element loading (audio progress event) is not implemented
+fail fetch/range/sw-416.https.window.js @fetch 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail fetch/range/sw-intercept-range.https.window.js @fetch 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail fetch/range/sw-opaque.https.window.js @fetch 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail fetch/range/sw.https.window.js @fetch 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail fetch/redirect-navigate/preserve-fragment.html @fetch 120 tests, 0 passed, 0 failed, 120 timed out, 0.2s
+fail fetch/redirects/subresource-fragments.html @fetch 4 tests, 0 passed, 4 failed, 0 timed out, 0.7s
+fail fetch/security/canvas-tainted-serviceworker-passthrough-redirect.https.html @fetch 1 tests, 0 passed, 1 failed, 0 timed out
+fail fetch/security/dangling-markup/dangling-markup-mitigation-allowed-apis.https.html @fetch 10 tests, 3 passed, 7 failed, 0 timed out
+fail fetch/security/dangling-markup/dangling-markup-mitigation-data-url.tentative.sub.html @fetch 14 tests, 0 passed, 4 failed, 10 timed out
+fail fetch/security/dangling-markup/dangling-markup-mitigation.tentative.html @fetch 31 tests, 14 passed, 17 failed, 0 timed out, 0.9s
+fail fetch/security/dangling-markup/dangling-markup-mitigation.tentative.https.html @fetch 1 tests, 0 passed, 1 failed, 0 timed out
+fail fetch/security/dangling-markup/media.html @fetch 4 tests, 0 passed, 0 failed, 4 timed out, 0.2s
+fail fetch/security/dangling-markup/option.html @fetch 6 tests, 0 passed, 6 failed, 0 timed out, 0.7s
+fail fetch/security/dangling-markup/textarea.html @fetch 3 tests, 0 passed, 3 failed, 0 timed out, 0.5s
+fail fetch/security/embedded-credentials.tentative.sub.html @fetch 6 tests, 1 passed, 0 failed, 5 timed out
+fail fetch/security/stylesheet-cssrules-serviceworker-passthrough-redirect.https.html @fetch 1 tests, 0 passed, 1 failed, 0 timed out
+skip fetch/security/support/embedded-credential-window.sub.html @fetch 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail fetch/stale-while-revalidate/fetch-sw.https.html @fetch 1 tests, 0 passed, 1 failed, 0 timed out
+fail fetch/stale-while-revalidate/revalidate-not-blocked-by-csp.html @fetch 1 test: ReportingObserver is not implemented
+fail fetch/stale-while-revalidate/stale-image.html @fetch 1 test: image width is not loaded without an image decoder
+fail fetch/cross-origin-resource-policy/scheme-restriction.https.window.js @fetch 1 tests, 0 passed, 1 failed, 0 timed out
+fail fetch/stale-while-revalidate/stale-script.html @fetch 1 tests, 0 passed, 1 failed, 0 timed out

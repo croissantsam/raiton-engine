@@ -1,0 +1,12 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail gyroscope/Gyroscope-disabled-by-permissions-policy.https.html @wpt.gyroscope 3 tests, 0 passed, 3 failed, 0 timed out, 0.3s
+fail gyroscope/Gyroscope-enabled-by-permissions-policy-attribute-redirect-on-load.https.html @wpt.gyroscope 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
+fail gyroscope/Gyroscope-enabled-by-permissions-policy-attribute.https.html @wpt.gyroscope 2 tests, 0 passed, 2 failed, 0 timed out, 0.3s
+fail gyroscope/Gyroscope-enabled-by-permissions-policy.https.html @wpt.gyroscope 3 tests, 0 passed, 3 failed, 0 timed out, 0.3s
+fail gyroscope/Gyroscope-enabled-on-self-origin-by-permissions-policy.https.html @wpt.gyroscope 3 tests, 0 passed, 3 failed, 0 timed out, 0.3s
+fail gyroscope/Gyroscope-iframe-access.https.html @wpt.gyroscope 4 tests, 0 passed, 4 failed, 0 timed out, 0.3s
+fail gyroscope/Gyroscope-supported-by-permissions-policy.html @wpt.gyroscope 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail gyroscope/Gyroscope.https.html @wpt.gyroscope 20 tests, 1 passed, 19 failed, 0 timed out, 0.3s
+fail gyroscope/idlharness.https.window.js @wpt.gyroscope 16 tests, 2 passed, 14 failed, 0 timed out, 0.4s

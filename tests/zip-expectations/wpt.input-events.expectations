@@ -1,0 +1,29 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail input-events/contenteditable-insertfrompaste-type-inputevent-data.html @wpt.input-events 1 tests, 0 passed, 1 failed, 0 timed out, 0.4s
+fail input-events/idlharness.window.js @wpt.input-events 13 tests, 9 passed, 4 failed, 0 timed out, 0.4s
+fail input-events/input-events-arrow-key-on-number-input-prevent-default.html @wpt.input-events 1 tests, 0 passed, 1 failed, 0 timed out, 0.4s
+fail input-events/input-events-arrow-key-on-number-input.html @wpt.input-events 1 tests, 0 passed, 1 failed, 0 timed out, 0.4s
+fail input-events/input-events-cut-paste.html @wpt.input-events 0 tests, 0 passed, 0 failed, 0 timed out, 2.9s
+fail input-events/input-events-delete-selection.html @wpt.input-events 6 tests, 0 passed, 6 failed, 0 timed out, 0.7s
+fail input-events/input-events-exec-command.html @wpt.input-events 195 tests, 120 passed, 75 failed, 0 timed out, 0.4s
+fail input-events/input-events-get-target-ranges-backspace.tentative.html @wpt.input-events 167 tests, 16 passed, 151 failed, 0 timed out, 14.8s
+fail input-events/input-events-get-target-ranges-deleting-in-list-items.tentative.html @wpt.input-events 0 tests, 0 passed, 0 failed, 0 timed out, 25.0s
+fail input-events/input-events-get-target-ranges-during-and-after-dispatch.tentative.html @wpt.input-events 3 tests, 0 passed, 3 failed, 0 timed out, 0.5s
+fail input-events/input-events-get-target-ranges-forwarddelete.tentative.html @wpt.input-events 176 tests, 20 passed, 156 failed, 0 timed out, 15.1s
+fail input-events/input-events-get-target-ranges-joining-dl-element-and-another-list.tentative.html @wpt.input-events 0 tests, 0 passed, 0 failed, 0 timed out, 25.0s
+fail input-events/input-events-get-target-ranges-joining-dl-elements.tentative.html @wpt.input-events 0 tests, 0 passed, 0 failed, 0 timed out, 25.0s
+fail input-events/input-events-get-target-ranges-non-collapsed-selection.tentative.html @wpt.input-events 210 tests, 3 passed, 207 failed, 0 timed out, 18.2s
+fail input-events/input-events-get-target-ranges-shadow-dom.html @wpt.input-events 3 tests, 0 passed, 3 failed, 0 timed out, 0.3s
+fail input-events/input-events-get-target-ranges.html @wpt.input-events 0 tests, 0 passed, 0 failed, 0 timed out, 5.0s
+fail input-events/input-events-range-exceptions.tentative.html @wpt.input-events 4 tests, 0 passed, 4 failed, 0 timed out, 0.2s
+fail input-events/input-events-spin-button-click-on-number-input-delete-document.html @wpt.input-events 1 tests, 0 passed, 1 failed, 0 timed out, 0.4s
+fail input-events/input-events-spin-button-click-on-number-input-prevent-default.html @wpt.input-events 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail input-events/input-events-spin-button-click-on-number-input.html @wpt.input-events 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail input-events/input-events-typing.html @wpt.input-events 13 tests, 0 passed, 13 failed, 0 timed out, 1.4s
+fail input-events/select-event-drag-remove.html @wpt.input-events 1 tests, 0 passed, 0 failed, 1 timed out, 0.4s
+skip input-events/table-selection-crash.html @wpt.input-events 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail input-events/textarea-insertfrompaste-type-inputevent-data-withnewline-atend.html @wpt.input-events 1 tests, 0 passed, 1 failed, 0 timed out, 0.4s
+fail input-events/textarea-insertfrompaste-type-inputevent-data-withnewline-atstart.html @wpt.input-events 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail input-events/textarea-insertfrompaste-type-inputevent-data.html @wpt.input-events 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s

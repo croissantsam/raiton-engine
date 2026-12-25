@@ -1,0 +1,15 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail screen-capture/delegate-request.https.sub.html @wpt.screen-capture 3 tests, 2 passed, 1 failed, 0 timed out, 0.4s
+fail screen-capture/getdisplaymedia-after-discard.https.html @wpt.screen-capture 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
+fail screen-capture/getdisplaymedia-capture-controller.https.window.js @wpt.screen-capture 51 tests, 13 passed, 38 failed, 0 timed out, 3.8s
+fail screen-capture/getdisplaymedia-framerate.https.html @wpt.screen-capture 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail screen-capture/getdisplaymedia-restrictOwnAudio.https.html @wpt.screen-capture 3 tests, 0 passed, 3 failed, 0 timed out, 0.2s
+fail screen-capture/getdisplaymedia-settings.https.html @wpt.screen-capture 2 tests, 0 passed, 2 failed, 0 timed out, 0.3s
+fail screen-capture/getdisplaymedia.https.html @wpt.screen-capture 80 tests, 0 passed, 80 failed, 0 timed out, 1.2s
+fail screen-capture/idlharness.https.window.js @wpt.screen-capture 23 tests, 20 passed, 3 failed, 0 timed out, 0.4s
+fail screen-capture/permissions-policy-audio+video.https.sub.html @wpt.screen-capture 0 tests, 0 passed, 0 failed, 0 timed out, 1.7s
+fail screen-capture/permissions-policy-audio.https.sub.html @wpt.screen-capture 0 tests, 0 passed, 0 failed, 0 timed out, 1.7s
+fail screen-capture/permissions-policy-video.https.sub.html @wpt.screen-capture 0 tests, 0 passed, 0 failed, 0 timed out, 1.7s
+fail screen-capture/tentative/getdisplaymedia-captured-surface-resolution.https.html @wpt.screen-capture 6 tests, 0 passed, 6 failed, 0 timed out, 0.3s

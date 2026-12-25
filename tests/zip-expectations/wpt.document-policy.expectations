@@ -1,0 +1,14 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+skip document-policy/echo-policy-nested.html @wpt.document-policy 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail document-policy/experimental-features/network-efficiency-guardrails-json.tentative.html @wpt.document-policy 1 tests, 0 passed, 0 failed, 1 timed out, 0.3s
+fail document-policy/experimental-features/network-efficiency-guardrails-report-only.tentative.html @wpt.document-policy 1 tests, 0 passed, 0 failed, 1 timed out, 0.4s
+fail document-policy/experimental-features/network-efficiency-guardrails.tentative.html @wpt.document-policy 1 tests, 0 passed, 0 failed, 1 timed out, 0.3s
+fail document-policy/reporting/sync-xhr-report-only.html @wpt.document-policy 1 tests, 0 passed, 0 failed, 1 timed out, 0.4s
+fail document-policy/reporting/sync-xhr-reporting.html @wpt.document-policy 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail document-policy/required-policy/document-policy.html @wpt.document-policy 3 tests, 1 passed, 2 failed, 0 timed out, 0.5s
+fail document-policy/required-policy/no-document-policy.html @wpt.document-policy 2 tests, 1 passed, 1 failed, 0 timed out, 0.4s
+fail document-policy/required-policy/required-document-policy-nested.html @wpt.document-policy 3 tests, 1 passed, 2 failed, 0 timed out, 0.6s
+fail document-policy/required-policy/required-document-policy.html @wpt.document-policy 2 tests, 0 passed, 2 failed, 0 timed out, 0.4s
+fail document-policy/required-policy/separate-document-policies.html @wpt.document-policy 4 tests, 0 passed, 4 failed, 0 timed out, 0.5s

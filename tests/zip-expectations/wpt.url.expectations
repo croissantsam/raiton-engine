@@ -1,0 +1,7 @@
+# zip-conformance expectations v1
+#
+# Cases: url/resources/*.json of the pinned WPT checkout, run by zip-wpt-url.
+# The counts come from `cargo run -p zip-wpt-url -- --details`.
+# Remove an entry when Zip starts to pass it.
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753

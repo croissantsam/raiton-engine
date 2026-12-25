@@ -1,0 +1,8 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail js/behaviours/HostEnsureCanAddPrivateElement.window.js @wpt.js 13 tests, 0 passed, 4 failed, 9 timed out, 0.5s
+skip js/behaviours/frame.html @wpt.js 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip js/builtins/Promise-incumbent-global-subframe.sub.html @wpt.js 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip js/builtins/Promise-incumbent-global-subsubframe.sub.html @wpt.js 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail js/builtins/weakrefs/holdings-multiple-values.optional.any.js @wpt.js 9 tests, 0 passed, 9 failed, 0 timed out, 0.2s

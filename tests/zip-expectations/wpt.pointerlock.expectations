@@ -1,0 +1,29 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail pointerlock/constructor.html @wpt.pointerlock 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
+fail pointerlock/idlharness.window.js @wpt.pointerlock 49 tests, 33 passed, 16 failed, 0 timed out, 0.6s
+fail pointerlock/mouse_buttons_back_forward.html @wpt.pointerlock 1 tests, 0 passed, 0 failed, 1 timed out, 0.3s
+fail pointerlock/movementX_Y_basic.html @wpt.pointerlock 1 tests, 0 passed, 0 failed, 1 timed out, 0.4s
+fail pointerlock/movementX_Y_no-jumps-manual.html @wpt.pointerlock 1 tests, 0 passed, 0 failed, 1 timed out, 0.3s
+fail pointerlock/pointerlock-maintains-mousedown.html @wpt.pointerlock 2 tests, 0 passed, 0 failed, 2 timed out, 0.9s
+fail pointerlock/pointerlock-requires-gesture.html @wpt.pointerlock 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+skip pointerlock/pointerlock-spam-requests-manual.html @wpt.pointerlock 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail pointerlock/pointerlock_all_mouse_events_to_locktarget.html @wpt.pointerlock 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
+fail pointerlock/pointerlock_api_behavior.html @wpt.pointerlock 2 tests, 0 passed, 2 failed, 0 timed out, 0.3s
+fail pointerlock/pointerlock_basic-manual.html @wpt.pointerlock 4 tests, 0 passed, 0 failed, 4 timed out, 0.3s
+fail pointerlock/pointerlock_fullscreen-change.html @wpt.pointerlock 1 tests, 0 passed, 0 failed, 1 timed out, 0.9s
+fail pointerlock/pointerlock_fullscreen-manual.html @wpt.pointerlock 2 tests, 0 passed, 0 failed, 2 timed out, 0.4s
+fail pointerlock/pointerlock_indefinite-manual.html @wpt.pointerlock 0 tests, 0 passed, 0 failed, 0 timed out, 0.3s
+fail pointerlock/pointerlock_leave_Tab-manual.html @wpt.pointerlock 1 tests, 0 passed, 0 failed, 1 timed out, 0.4s
+fail pointerlock/pointerlock_leave_UA-manual.html @wpt.pointerlock 1 tests, 0 passed, 0 failed, 1 timed out, 0.5s
+fail pointerlock/pointerlock_promise.html @wpt.pointerlock 1 tests, 0 passed, 0 failed, 1 timed out, 0.8s
+fail pointerlock/pointerlock_remove_target.html @wpt.pointerlock 1 tests, 0 passed, 1 failed, 0 timed out, 0.5s
+fail pointerlock/pointerlock_remove_target_on_mouseup.html @wpt.pointerlock 1 tests, 0 passed, 0 failed, 1 timed out, 0.3s
+fail pointerlock/pointerlock_shadow.html @wpt.pointerlock 1 tests, 0 passed, 1 failed, 0 timed out, 0.7s
+fail pointerlock/pointerlock_suppress_mouse_boundary_events_when_locked.html @wpt.pointerlock 1 tests, 0 passed, 1 failed, 0 timed out, 0.4s
+fail pointerlock/pointerlock_target_change.html @wpt.pointerlock 1 tests, 0 passed, 1 failed, 0 timed out, 0.4s
+fail pointerlock/pointerlock_unadjustedMovement.html @wpt.pointerlock 1 tests, 0 passed, 1 failed, 0 timed out, 0.5s
+fail pointerlock/pointerlock_unadjustedMovement_update.html @wpt.pointerlock 2 tests, 0 passed, 1 failed, 1 timed out, 0.6s
+fail pointerlock/pointerlock_wheel_event_outside_target.html @wpt.pointerlock 2 tests, 0 passed, 1 failed, 1 timed out, 0.5s
+fail pointerlock/pointerlock_without_gesture.html @wpt.pointerlock 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s

@@ -1,0 +1,44 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail resize-observer/calculate-depth-for-node.html @wpt.resize-observer 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail resize-observer/callback-cross-realm-report-exception.html @wpt.resize-observer 1 tests, 0 passed, 1 failed, 0 timed out, 0.4s
+fail resize-observer/change-layout-in-error.html @wpt.resize-observer 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
+skip resize-observer/devicepixel.html @wpt.resize-observer 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip resize-observer/devicepixel2.html @wpt.resize-observer 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail resize-observer/entry-size-arrays-cached.html @wpt.resize-observer 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
+fail resize-observer/eventloop.html @wpt.resize-observer 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail resize-observer/fragments.html @wpt.resize-observer 0 tests, 0 passed, 0 failed, 0 timed out, 0.3s
+fail resize-observer/idlharness.window.js @wpt.resize-observer 48 tests, 5 passed, 43 failed, 0 timed out, 0.3s
+skip resize-observer/iframe-same-origin.html @wpt.resize-observer 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip resize-observer/multiple-observers-with-mutation-crash.html @wpt.resize-observer 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail resize-observer/notify.html @wpt.resize-observer 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
+fail resize-observer/observe-001.html @wpt.resize-observer 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
+fail resize-observer/observe-002.html @wpt.resize-observer 0 tests, 0 passed, 0 failed, 0 timed out, 0.3s
+fail resize-observer/observe-003.html @wpt.resize-observer 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail resize-observer/observe-004.html @wpt.resize-observer 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
+fail resize-observer/observe-005.html @wpt.resize-observer 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
+fail resize-observer/observe-006.html @wpt.resize-observer 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
+fail resize-observer/observe-007.html @wpt.resize-observer 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
+fail resize-observer/observe-008.html @wpt.resize-observer 1 tests, 0 passed, 0 failed, 1 timed out, 0.3s
+fail resize-observer/observe-009.html @wpt.resize-observer 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
+fail resize-observer/observe-010.html @wpt.resize-observer 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
+fail resize-observer/observe-011.html @wpt.resize-observer 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
+fail resize-observer/observe-012.html @wpt.resize-observer 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
+fail resize-observer/observe-013.html @wpt.resize-observer 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
+fail resize-observer/observe-014.html @wpt.resize-observer 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
+fail resize-observer/observe-015.html @wpt.resize-observer 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
+fail resize-observer/observe-016.html @wpt.resize-observer 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
+fail resize-observer/observe-017.html @wpt.resize-observer 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
+fail resize-observer/observe-018.html @wpt.resize-observer 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
+fail resize-observer/observe-019.html @wpt.resize-observer 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
+fail resize-observer/observe-020.html @wpt.resize-observer 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
+fail resize-observer/observer-in-cross-origin-frame.sub.html @wpt.resize-observer 2 tests, 0 passed, 0 failed, 2 timed out, 0.5s
+fail resize-observer/ordering.html @wpt.resize-observer 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail resize-observer/scrollbars-2.html @wpt.resize-observer 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail resize-observer/scrollbars.html @wpt.resize-observer 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail resize-observer/svg-with-css-box-001.html @wpt.resize-observer 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail resize-observer/svg-with-css-box-002.svg @wpt.resize-observer 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail resize-observer/svg.html @wpt.resize-observer 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail resize-observer/zoom-fractional.html @wpt.resize-observer 3 tests, 0 passed, 3 failed, 0 timed out, 0.2s
+fail resize-observer/zoom.html @wpt.resize-observer 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s

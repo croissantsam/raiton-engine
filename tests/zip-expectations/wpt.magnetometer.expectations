@@ -1,0 +1,12 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail magnetometer/Magnetometer-disabled-by-permissions-policy.https.html @wpt.magnetometer 6 tests, 0 passed, 6 failed, 0 timed out, 0.2s
+fail magnetometer/Magnetometer-enabled-by-permissions-policy-attribute-redirect-on-load.https.html @wpt.magnetometer 4 tests, 0 passed, 4 failed, 0 timed out, 0.2s
+fail magnetometer/Magnetometer-enabled-by-permissions-policy-attribute.https.html @wpt.magnetometer 4 tests, 0 passed, 4 failed, 0 timed out, 0.2s
+fail magnetometer/Magnetometer-enabled-by-permissions-policy.https.html @wpt.magnetometer 6 tests, 0 passed, 6 failed, 0 timed out, 0.2s
+fail magnetometer/Magnetometer-enabled-on-self-origin-by-permissions-policy.https.html @wpt.magnetometer 6 tests, 0 passed, 6 failed, 0 timed out, 0.2s
+fail magnetometer/Magnetometer-iframe-access.https.html @wpt.magnetometer 8 tests, 0 passed, 8 failed, 0 timed out, 0.2s
+fail magnetometer/Magnetometer-supported-by-permissions-policy.html @wpt.magnetometer 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail magnetometer/Magnetometer.https.html @wpt.magnetometer 40 tests, 2 passed, 38 failed, 0 timed out, 0.2s
+fail magnetometer/idlharness.https.window.js @wpt.magnetometer 36 tests, 2 passed, 34 failed, 0 timed out, 0.2s

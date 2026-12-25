@@ -1,0 +1,13 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail console/console-count-logging.html @wpt.console 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail console/console-countReset-logging.html @wpt.console 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail console/console-is-a-namespace.any.js @wpt.console 4 tests, 3 passed, 1 failed, 0 timed out, 0.2s
+fail console/console-label-conversion.any.js @wpt.console 10 tests, 0 passed, 10 failed, 0 timed out, 0.2s
+fail console/console-namespace-object-class-string.any.js @wpt.console 4 tests, 0 passed, 4 failed, 0 timed out, 0.2s
+fail console/console-number-format-specifiers-symbol.html @wpt.console 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+skip console/console-string-format-specifier-symbol-manual.html @wpt.console 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail console/console-timing-logging.html @wpt.console 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail console/console-timing-missing-label-warnings.tentative.html @wpt.console 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
+fail console/idlharness.any.js @wpt.console 28 tests, 11 passed, 17 failed, 0 timed out, 0.1s

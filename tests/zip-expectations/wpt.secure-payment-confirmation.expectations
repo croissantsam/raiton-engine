@@ -1,0 +1,22 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail secure-payment-confirmation/authentication-accepted-bbk-created.https.html @wpt.secure-payment-confirmation 3 tests, 0 passed, 3 failed, 0 timed out, 0.4s
+fail secure-payment-confirmation/authentication-accepted-bbk-per-passkey.https.html @wpt.secure-payment-confirmation 1 tests, 0 passed, 1 failed, 0 timed out, 0.4s
+fail secure-payment-confirmation/authentication-accepted-bbk-reused.https.html @wpt.secure-payment-confirmation 3 tests, 0 passed, 3 failed, 0 timed out, 0.3s
+fail secure-payment-confirmation/authentication-accepted.https.html @wpt.secure-payment-confirmation 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
+fail secure-payment-confirmation/authentication-auth-another-way.https.html @wpt.secure-payment-confirmation 2 tests, 0 passed, 2 failed, 0 timed out, 0.3s
+fail secure-payment-confirmation/authentication-cannot-bypass-spc.https.html @wpt.secure-payment-confirmation 1 tests, 0 passed, 1 failed, 0 timed out, 0.4s
+fail secure-payment-confirmation/authentication-cross-origin.sub.https.html @wpt.secure-payment-confirmation 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
+fail secure-payment-confirmation/authentication-icon-data-url.https.html @wpt.secure-payment-confirmation 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
+fail secure-payment-confirmation/authentication-in-iframe.sub.https.html @wpt.secure-payment-confirmation 2 tests, 0 passed, 2 failed, 0 timed out, 0.3s
+fail secure-payment-confirmation/authentication-invalid-icon.https.html @wpt.secure-payment-confirmation 2 tests, 0 passed, 2 failed, 0 timed out, 0.3s
+fail secure-payment-confirmation/authentication-invalid-payment-entity-logo.https.html @wpt.secure-payment-confirmation 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
+fail secure-payment-confirmation/authentication-optout.https.html @wpt.secure-payment-confirmation 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail secure-payment-confirmation/authentication-rejected.https.html @wpt.secure-payment-confirmation 2 tests, 0 passed, 2 failed, 0 timed out, 0.3s
+fail secure-payment-confirmation/authentication-requires-user-activation.https.html @wpt.secure-payment-confirmation 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
+fail secure-payment-confirmation/constructor-validate-payment-method-data.https.html @wpt.secure-payment-confirmation 22 tests, 0 passed, 22 failed, 0 timed out, 0.2s
+fail secure-payment-confirmation/constructor.https.html @wpt.secure-payment-confirmation 10 tests, 0 passed, 10 failed, 0 timed out, 0.2s
+fail secure-payment-confirmation/enrollment-bbk-per-passkey.https.html @wpt.secure-payment-confirmation 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail secure-payment-confirmation/enrollment-in-iframe.sub.https.html @wpt.secure-payment-confirmation 3 tests, 0 passed, 3 failed, 0 timed out, 0.2s
+fail secure-payment-confirmation/enrollment.https.html @wpt.secure-payment-confirmation 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s

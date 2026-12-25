@@ -1,0 +1,13 @@
+[package]
+name = "zip-wpt-validator"
+description = "Native runner for the WPT conformance-checkers documents."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+markup-validator = { path = "../../../third-party/markup-validator" }
+zip-conformance = { path = "../zip-conformance" }
+
+[lints]
+workspace = true

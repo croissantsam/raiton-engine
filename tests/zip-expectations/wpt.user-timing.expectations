@@ -1,0 +1,40 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail user-timing/buffered-flag.any.js @wpt.user-timing 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
+fail user-timing/case-sensitivity.any.js @wpt.user-timing 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail user-timing/clearMarks.html @wpt.user-timing 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
+fail user-timing/clearMeasures.html @wpt.user-timing 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
+fail user-timing/clear_all_marks.any.js @wpt.user-timing 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail user-timing/clear_all_measures.any.js @wpt.user-timing 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail user-timing/clear_non_existent_mark.any.js @wpt.user-timing 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail user-timing/clear_non_existent_measure.any.js @wpt.user-timing 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail user-timing/clear_one_mark.any.js @wpt.user-timing 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail user-timing/clear_one_measure.any.js @wpt.user-timing 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail user-timing/entry_type.any.js @wpt.user-timing 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
+fail user-timing/idlharness.any.js @wpt.user-timing 36 tests, 4 passed, 32 failed, 0 timed out, 0.2s
+fail user-timing/invoke_with_timing_attributes.html @wpt.user-timing 42 tests, 0 passed, 42 failed, 0 timed out, 0.2s
+skip user-timing/invoke_with_timing_attributes.worker.js @wpt.user-timing 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail user-timing/mark-entry-constructor.any.js @wpt.user-timing 6 tests, 0 passed, 6 failed, 0 timed out, 0.2s
+fail user-timing/mark-errors.any.js @wpt.user-timing 10 tests, 5 passed, 5 failed, 0 timed out, 0.2s
+fail user-timing/mark-l3.any.js @wpt.user-timing 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail user-timing/mark-measure-feature-detection.html @wpt.user-timing 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
+fail user-timing/mark-measure-return-objects.any.js @wpt.user-timing 5 tests, 0 passed, 5 failed, 0 timed out, 0.2s
+fail user-timing/mark.any.js @wpt.user-timing 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
+fail user-timing/mark.html @wpt.user-timing 1 tests, 1 passed, 0 failed, 0 timed out, 0.1s
+fail user-timing/mark_exceptions.html @wpt.user-timing 22 tests, 1 passed, 21 failed, 0 timed out, 0.2s
+fail user-timing/measure-exceptions.html @wpt.user-timing 0 tests, 0 passed, 0 failed, 0 timed out, 0.1s
+fail user-timing/measure-l3.any.js @wpt.user-timing 3 tests, 0 passed, 3 failed, 0 timed out, 0.2s
+fail user-timing/measure-with-dict.any.js @wpt.user-timing 2 tests, 0 passed, 1 failed, 1 timed out, 0.3s
+fail user-timing/measure.html @wpt.user-timing 2 tests, 1 passed, 1 failed, 0 timed out, 0.2s
+fail user-timing/measure_associated_with_navigation_timing.html @wpt.user-timing 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
+fail user-timing/measure_exception.html @wpt.user-timing 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
+fail user-timing/measure_exceptions_navigation_timing.html @wpt.user-timing 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
+fail user-timing/measure_navigation_timing.html @wpt.user-timing 2 tests, 1 passed, 1 failed, 0 timed out, 0.2s
+fail user-timing/measure_syntax_err.any.js @wpt.user-timing 5 tests, 0 passed, 5 failed, 0 timed out, 0.1s
+fail user-timing/measures.html @wpt.user-timing 1 tests, 1 passed, 0 failed, 0 timed out, 0.1s
+skip user-timing/performance-measure-invalid.worker.js @wpt.user-timing 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail user-timing/structured-serialize-detail.any.js @wpt.user-timing 9 tests, 0 passed, 9 failed, 0 timed out, 0.1s
+fail user-timing/supported-usertiming-types.any.js @wpt.user-timing 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
+fail user-timing/user-timing-tojson.html @wpt.user-timing 2 tests, 0 passed, 2 failed, 0 timed out, 0.1s
+fail user-timing/user_timing_exists.any.js @wpt.user-timing 4 tests, 0 passed, 4 failed, 0 timed out, 0.1s

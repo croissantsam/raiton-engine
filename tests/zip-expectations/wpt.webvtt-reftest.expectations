@@ -1,0 +1,90 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+skip webvtt/rendering/cues-with-video/processing-model/2_cues_overlapping_completely_move_up.html @wpt.webvtt-reftest 1 case not rendered: a page runs a script
+skip webvtt/rendering/cues-with-video/processing-model/2_cues_overlapping_partially_move_down.html @wpt.webvtt-reftest 1 case not rendered: a page runs a script
+skip webvtt/rendering/cues-with-video/processing-model/2_cues_overlapping_partially_move_up.html @wpt.webvtt-reftest 1 case not rendered: a page runs a script
+skip webvtt/rendering/cues-with-video/processing-model/audio_has_no_subtitles.html @wpt.webvtt-reftest 1 case not rendered: a page holds an element the engine cannot paint: <audio>
+fail webvtt/rendering/cues-with-video/processing-model/bidi/bidi_ruby.html @wpt.webvtt-reftest the rendered page differs from its reference
+skip webvtt/rendering/cues-with-video/processing-model/bidi/start_alignment.html @wpt.webvtt-reftest 1 case not rendered: a page runs a script
+fail webvtt/rendering/cues-with-video/processing-model/bidi/u002E_LF_u05D0.html @wpt.webvtt-reftest the rendered page differs from its reference
+fail webvtt/rendering/cues-with-video/processing-model/bidi/u002E_u2029_u05D0.html @wpt.webvtt-reftest the rendered page differs from its reference
+fail webvtt/rendering/cues-with-video/processing-model/bidi/vertical_lr.html @wpt.webvtt-reftest the rendered page differs from its reference
+fail webvtt/rendering/cues-with-video/processing-model/bidi/vertical_rl.html @wpt.webvtt-reftest the rendered page differs from its reference
+fail webvtt/rendering/cues-with-video/processing-model/cue_too_long.html @wpt.webvtt-reftest the rendered page differs from its reference
+skip webvtt/rendering/cues-with-video/processing-model/disable_controls_reposition.html @wpt.webvtt-reftest 1 case not rendered: a page runs a script
+skip webvtt/rendering/cues-with-video/processing-model/dom_override_cue_align_position_line_size.html @wpt.webvtt-reftest 1 case not rendered: a page runs a script
+skip webvtt/rendering/cues-with-video/processing-model/dom_override_cue_align_position_line_size_while_paused.html @wpt.webvtt-reftest 1 case not rendered: a page runs a script
+skip webvtt/rendering/cues-with-video/processing-model/dom_override_cue_line.html @wpt.webvtt-reftest 1 case not rendered: a page runs a script
+skip webvtt/rendering/cues-with-video/processing-model/dom_override_cue_text.html @wpt.webvtt-reftest 1 case not rendered: a page runs a script
+skip webvtt/rendering/cues-with-video/processing-model/dom_override_cue_text_while_paused.html @wpt.webvtt-reftest 1 case not rendered: a page runs a script
+skip webvtt/rendering/cues-with-video/processing-model/dom_override_remove_cue_while_paused.html @wpt.webvtt-reftest 1 case not rendered: a page runs a script
+skip webvtt/rendering/cues-with-video/processing-model/embedded_style_cascade_priority.html @wpt.webvtt-reftest 1 case not rendered: a page runs a script
+skip webvtt/rendering/cues-with-video/processing-model/embedded_style_cascade_priority_layer.html @wpt.webvtt-reftest 1 case not rendered: a page runs a script
+skip webvtt/rendering/cues-with-video/processing-model/embedded_style_imports_blocked.html @wpt.webvtt-reftest 1 case not rendered: a page runs a script
+skip webvtt/rendering/cues-with-video/processing-model/embedded_style_invalid_format.html @wpt.webvtt-reftest 1 case not rendered: a page runs a script
+skip webvtt/rendering/cues-with-video/processing-model/embedded_style_media_queries.html @wpt.webvtt-reftest 1 case not rendered: a page holds an element the engine cannot paint: <iframe>
+skip webvtt/rendering/cues-with-video/processing-model/embedded_style_media_queries_resized.html @wpt.webvtt-reftest 1 case not rendered: a page holds an element the engine cannot paint: <iframe>
+skip webvtt/rendering/cues-with-video/processing-model/embedded_style_selectors.html @wpt.webvtt-reftest 1 case not rendered: a page runs a script
+skip webvtt/rendering/cues-with-video/processing-model/embedded_style_urls.html @wpt.webvtt-reftest 1 case not rendered: a page needs a resource: url()
+skip webvtt/rendering/cues-with-video/processing-model/evil/9_cues_overlapping_completely.html @wpt.webvtt-reftest 1 case not rendered: a page runs a script
+skip webvtt/rendering/cues-with-video/processing-model/evil/9_cues_overlapping_completely_all_cues_have_same_timestamp.html @wpt.webvtt-reftest 1 case not rendered: a page runs a script
+fail webvtt/rendering/cues-with-video/processing-model/evil/media_404_omit_subtitles.html @wpt.webvtt-reftest the rendered page differs from its reference
+fail webvtt/rendering/cues-with-video/processing-model/evil/media_height_19.html @wpt.webvtt-reftest the rendered page differs from its reference
+skip webvtt/rendering/cues-with-video/processing-model/evil/non-standard-pseudo-elements.html @wpt.webvtt-reftest 1 case not rendered: a page runs a script
+fail webvtt/rendering/cues-with-video/processing-model/evil/size_99.html @wpt.webvtt-reftest the rendered page differs from its reference
+fail webvtt/rendering/cues-with-video/processing-model/line_integer_and_percent_mixed_overlap.html @wpt.webvtt-reftest the rendered page differs from its reference
+fail webvtt/rendering/cues-with-video/processing-model/line_integer_and_percent_mixed_overlap_move_up.html @wpt.webvtt-reftest the rendered page differs from its reference
+fail webvtt/rendering/cues-with-video/processing-model/line_percent_and_integer_mixed_overlap.html @wpt.webvtt-reftest the rendered page differs from its reference
+fail webvtt/rendering/cues-with-video/processing-model/line_percent_and_integer_mixed_overlap_move_up.html @wpt.webvtt-reftest the rendered page differs from its reference
+skip webvtt/rendering/cues-with-video/processing-model/navigate_cue_position.html @wpt.webvtt-reftest 1 case not rendered: a page holds an element the engine cannot paint: <iframe>
+skip webvtt/rendering/cues-with-video/processing-model/regions/regionanchor_y_50_percent.html @wpt.webvtt-reftest 1 case not rendered: both pages paint the same color
+skip webvtt/rendering/cues-with-video/processing-model/regions/scroll_up.html @wpt.webvtt-reftest 1 case not rendered: a page runs a script
+fail webvtt/rendering/cues-with-video/processing-model/regions/viewportanchor_x_50_percent.html @wpt.webvtt-reftest the rendered page differs from its reference
+skip webvtt/rendering/cues-with-video/processing-model/repaint.html @wpt.webvtt-reftest 1 case not rendered: a page runs a script
+skip webvtt/rendering/cues-with-video/processing-model/selectors/cue/background_shorthand_css_relative_url.html @wpt.webvtt-reftest 1 case not rendered: a page runs a script
+skip webvtt/rendering/cues-with-video/processing-model/selectors/cue/fontsize_smaller_than_container.tentative.html @wpt.webvtt-reftest 1 case not rendered: a page runs a script
+fail webvtt/rendering/cues-with-video/processing-model/selectors/cue/inherit_values_from_media_element.html @wpt.webvtt-reftest the rendered page differs from its reference
+skip webvtt/rendering/cues-with-video/processing-model/selectors/cue/vertical_ruby-position.html @wpt.webvtt-reftest 1 case not rendered: a page runs a script
+fail webvtt/rendering/cues-with-video/processing-model/selectors/cue/vertical_text-combine-upright.html @wpt.webvtt-reftest the rendered page differs from its reference
+fail webvtt/rendering/cues-with-video/processing-model/selectors/cue/white-space_pre-wrap_wrapped.html @wpt.webvtt-reftest the rendered page differs from its reference
+fail webvtt/rendering/cues-with-video/processing-model/selectors/cue/white-space_pre_wrapped.html @wpt.webvtt-reftest the rendered page differs from its reference
+fail webvtt/rendering/cues-with-video/processing-model/selectors/cue-region/font_properties.html @wpt.webvtt-reftest the rendered page differs from its reference
+fail webvtt/rendering/cues-with-video/processing-model/selectors/cue-region_function/font_properties.html @wpt.webvtt-reftest the rendered page differs from its reference
+skip webvtt/rendering/cues-with-video/processing-model/selectors/cue_function/bold_object/bold_animation_with_timestamp.html @wpt.webvtt-reftest 1 case not rendered: a page runs a script
+skip webvtt/rendering/cues-with-video/processing-model/selectors/cue_function/bold_object/bold_timestamp_future.html @wpt.webvtt-reftest 1 case not rendered: a page runs a script
+skip webvtt/rendering/cues-with-video/processing-model/selectors/cue_function/bold_object/bold_timestamp_past.html @wpt.webvtt-reftest 1 case not rendered: a page runs a script
+skip webvtt/rendering/cues-with-video/processing-model/selectors/cue_function/bold_object/bold_transition_with_timestamp.html @wpt.webvtt-reftest 1 case not rendered: a page runs a script
+fail webvtt/rendering/cues-with-video/processing-model/selectors/cue_function/bold_object/bold_white-space_normal_wrapped.html @wpt.webvtt-reftest the rendered page differs from its reference
+fail webvtt/rendering/cues-with-video/processing-model/selectors/cue_function/bold_object/bold_white-space_pre-line_wrapped.html @wpt.webvtt-reftest the rendered page differs from its reference
+fail webvtt/rendering/cues-with-video/processing-model/selectors/cue_function/bold_object/bold_white-space_pre-wrap_wrapped.html @wpt.webvtt-reftest the rendered page differs from its reference
+skip webvtt/rendering/cues-with-video/processing-model/selectors/cue_function/class_object/class_animation_with_timestamp.html @wpt.webvtt-reftest 1 case not rendered: a page runs a script
+skip webvtt/rendering/cues-with-video/processing-model/selectors/cue_function/class_object/class_timestamp_future.html @wpt.webvtt-reftest 1 case not rendered: a page runs a script
+skip webvtt/rendering/cues-with-video/processing-model/selectors/cue_function/class_object/class_timestamp_past.html @wpt.webvtt-reftest 1 case not rendered: a page runs a script
+skip webvtt/rendering/cues-with-video/processing-model/selectors/cue_function/class_object/class_transition_with_timestamp.html @wpt.webvtt-reftest 1 case not rendered: a page runs a script
+skip webvtt/rendering/cues-with-video/processing-model/selectors/cue_function/class_object/class_vertical_text-combine-upright.html @wpt.webvtt-reftest 1 case not rendered: a page needs a resource: url()
+skip webvtt/rendering/cues-with-video/processing-model/selectors/cue_function/class_object/class_white-space_normal_wrapped.html @wpt.webvtt-reftest 1 case not rendered: a page runs a script
+skip webvtt/rendering/cues-with-video/processing-model/selectors/cue_function/class_object/class_white-space_pre-line_wrapped.html @wpt.webvtt-reftest 1 case not rendered: a page runs a script
+fail webvtt/rendering/cues-with-video/processing-model/selectors/cue_function/class_object/class_white-space_pre-wrap_wrapped.html @wpt.webvtt-reftest the rendered page differs from its reference
+fail webvtt/rendering/cues-with-video/processing-model/selectors/cue_function/inherit_values_from_media_element.html @wpt.webvtt-reftest the rendered page differs from its reference
+skip webvtt/rendering/cues-with-video/processing-model/selectors/cue_function/italic_object/italic_animation_with_timestamp.html @wpt.webvtt-reftest 1 case not rendered: a page runs a script
+skip webvtt/rendering/cues-with-video/processing-model/selectors/cue_function/italic_object/italic_timestamp_future.html @wpt.webvtt-reftest 1 case not rendered: a page runs a script
+skip webvtt/rendering/cues-with-video/processing-model/selectors/cue_function/italic_object/italic_timestamp_past.html @wpt.webvtt-reftest 1 case not rendered: a page runs a script
+skip webvtt/rendering/cues-with-video/processing-model/selectors/cue_function/italic_object/italic_transition_with_timestamp.html @wpt.webvtt-reftest 1 case not rendered: a page runs a script
+fail webvtt/rendering/cues-with-video/processing-model/selectors/cue_function/italic_object/italic_white-space_pre-wrap_wrapped.html @wpt.webvtt-reftest the rendered page differs from its reference
+skip webvtt/rendering/cues-with-video/processing-model/selectors/cue_function/lang_object/lang_attribute.html @wpt.webvtt-reftest 1 case not rendered: a page runs a script
+skip webvtt/rendering/cues-with-video/processing-model/selectors/cue_function/underline_object/underline_animation_with_timestamp.html @wpt.webvtt-reftest 1 case not rendered: a page runs a script
+skip webvtt/rendering/cues-with-video/processing-model/selectors/cue_function/underline_object/underline_timestamp_future.html @wpt.webvtt-reftest 1 case not rendered: a page runs a script
+skip webvtt/rendering/cues-with-video/processing-model/selectors/cue_function/underline_object/underline_timestamp_past.html @wpt.webvtt-reftest 1 case not rendered: a page runs a script
+skip webvtt/rendering/cues-with-video/processing-model/selectors/cue_function/underline_object/underline_transition_with_timestamp.html @wpt.webvtt-reftest 1 case not rendered: a page runs a script
+fail webvtt/rendering/cues-with-video/processing-model/selectors/cue_function/underline_object/underline_white-space_pre-wrap_wrapped.html @wpt.webvtt-reftest the rendered page differs from its reference
+skip webvtt/rendering/cues-with-video/processing-model/selectors/cue_function/voice_object/voice_animation_with_timestamp.html @wpt.webvtt-reftest 1 case not rendered: a page runs a script
+skip webvtt/rendering/cues-with-video/processing-model/selectors/cue_function/voice_object/voice_timestamp_future.html @wpt.webvtt-reftest 1 case not rendered: a page runs a script
+skip webvtt/rendering/cues-with-video/processing-model/selectors/cue_function/voice_object/voice_timestamp_past.html @wpt.webvtt-reftest 1 case not rendered: a page runs a script
+skip webvtt/rendering/cues-with-video/processing-model/selectors/cue_function/voice_object/voice_transition_with_timestamp.html @wpt.webvtt-reftest 1 case not rendered: a page runs a script
+fail webvtt/rendering/cues-with-video/processing-model/selectors/cue_function/voice_object/voice_white-space_pre-wrap_wrapped.html @wpt.webvtt-reftest the rendered page differs from its reference
+fail webvtt/rendering/cues-with-video/processing-model/selectors/cue_function/white-space_pre-wrap_wrapped.html @wpt.webvtt-reftest the rendered page differs from its reference
+fail webvtt/rendering/cues-with-video/processing-model/selectors/cue_function/white-space_pre_wrapped.html @wpt.webvtt-reftest the rendered page differs from its reference
+skip webvtt/rendering/cues-with-video/processing-model/selectors/default_styles/inherit_as_default_value_inherits_values_from_media_element.html @wpt.webvtt-reftest 1 case not rendered: a page runs a script
+fail webvtt/rendering/cues-with-video/processing-model/snap-to-line-wrap.html @wpt.webvtt-reftest the rendered page differs from its reference
+fail webvtt/rendering/cues-with-video/processing-model/too_many_cues_wrapped.html @wpt.webvtt-reftest the rendered page differs from its reference

@@ -1,0 +1,8 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail direct-sockets/disabled-by-permissions-policy.https.sub.html @wpt.direct-sockets 3 tests, 0 passed, 3 failed, 0 timed out, 0.2s
+fail direct-sockets/tcp_socket.https.html @wpt.direct-sockets 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail direct-sockets/udp_socket.https.html @wpt.direct-sockets 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail direct-sockets/udp_socket_multicast.https.html @wpt.direct-sockets 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail direct-sockets/window-open-brand-check.https.html @wpt.direct-sockets 3 tests, 0 passed, 3 failed, 0 timed out, 0.4s

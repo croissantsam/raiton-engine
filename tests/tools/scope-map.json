@@ -1,0 +1,1559 @@
+{
+  "rules": [
+    {
+      "match": [
+        "docs/*",
+        "AGENTS.md",
+        "README.md",
+        "**/AGENTS.md",
+        "**/README.md",
+        "**/*.md",
+        "CONTRIBUTING.md",
+        "SECURITY.md",
+        "CODE_OF_CONDUCT.md",
+        "instruction.md",
+        "LICENSE",
+        ".github/*",
+        ".vscode/*",
+        ".cargo/*",
+        ".gitignore",
+        ".gitmodules",
+        "rustfmt.toml",
+        "rust-toolchain.toml",
+        "assets/*",
+        "tools/*",
+        "lane"
+      ],
+      "none": true
+    },
+    {
+      "match": [
+        "tests/tools/zip-conformance/*",
+        "tests/tools/wpt-bench/*",
+        "tests/tools/wpt-annotation/*",
+        "tests/tools/conformance-*",
+        "tests/tools/ci-scopes.py",
+        "tests/tools/affected-scopes.py",
+        "tests/tools/pre-push.sh",
+        "tests/tools/scope-map.json",
+        "tests/tools/run-subdir.sh",
+        "tests/tools/wpt-scopes.py",
+        "tests/tools/baseline-areas.sh",
+        "tests/tools/longtail-areas.txt"
+      ],
+      "none": true
+    },
+    {
+      "match": [
+        "tests/tools/webtransport-python.sh"
+      ],
+      "scopes": [
+        "webtransport"
+      ]
+    },
+    {
+      "match": [
+        "tests/tools/*"
+      ],
+      "none": true
+    },
+    {
+      "match": [
+        "Cargo.toml",
+        "Cargo.lock",
+        "zip-base/*"
+      ],
+      "scopes": [
+        "all"
+      ]
+    },
+    {
+      "match": [
+        "zip-gfx/*"
+      ],
+      "scopes": [
+        "css",
+        "svg",
+        "html/canvas"
+      ]
+    },
+    {
+      "match": [
+        "third-party/html5lib-parser",
+        "third-party/html5lib-parser/*",
+        "tests/tools/wpt-html-parser",
+        "tests/tools/wpt-html-parser/*"
+      ],
+      "parser": true
+    },
+    {
+      "match": [
+        "third-party/whatwg-url-parser",
+        "third-party/whatwg-url-parser/*",
+        "tests/tools/wpt-url",
+        "tests/tools/wpt-url/*"
+      ],
+      "scopes": [
+        "url/"
+      ]
+    },
+    {
+      "match": [
+        "third-party/markup-validator",
+        "third-party/markup-validator/*",
+        "tests/tools/wpt-validator",
+        "tests/tools/wpt-validator/*"
+      ],
+      "scopes": [
+        "conformance-checkers"
+      ]
+    },
+    {
+      "match": [
+        "third-party/dom-tree",
+        "third-party/dom-tree/*"
+      ],
+      "parser": true,
+      "scopes": [
+        "dom",
+        "domparsing"
+      ]
+    },
+    {
+      "match": [
+        "tests/tools/wpt-harness/*"
+      ],
+      "scopes": [
+        "all"
+      ]
+    },
+    {
+      "match": [
+        "tests/tools/wpt-reftest/*"
+      ],
+      "scopes": [
+        "css",
+        "mathml",
+        "svg",
+        "gif",
+        "avif",
+        "apng",
+        "png",
+        "webvtt"
+      ]
+    },
+    {
+      "match": [
+        "zip-dom/*"
+      ],
+      "scopes": [
+        "dom",
+        "domparsing",
+        "html/syntax",
+        "svg",
+        "mathml"
+      ]
+    },
+    {
+      "match": [
+        "zip-css/src/selector/*"
+      ],
+      "scopes": [
+        "css/selectors"
+      ]
+    },
+    {
+      "match": [
+        "zip-css/src/parser/*",
+        "zip-css/src/tokenizer/*",
+        "zip-css/src/token.rs"
+      ],
+      "scopes": [
+        "css/css-syntax",
+        "css/CSS1",
+        "css/CSS2",
+        "css/cssom",
+        "css/css-style-attr"
+      ]
+    },
+    {
+      "match": [
+        "zip-css/*"
+      ],
+      "scopes": [
+        "css"
+      ]
+    },
+    {
+      "match": [
+        "zip-style/src/animation.rs"
+      ],
+      "scopes": [
+        "css/css-animations",
+        "css/css-transitions",
+        "web-animations"
+      ]
+    },
+    {
+      "match": [
+        "zip-style/src/content*"
+      ],
+      "scopes": [
+        "css/css-content",
+        "css/css-lists",
+        "css/css-counter-styles",
+        "css/css-gcpm"
+      ]
+    },
+    {
+      "match": [
+        "zip-style/src/cascade*"
+      ],
+      "scopes": [
+        "css/css-cascade",
+        "css/css-variables",
+        "css/css-logical",
+        "css/css-style-attr",
+        "css/css-properties-values-api",
+        "css/css-shadow"
+      ]
+    },
+    {
+      "match": [
+        "zip-style/src/compute/mathml*"
+      ],
+      "scopes": [
+        "mathml"
+      ]
+    },
+    {
+      "match": [
+        "zip-style/src/compute*",
+        "zip-style/src/computed.rs",
+        "zip-style/src/property*",
+        "zip-style/src/value*",
+        "zip-style/src/shorthand.rs",
+        "zip-style/src/variables.rs"
+      ],
+      "scopes": [
+        "css/css-values",
+        "css/css-color",
+        "css/css-color-hdr",
+        "css/css-backgrounds",
+        "css/css-borders",
+        "css/css-text",
+        "css/css-text-decor",
+        "css/css-fonts",
+        "css/css-sizing",
+        "css/css-display",
+        "css/css-writing-modes",
+        "css/css-cascade",
+        "css/css-variables"
+      ]
+    },
+    {
+      "match": [
+        "zip-style/src/query.rs"
+      ],
+      "scopes": [
+        "css/mediaqueries"
+      ]
+    },
+    {
+      "match": [
+        "zip-style/src/selector.rs"
+      ],
+      "scopes": [
+        "css/selectors"
+      ]
+    },
+    {
+      "match": [
+        "zip-style/src/stylesheet.rs"
+      ],
+      "scopes": [
+        "css/css-syntax",
+        "css/cssom",
+        "css/css-cascade"
+      ]
+    },
+    {
+      "match": [
+        "zip-style/src/supports.rs"
+      ],
+      "scopes": [
+        "css/css-conditional"
+      ]
+    },
+    {
+      "match": [
+        "zip-style/*"
+      ],
+      "scopes": [
+        "css"
+      ]
+    },
+    {
+      "match": [
+        "zip-layout/src/absolute*",
+        "zip-layout/src/offset*"
+      ],
+      "scopes": [
+        "css/css-position",
+        "css/css-anchor-position",
+        "css/css-align",
+        "css/css-box"
+      ]
+    },
+    {
+      "match": [
+        "zip-layout/src/aspect.rs",
+        "zip-layout/src/image*"
+      ],
+      "scopes": [
+        "css/css-images",
+        "css/css-sizing"
+      ]
+    },
+    {
+      "match": [
+        "zip-layout/src/clip*",
+        "zip-layout/src/corner*",
+        "zip-layout/src/shadow.rs",
+        "zip-layout/src/transform*"
+      ],
+      "scopes": [
+        "css/css-masking",
+        "css/css-shapes",
+        "css/css-transforms",
+        "css/css-backgrounds"
+      ]
+    },
+    {
+      "match": [
+        "zip-layout/src/color*"
+      ],
+      "scopes": [
+        "css/css-color",
+        "css/css-color-hdr",
+        "css/css-images",
+        "css/css-backgrounds",
+        "css/css-color-adjust"
+      ]
+    },
+    {
+      "match": [
+        "zip-layout/src/flex*"
+      ],
+      "scopes": [
+        "css/css-flexbox",
+        "css/css-align"
+      ]
+    },
+    {
+      "match": [
+        "zip-layout/src/float.rs",
+        "zip-layout/src/flow*"
+      ],
+      "scopes": [
+        "css/CSS2",
+        "css/css-box",
+        "css/css-display",
+        "css/css-sizing",
+        "css/css-overflow",
+        "css/css-break",
+        "css/css-logical"
+      ]
+    },
+    {
+      "match": [
+        "zip-layout/src/font.rs",
+        "zip-layout/src/woff*"
+      ],
+      "scopes": [
+        "css/css-fonts",
+        "css/WOFF2",
+        "css/css-font-loading"
+      ]
+    },
+    {
+      "match": [
+        "zip-layout/src/grid*"
+      ],
+      "scopes": [
+        "css/css-grid",
+        "css/css-align"
+      ]
+    },
+    {
+      "match": [
+        "zip-layout/src/margin*"
+      ],
+      "scopes": [
+        "css/css-box",
+        "css/CSS2",
+        "css/css-logical"
+      ]
+    },
+    {
+      "match": [
+        "zip-layout/src/multicol*"
+      ],
+      "scopes": [
+        "css/css-multicol",
+        "css/css-break"
+      ]
+    },
+    {
+      "match": [
+        "zip-layout/src/page*"
+      ],
+      "scopes": [
+        "css/css-page",
+        "css/printing",
+        "css/css-device-adapt"
+      ]
+    },
+    {
+      "match": [
+        "zip-layout/src/svg*"
+      ],
+      "scopes": [
+        "svg"
+      ]
+    },
+    {
+      "match": [
+        "zip-layout/src/table*"
+      ],
+      "scopes": [
+        "css/css-tables"
+      ]
+    },
+    {
+      "match": [
+        "zip-layout/src/text*"
+      ],
+      "scopes": [
+        "css/css-text",
+        "css/css-text-decor",
+        "css/css-inline",
+        "css/css-writing-modes",
+        "css/css-ruby",
+        "css/css-fonts",
+        "svg/text"
+      ]
+    },
+    {
+      "match": [
+        "zip-layout/*"
+      ],
+      "scopes": [
+        "css",
+        "svg",
+        "html/rendering",
+        "html/canvas"
+      ]
+    },
+    {
+      "match": [
+        "zip-paint/src/border*",
+        "zip-paint/src/corner.rs",
+        "zip-paint/src/box_layers.rs",
+        "zip-paint/src/outline.rs",
+        "zip-paint/src/shadow.rs"
+      ],
+      "scopes": [
+        "css/css-backgrounds",
+        "css/css-borders",
+        "css/css-painting"
+      ]
+    },
+    {
+      "match": [
+        "zip-paint/src/clip*"
+      ],
+      "scopes": [
+        "css/css-masking",
+        "css/css-overflow"
+      ]
+    },
+    {
+      "match": [
+        "zip-paint/src/decode*",
+        "zip-paint/src/image.rs",
+        "zip-paint/src/asset.rs"
+      ],
+      "scopes": [
+        "avif",
+        "gif",
+        "apng",
+        "png",
+        "css/css-images",
+        "html/canvas"
+      ]
+    },
+    {
+      "match": [
+        "zip-paint/src/filter*"
+      ],
+      "scopes": [
+        "css/filter-effects",
+        "svg/painting"
+      ]
+    },
+    {
+      "match": [
+        "zip-paint/src/font.rs"
+      ],
+      "scopes": [
+        "css/css-fonts"
+      ]
+    },
+    {
+      "match": [
+        "zip-paint/src/gradient*"
+      ],
+      "scopes": [
+        "css/css-images",
+        "css/css-backgrounds"
+      ]
+    },
+    {
+      "match": [
+        "zip-paint/src/svg*"
+      ],
+      "scopes": [
+        "svg"
+      ]
+    },
+    {
+      "match": [
+        "zip-paint/src/text.rs",
+        "zip-paint/src/decor.rs",
+        "zip-paint/src/clip_text.rs"
+      ],
+      "scopes": [
+        "css/css-text",
+        "css/css-text-decor",
+        "svg/text"
+      ]
+    },
+    {
+      "match": [
+        "zip-paint/src/transform.rs"
+      ],
+      "scopes": [
+        "css/css-transforms"
+      ]
+    },
+    {
+      "match": [
+        "zip-paint/*"
+      ],
+      "scopes": [
+        "css",
+        "svg",
+        "html/canvas"
+      ]
+    },
+    {
+      "match": [
+        "zip-net/src/cache*"
+      ],
+      "scopes": [
+        "fetch/http-cache"
+      ]
+    },
+    {
+      "match": [
+        "zip-net/src/cookie*"
+      ],
+      "scopes": [
+        "cookies"
+      ]
+    },
+    {
+      "match": [
+        "zip-net/src/hsts.rs"
+      ],
+      "scopes": [
+        "hsts"
+      ]
+    },
+    {
+      "match": [
+        "zip-net/src/mixed.rs"
+      ],
+      "scopes": [
+        "mixed-content"
+      ]
+    },
+    {
+      "match": [
+        "zip-net/src/encoding.rs"
+      ],
+      "scopes": [
+        "encoding",
+        "encoding-detection"
+      ]
+    },
+    {
+      "match": [
+        "zip-net/src/data.rs"
+      ],
+      "scopes": [
+        "fetch/data-urls",
+        "url/"
+      ]
+    },
+    {
+      "match": [
+        "zip-net/src/webtransport*"
+      ],
+      "scopes": [
+        "webtransport"
+      ]
+    },
+    {
+      "match": [
+        "zip-net/src/ice*"
+      ],
+      "scopes": [
+        "webtransport",
+        "webrtc"
+      ]
+    },
+    {
+      "match": [
+        "zip-net/src/http/referrer.rs"
+      ],
+      "scopes": [
+        "referrer-policy",
+        "fetch"
+      ]
+    },
+    {
+      "match": [
+        "zip-net/src/http/mixed_redirect.rs",
+        "zip-net/src/http/https_upgrade.rs"
+      ],
+      "scopes": [
+        "mixed-content",
+        "upgrade-insecure-requests"
+      ]
+    },
+    {
+      "match": [
+        "zip-net/src/http*"
+      ],
+      "scopes": [
+        "fetch"
+      ]
+    },
+    {
+      "match": [
+        "zip-net/src/mime.rs"
+      ],
+      "scopes": [
+        "fetch/content-type",
+        "fetch/nosniff",
+        "xhr"
+      ]
+    },
+    {
+      "match": [
+        "zip-net/*"
+      ],
+      "scopes": [
+        "fetch",
+        "url/"
+      ]
+    },
+    {
+      "match": [
+        "zip-engine/src/svg_image*",
+        "zip-engine/src/svg_resources*"
+      ],
+      "scopes": [
+        "svg",
+        "css/css-images"
+      ]
+    },
+    {
+      "match": [
+        "zip-engine/src/webvtt_render.rs"
+      ],
+      "scopes": [
+        "webvtt/rendering"
+      ]
+    },
+    {
+      "match": [
+        "zip-engine/src/url.rs"
+      ],
+      "scopes": [
+        "url/",
+        "fetch/data-urls"
+      ]
+    },
+    {
+      "match": [
+        "zip-engine/src/navigation.rs",
+        "zip-engine/src/history.rs",
+        "zip-engine/src/frame.rs"
+      ],
+      "scopes": [
+        "navigation-api",
+        "html/browsers"
+      ]
+    },
+    {
+      "match": [
+        "zip-engine/src/blob.rs"
+      ],
+      "scopes": [
+        "FileAPI",
+        "fetch/api"
+      ]
+    },
+    {
+      "match": [
+        "zip-engine/src/ice.rs"
+      ],
+      "scopes": [
+        "webtransport",
+        "webrtc"
+      ]
+    },
+    {
+      "match": [
+        "zip-engine/src/event.rs"
+      ],
+      "scopes": [
+        "dom",
+        "dom/events"
+      ]
+    },
+    {
+      "match": [
+        "zip-engine/src/net*"
+      ],
+      "scopes": [
+        "fetch",
+        "url/",
+        "html/browsers"
+      ]
+    },
+    {
+      "match": [
+        "zip-engine/src/window_host*"
+      ],
+      "scopes": [
+        "window-management",
+        "html/interaction",
+        "html/webappapis"
+      ]
+    },
+    {
+      "match": [
+        "zip-engine/*"
+      ],
+      "scopes": [
+        "all"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/accessibility*"
+      ],
+      "scopes": [
+        "accessibility",
+        "accname",
+        "core-aam",
+        "html-aam",
+        "graphics-aam",
+        "svg-aam"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/animations*"
+      ],
+      "scopes": [
+        "css/css-animations",
+        "css/css-transitions",
+        "web-animations"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/attrs*"
+      ],
+      "scopes": [
+        "dom",
+        "html/dom"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/audio*"
+      ],
+      "scopes": [
+        "webaudio",
+        "audio-output",
+        "audio-session"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/bindings*"
+      ],
+      "scopes": [
+        "dom",
+        "html/dom",
+        "html/webappapis"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/bluetooth*"
+      ],
+      "scopes": [
+        "bluetooth"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/canvas*"
+      ],
+      "scopes": [
+        "html/canvas"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/collections*"
+      ],
+      "scopes": [
+        "dom/collections",
+        "dom/lists"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/connection*"
+      ],
+      "scopes": [
+        "fetch",
+        "html/canvas"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/csp*"
+      ],
+      "scopes": [
+        "content-security-policy"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/custom_elements*"
+      ],
+      "scopes": [
+        "custom-elements"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/dom*"
+      ],
+      "scopes": [
+        "dom",
+        "html/dom",
+        "shadow-dom"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/events*"
+      ],
+      "scopes": [
+        "dom/events",
+        "dom/abort"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/form_data*"
+      ],
+      "scopes": [
+        "fetch/api",
+        "xhr"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/frame*"
+      ],
+      "scopes": [
+        "html/browsers",
+        "html/semantics",
+        "html/dom"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/history.rs"
+      ],
+      "scopes": [
+        "navigation-api",
+        "html/browsers"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/interfaces*"
+      ],
+      "scopes": [
+        "dom",
+        "html/dom",
+        "html/semantics"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/iterator*"
+      ],
+      "scopes": [
+        "dom"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/live_parser*"
+      ],
+      "scopes": [
+        "html/syntax",
+        "domparsing"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/media_capabilities*"
+      ],
+      "scopes": [
+        "media-capabilities"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/mutation*"
+      ],
+      "scopes": [
+        "dom",
+        "dom/events"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/namespaces.rs"
+      ],
+      "scopes": [
+        "dom",
+        "html/dom"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/navigation*"
+      ],
+      "scopes": [
+        "navigation-api"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/net*",
+        "zip-js/src/xhr*"
+      ],
+      "scopes": [
+        "fetch",
+        "xhr"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/observable*"
+      ],
+      "scopes": [
+        "dom/observable"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/positional*",
+        "zip-js/src/processing*"
+      ],
+      "scopes": [
+        "dom"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/range*"
+      ],
+      "scopes": [
+        "dom/ranges"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/sensors*"
+      ],
+      "scopes": [
+        "accelerometer",
+        "gyroscope",
+        "magnetometer",
+        "ambient-light",
+        "orientation-sensor",
+        "proximity",
+        "generic-sensor"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/serializer*"
+      ],
+      "scopes": [
+        "domparsing",
+        "html/syntax"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/shadow*"
+      ],
+      "scopes": [
+        "shadow-dom"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/smil*"
+      ],
+      "scopes": [
+        "svg/animations",
+        "web-animations"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/streaming*"
+      ],
+      "scopes": [
+        "fetch/api",
+        "html/syntax",
+        "html/webappapis"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/style*"
+      ],
+      "scopes": [
+        "css/cssom",
+        "css/cssom-view",
+        "css/css-style-attr",
+        "css/css-cascade"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/svg*"
+      ],
+      "scopes": [
+        "svg"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/sw*"
+      ],
+      "scopes": [
+        "service-workers"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/template_for*"
+      ],
+      "scopes": [
+        "dom"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/tokens.rs"
+      ],
+      "scopes": [
+        "dom"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/urlpattern*"
+      ],
+      "scopes": [
+        "urlpattern"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/viewport*"
+      ],
+      "scopes": [
+        "css/css-viewport",
+        "viewport"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/webrtc*"
+      ],
+      "scopes": [
+        "webrtc"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/webvtt*"
+      ],
+      "scopes": [
+        "webvtt"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/window*"
+      ],
+      "scopes": [
+        "html/browsers",
+        "html/webappapis",
+        "dom"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/worker*"
+      ],
+      "scopes": [
+        "workers"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/xpath*"
+      ],
+      "scopes": [
+        "domxpath"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/wasm*"
+      ],
+      "scopes": [
+        "wasm"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/abort.rs"
+      ],
+      "scopes": [
+        "dom/abort"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/autoplay*"
+      ],
+      "scopes": [
+        "autoplay-policy-detection"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/badging*"
+      ],
+      "scopes": [
+        "badging"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/beacon*"
+      ],
+      "scopes": [
+        "beacon"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/blob.rs"
+      ],
+      "scopes": [
+        "FileAPI",
+        "fetch/api"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/broadcast.rs"
+      ],
+      "scopes": [
+        "dom"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/captured_mouse*"
+      ],
+      "scopes": [
+        "captured-mouse-events"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/cookie.rs"
+      ],
+      "scopes": [
+        "cookies"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/crypto*"
+      ],
+      "scopes": [
+        "WebCryptoAPI"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/data_transfer.rs"
+      ],
+      "scopes": [
+        "html/editing"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/dataset.rs",
+        "zip-js/src/implementation.rs",
+        "zip-js/src/move_before.rs",
+        "zip-js/src/named.rs",
+        "zip-js/src/order.rs"
+      ],
+      "scopes": [
+        "dom",
+        "html/dom"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/delegated_ink*"
+      ],
+      "scopes": [
+        "delegated-ink"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/device_posture*"
+      ],
+      "scopes": [
+        "device-posture"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/encode.rs"
+      ],
+      "scopes": [
+        "encoding"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/eval.rs"
+      ],
+      "scopes": [
+        "html/webappapis"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/eyedropper*"
+      ],
+      "scopes": [
+        "eyedropper"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/fenced_frame*"
+      ],
+      "scopes": [
+        "fenced-frame"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/font_math.rs"
+      ],
+      "scopes": [
+        "css/css-fonts",
+        "mathml"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/geometry*"
+      ],
+      "scopes": [
+        "css/geometry"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/gpc*"
+      ],
+      "scopes": [
+        "gpc"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/input*"
+      ],
+      "scopes": [
+        "html/interaction",
+        "html/editing"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/intersection_observer*"
+      ],
+      "scopes": [
+        "intersection-observer"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/locks.rs"
+      ],
+      "scopes": [
+        "web-locks"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/media*"
+      ],
+      "scopes": [
+        "html/semantics"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/midi.rs"
+      ],
+      "none": true
+    },
+    {
+      "match": [
+        "zip-js/src/mixed*"
+      ],
+      "scopes": [
+        "mixed-content"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/netinfo*"
+      ],
+      "scopes": [
+        "netinfo"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/origin.rs"
+      ],
+      "scopes": [
+        "fetch/origin",
+        "html/browsers"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/payment*"
+      ],
+      "scopes": [
+        "payment-request"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/permissions*"
+      ],
+      "scopes": [
+        "permissions"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/push.rs"
+      ],
+      "scopes": [
+        "push-api"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/region_capture*"
+      ],
+      "scopes": [
+        "mediacapture-region"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/search_params.rs"
+      ],
+      "scopes": [
+        "url/"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/selection.rs"
+      ],
+      "scopes": [
+        "selection"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/services.rs",
+        "zip-js/src/timers.rs"
+      ],
+      "scopes": [
+        "html/webappapis"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/storage.rs",
+        "zip-js/src/storage.ts"
+      ],
+      "scopes": [
+        "webstorage",
+        "IndexedDB"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/storage_access*"
+      ],
+      "scopes": [
+        "storage-access-api"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/storage_manager*"
+      ],
+      "scopes": [
+        "storage",
+        "IndexedDB"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/traversal.rs"
+      ],
+      "scopes": [
+        "dom/traversal"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/url_api.rs"
+      ],
+      "scopes": [
+        "url/"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/virtual_keyboard*"
+      ],
+      "scopes": [
+        "virtual-keyboard"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/web_install*"
+      ],
+      "scopes": [
+        "web-install"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/webcodecs.rs"
+      ],
+      "scopes": [
+        "webcodecs"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/webhid*"
+      ],
+      "scopes": [
+        "webhid"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/window_management*"
+      ],
+      "scopes": [
+        "window-management"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/src/xpath.rs"
+      ],
+      "scopes": [
+        "domxpath"
+      ]
+    },
+    {
+      "match": [
+        "zip-js/*"
+      ],
+      "scopes": [
+        "all"
+      ]
+    }
+  ]
+}

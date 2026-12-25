@@ -1,0 +1,21 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail remote-playback/cancel-watch-availability.html @wpt.remote-playback 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
+fail remote-playback/disable-remote-playback-cancel-watch-availability-throws.html @wpt.remote-playback 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail remote-playback/disable-remote-playback-prompt-throws.html @wpt.remote-playback 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail remote-playback/disable-remote-playback-watch-availability-throws.html @wpt.remote-playback 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail remote-playback/event-handlers-manual.html @wpt.remote-playback 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail remote-playback/idlharness.window.js @wpt.remote-playback 38 tests, 12 passed, 26 failed, 0 timed out, 0.5s
+fail remote-playback/prompt-and-cancel-selection-manual.html @wpt.remote-playback 1 tests, 0 passed, 0 failed, 1 timed out, 0.5s
+fail remote-playback/prompt-and-select-device-manual.html @wpt.remote-playback 1 tests, 0 passed, 0 failed, 1 timed out, 0.5s
+fail remote-playback/prompt-and-watch-availability-no-device-manual.html @wpt.remote-playback 1 tests, 0 passed, 0 failed, 1 timed out, 0.5s
+fail remote-playback/prompt-and-watch-availability-with-device-manual.html @wpt.remote-playback 1 tests, 0 passed, 0 failed, 1 timed out, 0.5s
+fail remote-playback/prompt-in-detached-iframe.html @wpt.remote-playback 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
+fail remote-playback/remote-video-control-pausing-manual.html @wpt.remote-playback 1 tests, 0 passed, 0 failed, 1 timed out, 0.4s
+fail remote-playback/remote-video-control-seek-manual.html @wpt.remote-playback 1 tests, 0 passed, 0 failed, 1 timed out, 0.4s
+fail remote-playback/remote-video-playback-manual.html @wpt.remote-playback 1 tests, 0 passed, 0 failed, 1 timed out, 0.4s
+fail remote-playback/state-attribute-changes-when-selecting-device-manual.html @wpt.remote-playback 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
+fail remote-playback/watch-availability-callback-parameter.html @wpt.remote-playback 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail remote-playback/watch-availability-initial-callback.html @wpt.remote-playback 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail remote-playback/watch-availability-promise-return-callback-id.html @wpt.remote-playback 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s

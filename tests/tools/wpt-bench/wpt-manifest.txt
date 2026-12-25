@@ -1,0 +1,60 @@
+# zip-wpt-bench manifest v1
+# wpt-revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+#
+# Each entry is a WPT test file that ZIP passes at this pin, served over the
+# local WPT harness server. Every browser loads the same file at the same URL.
+# A class groups files with a similar workload; an area gives the suite
+# directory. Keep only files that ZIP and Chromium both pass in the manifest.
+
+class static
+area dom/nodes
+dom/nodes/Text-constructor.html
+dom/nodes/Document-getElementsByTagName.html
+
+class dom
+area dom/nodes
+dom/nodes/attributes.html
+dom/nodes/Node-properties.html
+dom/nodes/Element-classlist.html
+
+class domparsing
+area domparsing
+domparsing/innerhtml-04.html
+domparsing/DOMParser-parseFromString-url.html
+domparsing/outerhtml-01.html
+
+class html-parsing
+area html/webappapis/dynamic-markup-insertion/document-write
+html/webappapis/dynamic-markup-insertion/document-write/script_001.html
+area html/rendering/non-replaced-elements/flow-content-0
+html/rendering/non-replaced-elements/flow-content-0/dialog-display.html
+
+class css-style
+area css/css-cascade
+css/css-cascade/inline-style-background.html
+area css/cssom
+css/cssom/CSSStyleDeclaration-iterator.html
+area css/selectors/parsing
+css/selectors/parsing/parse-id.html
+css/selectors/parsing/parse-sibling.html
+
+class svg
+area svg/painting
+svg/painting/fill-rule-no-interpolation.html
+area svg/struct
+svg/struct/use-getComputedStyle.html
+
+class mathml
+area mathml/relations/css-styling/parsing
+mathml/relations/css-styling/parsing/math-style-valid.html
+
+class network
+area fetch
+fetch/content-length/content-length.html
+area fetch/api/policies
+fetch/api/policies/referrer-origin.html
+
+class images
+area html/semantics/embedded-content/the-img-element
+html/semantics/embedded-content/the-img-element/image-loading-lazy-in-scroller.html
+html/semantics/embedded-content/the-img-element/image-loading-lazy-in-scroller-nested-3.html

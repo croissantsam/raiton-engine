@@ -1,0 +1,23 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail mediacapture-insertable-streams/MediaStreamTrackHandle-transfer-cross-agent-cluster.https.html @wpt.mediacapture-insertable-streams 3 tests, 1 passed, 2 failed, 0 timed out, 0.5s
+fail mediacapture-insertable-streams/MediaStreamTrackHandle-transfer-to-shared-and-service-workers.https.html @wpt.mediacapture-insertable-streams 4 tests, 1 passed, 3 failed, 0 timed out, 0.2s
+skip mediacapture-insertable-streams/MediaStreamTrackProcessor-backpressure.worker.js @wpt.mediacapture-insertable-streams 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip mediacapture-insertable-streams/MediaStreamTrackProcessor-maxBufferSize.worker.js @wpt.mediacapture-insertable-streams 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip mediacapture-insertable-streams/MediaStreamTrackProcessor-stop.worker.js @wpt.mediacapture-insertable-streams 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail mediacapture-insertable-streams/MediaStreamTrackProcessor-with-window-tracks.https.html @wpt.mediacapture-insertable-streams 1 tests, 0 passed, 0 failed, 1 timed out, 0.5s
+skip mediacapture-insertable-streams/MediaStreamTrackProcessor.worker.js @wpt.mediacapture-insertable-streams 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail mediacapture-insertable-streams/VideoTrackGenerator-with-window-tracks.https.html @wpt.mediacapture-insertable-streams 3 tests, 0 passed, 3 failed, 0 timed out, 0.4s
+skip mediacapture-insertable-streams/VideoTrackGenerator.worker.js @wpt.mediacapture-insertable-streams 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip mediacapture-insertable-streams/idlharness.any.js @wpt.mediacapture-insertable-streams 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail mediacapture-insertable-streams/legacy/MediaStreamTrackGenerator-audio.https.html @wpt.mediacapture-insertable-streams 5 tests, 0 passed, 5 failed, 0 timed out, 0.3s
+fail mediacapture-insertable-streams/legacy/MediaStreamTrackGenerator-in-service-worker.https.html @wpt.mediacapture-insertable-streams 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail mediacapture-insertable-streams/legacy/MediaStreamTrackGenerator-in-shared-worker.https.html @wpt.mediacapture-insertable-streams 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail mediacapture-insertable-streams/legacy/MediaStreamTrackGenerator-in-worker.https.html @wpt.mediacapture-insertable-streams 3 tests, 0 passed, 3 failed, 0 timed out, 0.3s
+fail mediacapture-insertable-streams/legacy/MediaStreamTrackGenerator-pipes-data-in-worker.https.html @wpt.mediacapture-insertable-streams 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail mediacapture-insertable-streams/legacy/MediaStreamTrackGenerator-video.https.html @wpt.mediacapture-insertable-streams 7 tests, 0 passed, 7 failed, 0 timed out, 0.2s
+fail mediacapture-insertable-streams/legacy/MediaStreamTrackProcessor-backpressure.https.html @wpt.mediacapture-insertable-streams 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
+fail mediacapture-insertable-streams/legacy/MediaStreamTrackProcessor-video.https.html @wpt.mediacapture-insertable-streams 3 tests, 0 passed, 3 failed, 0 timed out, 0.3s
+fail mediacapture-insertable-streams/tentative/MediaStreamTrackProcessor-audio.https.html @wpt.mediacapture-insertable-streams 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
+fail mediacapture-insertable-streams/tentative/VideoTrackGenerator.https.html @wpt.mediacapture-insertable-streams 8 tests, 0 passed, 8 failed, 0 timed out, 0.3s

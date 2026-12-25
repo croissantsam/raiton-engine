@@ -15,8 +15,8 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-export const defaultInterfacesDir = resolve(root, '../../../tests/wpt/interfaces');
-export const webidlParserPath = resolve(root, '../../../tests/wpt/resources/webidl2/lib/webidl2.js');
+export const defaultInterfacesDir = resolve(root, '../tests/wpt/interfaces');
+export const webidlParserPath = resolve(root, '../tests/wpt/resources/webidl2/lib/webidl2.js');
 
 const PRIMITIVES = {
   boolean: 'boolean',

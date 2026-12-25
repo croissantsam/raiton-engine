@@ -1,0 +1,145 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail navigation-api/currententrychange-event/navigate-from-initial-about-blank-same-doc-popup.html @wpt.navigation-api 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
+fail navigation-api/focus-reset/autofocus.html @wpt.navigation-api observed failure
+fail navigation-api/focus-reset/basic.html @wpt.navigation-api observed failure
+fail navigation-api/focus-reset/multiple-intercept.html @wpt.navigation-api observed failure
+skip navigation-api/navigate-event/abort-in-nested-navigations.html @wpt.navigation-api 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail navigation-api/navigate-event/cross-origin-traversal-does-not-fire-navigate.html @wpt.navigation-api 1 tests, 0 passed, 0 failed, 1 timed out, 0.7s
+fail navigation-api/navigate-event/cross-origin-traversal-redirect.html @wpt.navigation-api 1 tests, 0 passed, 0 failed, 1 timed out, 0.8s
+fail navigation-api/navigate-event/cross-window/click-crossdocument-crossorigin-sameorigindomain.sub.html @wpt.navigation-api observed failure
+fail navigation-api/navigate-event/cross-window/click-samedocument-crossorigin-sameorigindomain.sub.html @wpt.navigation-api observed failure
+fail navigation-api/navigate-event/cross-window/location-crossdocument-crossorigin-sameorigindomain.sub.html @wpt.navigation-api observed failure
+fail navigation-api/navigate-event/cross-window/open-crossdocument-crossorigin-sameorigindomain.sub.html @wpt.navigation-api observed failure
+fail navigation-api/navigate-event/cross-window/open-samedocument-crossorigin-sameorigindomain.sub.html @wpt.navigation-api observed failure
+fail navigation-api/navigate-event/cross-window/sourceElement-click-crossdocument-crossorigin-sameorigindomain.sub.html @wpt.navigation-api observed failure
+fail navigation-api/navigate-event/cross-window/sourceElement-click-samedocument-crossorigin-sameorigindomain.sub.html @wpt.navigation-api observed failure
+fail navigation-api/navigate-event/cross-window/sourceElement-click-samedocument-sameorigin-crossorigindomain.html @wpt.navigation-api 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
+fail navigation-api/navigate-event/cross-window/sourceElement-submit-crossdocument-crossorigin-sameorigindomain.sub.html @wpt.navigation-api observed failure
+fail navigation-api/navigate-event/cross-window/sourceElement-submit-samedocument-crossorigin-sameorigindomain.sub.html @wpt.navigation-api observed failure
+fail navigation-api/navigate-event/cross-window/submit-crossdocument-crossorigin-sameorigindomain.sub.html @wpt.navigation-api observed failure
+fail navigation-api/navigate-event/cross-window/submit-samedocument-crossorigin-sameorigindomain.sub.html @wpt.navigation-api observed failure
+fail navigation-api/navigate-event/dangling-navigate-event-after-bfcache-restore.html @wpt.navigation-api 1 tests, 0 passed, 0 failed, 1 timed out, 0.6s
+fail navigation-api/navigate-event/defer/tentative/defer-after-dispatch.html @wpt.navigation-api 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail navigation-api/navigate-event/defer/tentative/defer-back.html @wpt.navigation-api 1 tests, 0 passed, 0 failed, 1 timed out, 0.7s
+fail navigation-api/navigate-event/defer/tentative/defer-cross-origin.html @wpt.navigation-api 1 tests, 0 passed, 0 failed, 1 timed out, 0.6s
+fail navigation-api/navigate-event/defer/tentative/defer-restore-callback-abort.html @wpt.navigation-api 1 tests, 0 passed, 0 failed, 1 timed out, 0.7s
+fail navigation-api/navigate-event/defer/tentative/defer-same-document.html @wpt.navigation-api 1 tests, 0 passed, 0 failed, 1 timed out, 0.6s
+fail navigation-api/navigate-event/defer/tentative/defer-with-multiple-handlers-and-single-reject.html @wpt.navigation-api 1 tests, 0 passed, 0 failed, 1 timed out, 0.6s
+fail navigation-api/navigate-event/defer/tentative/defer-with-multiple-handlers.html @wpt.navigation-api 1 tests, 0 passed, 0 failed, 1 timed out, 0.6s
+fail navigation-api/navigate-event/defer/tentative/defer-with-single-handler-reject.html @wpt.navigation-api 1 tests, 0 passed, 0 failed, 1 timed out, 0.6s
+fail navigation-api/navigate-event/defer/tentative/defer-with-single-handler.html @wpt.navigation-api 1 tests, 0 passed, 0 failed, 1 timed out, 0.6s
+fail navigation-api/navigate-event/defer/tentative/restore-after-bfcache.html @wpt.navigation-api 1 tests, 0 passed, 0 failed, 1 timed out, 1.0s
+fail navigation-api/navigate-event/intercept-cross-origin-focus-without-user-activation.html @wpt.navigation-api 2 tests, 0 passed, 0 failed, 2 timed out, 0.7s
+fail navigation-api/navigate-event/intercept-stops-ongoing-cross-document-navigation.html @wpt.navigation-api 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail navigation-api/navigate-event/intercepted-navigation-after-bfcache-restore.html @wpt.navigation-api 1 tests, 0 passed, 0 failed, 1 timed out, 1.0s
+skip navigation-api/navigate-event/navigate-form-onformdata-navigate-crash.html @wpt.navigation-api 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail navigation-api/navigate-event/navigate-history-back-bfcache.html @wpt.navigation-api 1 tests, 0 passed, 0 failed, 1 timed out, 0.8s
+fail navigation-api/navigate-event/navigate-history-traversal-during-onnavigate.html @wpt.navigation-api 2 tests, 0 passed, 0 failed, 2 timed out, 0.6s
+fail navigation-api/navigate-event/navigation-back-cross-document-preventDefault.html @wpt.navigation-api 1 tests, 0 passed, 0 failed, 1 timed out, 0.8s
+fail navigation-api/navigate-event/navigation-traverseTo-in-cross-site-iframe-same-document-preventDefault.html @wpt.navigation-api 1 tests, 0 passed, 0 failed, 1 timed out, 0.6s
+fail navigation-api/navigate-event/navigation-traverseTo-in-iframe-same-document-preventDefault-then-retry.html @wpt.navigation-api 2 tests, 0 passed, 2 failed, 0 timed out, 0.1s
+fail navigation-api/navigate-event/navigation-traverseTo-in-iframe-same-document-preventDefault.html @wpt.navigation-api 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
+fail navigation-api/navigate-event/navigation-traverseTo-navigates-top-and-same-doc-child-and-cross-doc-child.html @wpt.navigation-api 1 tests, 0 passed, 0 failed, 1 timed out, 0.7s
+skip navigation-api/navigate-event/potentially-reset-focus-no-document-element-crash.html @wpt.navigation-api 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip navigation-api/navigate-event/signal-abort-replaceState-crash.html @wpt.navigation-api 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail navigation-api/navigate-event/sourceElement-cross-origin.sub.html @wpt.navigation-api observed failure
+fail navigation-api/navigation-activation/activation-after-bfcache-coop-coep.https.html @wpt.navigation-api observed failure
+fail navigation-api/navigation-activation/activation-after-bfcache-cross-origin-clears-from.html @wpt.navigation-api 1 tests, 0 passed, 0 failed, 1 timed out, 1.2s
+fail navigation-api/navigation-activation/activation-after-bfcache-cross-origin.html @wpt.navigation-api 1 tests, 0 passed, 0 failed, 1 timed out, 0.6s
+fail navigation-api/navigation-activation/activation-after-bfcache.html @wpt.navigation-api 1 tests, 0 passed, 0 failed, 1 timed out, 1.1s
+fail navigation-api/navigation-activation/activation-traverse-not-in-entries.html @wpt.navigation-api 1 tests, 0 passed, 0 failed, 1 timed out, 0.7s
+fail navigation-api/navigation-activation/activation-traverse-then-clobber.html @wpt.navigation-api 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
+fail navigation-api/navigation-activation/activation-traverse.html @wpt.navigation-api 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
+fail navigation-api/navigation-history-entry/entries-after-bfcache-in-iframe.html @wpt.navigation-api 1 tests, 0 passed, 0 failed, 1 timed out, 0.9s
+fail navigation-api/navigation-history-entry/entries-after-bfcache.html @wpt.navigation-api 1 tests, 0 passed, 0 failed, 1 timed out, 0.7s
+fail navigation-api/navigation-history-entry/entries-after-cross-document-forward-pruning.html @wpt.navigation-api 1 tests, 0 passed, 0 failed, 1 timed out, 0.6s
+fail navigation-api/navigation-history-entry/entries-after-cross-document-replace-with-forward-entries.html @wpt.navigation-api 2 tests, 0 passed, 0 failed, 2 timed out, 0.6s
+fail navigation-api/navigation-history-entry/entries-after-javascript-url-navigation-forward.html @wpt.navigation-api 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
+fail navigation-api/navigation-history-entry/entries-after-traversing-to-javascript-url-entry.html @wpt.navigation-api 1 tests, 0 passed, 0 failed, 1 timed out, 0.8s
+fail navigation-api/navigation-history-entry/entries-in-new-javascript-url-window.html @wpt.navigation-api 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
+fail navigation-api/navigation-history-entry/key-id-back-cross-document.html @wpt.navigation-api 1 tests, 0 passed, 0 failed, 1 timed out, 0.7s
+fail navigation-api/navigation-history-entry/no-referrer-dynamic-url-censored.html @wpt.navigation-api 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
+fail navigation-api/navigation-history-entry/no-referrer-from-meta-url-censored.html @wpt.navigation-api 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
+fail navigation-api/navigation-history-entry/no-referrer-url-censored.html @wpt.navigation-api 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
+fail navigation-api/navigation-history-entry/opaque-origin.html @wpt.navigation-api 1 tests, 0 passed, 0 failed, 1 timed out, 0.7s
+fail navigation-api/navigation-history-entry/sameDocument-after-navigate-restore.html @wpt.navigation-api 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
+fail navigation-api/navigation-methods/back-forward-multiple-frames.html @wpt.navigation-api 1 tests, 0 passed, 0 failed, 1 timed out, 0.6s
+fail navigation-api/navigation-methods/reload-service-worker-fetch-event.html @wpt.navigation-api 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
+fail navigation-api/navigation-methods/return-value/back-204-205-download.html @wpt.navigation-api 3 tests, 0 passed, 3 failed, 0 timed out, 0.4s
+fail navigation-api/navigation-methods/return-value/back-forward-opaque-origin.html @wpt.navigation-api 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
+fail navigation-api/navigation-methods/return-value/forward-already-detached.html @wpt.navigation-api 1 tests, 0 passed, 0 failed, 1 timed out, 0.8s
+fail navigation-api/navigation-methods/return-value/forward-beforeunload.html @wpt.navigation-api 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
+fail navigation-api/navigation-methods/return-value/navigate-javascript-url.html @wpt.navigation-api observed failure
+fail navigation-api/navigation-methods/return-value/traverseTo-cross-document-preventDefault.html @wpt.navigation-api 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
+fail navigation-api/navigation-methods/sandboxing-back-parent.html @wpt.navigation-api 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
+fail navigation-api/navigation-methods/sandboxing-back-sibling.html @wpt.navigation-api 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
+fail navigation-api/navigation-methods/traverseTo-and-forward-in-cross-site-iframe.html @wpt.navigation-api 1 tests, 0 passed, 0 failed, 1 timed out, 0.7s
+fail navigation-api/navigation-methods/traverseTo-detach-between-navigate-and-navigatesuccess.html @wpt.navigation-api 1 tests, 0 passed, 0 failed, 1 timed out, 0.6s
+fail navigation-api/navigation-methods/traverseTo-navigates-multiple-iframes.html @wpt.navigation-api 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
+fail navigation-api/navigation-methods/traverseTo-with-cross-origin-in-history.html @wpt.navigation-api 1 tests, 0 passed, 0 failed, 1 timed out, 0.6s
+fail navigation-api/ordering-and-transition/anchor-download-intercept-reject.html @wpt.navigation-api observed failure
+fail navigation-api/ordering-and-transition/back-cross-document-event-order-with-pagehide.html @wpt.navigation-api 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
+fail navigation-api/ordering-and-transition/back-cross-document-event-order.html @wpt.navigation-api 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
+fail navigation-api/ordering-and-transition/back-same-document-intercept-reject.html @wpt.navigation-api observed failure
+fail navigation-api/ordering-and-transition/back-same-document-intercept.html @wpt.navigation-api observed failure
+fail navigation-api/ordering-and-transition/currententrychange-before-popstate-intercept.html @wpt.navigation-api 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
+fail navigation-api/ordering-and-transition/location-href-canceled.html @wpt.navigation-api observed failure
+fail navigation-api/ordering-and-transition/location-href-double-intercept.html @wpt.navigation-api observed failure
+fail navigation-api/ordering-and-transition/location-href-intercept-reentrant.html @wpt.navigation-api observed failure
+fail navigation-api/ordering-and-transition/location-href-intercept-reject.html @wpt.navigation-api observed failure
+fail navigation-api/ordering-and-transition/navigate-204-205-download-then-same-document.html @wpt.navigation-api observed failure
+fail navigation-api/ordering-and-transition/navigate-canceled.html @wpt.navigation-api observed failure
+fail navigation-api/ordering-and-transition/navigate-cross-document-double.html @wpt.navigation-api observed failure
+fail navigation-api/ordering-and-transition/navigate-cross-document-event-order.html @wpt.navigation-api 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
+fail navigation-api/ordering-and-transition/navigate-double-intercept.html @wpt.navigation-api observed failure
+fail navigation-api/ordering-and-transition/navigate-intercept-precommitHandler-redirect.html @wpt.navigation-api observed failure
+fail navigation-api/ordering-and-transition/navigate-intercept-precommitHandler-reject.tentative.html @wpt.navigation-api observed failure
+fail navigation-api/ordering-and-transition/navigate-intercept-precommitHandler.html @wpt.navigation-api observed failure
+fail navigation-api/ordering-and-transition/navigate-intercept-stop.html @wpt.navigation-api observed failure
+fail navigation-api/ordering-and-transition/navigate-same-document-intercept-reentrant.html @wpt.navigation-api observed failure
+fail navigation-api/ordering-and-transition/navigate-same-document-intercept-reject.html @wpt.navigation-api observed failure
+fail navigation-api/ordering-and-transition/reload-canceled.html @wpt.navigation-api observed failure
+fail navigation-api/ordering-and-transition/reload-intercept-reject.html @wpt.navigation-api observed failure
+fail navigation-api/per-entry-events/dispose-after-bfcache.html @wpt.navigation-api 1 tests, 0 passed, 0 failed, 1 timed out, 0.7s
+fail navigation-api/per-entry-events/dispose-cross-document.html @wpt.navigation-api 1 tests, 0 passed, 0 failed, 1 timed out, 0.7s
+fail navigation-api/per-entry-events/dispose-for-navigation-in-child-entries-updated.html @wpt.navigation-api 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail navigation-api/per-entry-events/dispose-for-navigation-in-child.html @wpt.navigation-api 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
+fail navigation-api/per-entry-events/dispose-for-navigation-in-sibling-detach-frame.html @wpt.navigation-api 1 tests, 0 passed, 0 failed, 1 timed out, 0.6s
+fail navigation-api/state/cross-document-away-and-back.html @wpt.navigation-api 2 tests, 0 passed, 0 failed, 2 timed out, 1.3s
+fail navigation-api/updateCurrentEntry-method/reentrancy-on-serialize.html @wpt.navigation-api 1 tests, 0 passed, 0 failed, 1 timed out, 0.6s
+fail navigation-api/currententrychange-event/navigation-back-forward-cross-doc.html @wpt.navigation-api observed failure
+fail navigation-api/focus-reset/change-focus-again-in-blur-during-intercept.html @wpt.navigation-api observed failure
+fail navigation-api/focus-reset/change-focus-during-intercept.html @wpt.navigation-api observed failure
+fail navigation-api/focus-reset/change-focus-back-to-origial-during-intercept.html @wpt.navigation-api observed failure
+fail navigation-api/focus-reset/change-focus-then-remove-during-intercept.html @wpt.navigation-api observed failure
+fail navigation-api/focus-reset/focus-reset-timing.html @wpt.navigation-api observed failure
+fail navigation-api/navigate-event/cross-window/click-samedocument-sameorigin.html @wpt.navigation-api observed failure
+fail navigation-api/navigate-event/cross-window/click-samedocument-crossorigin.html @wpt.navigation-api observed failure
+fail navigation-api/navigate-event/cross-window/click-samedocument-crosssite.html @wpt.navigation-api observed failure
+fail navigation-api/navigate-event/cross-window/open-crossdocument-sameorigin.html @wpt.navigation-api observed failure
+fail navigation-api/navigate-event/cross-window/open-crossdocument-crossorigin.html @wpt.navigation-api observed failure
+fail navigation-api/navigate-event/cross-window/open-samedocument-crossorigin.html @wpt.navigation-api observed failure
+fail navigation-api/navigate-event/cross-window/open-samedocument-crosssite.html @wpt.navigation-api observed failure
+fail navigation-api/navigate-event/cross-window/open-samedocument-sameorigin.html @wpt.navigation-api observed failure
+fail navigation-api/navigate-event/cross-window/sourceElement-click-samedocument-crossorigin.html @wpt.navigation-api observed failure
+fail navigation-api/navigate-event/cross-window/submit-samedocument-sameorigin.html @wpt.navigation-api observed failure
+fail navigation-api/navigate-event/cross-window/sourceElement-submit-samedocument-crossorigin.html @wpt.navigation-api observed failure
+fail navigation-api/navigate-event/cross-window/submit-samedocument-crosssite.html @wpt.navigation-api observed failure
+fail navigation-api/navigate-event/cross-window/submit-samedocument-crossorigin.html @wpt.navigation-api observed failure
+fail navigation-api/navigate-event/intercept-and-navigate.html @wpt.navigation-api observed failure
+fail navigation-api/navigate-event/intercept-detach-multiple.html @wpt.navigation-api observed failure
+fail navigation-api/navigate-event/navigate-form-traverse.html @wpt.navigation-api observed failure
+fail navigation-api/navigate-event/navigate-history-back-cross-document.html @wpt.navigation-api observed failure
+fail navigation-api/navigate-event/navigate-multiple-history-pushState.html @wpt.navigation-api observed failure
+fail navigation-api/navigate-event/navigate-multiple-location.html @wpt.navigation-api observed failure
+fail navigation-api/navigate-event/navigate-multiple-navigation-navigate.html @wpt.navigation-api observed failure
+fail navigation-api/navigate-event/navigate-multiple-nested-navigateerror.html @wpt.navigation-api observed failure
+fail navigation-api/navigate-event/navigate-window-open-self.html @wpt.navigation-api observed failure
+fail navigation-api/navigate-event/navigate-window-open.html @wpt.navigation-api observed failure
+fail navigation-api/navigate-event/reentry-from-focus-reset-navigate-api-tracker.html @wpt.navigation-api observed failure
+fail navigation-api/navigation-history-entry/state-after-navigate-restore.html @wpt.navigation-api observed failure
+fail navigation-api/navigation-methods/traverseTo-cross-document.html @wpt.navigation-api observed failure
+fail navigation-api/ordering-and-transition/transition-cross-document.html @wpt.navigation-api observed failure
+fail navigation-api/precommit-handler/precommitHandler-traversal-disposed-before-commit.html @wpt.navigation-api observed failure

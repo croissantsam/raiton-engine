@@ -1,0 +1,41 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail notifications/body-basic-manual.https.html @wpt.notifications 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
+fail notifications/body-empty-manual.https.html @wpt.notifications 0 tests, 0 passed, 0 failed, 0 timed out, 0.3s
+fail notifications/constructor-basic.https.html @wpt.notifications 4 tests, 0 passed, 4 failed, 0 timed out, 0.2s
+fail notifications/constructor-invalid.https.html @wpt.notifications 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail notifications/constructor-non-secure.html @wpt.notifications 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+skip notifications/crashtests/show-and-close.https.html @wpt.notifications 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail notifications/cross-origin-nested.tentative.https.sub.html @wpt.notifications 4 tests, 0 passed, 0 failed, 0 timed out, 0.2s
+fail notifications/cross-origin-same-site-request.tentative.https.sub.html @wpt.notifications 1 tests, 0 passed, 0 failed, 0 timed out, 0.2s
+fail notifications/cross-origin-serviceworker.tentative.https.sub.html @wpt.notifications 1 tests, 0 passed, 0 failed, 0 timed out, 0.3s
+fail notifications/event-onclick-manual.https.html @wpt.notifications 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
+fail notifications/event-onclose.https.html @wpt.notifications 2 tests, 0 passed, 0 failed, 0 timed out, 0.2s
+fail notifications/event-onerror-default-manual.https.html @wpt.notifications 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
+fail notifications/event-onerror-denied-manual.https.html @wpt.notifications 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
+fail notifications/event-onshow.https.html @wpt.notifications 1 tests, 0 passed, 0 failed, 0 timed out, 0.2s
+fail notifications/fetch-url-resolve.https.window.js @wpt.notifications 2 tests, 0 passed, 0 failed, 0 timed out, 0.2s
+fail notifications/getnotifications-across-processes.https.window.js @wpt.notifications 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
+skip notifications/global-teardown-crash.html @wpt.notifications 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+fail notifications/historical.any.js @wpt.notifications 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
+fail notifications/icon-basic-manual.https.html @wpt.notifications 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
+fail notifications/icon-empty-manual.https.html @wpt.notifications 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
+fail notifications/icon-fetch-blob-url.https.window.js @wpt.notifications 8 tests, 0 passed, 0 failed, 0 timed out, 0.2s
+fail notifications/icon-fetch.tentative.https.window.js @wpt.notifications 1 tests, 0 passed, 0 failed, 0 timed out, 0.3s
+fail notifications/icon-url-encoding-euc-kr.https.html @wpt.notifications 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail notifications/idlharness.https.any.js @wpt.notifications 65 tests, 7 passed, 58 failed, 0 timed out, 0.5s
+fail notifications/instance.https.window.js @wpt.notifications 12 tests, 0 passed, 0 failed, 0 timed out, 0.2s
+fail notifications/lang.https.html @wpt.notifications 37 tests, 0 passed, 0 failed, 0 timed out, 0.2s
+fail notifications/permission.html @wpt.notifications 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail notifications/permissions-non-secure.html @wpt.notifications 3 tests, 0 passed, 2 failed, 1 timed out, 0.3s
+fail notifications/registration-association.https.window.js @wpt.notifications 2 tests, 0 passed, 0 failed, 0 timed out, 0.2s
+fail notifications/requestPermission-denied-manual.https.html @wpt.notifications 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
+fail notifications/requestPermission-granted-manual.https.html @wpt.notifications 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
+fail notifications/requireInteraction-manual.https.html @wpt.notifications 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail notifications/shownotification-resolve-manual.https.html @wpt.notifications 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail notifications/shownotification-window.https.html @wpt.notifications 1 tests, 0 passed, 0 failed, 0 timed out, 0.3s
+fail notifications/shownotification-without-permission.https.window.js @wpt.notifications 1 tests, 0 passed, 0 failed, 0 timed out, 0.2s
+fail notifications/shownotification.https.window.js @wpt.notifications 11 tests, 0 passed, 0 failed, 0 timed out, 0.2s
+fail notifications/tag.https.html @wpt.notifications 2 tests, 0 passed, 0 failed, 0 timed out, 0.2s
+fail notifications/worker-gc.https.window.js @wpt.notifications 1 tests, 0 passed, 0 failed, 0 timed out, 0.2s

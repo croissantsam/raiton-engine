@@ -1,0 +1,17 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail hr-time/audioworklet-cross-origin-isolated.https.html @wpt.hr-time 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail hr-time/audioworklet.https.html @wpt.hr-time 7 tests, 1 passed, 6 failed, 0 timed out, 0.2s
+fail hr-time/clamped-time-origin-isolated.https.html @wpt.hr-time 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail hr-time/cross-origin-isolated-audioworklet-timing-attack.https.html @wpt.hr-time 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail hr-time/cross-origin-isolated-timing-attack-frames.https.html @wpt.hr-time 3 tests, 2 passed, 1 failed, 0 timed out, 0.4s
+fail hr-time/cross-origin-isolated-timing-attack.https.html @wpt.hr-time 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail hr-time/idlharness.any.js @wpt.hr-time 31 tests, 14 passed, 17 failed, 0 timed out, 0.2s
+fail hr-time/navigation-start-post-before-unload.html @wpt.hr-time 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
+fail hr-time/performance-tojson.html @wpt.hr-time 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail hr-time/raf-coarsened-time.https.html @wpt.hr-time 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
+fail hr-time/test_cross_frame_start.html @wpt.hr-time 5 tests, 3 passed, 2 failed, 0 timed out, 0.2s
+fail hr-time/timeOrigin.html @wpt.hr-time 3 tests, 0 passed, 3 failed, 0 timed out, 0.2s
+fail hr-time/unload-manual.html @wpt.hr-time 1 tests, 0 passed, 0 failed, 1 timed out, 0.3s
+fail hr-time/window-worker-timeOrigin.window.js @wpt.hr-time 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s

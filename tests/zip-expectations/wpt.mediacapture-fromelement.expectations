@@ -1,0 +1,14 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail mediacapture-fromelement/HTMLCanvasElement-captureStream-settings.tentative.html @wpt.mediacapture-fromelement 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail mediacapture-fromelement/HTMLCanvasElement-getImageData-noframe.html @wpt.mediacapture-fromelement 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail mediacapture-fromelement/capture-audio-unaffected-volume.html @wpt.mediacapture-fromelement 4 tests, 0 passed, 1 failed, 3 timed out, 0.3s
+fail mediacapture-fromelement/capture-muted.html @wpt.mediacapture-fromelement 3 tests, 0 passed, 3 failed, 0 timed out, 0.2s
+fail mediacapture-fromelement/capture.html @wpt.mediacapture-fromelement 6 tests, 3 passed, 3 failed, 0 timed out, 0.2s
+fail mediacapture-fromelement/creation.html @wpt.mediacapture-fromelement 6 tests, 3 passed, 3 failed, 0 timed out, 0.2s
+fail mediacapture-fromelement/cross-origin.html @wpt.mediacapture-fromelement 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail mediacapture-fromelement/ended.html @wpt.mediacapture-fromelement 6 tests, 3 passed, 3 failed, 0 timed out, 0.2s
+fail mediacapture-fromelement/idlharness.window.js @wpt.mediacapture-fromelement 30 tests, 16 passed, 14 failed, 0 timed out, 0.3s
+fail mediacapture-fromelement/restart-after-ended.html @wpt.mediacapture-fromelement 3 tests, 0 passed, 3 failed, 0 timed out, 0.1s
+fail mediacapture-fromelement/src-reset.html @wpt.mediacapture-fromelement 7 tests, 0 passed, 7 failed, 0 timed out, 0.1s

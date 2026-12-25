@@ -1,0 +1,15 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail font-access/font_access_basic.tentative.https.window.js @wpt.font-access 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail font-access/font_access_blob.tentative.https.window.js @wpt.font-access 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail font-access/font_access_detached_iframe.tentative.https.window.js @wpt.font-access 3 tests, 0 passed, 3 failed, 0 timed out, 0.2s
+fail font-access/font_access_permission.tentative.https.window.js @wpt.font-access 3 tests, 0 passed, 3 failed, 0 timed out, 0.2s
+fail font-access/font_access_query_select.tentative.https.window.js @wpt.font-access 15 tests, 0 passed, 15 failed, 0 timed out, 0.2s
+fail font-access/font_access_sorted.tentative.https.window.js @wpt.font-access 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
+fail font-access/permissions-policy/local-fonts-allowed-by-permissions-policy-attribute-redirect-on-load.https.sub.html @wpt.font-access 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
+fail font-access/permissions-policy/local-fonts-allowed-by-permissions-policy-attribute.https.sub.html @wpt.font-access 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
+fail font-access/permissions-policy/local-fonts-allowed-by-permissions-policy.https.sub.html @wpt.font-access 3 tests, 0 passed, 1 failed, 2 timed out, 0.6s
+fail font-access/permissions-policy/local-fonts-default-permissions-policy.https.sub.html @wpt.font-access 3 tests, 0 passed, 1 failed, 2 timed out, 0.6s
+fail font-access/permissions-policy/local-fonts-disabled-by-permissions-policy.https.sub.html @wpt.font-access 3 tests, 0 passed, 1 failed, 2 timed out, 0.6s
+fail font-access/permissions-policy/local-fonts-supported-by-permissions-policy.html @wpt.font-access 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s

@@ -1,0 +1,27 @@
+# zip-conformance expectations v1
+suite wpt
+revision 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fail subresource-integrity/integrity-policy/blocked-url-redirect.https.html @wpt.subresource-integrity 1 tests, 0 passed, 0 failed, 1 timed out, 1.3s
+fail subresource-integrity/integrity-policy/blocked-url-service-worker.https.html @wpt.subresource-integrity 1 tests, 0 passed, 1 failed, 0 timed out, 0.7s
+fail subresource-integrity/integrity-policy/parsing.html @wpt.subresource-integrity 22 tests, 20 passed, 2 failed, 0 timed out, 20.1s
+fail subresource-integrity/integrity-policy/script.https.html @wpt.subresource-integrity 0 tests, 0 passed, 0 failed, 0 timed out, 25.0s
+fail subresource-integrity/integrity-policy/style.https.html @wpt.subresource-integrity 0 tests, 0 passed, 0 failed, 0 timed out, 25.0s
+fail subresource-integrity/signatures/tentative/accept-signature.parser-inserted.html @wpt.subresource-integrity 4 tests, 0 passed, 4 failed, 0 timed out, 0.9s
+fail subresource-integrity/signatures/tentative/accept-signature.window.js @wpt.subresource-integrity 7 tests, 0 passed, 7 failed, 0 timed out, 1.1s
+fail subresource-integrity/signatures/tentative/authority.https.window.js @wpt.subresource-integrity 0 tests, 0 passed, 0 failed, 0 timed out, 0.4s
+fail subresource-integrity/signatures/tentative/client-initiated.cross-origin.window.js @wpt.subresource-integrity 14 tests, 7 passed, 7 failed, 0 timed out, 1.9s
+fail subresource-integrity/signatures/tentative/client-initiated.same-origin.window.js @wpt.subresource-integrity 10 tests, 2 passed, 8 failed, 0 timed out, 1.5s
+fail subresource-integrity/signatures/tentative/csp.window.js @wpt.subresource-integrity 14 tests, 12 passed, 2 failed, 0 timed out, 1.0s
+fail subresource-integrity/signatures/tentative/header-component.window.js @wpt.subresource-integrity 20 tests, 6 passed, 14 failed, 0 timed out, 2.7s
+fail subresource-integrity/signatures/tentative/inline.html @wpt.subresource-integrity 21 tests, 15 passed, 6 failed, 0 timed out, 0.7s
+fail subresource-integrity/signatures/tentative/path.window.js @wpt.subresource-integrity 12 tests, 6 passed, 6 failed, 0 timed out, 1.6s
+fail subresource-integrity/signatures/tentative/query.window.js @wpt.subresource-integrity 15 tests, 10 passed, 5 failed, 0 timed out, 2.3s
+fail subresource-integrity/signatures/tentative/scheme.window.js @wpt.subresource-integrity 6 tests, 2 passed, 4 failed, 0 timed out, 1.1s
+fail subresource-integrity/signatures/tentative/script.window.js @wpt.subresource-integrity 14 tests, 11 passed, 3 failed, 0 timed out, 2.1s
+fail subresource-integrity/signatures/tentative/server-initiated.window.js @wpt.subresource-integrity 10 tests, 5 passed, 5 failed, 0 timed out, 1.7s
+fail subresource-integrity/signatures/tentative/status.window.js @wpt.subresource-integrity 18 tests, 9 passed, 9 failed, 0 timed out, 2.8s
+fail subresource-integrity/signatures/tentative/unknown-parameter.window.js @wpt.subresource-integrity 12 tests, 6 passed, 6 failed, 0 timed out, 1.9s
+fail subresource-integrity/subresource-integrity-after-load-without-integrity.html @wpt.subresource-integrity 2 tests, 1 passed, 1 failed, 0 timed out, 0.8s
+fail subresource-integrity/subresource-integrity.html @wpt.subresource-integrity 62 tests, 45 passed, 17 failed, 0 timed out, 1.5s
+skip subresource-integrity/unencoded-digest/tentative/fetch.any.js @wpt.subresource-integrity 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
+skip subresource-integrity/unencoded-digest/tentative/script.window.js @wpt.subresource-integrity 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
