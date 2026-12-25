@@ -299,7 +299,6 @@ export function indeterminateOf(element: El) {
     }
     return true;
   }
-  if (kind === 'checkbox' && plainHas(element, 'switch')) return false;
   if (INDETERMINATE_DIRTY.has(element)) return INDETERMINATE.get(element) === true;
   return kind === 'checkbox' && plainHas(element, 'defaultindeterminate');
 }

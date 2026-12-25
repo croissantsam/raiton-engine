@@ -259,14 +259,7 @@ function keyboardAction(type: string, value: unknown): void {
       keyTarget !== undefined &&
       keyTarget.nodeType === 1
     ) {
-      var keyTag = String(keyTarget.localName || '').toLowerCase();
-      var keyActivates =
-        keyTag === 'button' ||
-        keyTag === 'summary' ||
-        (keyTag === 'a' && keyTarget.hasAttribute && keyTarget.hasAttribute('href')) ||
-        (keyTag === 'input' &&
-          /^(?:submit|reset|button|image|checkbox|radio)$/i.test(String(keyTarget.type || '')));
-      keyState['activeKeyTarget'] = keyActivates ? keyTarget : null;
+      keyState['activeKeyTarget'] = null;
     }
   } else {
     if (keyText === '\uE008') keyState['shiftPressed'] = false;
@@ -278,6 +271,24 @@ function keyboardAction(type: string, value: unknown): void {
     activateTransientlyIn(keyRealm);
   }
   dispatch(keyTarget, event);
+  if (
+    type === 'keyDown' &&
+    (keyText === ' ' || keyText === '\uE00D') &&
+    event['defaultPrevented'] !== true &&
+    keyTarget !== null &&
+    keyTarget !== undefined &&
+    keyTarget.nodeType === 1 &&
+    keyTarget['disabled'] !== true
+  ) {
+    var activeKeyTag = String(keyTarget.localName || '').toLowerCase();
+    var activeKeyActivates =
+      activeKeyTag === 'button' ||
+      activeKeyTag === 'summary' ||
+      (activeKeyTag === 'a' && keyTarget.hasAttribute && keyTarget.hasAttribute('href')) ||
+      (activeKeyTag === 'input' &&
+        /^(?:submit|reset|button|image|checkbox|radio)$/i.test(String(keyTarget.type || '')));
+    keyState['activeKeyTarget'] = activeKeyActivates ? keyTarget : null;
+  }
   if (type === 'keyDown' && keyText === '\uE004' && event['defaultPrevented'] !== true) {
     var tabNavigate = windowState(keyRealm)['sequentialFocusNavigation'];
     if (typeof tabNavigate === 'function' && keyDocument !== null && keyDocument !== undefined) {

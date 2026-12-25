@@ -6390,7 +6390,6 @@ skip html/semantics/forms/the-input-element/range-tick-marks-03-notref.html @wpt
 skip html/semantics/forms/the-input-element/range-tick-marks-03.html @wpt.html 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
 skip html/semantics/forms/the-input-element/range-tick-marks-04.html @wpt.html 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
 skip html/semantics/forms/the-input-element/range-tick-marks-05.html @wpt.html 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
-fail html/semantics/forms/the-input-element/range.html @wpt.html 25 tests, 24 passed, 1 failed, 0 timed out, 0.5s
 skip html/semantics/forms/the-input-element/selection-pointer.html @wpt.html 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
 fail html/semantics/forms/the-input-element/show-picker-cross-origin-iframe.html @wpt.html 4 tests, 1 passed, 0 failed, 3 timed out, 1.4s
 skip html/semantics/forms/the-input-element/type-change-to-password-when-parent-has-spellcheck-attr-crash.html @wpt.html 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
@@ -6627,7 +6626,6 @@ fail html/semantics/forms/the-select-element/options-length-too-large.html @wpt.
 skip html/semantics/forms/the-select-element/reset-algorithm-rendering.html @wpt.html 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
 skip html/semantics/forms/the-select-element/select-add-optgroup-before-argument-is-select-crash.html @wpt.html 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
 skip html/semantics/forms/the-select-element/select-add-option-crash.html @wpt.html 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
-fail html/semantics/forms/the-select-element/select-attribute-change-reset.html @wpt.html 8 tests, 7 passed, 1 failed, 0 timed out, 0.5s
 skip html/semantics/forms/the-select-element/select-attribute-crash.html @wpt.html 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
 skip html/semantics/forms/the-select-element/select-capitalize-sizing.html @wpt.html 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
 skip html/semantics/forms/the-select-element/select-dropdown-vs-listbox.html @wpt.html 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
