@@ -2,14 +2,14 @@
 # The counts recorded by the last full run of each WPT root directory.
 # Generated pages: docs/conformance/<area>.md. Never edit a page by hand.
 # global	total	pass	fail	skip	not_run
-global	64648	32665	26787	5045	151
+global	64648	32669	26783	5045	151
 # area	files	pass	fail	skip	not_run	date
 FileAPI	40	4	35	1	0	2026-12-22
 IndexedDB	16	0	16	0	0	2026-12-22
 WebCryptoAPI	1	1	0	0	0	2026-12-22
 accelerometer	12	2	10	0	0	2026-12-23
 accessibility	1	1	0	0	0	2026-12-22
-accname	181	17	5	159	0	2026-12-25
+accname	181	21	1	159	0	2026-12-25
 acid	3	0	1	2	0	2026-12-22
 ai	6	0	6	0	0	2026-12-22
 ambient-light	9	1	8	0	0	2026-12-22

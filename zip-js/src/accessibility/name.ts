@@ -238,7 +238,22 @@ function transformText(text: unknown, element: El): string {
 interface PseudoContentRule {
   base: string;
   pseudo: string;
-  content: string;
+  content: string | undefined;
+  counterSet: string | undefined;
+  counterReset: string | undefined;
+  counterIncrement: string | undefined;
+}
+
+interface PseudoDecls {
+  content?: string;
+  counterSet?: string;
+  counterReset?: string;
+  counterIncrement?: string;
+}
+
+interface CounterItem {
+  name: string;
+  value: number;
 }
 
 var PSEUDO_SUFFIXES = [
@@ -250,11 +265,112 @@ var PSEUDO_SUFFIXES = [
   '::after',
   ':after',
   '::after',
+  '::marker',
+  '::marker',
+  ':marker',
+  '::marker',
 ];
 
 var pseudoRuleDoc: unknown = null;
 var pseudoRuleSource = '';
 var pseudoRules: PseudoContentRule[] = [];
+var pseudoCallId = 0;
+var cssomRuleCallId = -1;
+var cssomRuleDoc: unknown = null;
+var cssomRuleCache: PseudoContentRule[] = [];
+
+function declarationValue(declarations: string, name: string): string | undefined {
+  var pattern = new RegExp('(?:^|;)\\s*' + name + '\\s*:\\s*([^;]+)', 'gi');
+  var match: RegExpExecArray | null;
+  var value: string | undefined;
+  while ((match = pattern.exec(declarations)) !== null) {
+    value = String(match[1]).trim();
+  }
+  return value;
+}
+
+function addPseudoRules(
+  selectorText: string,
+  content: string | undefined,
+  counterSet: string | undefined,
+  counterReset: string | undefined,
+  counterIncrement: string | undefined,
+  out: PseudoContentRule[],
+): void {
+  if (
+    content === undefined &&
+    counterSet === undefined &&
+    counterReset === undefined &&
+    counterIncrement === undefined
+  ) {
+    return;
+  }
+  var selectors = String(selectorText).split(',');
+  for (var s = 0; s < selectors.length; s += 1) {
+    var selector = (selectors[s] as string).trim();
+    if (selector === '') continue;
+    var lower = selector.toLowerCase();
+    var pseudo = '';
+    var base = selector;
+    for (var p = 0; p < PSEUDO_SUFFIXES.length; p += 2) {
+      var suffix = PSEUDO_SUFFIXES[p] as string;
+      var at = lower.lastIndexOf(suffix);
+      if (at === -1 || at + suffix.length !== lower.length) continue;
+      pseudo = PSEUDO_SUFFIXES[p + 1] as string;
+      base = selector.slice(0, selector.length - suffix.length).trim();
+      break;
+    }
+    out.push({
+      base: base,
+      pseudo: pseudo,
+      content: pseudo === '' ? undefined : content,
+      counterSet: counterSet,
+      counterReset: counterReset,
+      counterIncrement: counterIncrement,
+    });
+  }
+}
+
+function cssomPseudoRules(doc: El): PseudoContentRule[] {
+  if (doc === cssomRuleDoc && pseudoCallId === cssomRuleCallId) return cssomRuleCache;
+  var out: PseudoContentRule[] = [];
+  try {
+    var sheets = (doc as unknown as { styleSheets?: ArrayLike<unknown> }).styleSheets;
+    if (sheets === undefined || sheets === null) return out;
+    for (var i = 0; i < sheets.length; i += 1) {
+      var sheet = sheets[i] as { cssRules?: ArrayLike<unknown> };
+      var rules = sheet && sheet.cssRules;
+      if (rules === undefined || rules === null) continue;
+      for (var j = 0; j < rules.length; j += 1) {
+        var rule = rules[j] as {
+          selectorText?: unknown;
+          style?: { getPropertyValue?: (name: string) => string };
+        };
+        if (rule === null || rule === undefined || typeof rule.selectorText !== 'string') continue;
+        var style = rule.style;
+        if (style === undefined || style === null || typeof style.getPropertyValue !== 'function') {
+          continue;
+        }
+        var content = style.getPropertyValue('content');
+        var cset = style.getPropertyValue('counter-set');
+        var creset = style.getPropertyValue('counter-reset');
+        var cinc = style.getPropertyValue('counter-increment');
+        addPseudoRules(
+          rule.selectorText,
+          content === '' ? undefined : content,
+          cset === '' ? undefined : cset,
+          creset === '' ? undefined : creset,
+          cinc === '' ? undefined : cinc,
+          out,
+        );
+      }
+    }
+  } catch (error) {}
+  cssomRuleDoc = doc;
+  cssomRuleCallId = pseudoCallId;
+  cssomRuleCache = out;
+  return out;
+}
 
 function pseudoContentRulesFor(element: El): PseudoContentRule[] {
   var doc =
@@ -271,63 +387,407 @@ function pseudoContentRulesFor(element: El): PseudoContentRule[] {
   for (var i = 0; i < styles.length; i += 1) {
     parts.push(String((styles[i] as El).textContent || ''));
   }
-  var source = parts.join('\u0001');
+  var rawSource = parts.join('\u0001');
+  var fromCssom = cssomPseudoRules(doc as unknown as El);
+  var cssomSignature = '';
+  for (var c = 0; c < fromCssom.length; c += 1) {
+    var cr = fromCssom[c] as PseudoContentRule;
+    cssomSignature +=
+      cr.base +
+      '|' +
+      cr.pseudo +
+      '|' +
+      (cr.content || '') +
+      '|' +
+      (cr.counterSet || '') +
+      '|' +
+      (cr.counterReset || '') +
+      '|' +
+      (cr.counterIncrement || '') +
+      '\u0002';
+  }
+  var source = rawSource + '\u0003' + cssomSignature;
   if (doc === pseudoRuleDoc && source === pseudoRuleSource) return pseudoRules;
   pseudoRuleDoc = doc;
   pseudoRuleSource = source;
   pseudoRules = [];
-  var text = source.replace(/\/\*[\s\S]*?\*\//g, '');
-  {
-    var block = /([^{}]+)\{([^{}]*)\}/g;
-    var match: RegExpExecArray | null;
-    while ((match = block.exec(text)) !== null) {
-      var declarations = String(match[2]);
-      var contentPattern = /(?:^|;)\s*content\s*:\s*([^;]+)/gi;
-      var contentMatch: RegExpExecArray | null;
-      var content = '';
-      while ((contentMatch = contentPattern.exec(declarations)) !== null) {
-        content = String(contentMatch[1]).trim();
-      }
-      if (content === '') continue;
-      var selectors = String(match[1]).split(',');
-      for (var s = 0; s < selectors.length; s += 1) {
-        var selector = (selectors[s] as string).trim();
-        var lower = selector.toLowerCase();
-        for (var p = 0; p < PSEUDO_SUFFIXES.length; p += 2) {
-          var suffix = PSEUDO_SUFFIXES[p] as string;
-          if (lower.lastIndexOf(suffix) === -1) continue;
-          if (lower.slice(lower.lastIndexOf(suffix) + suffix.length) !== '') continue;
-          pseudoRules.push({
-            base: selector.slice(0, selector.length - suffix.length).trim(),
-            pseudo: PSEUDO_SUFFIXES[p + 1] as string,
-            content: content,
-          });
-          break;
-        }
-      }
-    }
+  var text = rawSource.replace(/\/\*[\s\S]*?\*\//g, '');
+  var block = /([^{}]+)\{([^{}]*)\}/g;
+  var match: RegExpExecArray | null;
+  while ((match = block.exec(text)) !== null) {
+    var declarations = String(match[2]);
+    addPseudoRules(
+      String(match[1]),
+      declarationValue(declarations, 'content'),
+      declarationValue(declarations, 'counter-set'),
+      declarationValue(declarations, 'counter-reset'),
+      declarationValue(declarations, 'counter-increment'),
+      pseudoRules,
+    );
+  }
+  for (var d = 0; d < fromCssom.length; d += 1) {
+    pseudoRules.push(fromCssom[d] as PseudoContentRule);
   }
   return pseudoRules;
 }
 
-function pseudoContentText(element: El, pseudo: string): string {
+function selectorMatches(element: El, selector: string): boolean {
+  if (selector === '') return true;
+  if (selector === ':root') {
+    var owner = element.ownerDocument as unknown as { documentElement?: El } | null | undefined;
+    return owner !== null && owner !== undefined && element === owner.documentElement;
+  }
+  try {
+    return typeof element.matches === 'function' && element.matches(selector);
+  } catch (error) {
+    return false;
+  }
+}
+
+function effectivePseudoRule(element: El, pseudo: string): PseudoDecls {
+  var out: PseudoDecls = {};
   var rules = pseudoContentRulesFor(element);
-  var content = '';
   for (var i = 0; i < rules.length; i += 1) {
     var rule = rules[i] as PseudoContentRule;
     if (rule.pseudo !== pseudo) continue;
-    if (rule.base !== '') {
-      try {
-        if (typeof element.matches !== 'function' || !element.matches(rule.base)) continue;
-      } catch (error) {
-        continue;
+    if (!selectorMatches(element, rule.base)) continue;
+    if (rule.content !== undefined) out.content = rule.content;
+    if (rule.counterSet !== undefined) out.counterSet = rule.counterSet;
+    if (rule.counterReset !== undefined) out.counterReset = rule.counterReset;
+    if (rule.counterIncrement !== undefined) out.counterIncrement = rule.counterIncrement;
+  }
+  return out;
+}
+
+function effectiveElementCounters(element: El): PseudoDecls {
+  var out: PseudoDecls = {};
+  var rules = pseudoContentRulesFor(element);
+  for (var i = 0; i < rules.length; i += 1) {
+    var rule = rules[i] as PseudoContentRule;
+    if (rule.pseudo !== '') continue;
+    if (!selectorMatches(element, rule.base)) continue;
+    if (rule.counterSet !== undefined) out.counterSet = rule.counterSet;
+    if (rule.counterReset !== undefined) out.counterReset = rule.counterReset;
+    if (rule.counterIncrement !== undefined) out.counterIncrement = rule.counterIncrement;
+  }
+  var style = element.getAttribute ? element.getAttribute('style') : null;
+  if (style !== null && style !== undefined) {
+    var text = String(style);
+    var cset = declarationValue(text, 'counter-set');
+    var creset = declarationValue(text, 'counter-reset');
+    var cinc = declarationValue(text, 'counter-increment');
+    if (cset !== undefined) out.counterSet = cset;
+    if (creset !== undefined) out.counterReset = creset;
+    if (cinc !== undefined) out.counterIncrement = cinc;
+  }
+  return out;
+}
+
+function parseCounterItems(value: string | undefined, defaultValue: number): CounterItem[] {
+  var out: CounterItem[] = [];
+  if (value === undefined) return out;
+  var trimmed = value.trim();
+  if (trimmed === '' || /^(none|initial|inherit|unset|revert)$/i.test(trimmed)) return out;
+  var words = trimmed.split(/\s+/);
+  var i = 0;
+  while (i < words.length) {
+    var name = words[i] as string;
+    i += 1;
+    if (name === '' || /^[+-]?\d/.test(name)) continue;
+    var num = defaultValue;
+    if (i < words.length && /^[+-]?\d+$/.test(words[i] as string)) {
+      num = parseInt(words[i] as string, 10);
+      i += 1;
+    }
+    out.push({ name: name, value: num });
+  }
+  return out;
+}
+
+function applyCounterDeclarations(
+  declarations: PseudoDecls,
+  active: Record<string, number | undefined>,
+  restore: Record<string, number | undefined>,
+  restoreNames: string[],
+): void {
+  var reset = parseCounterItems(declarations.counterReset, 0);
+  for (var r = 0; r < reset.length; r += 1) {
+    var item = reset[r] as CounterItem;
+    if (!(item.name in restore)) {
+      restore[item.name] = active[item.name];
+      restoreNames.push(item.name);
+    }
+    active[item.name] = item.value;
+  }
+  var set = parseCounterItems(declarations.counterSet, 0);
+  for (var s = 0; s < set.length; s += 1) {
+    var sitem = set[s] as CounterItem;
+    if (!(sitem.name in restore)) {
+      restore[sitem.name] = active[sitem.name];
+      restoreNames.push(sitem.name);
+    }
+    active[sitem.name] = sitem.value;
+  }
+  var inc = parseCounterItems(declarations.counterIncrement, 1);
+  for (var n = 0; n < inc.length; n += 1) {
+    var iitem = inc[n] as CounterItem;
+    var current = active[iitem.name];
+    if (current !== undefined) {
+      active[iitem.name] = current + iitem.value;
+    } else {
+      active[iitem.name] = iitem.value;
+      if (!(iitem.name in restore)) {
+        restore[iitem.name] = undefined;
+        restoreNames.push(iitem.name);
       }
     }
-    content = rule.content;
   }
-  if (!content || content === 'none' || content === 'normal') return '';
-  var match = /^(["'])([\s\S]*)\1$/.exec(content);
-  if (match !== null) return String(match[2]).replace(/\\(["'\\])/g, '$1');
+}
+
+var counterCacheKey = '';
+var counterValues: Map<El, Map<string, Record<string, number | undefined>>> = new Map();
+
+function getCounterValue(element: El, pseudo: string, name: string): number {
+  ensureCountersFor(element);
+  var byPseudo = counterValues.get(element);
+  var state = byPseudo === undefined ? undefined : byPseudo.get(pseudo);
+  if (state === undefined) return 0;
+  var value = state[name];
+  return typeof value === 'number' ? value : 0;
+}
+
+function recordPseudoCounters(
+  element: El,
+  pseudo: string,
+  active: Record<string, number | undefined>,
+): void {
+  var declarations = effectivePseudoRule(element, pseudo);
+  var needsState =
+    declarations.counterSet !== undefined ||
+    declarations.counterReset !== undefined ||
+    declarations.counterIncrement !== undefined ||
+    (declarations.content !== undefined && declarations.content.indexOf('counter(') !== -1);
+  if (!needsState) return;
+  var restore: Record<string, number | undefined> = {};
+  var restoreNames: string[] = [];
+  applyCounterDeclarations(declarations, active, restore, restoreNames);
+  var byPseudo = counterValues.get(element);
+  if (byPseudo === undefined) {
+    byPseudo = new Map();
+    counterValues.set(element, byPseudo);
+  }
+  byPseudo.set(pseudo, Object.assign({}, active));
+  for (var n = restoreNames.length - 1; n >= 0; n -= 1) {
+    var name = restoreNames[n] as string;
+    active[name] = restore[name];
+  }
+}
+
+function walkCounterTree(node: El, active: Record<string, number | undefined>): void {
+  if (node.nodeType !== 1) return;
+  var tag = htmlTagOf(node);
+  if (tag === 'script' || tag === 'style' || tag === 'link' || tag === 'meta' || tag === 'title') {
+    return;
+  }
+  var restore: Record<string, number | undefined> = {};
+  var restoreNames: string[] = [];
+  applyCounterDeclarations(effectiveElementCounters(node), active, restore, restoreNames);
+  if (tag !== 'head') {
+    recordPseudoCounters(node, '::marker', active);
+    recordPseudoCounters(node, '::before', active);
+  }
+  var children = node.childNodes;
+  if (children !== undefined && children !== null) {
+    for (var i = 0; i < children.length; i += 1) {
+      var child = children[i] as El;
+      if (child.nodeType === 1) walkCounterTree(child, active);
+    }
+  }
+  if (tag !== 'head') recordPseudoCounters(node, '::after', active);
+  for (var n = restoreNames.length - 1; n >= 0; n -= 1) {
+    var name = restoreNames[n] as string;
+    active[name] = restore[name];
+  }
+}
+
+function ensureCountersFor(element: El): void {
+  pseudoContentRulesFor(element);
+  if (pseudoRuleSource === counterCacheKey) return;
+  counterCacheKey = pseudoRuleSource;
+  counterValues = new Map();
+  var doc =
+    element.ownerDocument ||
+    ((globalThis as unknown as { document?: unknown }).document as El | undefined);
+  var root = doc as unknown as { documentElement?: El } | null | undefined;
+  if (!root || !root.documentElement) return;
+  walkCounterTree(root.documentElement, {});
+}
+
+function splitContentAlt(value: string): string[] {
+  var parts: string[] = [];
+  var depth = 0;
+  var quote = '';
+  var start = 0;
+  for (var i = 0; i < value.length; i += 1) {
+    var ch = value.charAt(i);
+    if (quote !== '') {
+      if (ch === '\\') i += 1;
+      else if (ch === quote) quote = '';
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+      continue;
+    }
+    if (ch === '(') depth += 1;
+    else if (ch === ')') {
+      if (depth > 0) depth -= 1;
+    } else if (ch === '/' && depth === 0) {
+      parts.push(value.slice(start, i));
+      start = i + 1;
+    }
+  }
+  parts.push(value.slice(start));
+  return parts;
+}
+
+function formatCounterValue(value: number): string {
+  return String(Math.round(Number(value) || 0));
+}
+
+function evaluateContentExpr(element: El, pseudo: string, expr: string): string {
+  var text = String(expr);
+  var trimmed = text.trim().toLowerCase();
+  if (trimmed === 'none' || trimmed === 'normal') return '';
+  var out = '';
+  var i = 0;
+  var length = text.length;
+  while (i < length) {
+    var ch = text.charAt(i);
+    if (/\s/.test(ch)) {
+      i += 1;
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      var quote = ch;
+      i += 1;
+      var content = '';
+      while (i < length) {
+        var c = text.charAt(i);
+        if (c === '\\' && i + 1 < length) {
+          content += text.charAt(i + 1);
+          i += 2;
+          continue;
+        }
+        if (c === quote) {
+          i += 1;
+          break;
+        }
+        content += c;
+        i += 1;
+      }
+      out += content;
+      continue;
+    }
+    if (/[A-Za-z_-]/.test(ch)) {
+      var start = i;
+      while (i < length && /[A-Za-z0-9_-]/.test(text.charAt(i))) i += 1;
+      var name = text.slice(start, i).toLowerCase();
+      while (i < length && /\s/.test(text.charAt(i))) i += 1;
+      if (i < length && text.charAt(i) === '(') {
+        var depth = 0;
+        var begin = i;
+        while (i < length) {
+          var pc = text.charAt(i);
+          if (pc === '"' || pc === "'") {
+            var q = pc;
+            i += 1;
+            while (i < length) {
+              if (text.charAt(i) === '\\') i += 2;
+              else if (text.charAt(i) === q) {
+                i += 1;
+                break;
+              } else i += 1;
+            }
+            continue;
+          }
+          if (pc === '(') depth += 1;
+          else if (pc === ')') {
+            depth -= 1;
+            if (depth === 0) {
+              i += 1;
+              break;
+            }
+          }
+          i += 1;
+        }
+        var args = text.slice(begin + 1, Math.max(begin + 1, i - 1));
+        if (name === 'attr') {
+          var attrName = args.trim().split(/[\s,]/)[0] || '';
+          var attrValue = element.getAttribute ? element.getAttribute(attrName) : null;
+          if (attrValue !== null && attrValue !== undefined) out += attrValue;
+        } else if (name === 'counter') {
+          var comma = args.indexOf(',');
+          var counterName = (comma === -1 ? args : args.slice(0, comma)).trim();
+          out += formatCounterValue(getCounterValue(element, pseudo, counterName));
+        }
+        continue;
+      }
+      continue;
+    }
+    i += 1;
+  }
+  return out;
+}
+
+function evaluatePseudoContent(element: El, pseudo: string, content: string): string {
+  var value = String(content);
+  var trimmed = value.trim().toLowerCase();
+  if (trimmed === 'none' || trimmed === 'normal') return '';
+  var parts = splitContentAlt(value);
+  if (parts.length > 1) {
+    var alt = evaluateContentExpr(element, pseudo, parts[1] as string);
+    if (alt !== '' && !/\s$/.test(alt)) alt += ' ';
+    return alt;
+  }
+  return evaluateContentExpr(element, pseudo, value);
+}
+
+function pseudoContentText(element: El, pseudo: string): string {
+  var declarations = effectivePseudoRule(element, pseudo);
+  if (declarations.content === undefined) return '';
+  return evaluatePseudoContent(element, pseudo, declarations.content);
+}
+
+function markerText(element: El): string {
+  if (htmlTagOf(element) !== 'li') return '';
+  var declarations = effectivePseudoRule(element, '::marker');
+  if (declarations.content !== undefined) {
+    var content = evaluatePseudoContent(element, '::marker', declarations.content);
+    if (content === '') return '';
+    return /\s$/.test(content) ? content : content + ' ';
+  }
+  var parent = element.parentElement;
+  if (parent === null || parent === undefined) return '';
+  var parentTag = htmlTagOf(parent);
+  if (parentTag === 'ul' || parentTag === 'menu') return '\u2022 ';
+  if (parentTag === 'ol') {
+    var start = 1;
+    var attr = parent.getAttribute ? parent.getAttribute('start') : null;
+    if (attr !== null && attr !== undefined && /^[+-]?\d+$/.test(String(attr).trim())) {
+      start = parseInt(String(attr).trim(), 10);
+    }
+    var before = 0;
+    var children = parent.childNodes;
+    if (children !== undefined && children !== null) {
+      for (var i = 0; i < children.length; i += 1) {
+        var child = children[i] as El;
+        if (child === element) break;
+        if (child.nodeType === 1 && htmlTagOf(child) === 'li') before += 1;
+      }
+    }
+    return String(start + before) + '. ';
+  }
   return '';
 }
 
@@ -361,6 +821,8 @@ function childContentPart(child: El, ctx: NameCtx, hiddenVisibility: boolean, pa
 
 function contentParts(element: El, ctx: NameCtx): string {
   var out = '';
+  var marker = markerText(element);
+  if (marker !== '') out += marker;
   var before = pseudoContentText(element, '::before');
   if (before !== '') out += before;
   var children = composedChildren(element);
@@ -748,6 +1210,7 @@ function targetNamedBy(element: El, ctx: NameCtx): string | null {
 }
 
 export function computedLabel(element: unknown): string {
+  pseudoCallId += 1;
   beginStyleScope();
   try {
     return computedLabelInScope(element);
@@ -778,6 +1241,7 @@ function computedLabelInScope(element: unknown): string {
 // content of the control's interest or popover hint target. Actions stay in
 // the description even when the control's label excludes them.
 export function computedDescription(element: unknown): string {
+  pseudoCallId += 1;
   beginStyleScope();
   try {
     return computedDescriptionInScope(element);

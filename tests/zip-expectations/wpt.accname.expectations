@@ -160,8 +160,4 @@ skip accname/manual/name_text-label-embedded-select-manual.html @wpt.accname man
 skip accname/manual/name_text-label-embedded-slider-manual.html @wpt.accname manual test: needs a user
 skip accname/manual/name_text-label-embedded-spinbutton-manual.html @wpt.accname manual test: needs a user
 skip accname/manual/name_text-title-manual.html @wpt.accname manual test: needs a user
-fail accname/name/comp_content_visibility.tentative.html @wpt.accname 6 tests, 0 passed, 6 failed, 0 timed out, 0.4s
-fail accname/name/comp_name_from_content.html @wpt.accname 79 tests, 0 passed, 79 failed, 0 timed out, 1.1s
-fail accname/name/comp_name_from_content_alt_counter_invalidation.html @wpt.accname 3 tests, 0 passed, 3 failed, 0 timed out, 0.8s
-fail accname/name/comp_name_from_content_alt_counter_multi_instance.html @wpt.accname 3 tests, 0 passed, 3 failed, 0 timed out, 0.2s
-fail accname/name/comp_name_from_pseudo_content_marker.tentative.html @wpt.accname 10 tests, 0 passed, 10 failed, 0 timed out, 0.3s
+fail accname/name/comp_content_visibility.tentative.html @wpt.accname 3 label tests require the literal SPEC_AMBIGUOUS_LOG_VALUE sentinel

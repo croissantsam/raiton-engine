@@ -120,12 +120,12 @@
  "accname": [
   {
    "filename": "wpt.accname.results",
-   "label": "",
+   "label": "testharness",
    "rows": [
     [
      "accname/",
-     0,
      2,
+     0,
      0
     ],
     [
@@ -136,8 +136,8 @@
     ],
     [
      "accname/name",
-     0,
-     20,
+     19,
+     1,
      0
     ]
    ]
