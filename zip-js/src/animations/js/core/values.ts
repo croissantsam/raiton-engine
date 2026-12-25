@@ -139,6 +139,7 @@ export var NONNEGATIVE: Record<string, boolean> = {
   height: true,
   'stroke-width': true,
   'path-length': true,
+  'text-size-adjust': true,
 };
 
 export function toPxToken(token: NumericToken): NumericToken {
@@ -266,7 +267,13 @@ export function interpolateValues(
     var unit = b.unit || a.unit;
     if (a.unit === unit || a.unit === '' || b.unit === '' || unit === '') {
       var value = a.value + (b.value - a.value) * progress;
-      if (NONNEGATIVE[prop] === true && unit !== '%' && value < 0) value = 0;
+      if (
+        NONNEGATIVE[prop] === true &&
+        value < 0 &&
+        (unit !== '%' || prop === 'text-size-adjust')
+      ) {
+        value = 0;
+      }
       return formatNumber(value) + unit;
     }
   }

@@ -6,7 +6,7 @@ import {
   numericToken,
 } from './normalize-length';
 import { canonicalMathValue, mathValueKind } from './math-canonical';
-import { isValidLengthMath, simplifyMathNumberText } from './zoom-value';
+import { evaluateMathNumberText, isValidLengthMath, simplifyMathNumberText } from './zoom-value';
 import { mathType } from './shorthands';
 import { MATH_FUNCTION, WIDE_KEYWORDS, balanced, colorTokens } from './declaration-grammars';
 
@@ -33,6 +33,26 @@ export function checkOpacity(text: string): string | null {
   var amount = Number(isPercent ? lower.slice(0, -1) : lower);
   if (!isFinite(amount)) return null;
   return fmtNum(isPercent ? amount / 100 : amount);
+}
+
+// `text-size-adjust` takes `auto`, `none` or a non-negative percentage. A
+// math function must resolve to a percentage.
+export function checkTextSizeAdjust(text: string): string | null {
+  var lower = text.toLowerCase();
+  if (WIDE_KEYWORDS[lower] === true) return lower;
+  if (/var\(|env\(|attr\(/.test(lower)) return text;
+  if (lower === 'auto' || lower === 'none') return lower;
+  if (MATH_FUNCTION.test(lower)) {
+    if (!balanced(text) || mathValueKind(text) !== 'percentage') return null;
+    var percentValue = evaluateMathNumberText(text, { fontSize: 16 }, null, true);
+    if (percentValue !== null && percentValue < 0) return null;
+    return canonicalMathValue(text);
+  }
+  var match = /^([+]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?)%$/i.exec(lower);
+  if (match === null) return null;
+  var amount = Number(match[1]);
+  if (!isFinite(amount) || amount < 0) return null;
+  return fmtNum(amount) + '%';
 }
 
 // `tab-size` takes a non-negative number or length, and a `calc()` of one of

@@ -39,6 +39,34 @@ export function finalizeComputedItems(
       }
     }
   }
+  var textSizeAdjustPosition = find(items, 'text-size-adjust');
+  if (textSizeAdjustPosition !== -1) {
+    var textSizeAdjustRaw = String(items[textSizeAdjustPosition]!.value).trim();
+    var textSizeAdjustLower = textSizeAdjustRaw.toLowerCase();
+    if (textSizeAdjustLower === 'none') {
+      items[textSizeAdjustPosition]!.value = '100%';
+    } else if (
+      textSizeAdjustLower !== 'auto' &&
+      WIDE_COMPUTED_LOWER[textSizeAdjustLower] !== true
+    ) {
+      if (/^(?:calc|min|max|clamp|progress|round|mod|rem|abs|sign)\(/i.test(textSizeAdjustRaw)) {
+        var textSizeAdjustPercent = evaluateMathNumberText(
+          textSizeAdjustRaw,
+          flexCtx,
+          element,
+          true,
+        );
+        if (textSizeAdjustPercent !== null) {
+          items[textSizeAdjustPosition]!.value = fmtNum(textSizeAdjustPercent * 100) + '%';
+        }
+      } else {
+        var textSizeAdjustMatch = /^([+]?(?:\d+(?:\.\d*)?|\.\d+))%$/.exec(textSizeAdjustRaw);
+        if (textSizeAdjustMatch !== null) {
+          items[textSizeAdjustPosition]!.value = fmtNum(Number(textSizeAdjustMatch[1])) + '%';
+        }
+      }
+    }
+  }
   var rotatePosition = find(items, 'rotate');
   if (rotatePosition !== -1) {
     var rotateRaw = String(items[rotatePosition]!.value).trim();

@@ -1058,3 +1058,15 @@ For the current full-run numbers, see [`conformance/README.md`](conformance/READ
   whole, so their stale expectation lines are removed and their record rows
   read 13/0/0, 1/0/0 and 7/0/0. The `css/` count moves to 16,819 pass and
   16,247 fail; the global count moves to 32,698 pass and 26,754 fail.
+
+- Text size adjust property (2026-12-25): `text-size-adjust` accepts `auto`,
+  `none` and non-negative percentages, canonicalizes percentage math,
+  inherits and reports its initial value `auto`. Computed value turns `none`
+  into `100%` and evaluates percentage math including `sibling-index()`.
+  `css/css-size-adjust` passes 4 files and 19 tests
+  (`text-size-adjust-valid.html`, `text-size-adjust-invalid.html`,
+  `text-size-adjust-computed.html`, `inheritance.html`); their three stale
+  expectation lines are removed. The animation interpolation file stays a
+  recorded failure until the shared animation interpolation support is fixed.
+  The `css/` count moves to 16,822 pass and 16,244 fail; the global count moves
+  to 32,764 pass and 26,688 fail.

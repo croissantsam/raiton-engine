@@ -4489,9 +4489,6 @@ fail css/css-shapes/spec-examples/shape-outside-018.html @wpt.css 1 tests, 0 pas
 fail css/css-shapes/spec-examples/shape-outside-019.html @wpt.css 1 tests, 0 passed, 0 failed, 1 timed out, 0.2s
 fail css/css-shapes/test-plan/index.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
 fail css/css-size-adjust/animations/text-size-adjust-interpolation.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.1s
-fail css/css-size-adjust/inheritance.html @wpt.css 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
-fail css/css-size-adjust/parsing/text-size-adjust-computed.html @wpt.css 6 tests, 0 passed, 6 failed, 0 timed out, 0.1s
-fail css/css-size-adjust/parsing/text-size-adjust-valid.html @wpt.css 7 tests, 0 passed, 7 failed, 0 timed out, 0.1s
 fail css/css-sizing/abspos-intrinsic-height-inset-percentage-child.html @wpt.css 6 tests, 0 passed, 6 failed, 0 timed out, 0.2s
 fail css/css-sizing/animation/aspect-ratio-interpolation-sideways-lr.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
 fail css/css-sizing/animation/aspect-ratio-interpolation-sideways-rl.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
