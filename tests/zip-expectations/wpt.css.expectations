@@ -988,11 +988,6 @@ fail css/css-cascade/scope-visited-cssom.html @wpt.css 16 tests, 0 passed, 16 fa
 fail css/css-cascade/unset-value-storage.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
 fail css/css-color-adjust/animation/color-scheme-no-interpolation.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
 fail css/css-color-adjust/animation/forced-color-adjust-no-interpolation.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
-fail css/css-color-adjust/inheritance.html @wpt.css 8 tests, 0 passed, 8 failed, 0 timed out, 0.2s
-fail css/css-color-adjust/parsing/color-scheme-computed.html @wpt.css 13 tests, 0 passed, 13 failed, 0 timed out, 0.2s
-fail css/css-color-adjust/parsing/color-scheme-invalid.html @wpt.css not triaged
-fail css/css-color-adjust/parsing/color-scheme-valid.html @wpt.css 22 tests, 0 passed, 22 failed, 0 timed out, 0.2s
-fail css/css-color-adjust/parsing/print-color-adjust.html @wpt.css 4 tests, 0 passed, 4 failed, 0 timed out, 0.2s
 fail css/css-color-adjust/rendering/dark-color-scheme/color-scheme-animation-light-dark.html @wpt.css 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
 fail css/css-color-adjust/rendering/dark-color-scheme/color-scheme-color-initial-affected-by-color-scheme-property.html @wpt.css 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
 fail css/css-color-adjust/rendering/dark-color-scheme/color-scheme-color-initial-affected-by-meta-color-scheme-dynamic.html @wpt.css 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s

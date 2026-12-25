@@ -107,6 +107,48 @@ export function checkWillChange(text: string): string | null {
   return out.length === 0 ? null : out.join(', ');
 }
 
+// `color-scheme` takes `normal`, or a list of scheme idents with an optional
+// `only` keyword at the start or the end. CSS-wide keywords, `default` and
+// `normal` cannot join a list. Serialization moves `only` to the end.
+var COLOR_SCHEME_RESERVED: Record<string, boolean> = {
+  initial: true,
+  inherit: true,
+  unset: true,
+  revert: true,
+  'revert-layer': true,
+  'revert-rule': true,
+  default: true,
+};
+
+export function checkColorScheme(text: string): string | null {
+  var lower = text.toLowerCase();
+  if (WIDE_KEYWORDS[lower] === true) return lower;
+  if (/var\(|env\(|attr\(/i.test(lower)) return text;
+  var tokens = colorTokens(text);
+  if (tokens.length === 0) return null;
+  var onlyCount = 0;
+  var onlyIndex = -1;
+  var parts: string[] = [];
+  for (var index = 0; index < tokens.length; index++) {
+    var raw = tokens[index]!;
+    var tokenLower = raw.toLowerCase();
+    if (tokenLower === 'only') {
+      onlyCount++;
+      onlyIndex = index;
+      continue;
+    }
+    if (COLOR_SCHEME_RESERVED[tokenLower] === true) return null;
+    if (tokenLower === 'normal') {
+      return tokens.length === 1 ? 'normal' : null;
+    }
+    if (!/^-?[A-Za-z_][A-Za-z0-9_-]*$/.test(raw)) return null;
+    parts.push(tokenLower === 'light' || tokenLower === 'dark' ? tokenLower : raw);
+  }
+  if (parts.length === 0 || onlyCount > 1) return null;
+  if (onlyCount === 1 && onlyIndex !== 0 && onlyIndex !== tokens.length - 1) return null;
+  return onlyCount === 1 ? parts.join(' ') + ' only' : parts.join(' ');
+}
+
 // `tab-size` takes a non-negative number or length, and a `calc()` of one of
 // those. A percentage and a mixed sum are invalid.
 export function checkTabSize(text: string): string | null {

@@ -50,6 +50,7 @@ export function canonicalProperty(name: string): string {
   if (name === 'grid-row-gap') return 'row-gap';
   if (name === 'grid-column-gap') return 'column-gap';
   if (name === 'grid-gap') return 'gap';
+  if (name === 'color-adjust') return 'print-color-adjust';
   var alias = WEBKIT_ALIASES[name];
   return alias === undefined ? name : alias;
 }

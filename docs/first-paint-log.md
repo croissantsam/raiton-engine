@@ -1090,3 +1090,15 @@ For the current full-run numbers, see [`conformance/README.md`](conformance/READ
   `wpt.css.expectations`, and the remaining seven files wait on scroll
   propagation support. The `css/` count moves to 16,830 pass and 16,236 fail;
   the global count moves to 32,782 pass and 26,670 fail.
+
+- Color adjust properties (2026-12-25): `color-scheme` accepts `normal` or a
+  list of scheme idents with an optional `only` keyword at the start or the
+  end, rejects CSS-wide keywords, `default` and `normal` in a list, and
+  serializes `only` at the end; `print-color-adjust` accepts `economy` and
+  `exact` with initial value `economy` and inheritance, and `color-adjust`
+  is its alias. `css/css-color-adjust` inheritance and parsing files pass
+  whole (5 files, 63 tests); five recorded lines are removed from
+  `wpt.css.expectations`, and the rendering and animation files wait on dark
+  color scheme support and animation interpolation. The `css/` count moves to
+  16,835 pass and 16,231 fail; the global count moves to 32,787 pass and
+  26,665 fail.

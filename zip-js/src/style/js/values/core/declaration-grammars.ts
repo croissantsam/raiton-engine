@@ -34,6 +34,7 @@ var KEYWORD_PROPERTIES: Record<string, string> = {
   'overscroll-behavior-inline': 'contain none auto chain',
   'overscroll-behavior-x': 'contain none auto chain',
   'overscroll-behavior-y': 'contain none auto chain',
+  'print-color-adjust': 'economy exact',
   'table-layout': 'auto fixed',
   'transform-box': 'content-box border-box fill-box stroke-box view-box',
   'unicode-bidi': 'normal embed isolate bidi-override isolate-override plaintext',

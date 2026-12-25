@@ -28,6 +28,7 @@ import {
   colorTokens,
 } from './declaration-grammars';
 import {
+  checkColorScheme,
   checkInsetOffset,
   checkLetterSpacing,
   checkOpacity,
@@ -180,6 +181,7 @@ export function prepareDeclaration(
   if (name === 'opacity') return checkOpacity(text);
   if (name === 'text-size-adjust') return checkTextSizeAdjust(text);
   if (name === 'will-change') return checkWillChange(text);
+  if (name === 'color-scheme') return checkColorScheme(text);
   if (name === 'tab-size') return checkTabSize(text);
   if (name === 'letter-spacing') return checkLetterSpacing(text);
   if (LENGTH_MATH_PROPERTIES[name] !== undefined && MATH_FUNCTION.test(text.toLowerCase())) {

@@ -30,7 +30,7 @@ export var PROPERTIES = (
   'contain contain-intrinsic-inline-size contain-intrinsic-block-size ' +
   'border-radius border-right border-spacing border-style border-top border-width ' +
   'bottom box-shadow box-sizing break-after break-before break-inside box-decoration-break ' +
-  'caption-side clear clip clip-path clip-rule color ' +
+  'caption-side clear clip clip-path clip-rule color color-adjust ' +
   'color-interpolation color-scheme column-count ' +
   'content-visibility ' +
   'baseline-source baseline-shift column-gap content cursor cx cy d direction display ' +
