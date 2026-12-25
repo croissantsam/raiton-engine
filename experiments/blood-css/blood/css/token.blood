@@ -1,0 +1,88 @@
+// Token types of the Blood CSS parser experiment.
+//
+// A port of `zip-css/src/token.rs`: one token class per CSS Syntax Level 3
+// token, and the exact source range of the token. The text is not stored; the
+// parser reads `src[start..end]`.
+
+namespace css
+
+@derive(Copy, Eq, Show)
+pub enum TokenKind {
+    Whitespace,
+    Comment,
+    Ident,
+    Function,
+    AtKeyword,
+    Hash { id: bool },
+    Str { unclosed: bool },
+    BadString,
+    Url,
+    BadUrl,
+    Number { integer: bool },
+    Percentage,
+    Dimension,
+    Delim,
+    Colon,
+    Semicolon,
+    Comma,
+    LeftBracket,
+    RightBracket,
+    LeftParen,
+    RightParen,
+    LeftBrace,
+    RightBrace,
+    Cdo,
+    Cdc,
+}
+
+@derive(Copy, Eq, Show)
+pub struct Token {
+    pub kind: TokenKind,
+    pub start: u64,
+    pub end: u64,
+}
+
+pub fn tok_text(src: str, tok: Token) -> str {
+    src[tok.start..tok.end].clone()
+}
+
+pub fn token_function_name(src: str, tok: Token) -> Option<str> {
+    if tok.kind is .Function {
+        let text = src[tok.start..tok.end]
+        if text.ends_with("(") {
+            .Some(text[0..(text.len() - 1)].clone())
+        } else {
+            .Some(text.clone())
+        }
+    } else {
+        .None
+    }
+}
+
+pub fn token_at_keyword_name(src: str, tok: Token) -> str {
+    let text = src[tok.start..tok.end]
+    if text.starts_with("@") {
+        text[1..text.len()].clone()
+    } else {
+        text.clone()
+    }
+}
+
+pub fn token_hash_name(src: str, tok: Token) -> str {
+    let text = src[tok.start..tok.end]
+    if text.starts_with("#") {
+        text[1..text.len()].clone()
+    } else {
+        text.clone()
+    }
+}
+
+pub fn is_trivia(kind: TokenKind) -> bool {
+    match kind {
+        .Whitespace => true,
+        .Comment => true,
+        .Cdo => true,
+        .Cdc => true,
+        _ => false,
+    }
+}

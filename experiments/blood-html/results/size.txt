@@ -1,3 +1,5 @@
 == binary size ==
-rust-baseline: 1010528 bytes
-blood-html:    302263 bytes
+rust-baseline: 1046288 bytes
+blood-html:    567015 bytes
+rust-baseline stripped: 720344 bytes
+blood-html stripped:    567047 bytes

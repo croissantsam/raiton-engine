@@ -1,0 +1,9 @@
+== memory (peak RSS via /usr/bin/time -l, parse once and keep result) ==
+rust sheet: peak_rss_kib=2592 | sheet: inputs 1, items 301, declarations 423, heap_delta 0 bytes
+blood sheet: peak_rss_kib=2528 | sheet: inputs 1, items 301, declarations 423, heap_delta 871136 bytes
+rust selectors: peak_rss_kib=3184 | selectors: inputs 1, items 500, declarations 750, heap_delta 0 bytes
+blood selectors: peak_rss_kib=3072 | selectors: inputs 1, items 500, declarations 750, heap_delta 1722104 bytes
+rust declarations: peak_rss_kib=3104 | declarations: inputs 1, items 2401, declarations 2401, heap_delta 0 bytes
+blood declarations: peak_rss_kib=2992 | declarations: inputs 1, items 2401, declarations 2401, heap_delta 1901584 bytes
+rust corpus: peak_rss_kib=2704 | corpus: inputs 200, items 606, declarations 1408, heap_delta 0 bytes
+blood corpus: peak_rss_kib=2608 | corpus: inputs 200, items 606, declarations 1408, heap_delta 1372464 bytes

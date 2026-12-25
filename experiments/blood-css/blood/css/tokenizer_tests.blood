@@ -1,0 +1,300 @@
+// Unit tests of the Blood CSS tokenizer, ported from the zip-css behavior.
+
+namespace css
+
+fn kinds(input: str) -> Vec<TokenKind> {
+    let ts = tokenize(input)
+    let out = Vec.new<TokenKind>()
+    for t in ts {
+        out.push(t.kind)
+    }
+    out
+}
+
+fn texts(input: str) -> Vec<str> {
+    let ts = tokenize(input)
+    let out = Vec.new<str>()
+    for t in ts {
+        out.push(tok_text(input, t))
+    }
+    out
+}
+
+test "ident, colon, function and punctuation" {
+    let ts = tokenize("color: rgba(1, 2);")
+    assert ts.len() == 10
+    assert ts[0].kind == .Ident
+    assert ts[1].kind == .Colon
+    assert ts[2].kind == .Whitespace
+    assert ts[3].kind == .Function
+    assert ts[4].kind == .Number { integer: true }
+    assert ts[5].kind == .Comma
+    assert ts[6].kind == .Whitespace
+    assert ts[7].kind == .Number { integer: true }
+    assert ts[8].kind == .RightParen
+    assert ts[9].kind == .Semicolon
+    assert tok_text("color: rgba(1, 2);", ts[0]) == "color"
+    assert tok_text("color: rgba(1, 2);", ts[3]) == "rgba("
+}
+
+test "tokens cover the whole input" {
+    let input = "a{color:red} /*c*/ @media (x) { b:nth-child(2n+1) }"
+    let ts = tokenize(input)
+    let last: u64 = 0
+    for t in ts {
+        assert t.start == last
+        assert t.end > t.start
+        last = t.end
+    }
+    assert last == input.len()
+}
+
+test "url tokens" {
+    let a = tokenize("url(a.png)")
+    assert a.len() == 1
+    assert a[0].kind == .Url
+    assert tok_text("url(a.png)", a[0]) == "url(a.png)"
+
+    let b = tokenize("url( 'x' )")
+    assert b.len() == 5
+    assert b[0].kind == .Function
+    assert b[1].kind == .Whitespace
+    assert b[2].kind == .Str { unclosed: false }
+    assert b[4].kind == .RightParen
+
+    let c = tokenize("url( 'x' ")
+    assert c.len() == 4
+    assert c[0].kind == .Function
+    assert c[1].kind == .Whitespace
+    assert c[2].kind == .Str { unclosed: false }
+    assert c[3].kind == .Whitespace
+
+    let d = tokenize("url(a b)")
+    assert d.len() == 1
+    assert d[0].kind == .BadUrl
+    assert tok_text("url(a b)", d[0]) == "url(a b)"
+
+    let e = tokenize("url(a")
+    assert e.len() == 1
+    assert e[0].kind == .Url
+    assert tok_text("url(a", e[0]) == "url(a"
+
+    let f = tokenize("url()")
+    assert f.len() == 1
+    assert f[0].kind == .Url
+
+    let g = tokenize("URL(x)")
+    assert g.len() == 1
+    assert g[0].kind == .Url
+
+    let h = tokenize("url( \"a\" )")
+    assert h.len() == 5
+    assert h[0].kind == .Function
+    assert h[1].kind == .Whitespace
+    assert h[2].kind == .Str { unclosed: false }
+}
+
+test "strings and bad strings" {
+    let a = tokenize("\"abc\"")
+    assert a.len() == 1
+    assert a[0].kind == .Str { unclosed: false }
+    assert tok_text("\"abc\"", a[0]) == "\"abc\""
+
+    let b = tokenize("\"abc")
+    assert b.len() == 1
+    assert b[0].kind == .Str { unclosed: true }
+
+    let c = tokenize("'a\\'b'")
+    assert c.len() == 1
+    assert c[0].kind == .Str { unclosed: false }
+    assert tok_text("'a\\'b'", c[0]) == "'a\\'b'"
+
+    let d = tokenize("\"a\nb")
+    assert d.len() == 3
+    assert d[0].kind == .BadString
+    assert tok_text("\"a\nb", d[0]) == "\"a"
+    assert d[1].kind == .Whitespace
+    assert d[2].kind == .Ident
+}
+
+test "numbers, percentages and dimensions" {
+    let ts = tokenize("12px -3.5e2 .5% 1e+3 2")
+    assert ts.len() == 9
+    assert ts[0].kind == .Dimension
+    assert tok_text("12px -3.5e2 .5% 1e+3 2", ts[0]) == "12px"
+    assert ts[2].kind == .Number { integer: false }
+    assert tok_text("12px -3.5e2 .5% 1e+3 2", ts[2]) == "-3.5e2"
+    assert ts[4].kind == .Percentage
+    assert tok_text("12px -3.5e2 .5% 1e+3 2", ts[4]) == ".5%"
+    assert ts[6].kind == .Number { integer: false }
+    assert ts[8].kind == .Number { integer: true }
+
+    let power = tokenize("2e")
+    assert power.len() == 1
+    assert power[0].kind == .Dimension
+    assert tok_text("2e", power[0]) == "2e"
+
+    let dim = tokenize("-2n")
+    assert dim.len() == 1
+    assert dim[0].kind == .Dimension
+
+    let plain = tokenize("2")
+    assert plain.len() == 1
+    assert plain[0].kind == .Number { integer: true }
+}
+
+test "hashes and at-keywords" {
+    let a = tokenize("#abc")
+    assert a.len() == 1
+    assert a[0].kind == .Hash { id: true }
+
+    let b = tokenize("#123")
+    assert b.len() == 1
+    assert b[0].kind == .Hash { id: false }
+
+    let c = tokenize("#")
+    assert c.len() == 1
+    assert c[0].kind == .Delim
+
+    let d = tokenize("#-123")
+    assert d.len() == 1
+    assert d[0].kind == .Hash { id: false }
+
+    let e = tokenize("@media")
+    assert e.len() == 1
+    assert e[0].kind == .AtKeyword
+    assert token_at_keyword_name("@media", e[0]) == "media"
+
+    let f = tokenize("@1")
+    assert f.len() == 1
+    assert f[0].kind == .AtKeyword
+    assert token_at_keyword_name("@1", f[0]) == "1"
+
+    let f2 = tokenize("@")
+    assert f2.len() == 1
+    assert f2[0].kind == .Delim
+
+    let g = tokenize("--main-width")
+    assert g.len() == 1
+    assert g[0].kind == .Ident
+}
+
+test "comments and cdo cdc" {
+    let a = tokenize("/* hello */")
+    assert a.len() == 1
+    assert a[0].kind == .Comment
+
+    let b = tokenize("/* unclosed")
+    assert b.len() == 1
+    assert b[0].kind == .Comment
+    assert tok_text("/* unclosed", b[0]) == "/* unclosed"
+
+    let c = tokenize("<!-- --> ]]>")
+    assert c.len() == 5
+    assert c[0].kind == .Cdo
+    assert c[2].kind == .Cdc
+    assert c[4].kind == .Cdc
+
+    let d = tokenize("<![CDATA[")
+    assert d.len() == 1
+    assert d[0].kind == .Comment
+    assert d[0].end == 9
+
+    let e = tokenize("--")
+    assert e.len() == 1
+    assert e[0].kind == .Ident
+
+    let e2 = tokenize("- ", )
+    assert e2.len() == 2
+    assert e2[0].kind == .Delim
+
+    let f = tokenize("-->")
+    assert f.len() == 1
+    assert f[0].kind == .Cdc
+}
+
+test "escapes in tokens" {
+    let a = tokenize("\\31 0px")
+    assert a.len() == 1
+    assert a[0].kind == .Ident
+    assert tok_text("\\31 0px", a[0]) == "\\31 0px"
+
+    let b = tokenize("\\")
+    assert b.len() == 1
+    assert b[0].kind == .Ident
+
+    let c = tokenize("a\\")
+    assert c.len() == 1
+    assert c[0].kind == .Ident
+
+    let d = tokenize("a\\\nb")
+    assert d.len() == 4
+    assert d[0].kind == .Ident
+    assert d[1].kind == .Delim
+    assert d[2].kind == .Whitespace
+    assert d[3].kind == .Ident
+
+    let e = tokenize("foo\\(bar")
+    assert e.len() == 1
+    assert e[0].kind == .Ident
+    assert tok_text("foo\\(bar", e[0]) == "foo\\(bar"
+
+    let e2 = tokenize("foo(bar")
+    assert e2.len() == 2
+    assert e2[0].kind == .Function
+    assert e2[1].kind == .Ident
+}
+
+test "decode escapes" {
+    assert decode_escapes("\\31 0px") == "10px"
+    assert decode_escapes("\\000041 B") == "AB"
+    assert decode_escapes("a\\\nb") == "ab"
+    assert decode_escapes("a\\\r\nb") == "ab"
+    assert decode_escapes("\\") == "�"
+    assert decode_escapes("\\0") == "�"
+    assert decode_escapes("\\110000") == "�"
+    assert decode_escapes("\\d800") == "�"
+    assert decode_escapes("plain") == "plain"
+    assert decode_escapes("\\41 x") == "Ax"
+    assert decode_escapes("\\000041x") == "Ax"
+    assert decode_escapes("é\\é") == "éé"
+}
+
+test "unicode identifiers and delimiters" {
+    let a = tokenize("é")
+    assert a.len() == 1
+    assert a[0].kind == .Ident
+    assert tok_text("é", a[0]) == "é"
+
+    let b = tokenize("€")
+    assert b.len() == 1
+    assert b[0].kind == .Ident
+
+    let c = tokenize("a`b")
+    assert c.len() == 3
+    assert c[1].kind == .Delim
+    assert c[1].start == 1
+    assert c[1].end == 2
+
+    let d = tokenize("é x")
+    assert d.len() == 3
+    assert d[1].kind == .Whitespace
+    assert d[1].start == 2
+}
+
+test "token helpers" {
+    let ts = tokenize("@import url(x.css);")
+    assert ts[0].kind == .AtKeyword
+    assert token_at_keyword_name("@import url(x.css);", ts[0]) == "import"
+    let ts2 = tokenize("rgba(0,0,0)")
+    assert ts2[0].kind == .Function
+    let name = token_function_name("rgba(0,0,0)", ts2[0])
+    match name {
+        .Some(v) => assert v == "rgba",
+        .None => assert false
+    }
+    let ts3 = tokenize("#id")
+    assert token_hash_name("#id", ts3[0]) == "id"
+    let ts4 = tokenize("/*c*/")
+    assert is_trivia(ts4[0].kind)
+}

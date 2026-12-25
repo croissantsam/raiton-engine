@@ -1,0 +1,9 @@
+== latency (mean and P99 per input parse) ==
+rust  latency sheet: inputs 1, samples 101, mean_us 128.06717821782178, p99_us 232.042, checksum 73124
+blood latency sheet: inputs 1, samples 101, mean_us 160.299099009901, p99_us 274.833, checksum 73124
+rust  latency selectors: inputs 1, samples 101, mean_us 273.8465544554455, p99_us 503.333, checksum 126250
+blood latency selectors: inputs 1, samples 101, mean_us 341.507, p99_us 531.75, checksum 126250
+rust  latency declarations: inputs 1, samples 101, mean_us 410.7521287128713, p99_us 704.333, checksum 242501
+blood latency declarations: inputs 1, samples 101, mean_us 518.1385940594059, p99_us 856.917, checksum 242501
+rust  latency corpus: inputs 200, samples 4200, mean_us 2.6702947619047617, p99_us 41.167, checksum 42294
+blood latency corpus: inputs 200, samples 4200, mean_us 2.8636766666666666, p99_us 51.792, checksum 42294

@@ -1,0 +1,5 @@
+== dump comparison ==
+basic.css tokens: identical
+basic.css sheet: identical
+basic.css declarations: identical
+basic.css dump: identical

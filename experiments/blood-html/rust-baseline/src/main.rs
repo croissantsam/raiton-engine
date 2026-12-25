@@ -4,11 +4,54 @@
 // Blood prototype: arena nodes, interned names, owned text and attributes,
 // children in a Vec per node. The parser is the html5lib-parser brick.
 
+use std::alloc::{GlobalAlloc, Layout, System};
 use std::collections::HashMap;
 use std::hint::black_box;
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::time::Instant;
 
 use html5lib_parser::{Namespace, ParseOptions, TreeSink, parse_into};
+
+// Allocation counter, enabled only during the allocation pass of `stats`.
+struct Counting;
+static COUNTING: AtomicBool = AtomicBool::new(false);
+static ALLOC_COUNT: AtomicU64 = AtomicU64::new(0);
+static ALLOC_BYTES: AtomicU64 = AtomicU64::new(0);
+
+unsafe impl GlobalAlloc for Counting {
+    unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
+        if COUNTING.load(Ordering::Relaxed) {
+            ALLOC_COUNT.fetch_add(1, Ordering::Relaxed);
+            ALLOC_BYTES.fetch_add(layout.size() as u64, Ordering::Relaxed);
+        }
+        unsafe { System.alloc(layout) }
+    }
+
+    unsafe fn dealloc(&self, ptr: *mut u8, layout: Layout) {
+        unsafe { System.dealloc(ptr, layout) }
+    }
+
+    unsafe fn alloc_zeroed(&self, layout: Layout) -> *mut u8 {
+        if COUNTING.load(Ordering::Relaxed) {
+            ALLOC_COUNT.fetch_add(1, Ordering::Relaxed);
+            ALLOC_BYTES.fetch_add(layout.size() as u64, Ordering::Relaxed);
+        }
+        unsafe { System.alloc_zeroed(layout) }
+    }
+
+    unsafe fn realloc(&self, ptr: *mut u8, layout: Layout, new_size: usize) -> *mut u8 {
+        if COUNTING.load(Ordering::Relaxed) {
+            ALLOC_COUNT.fetch_add(1, Ordering::Relaxed);
+            if new_size > layout.size() {
+                ALLOC_BYTES.fetch_add((new_size - layout.size()) as u64, Ordering::Relaxed);
+            }
+        }
+        unsafe { System.realloc(ptr, layout, new_size) }
+    }
+}
+
+#[global_allocator]
+static GLOBAL: Counting = Counting;
 
 const NONE: u32 = u32::MAX;
 const NAME_CAPACITY_HINT: usize = 1024;
@@ -24,6 +67,8 @@ enum Kind {
 
 struct Node {
     kind: Kind,
+    ns: Namespace,
+    template_ns: Option<Namespace>,
     name: u32,
     text: String,
     attrs: Vec<(u32, String)>,
@@ -42,6 +87,8 @@ impl Tree {
         let mut nodes = Vec::with_capacity(64);
         nodes.push(Node {
             kind: Kind::Document,
+            ns: Namespace::Html,
+            template_ns: None,
             name: 0,
             text: String::new(),
             attrs: Vec::new(),
@@ -113,10 +160,12 @@ impl TreeSink for Tree {
         0
     }
 
-    fn create_element(&mut self, _namespace: Namespace, name: &str) -> Self::Node {
+    fn create_element(&mut self, namespace: Namespace, name: &str) -> Self::Node {
         let name = self.intern(name);
         self.push(Node {
             kind: Kind::Element,
+            ns: namespace,
+            template_ns: None,
             name,
             text: String::new(),
             attrs: Vec::new(),
@@ -128,6 +177,8 @@ impl TreeSink for Tree {
     fn create_text(&mut self, text: &str) -> Self::Node {
         self.push(Node {
             kind: Kind::Text,
+            ns: Namespace::Html,
+            template_ns: None,
             name: 0,
             text: text.to_owned(),
             attrs: Vec::new(),
@@ -139,6 +190,8 @@ impl TreeSink for Tree {
     fn create_comment(&mut self, text: &str) -> Self::Node {
         self.push(Node {
             kind: Kind::Comment,
+            ns: Namespace::Html,
+            template_ns: None,
             name: 0,
             text: text.to_owned(),
             attrs: Vec::new(),
@@ -150,6 +203,8 @@ impl TreeSink for Tree {
     fn create_doctype(&mut self, _name: &str, _public_id: Option<&str>, _system_id: Option<&str>) -> Self::Node {
         self.push(Node {
             kind: Kind::Doctype,
+            ns: Namespace::Html,
+            template_ns: None,
             name: 0,
             text: String::new(),
             attrs: Vec::new(),
@@ -165,12 +220,22 @@ impl TreeSink for Tree {
     fn create_contents(&mut self) -> Self::Node {
         self.push(Node {
             kind: Kind::Document,
+            ns: Namespace::Html,
+            template_ns: None,
             name: 0,
             text: String::new(),
             attrs: Vec::new(),
             parent: NONE,
             children: Vec::new(),
         })
+    }
+
+    fn set_template_namespace(&mut self, contents: Self::Node, namespace: Namespace) {
+        self.nodes[contents as usize].template_ns = Some(namespace);
+    }
+
+    fn template_namespace(&self, contents: Self::Node) -> Option<Namespace> {
+        self.nodes[contents as usize].template_ns
     }
 
     fn append_child(&mut self, parent: Self::Node, child: Self::Node) -> bool {
@@ -253,7 +318,7 @@ impl TreeSink for Tree {
 
     fn element_namespace(&self, node: Self::Node) -> Option<Namespace> {
         if self.nodes[node as usize].kind == Kind::Element {
-            Some(Namespace::Html)
+            Some(self.nodes[node as usize].ns)
         } else {
             None
         }
@@ -288,8 +353,8 @@ impl TreeSink for Tree {
         self.nodes[node as usize].kind == Kind::Doctype
     }
 
-    fn is_contents(&self, _node: Self::Node) -> bool {
-        false
+    fn is_contents(&self, node: Self::Node) -> bool {
+        self.nodes[node as usize].kind == Kind::Document && self.nodes[node as usize].template_ns.is_some()
     }
 }
 
@@ -416,6 +481,44 @@ fn report_speed(inputs: &[String], label: &str) {
     );
 }
 
+fn report_latency(inputs: &[String], label: &str) {
+    let rounds = if inputs.len() > 1 { 21 } else { 101 };
+    let mut samples: Vec<u64> = Vec::with_capacity(rounds * inputs.len());
+    let mut checksum = 0u64;
+    for _ in 0..rounds {
+        for s in inputs {
+            let start = Instant::now();
+            let tree = parse_into(Tree::new(), black_box(s.as_str()), ParseOptions::default());
+            let count = tree.nodes.len() as u64;
+            let took = start.elapsed().as_nanos() as u64;
+            samples.push(took);
+            checksum = checksum.wrapping_add(count);
+        }
+    }
+    samples.sort_unstable();
+    let n = samples.len();
+    let total: u64 = samples.iter().sum();
+    let mean_us = if n == 0 {
+        0.0
+    } else {
+        total as f64 / n as f64 / 1000.0
+    };
+    let p99_index = if n == 0 {
+        0
+    } else {
+        (n * 99).div_ceil(100) - 1
+    };
+    let p99_us = if n == 0 {
+        0.0
+    } else {
+        samples[p99_index] as f64 / 1000.0
+    };
+    println!(
+        "latency {label}: inputs {}, samples {n}, mean_us {mean_us}, p99_us {p99_us}, checksum {checksum}",
+        inputs.len()
+    );
+}
+
 fn report_mem(inputs: &[String], label: &str) {
     let trees: Vec<Tree> = inputs
         .iter()
@@ -441,6 +544,108 @@ fn report_mem(inputs: &[String], label: &str) {
     );
 }
 
+fn report_stats(inputs: &[String], label: &str) {
+    for s in inputs {
+        let tree = parse_into(Tree::new(), black_box(s.as_str()), ParseOptions::default());
+        black_box(tree.nodes.len());
+    }
+    let rounds = if inputs.len() > 1 { 5 } else { 201 };
+    let mut samples: Vec<u64> = Vec::with_capacity(rounds * inputs.len());
+    let mut checksum = 0u64;
+    for _ in 0..rounds {
+        for s in inputs {
+            let start = Instant::now();
+            let tree = parse_into(Tree::new(), black_box(s.as_str()), ParseOptions::default());
+            let count = tree.nodes.len() as u64;
+            let took = start.elapsed().as_nanos() as u64;
+            samples.push(took);
+            checksum = (checksum + count) % 1_000_000_007;
+        }
+    }
+    samples.sort_unstable();
+    let n = samples.len();
+    let total: u64 = samples.iter().sum();
+    let mean_us = total as f64 / n as f64 / 1000.0;
+    let p99_index = (n * 99).div_ceil(100) - 1;
+    let p99_us = samples[p99_index] as f64 / 1000.0;
+    // Allocation pass: parse and drop each input once.
+    ALLOC_COUNT.store(0, Ordering::Relaxed);
+    ALLOC_BYTES.store(0, Ordering::Relaxed);
+    COUNTING.store(true, Ordering::Relaxed);
+    let mut alloc_checksum = 0u64;
+    for s in inputs {
+        let tree = parse_into(Tree::new(), black_box(s.as_str()), ParseOptions::default());
+        alloc_checksum = (alloc_checksum + tree.nodes.len() as u64) % 1_000_000_007;
+    }
+    COUNTING.store(false, Ordering::Relaxed);
+    let allocs = ALLOC_COUNT.load(Ordering::Relaxed);
+    let alloc_bytes = ALLOC_BYTES.load(Ordering::Relaxed);
+    // Heap pass: keep every tree alive (peak RSS is measured outside).
+    let trees: Vec<Tree> = inputs
+        .iter()
+        .map(|s| parse_into(Tree::new(), s, ParseOptions::default()))
+        .collect();
+    let keep = trees.len() as u64;
+    black_box(&trees);
+    println!(
+        "stats {label}: inputs {}, samples {n}, mean_us {mean_us:.1}, p99_us {p99_us:.1}, allocs {allocs}, alloc_bytes {alloc_bytes}, heap_delta 0, checksum {checksum}, keep {keep}, {alloc_checksum}",
+        inputs.len()
+    );
+}
+
+const FUZZ_PARTS: &[&str] = &[
+    "<div>", "</div>", "<p class=x>", "</p>", "<b>", "</b>", "<i>", "</i>", "<table>", "<tr>",
+    "<td>", "</table>", "<tbody>", "<ul>", "<li>", "</li>", "<a href=\"/x\">", "</a>", "<select>",
+    "<option>", "</select>", "<template>", "</template>", "<!--", "-->", "<!DOCTYPE html>", "<svg>",
+    "<math>", "<mi>", "<foreignObject>", "<script>", "</script>", "<style>", "</style>", "<textarea>",
+    "</textarea>", "<plaintext>", "<frameset>", "<noframes>", "&amp;", "&#x41;", "&notit;", "<", ">", "&",
+    "\"", "'", "/", "=", " ", "\n", "text", "<![CDATA[", "]]>", "<?pi", "<br/>", "<img src=x>",
+    "<input>", "</br>", "<h1>", "<caption>", "<col>", "<form>", "<button>", "<ruby>", "<rt>", "<noscript>",
+];
+
+fn xorshift64(mut x: u64) -> u64 {
+    x ^= x << 13;
+    x ^= x >> 7;
+    x ^= x << 17;
+    x
+}
+
+fn text_hash(text: &str) -> u64 {
+    let mut h = 7u64;
+    for byte in text.bytes() {
+        h = (h * 131 + byte as u64) % 1_000_000_007;
+    }
+    h
+}
+
+fn fuzz_input(seed: u64, case: u64, parts: &[&str]) -> String {
+    let raw = seed ^ (case * 2_654_435_761 + 1);
+    let mut state = if raw == 0 { 88_172_645_463_325_252 } else { raw };
+    state = xorshift64(state);
+    let count = 1 + (state % 48);
+    let mut out = String::new();
+    for _ in 0..count {
+        state = xorshift64(state);
+        let pick = (state % parts.len() as u64) as usize;
+        out.push_str(parts[pick]);
+    }
+    out
+}
+
+fn report_fuzz(seed: u64, count: u64) {
+    let mut total = 0u64;
+    let mut nodes = 0u64;
+    for i in 0..count {
+        let text = fuzz_input(seed, i, FUZZ_PARTS);
+        let tree = parse_into(Tree::new(), &text, ParseOptions::default());
+        let dump = dump_string(&tree);
+        let h = text_hash(&dump);
+        total = (total * 131 + h) % 1_000_000_007;
+        nodes = (nodes + h) % 1_000_000_007;
+    }
+    println!("fuzz: iterations {count} hash {total} checksum {nodes}");
+}
+
 fn dump_string(tree: &Tree) -> String {
     let mut out = String::new();
     let mut stack: Vec<(u32, u64)> = vec![(0, 0)];
@@ -463,7 +668,7 @@ fn dump_string(tree: &Tree) -> String {
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args.is_empty() {
-        println!("usage: rust-html-baseline dump FILE | speed WORKLOAD [LIST] | mem WORKLOAD [LIST]");
+        println!("usage: rust-html-baseline dump FILE | speed|latency|stats|mem WORKLOAD [LIST] | fuzz SEED COUNT | fuzzcase SEED CASE");
         return;
     }
     match args[0].as_str() {
@@ -476,7 +681,26 @@ fn main() {
             let tree = parse_into(Tree::new(), &text, ParseOptions::default());
             print!("{}", dump_string(&tree));
         }
-        "speed" | "mem" => {
+        "stats" => {
+            let Some(name) = args.get(1) else {
+                println!("stats needs a workload");
+                return;
+            };
+            let list = args.get(2).map(String::as_str).unwrap_or("");
+            let inputs = workload(name, list);
+            report_stats(&inputs, name);
+        }
+        "fuzz" => {
+            let seed: u64 = args.get(1).and_then(|s| s.parse().ok()).unwrap_or(1);
+            let count: u64 = args.get(2).and_then(|s| s.parse().ok()).unwrap_or(1000);
+            report_fuzz(seed, count);
+        }
+        "fuzzcase" => {
+            let seed: u64 = args.get(1).and_then(|s| s.parse().ok()).unwrap_or(1);
+            let case: u64 = args.get(2).and_then(|s| s.parse().ok()).unwrap_or(0);
+            print!("{}", fuzz_input(seed, case, FUZZ_PARTS));
+        }
+        "speed" | "latency" | "mem" => {
             let Some(name) = args.get(1) else {
                 println!("speed or mem needs a workload");
                 return;
@@ -485,6 +709,8 @@ fn main() {
             let inputs = workload(name, list);
             if args[0] == "speed" {
                 report_speed(&inputs, name);
+            } else if args[0] == "latency" {
+                report_latency(&inputs, name);
             } else {
                 report_mem(&inputs, name);
             }

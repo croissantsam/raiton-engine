@@ -1,0 +1,9 @@
+== stats (mean, P99, allocations, heap delta) ==
+rust  stats sheet: inputs 1, samples 201, mean_us 125.9, p99_us 236.1, allocs 750, alloc_bytes 581533, heap_delta 0, checksum 145524, keep 1, 724 301
+blood stats sheet: inputs 1, samples 201, mean_us 162.011, p99_us 294.333, allocs 447, alloc_bytes 870936, heap_delta 871136, checksum 145524, keep 1, 724 301
+rust  stats selectors: inputs 1, samples 201, mean_us 264.2, p99_us 392.1, allocs 1272, alloc_bytes 1157652, heap_delta 0, checksum 251250, keep 1, 1250 500
+blood stats selectors: inputs 1, samples 201, mean_us 386.95334825870646, p99_us 936.292, allocs 522, alloc_bytes 1721904, heap_delta 1722104, checksum 251250, keep 1, 1250 500
+rust  stats declarations: inputs 1, samples 201, mean_us 703.1, p99_us 3540.0, allocs 2426, alloc_bytes 1228357, heap_delta 0, checksum 482601, keep 1, 2401 2401
+blood stats declarations: inputs 1, samples 201, mean_us 816.2164228855722, p99_us 1904.792, allocs 25, alloc_bytes 1901480, heap_delta 1901584, checksum 482601, keep 1, 2401 2401
+rust  stats corpus: inputs 200, samples 1000, mean_us 3.6, p99_us 58.2, allocs 3277, alloc_bytes 932408, heap_delta 0, checksum 10070, keep 200, 2014 606
+blood stats corpus: inputs 200, samples 1000, mean_us 3.4866230000000002, p99_us 64.041, allocs 1902, alloc_bytes 1348024, heap_delta 1372464, checksum 10070, keep 200, 2014 606

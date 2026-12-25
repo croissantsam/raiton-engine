@@ -1,0 +1,9 @@
+== speed (MB/s of input, 2 s best pass) ==
+rust  sheet: 235.9599101434249 MB/s, 104.16600000000001 us/input, 24579 bytes, 1 inputs, checksum 9131812
+blood sheet: 188.46613912403384 MB/s, 130.416 us/input, 24579 bytes, 1 inputs, checksum 7192940
+rust  selectors: 206.19368203003623 MB/s, 241.375 us/input, 49770 bytes, 1 inputs, checksum 4817500
+blood selectors: 177.96164724475895 MB/s, 279.667 us/input, 49770 bytes, 1 inputs, checksum 6430000
+rust  declarations: 180.01802489488148 MB/s, 311.791 us/input, 56128 bytes, 1 inputs, checksum 9279865
+blood declarations: 111.43870851177466 MB/s, 503.667 us/input, 56128 bytes, 1 inputs, checksum 6182575
+rust  corpus: 155.27178955211886 MB/s, 2.0533349999999997 us/input, 63765 bytes, 200 inputs, checksum 5218274
+blood corpus: 141.30747922437675 MB/s, 2.2562499999999996 us/input, 63765 bytes, 200 inputs, checksum 3957510

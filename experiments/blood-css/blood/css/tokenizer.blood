@@ -1,0 +1,573 @@
+// CSS tokenizer of the Blood parser experiment.
+//
+// A port of `zip-css/src/tokenizer/*.rs`. `tokenize` splits one string into
+// tokens that keep their exact source ranges; escapes decide token boundaries
+// but are not decoded until `decode_escapes` is called. Bad input never panics
+// and every scanner branch moves forward.
+
+namespace css
+
+// --- character helpers ---
+
+pub fn is_ws(byte: u8) -> bool {
+    byte == ' ' || byte == '\t' || byte == '\n' || byte == '\r' || byte == 12
+}
+
+pub fn is_ident_start(byte: u8) -> bool {
+    (byte >= 'A' && byte <= 'Z') || (byte >= 'a' && byte <= 'z') || byte == '_' || byte >= 128
+}
+
+pub fn is_ident_char(byte: u8) -> bool {
+    is_ident_start(byte) || (byte >= '0' && byte <= '9') || byte == '-'
+}
+
+pub fn is_hex(byte: u8) -> bool {
+    (byte >= '0' && byte <= '9') || (byte >= 'a' && byte <= 'f') || (byte >= 'A' && byte <= 'F')
+}
+
+fn hex_value(byte: u8) -> u32 {
+    if byte >= '0' && byte <= '9' {
+        (byte - 48).to_u32()
+    } else if byte >= 'a' && byte <= 'f' {
+        (byte - 87).to_u32()
+    } else {
+        (byte - 55).to_u32()
+    }
+}
+
+// Returns the UTF-8 length of the character at `index`, which must be a
+// character boundary.
+pub fn char_len(input: str, index: u64) -> u64 {
+    let b: [u8] = input
+    let c = b[index]
+    if c < 128 {
+        1
+    } else if (c & 0xE0) == 0xC0 {
+        2
+    } else if (c & 0xF0) == 0xE0 {
+        3
+    } else {
+        4
+    }
+}
+
+// Returns true when `prefix` starts at byte `at`.
+pub fn starts_at(input: str, at: u64, prefix: str) -> bool {
+    let b: [u8] = input
+    let p: [u8] = prefix
+    if at + p.len() > b.len() {
+        return false
+    }
+    let i: u64 = 0
+    while i < p.len() {
+        if b[at + i] != p[i] {
+            return false
+        }
+        i += 1
+    }
+    true
+}
+
+// ASCII case-insensitive compare of `input[from..to]` with `needle`.
+fn slice_eq_ci(input: str, from: u64, to: u64, needle: str) -> bool {
+    let b: [u8] = input
+    let nb: [u8] = needle
+    if to - from != nb.len() {
+        return false
+    }
+    let i: u64 = 0
+    while i < nb.len() {
+        if ascii_lower(b[from + i]) != ascii_lower(nb[i]) {
+            return false
+        }
+        i += 1
+    }
+    true
+}
+
+fn ascii_lower(byte: u8) -> u8 {
+    if byte >= 'A' && byte <= 'Z' {
+        byte + 32
+    } else {
+        byte
+    }
+}
+
+// --- escapes ---
+
+// Returns true when the backslash at `backslash` starts a valid escape.
+pub fn is_valid_escape(input: str, backslash: u64) -> bool {
+    let b: [u8] = input
+    if backslash >= b.len() || b[backslash] != '\\' {
+        return false
+    }
+    let next = backslash + 1
+    if next >= b.len() {
+        return true
+    }
+    let c = b[next]
+    if c == '\n' || c == '\r' || c == 12 {
+        return false
+    }
+    true
+}
+
+// Skips one whitespace character, treating CR LF as a single one.
+fn skip_one_whitespace(input: str, index: u64) -> u64 {
+    let b: [u8] = input
+    let n = b.len()
+    if index >= n {
+        return index
+    }
+    if b[index] == '\r' && index + 1 < n && b[index + 1] == '\n' {
+        return index + 2
+    }
+    if is_ws(b[index]) {
+        return index + 1
+    }
+    index
+}
+
+// Returns the offset just past the escape that starts at `backslash`.
+pub fn consume_escape(input: str, backslash: u64) -> u64 {
+    let b: [u8] = input
+    let n = b.len()
+    let index = backslash + 1
+    if index >= n {
+        return index
+    }
+    if is_hex(b[index]) {
+        let digits: u64 = 0
+        while digits < 6 && index < n && is_hex(b[index]) {
+            index += 1
+            digits += 1
+        }
+        return skip_one_whitespace(input, index)
+    }
+    if b[index] == '\r' && index + 1 < n && b[index + 1] == '\n' {
+        return index + 2
+    }
+    index + char_len(input, index)
+}
+
+fn decode_code_point(value: u32) -> u32 {
+    if value == 0 || value > 0x10ffff || (value >= 0xd800 && value <= 0xdfff) {
+        0xfffd
+    } else {
+        value
+    }
+}
+
+// Decodes the CSS escape sequences in raw token text.
+pub fn decode_escapes(text: str) -> str {
+    let b: [u8] = text
+    let n = b.len()
+    let out = ""
+    let index: u64 = 0
+    while index < n {
+        if b[index] != '\\' {
+            let length = char_len(text, index)
+            out.push(text[index..(index + length)].clone())
+            index += length
+            continue
+        }
+        let next = index + 1
+        if next >= n {
+            out.push(std.text.from_scalar(0xfffd))
+            index = next
+        } else if b[next] == '\r' || b[next] == '\n' || b[next] == 12 {
+            index = skip_one_whitespace(text, next)
+        } else if is_hex(b[next]) {
+            let value: u32 = 0
+            let digits: u64 = 0
+            let probe = next
+            while digits < 6 && probe < n && is_hex(b[probe]) {
+                value = value * 16 + hex_value(b[probe])
+                probe += 1
+                digits += 1
+            }
+            out.push(std.text.from_scalar(decode_code_point(value)))
+            index = skip_one_whitespace(text, probe)
+        } else {
+            let length = char_len(text, next)
+            out.push(text[next..(next + length)].clone())
+            index = next + length
+        }
+    }
+    out
+}
+
+// --- scanners ---
+
+fn consume_whitespace(input: str, start: u64) -> u64 {
+    let b: [u8] = input
+    let n = b.len()
+    let index = start
+    while index < n && is_ws(b[index]) {
+        index += 1
+    }
+    index
+}
+
+fn consume_comment(input: str, start: u64) -> u64 {
+    let b: [u8] = input
+    let n = b.len()
+    let index = start + 2
+    while index + 1 < n {
+        if b[index] == '*' && b[index + 1] == '/' {
+            return index + 2
+        }
+        index += 1
+    }
+    n
+}
+
+// Consumes the name that starts at `start`, escapes included.
+fn consume_name(input: str, start: u64) -> u64 {
+    let b: [u8] = input
+    let n = b.len()
+    let index = start
+    while index < n {
+        let byte = b[index]
+        if is_ident_char(byte) {
+            index += 1
+        } else if byte == '\\' && is_valid_escape(input, index) {
+            index = consume_escape(input, index)
+        } else {
+            return index
+        }
+    }
+    index
+}
+
+fn starts_identifier(input: str, index: u64) -> bool {
+    let b: [u8] = input
+    let n = b.len()
+    if index >= n {
+        return false
+    }
+    let byte = b[index]
+    if byte == '-' {
+        if index + 1 < n {
+            let next = b[index + 1]
+            if is_ident_start(next) || next == '-' {
+                return true
+            }
+        }
+        return is_valid_escape(input, index + 1)
+    }
+    if is_ident_start(byte) {
+        return true
+    }
+    if byte == '\\' {
+        return is_valid_escape(input, index)
+    }
+    false
+}
+
+fn consume_string(input: str, start: u64, quote: u8) -> (TokenKind, u64) {
+    let b: [u8] = input
+    let n = b.len()
+    let index = start + 1
+    while index < n {
+        let byte = b[index]
+        if byte == quote {
+            return (TokenKind.Str { unclosed: false }, index + 1)
+        }
+        if byte == '\\' {
+            index = consume_escape(input, index)
+        } else if byte == '\n' || byte == '\r' || byte == 12 {
+            return (TokenKind.BadString, index)
+        } else {
+            index += char_len(input, index)
+        }
+    }
+    (TokenKind.Str { unclosed: true }, index)
+}
+
+fn consume_bad_url(input: str, start: u64) -> (TokenKind, u64) {
+    let b: [u8] = input
+    let n = b.len()
+    let index = start
+    while index < n {
+        let byte = b[index]
+        if byte == ')' {
+            return (TokenKind.BadUrl, index + 1)
+        }
+        if byte == '\\' && is_valid_escape(input, index) {
+            index = consume_escape(input, index)
+        } else {
+            index += char_len(input, index)
+        }
+    }
+    (TokenKind.BadUrl, index)
+}
+
+// Scans the unquoted `url(...)` body that starts at `paren`, the `(` offset.
+fn consume_url(input: str, paren: u64) -> (TokenKind, u64) {
+    let b: [u8] = input
+    let n = b.len()
+    let index = paren + 1
+    while index < n && is_ws(b[index]) {
+        index += 1
+    }
+    if index >= n {
+        return (TokenKind.Url, index)
+    }
+    let first = b[index]
+    if first == ')' {
+        return (TokenKind.Url, index + 1)
+    }
+    if first == '"' || first == '\'' || first == '(' {
+        return consume_bad_url(input, index)
+    }
+    while index < n {
+        let byte = b[index]
+        if byte == ')' {
+            return (TokenKind.Url, index + 1)
+        }
+        if byte == '\\' && is_valid_escape(input, index) {
+            index = consume_escape(input, index)
+        } else if byte == '"' || byte == '\'' || byte == '(' {
+            return consume_bad_url(input, index)
+        } else if is_ws(byte) {
+            let probe = index
+            while probe < n && is_ws(b[probe]) {
+                probe += 1
+            }
+            if probe >= n {
+                return (TokenKind.Url, probe)
+            }
+            if b[probe] == ')' {
+                return (TokenKind.Url, probe + 1)
+            }
+            return consume_bad_url(input, probe)
+        } else {
+            index += char_len(input, index)
+        }
+    }
+    (TokenKind.Url, index)
+}
+
+fn starts_number(input: str, start: u64) -> bool {
+    let b: [u8] = input
+    let n = b.len()
+    if start >= n {
+        return false
+    }
+    let byte = b[start]
+    if byte == '+' || byte == '-' {
+        if start + 1 >= n {
+            return false
+        }
+        let next = b[start + 1]
+        if next >= '0' && next <= '9' {
+            return true
+        }
+        if next == '.' {
+            return start + 2 < n && b[start + 2] >= '0' && b[start + 2] <= '9'
+        }
+        return false
+    }
+    if byte == '.' {
+        return start + 1 < n && b[start + 1] >= '0' && b[start + 1] <= '9'
+    }
+    byte >= '0' && byte <= '9'
+}
+
+// Returns `(end, integer)` for the number that starts at `start`.
+fn consume_number(input: str, start: u64) -> (u64, bool) {
+    let b: [u8] = input
+    let n = b.len()
+    let index = start
+    let integer = true
+    if index < n && (b[index] == '+' || b[index] == '-') {
+        index += 1
+    }
+    while index < n && b[index] >= '0' && b[index] <= '9' {
+        index += 1
+    }
+    if index + 1 < n && b[index] == '.' && b[index + 1] >= '0' && b[index + 1] <= '9' {
+        integer = false
+        index += 1
+        while index < n && b[index] >= '0' && b[index] <= '9' {
+            index += 1
+        }
+    }
+    if index < n && (b[index] == 'e' || b[index] == 'E') {
+        let probe = index + 1
+        let digit_at = if probe < n && (b[probe] == '+' || b[probe] == '-') { probe + 1 } else { probe }
+        if digit_at < n && b[digit_at] >= '0' && b[digit_at] <= '9' {
+            integer = false
+            index = digit_at
+            while index < n && b[index] >= '0' && b[index] <= '9' {
+                index += 1
+            }
+        }
+    }
+    (index, integer)
+}
+
+fn consume_numeric(input: str, start: u64) -> (TokenKind, u64) {
+    let b: [u8] = input
+    let n = b.len()
+    let number = consume_number(input, start)
+    let end = number.0
+    let integer = number.1
+    if end < n && b[end] == '%' {
+        return (TokenKind.Percentage, end + 1)
+    }
+    if starts_identifier(input, end) {
+        return (TokenKind.Dimension, consume_name(input, end))
+    }
+    (TokenKind.Number { integer: integer }, end)
+}
+
+fn consume_dash(input: str, start: u64) -> (TokenKind, u64) {
+    let b: [u8] = input
+    let n = b.len()
+    if start + 2 < n && b[start + 1] == '-' && b[start + 2] == '>' {
+        return (TokenKind.Cdc, start + 3)
+    }
+    if starts_identifier(input, start) {
+        return consume_ident_like(input, start)
+    }
+    if starts_number(input, start) {
+        return consume_numeric(input, start)
+    }
+    (TokenKind.Delim, start + 1)
+}
+
+fn consume_hash(input: str, start: u64) -> (TokenKind, u64) {
+    let b: [u8] = input
+    let n = b.len()
+    let next = start + 1
+    let is_name = (next < n && is_ident_char(b[next])) || is_valid_escape(input, next)
+    if !is_name {
+        return (TokenKind.Delim, next)
+    }
+    let id = starts_identifier(input, next)
+    (TokenKind.Hash { id: id }, consume_name(input, next))
+}
+
+fn consume_ident_like(input: str, start: u64) -> (TokenKind, u64) {
+    let b: [u8] = input
+    let n = b.len()
+    let name_end = consume_name(input, start)
+    if name_end >= n || b[name_end] != '(' {
+        return (TokenKind.Ident, name_end)
+    }
+    if slice_eq_ci(input, start, name_end, "url") {
+        let probe = name_end + 1
+        while probe < n && is_ws(b[probe]) {
+            probe += 1
+        }
+        let quoted = probe < n && (b[probe] == '"' || b[probe] == '\'')
+        if !quoted {
+            return consume_url(input, name_end)
+        }
+    }
+    (TokenKind.Function, name_end + 1)
+}
+
+// Returns the token class and end offset of the token at `start`.
+fn next_token(input: str, start: u64) -> (TokenKind, u64) {
+    let b: [u8] = input
+    let n = b.len()
+    let byte = b[start]
+    if is_ws(byte) {
+        return (TokenKind.Whitespace, consume_whitespace(input, start))
+    }
+    if byte == '/' && start + 1 < n && b[start + 1] == '*' {
+        return (TokenKind.Comment, consume_comment(input, start))
+    }
+    if byte == '"' || byte == '\'' {
+        return consume_string(input, start, byte)
+    }
+    if byte == '#' {
+        return consume_hash(input, start)
+    }
+    if byte == '@' {
+        let end = consume_name(input, start + 1)
+        if end > start + 1 {
+            return (TokenKind.AtKeyword, end)
+        }
+        return (TokenKind.Delim, start + 1)
+    }
+    if byte == '+' || byte == '.' {
+        if starts_number(input, start) {
+            return consume_numeric(input, start)
+        }
+        return (TokenKind.Delim, start + 1)
+    }
+    if byte == '-' {
+        return consume_dash(input, start)
+    }
+    if byte == '<' && starts_at(input, start, "<!--") {
+        return (TokenKind.Cdo, start + 4)
+    }
+    if byte == '<' && starts_at(input, start, "<![CDATA[") {
+        return (TokenKind.Comment, start + 9)
+    }
+    if byte >= '0' && byte <= '9' {
+        return consume_numeric(input, start)
+    }
+    if byte == '\\' {
+        if is_valid_escape(input, start) {
+            return consume_ident_like(input, start)
+        }
+        return (TokenKind.Delim, start + 1)
+    }
+    if byte == ':' {
+        return (TokenKind.Colon, start + 1)
+    }
+    if byte == ';' {
+        return (TokenKind.Semicolon, start + 1)
+    }
+    if byte == ',' {
+        return (TokenKind.Comma, start + 1)
+    }
+    if byte == '[' {
+        return (TokenKind.LeftBracket, start + 1)
+    }
+    if byte == ']' && starts_at(input, start, "]]>") {
+        return (TokenKind.Cdc, start + 3)
+    }
+    if byte == ']' {
+        return (TokenKind.RightBracket, start + 1)
+    }
+    if byte == '(' {
+        return (TokenKind.LeftParen, start + 1)
+    }
+    if byte == ')' {
+        return (TokenKind.RightParen, start + 1)
+    }
+    if byte == '{' {
+        return (TokenKind.LeftBrace, start + 1)
+    }
+    if byte == '}' {
+        return (TokenKind.RightBrace, start + 1)
+    }
+    if is_ident_start(byte) {
+        return consume_ident_like(input, start)
+    }
+    (TokenKind.Delim, start + char_len(input, start))
+}
+
+// Splits CSS text into tokens.
+pub fn tokenize(input: str) -> Vec<Token> {
+    let items = Vec.new<Token>()
+    let n = input.len()
+    let position: u64 = 0
+    while position < n {
+        let pair = next_token(input, position)
+        let end = pair.1
+        if end <= position {
+            // Defensive: every scanner branch advances, so this never runs.
+            break
+        }
+        items.push(Token { kind: pair.0, start: position, end: end })
+        position = end
+    }
+    items
+}

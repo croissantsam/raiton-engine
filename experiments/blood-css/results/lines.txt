@@ -1,0 +1,4 @@
+== source lines ==
+blood parser (token+tokenizer+parser, no driver/tests): 1328 lines
+blood total (driver and tests included): 2284 lines
+rust baseline driver: 612 lines (zip-css parser modules: 1270 lines)

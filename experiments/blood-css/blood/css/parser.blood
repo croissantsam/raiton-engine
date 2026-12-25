@@ -1,0 +1,667 @@
+// Stylesheet parser of the Blood CSS experiment.
+//
+// A port of zip-css/src/parser/{mod.rs,rule.rs,declaration.rs}. Parsed items
+// keep offsets into the input text, as the Rust crate keeps slices.
+
+namespace css
+
+pub const MAX_NESTING_DEPTH: u64 = 64
+
+pub struct Declaration {
+    pub name_start: u64,
+    pub name_end: u64,
+    pub value_start: u64,
+    pub value_end: u64,
+    pub important: bool,
+}
+
+pub struct QualifiedRule {
+    pub prelude_start: u64,
+    pub prelude_end: u64,
+    pub declarations: Vec<Declaration>,
+    pub order: u64,
+}
+
+pub struct AtRule {
+    pub name_start: u64,
+    pub name_end: u64,
+    pub prelude_start: u64,
+    pub prelude_end: u64,
+    pub block_start: u64,
+    pub block_end: u64,
+    pub has_block: bool,
+    pub order: u64,
+}
+
+pub struct Stylesheet {
+    pub rules: Vec<QualifiedRule>,
+    pub at_rules: Vec<AtRule>,
+}
+
+pub fn span_text(src: str, start: u64, end: u64) -> str {
+    if end <= start || start >= src.len() {
+        return ""
+    }
+    let limit = if end > src.len() { src.len() } else { end }
+    src[start..limit].clone()
+}
+
+fn is_value_trivia(kind: TokenKind) -> bool {
+    match kind {
+        .Whitespace => true,
+        .Comment => true,
+        _ => false,
+    }
+}
+
+struct Cursor {
+    items: Vec<Token>,
+}
+
+pub fn parse_stylesheet(input: str) -> Option<Stylesheet> {
+    let c = Cursor { items: tokenize(input) }
+    c.list(input)
+}
+
+pub fn parse_declarations(input: str) -> Vec<Declaration> {
+    let c = Cursor { items: tokenize(input) }
+    c.decl_range(input, 0, c.items.len())
+}
+
+// Returns the source range of the token range with edge trivia removed.
+fn Cursor.trimmed(c: Cursor, from: u64, to: u64, value_only: bool) -> (u64, u64) {
+    let count = c.items.len()
+    let first = from
+    while first < to && first < count {
+        let kind = c.items[first].kind
+        let trivia = if value_only { is_value_trivia(kind) } else { is_trivia(kind) }
+        if !trivia {
+            break
+        }
+        first += 1
+    }
+    let last = if to < count { to } else { count }
+    while last > first {
+        let kind = c.items[last - 1].kind
+        let trivia = if value_only { is_value_trivia(kind) } else { is_trivia(kind) }
+        if !trivia {
+            break
+        }
+        last -= 1
+    }
+    if first >= last || first >= count {
+        return (0u64, 0u64)
+    }
+    (c.items[first].start, c.items[last - 1].end)
+}
+
+fn Cursor.list(c: Cursor, input: str) -> Option<Stylesheet> {
+    let count = c.items.len()
+    let rules = Vec.new<QualifiedRule>()
+    let at_rules = Vec.new<AtRule>()
+    let order: u64 = 0
+    let index: u64 = 0
+    while index < count {
+        if is_trivia(c.items[index].kind) {
+            index += 1
+            continue
+        }
+        if c.items[index].kind is .AtKeyword {
+            match c.parse_at(input, index, order) {
+                .Some(pair) => {
+                    let at_rule = pair.0
+                    let next = pair.1
+                    at_rules.push(move at_rule)
+                    order += 1
+                    if next <= index {
+                        break
+                    }
+                    index = next
+                }
+                .None => {
+                    return .None
+                }
+            }
+            continue
+        }
+        match c.parse_qualified(input, index, order) {
+            .Some(triple) => {
+                let present = triple.0
+                let rule = triple.1
+                let next = triple.2
+                if present {
+                    rules.push(move rule)
+                    order += 1
+                }
+                if next <= index {
+                    break
+                }
+                index = next
+            }
+            .None => {
+                return .None
+            }
+        }
+    }
+    .Some(Stylesheet { rules: move rules, at_rules: move at_rules })
+}
+
+fn Cursor.parse_qualified(c: Cursor, input: str, start: u64, order: u64) -> Option<(bool, QualifiedRule, u64)> {
+    let count = c.items.len()
+    let depth: u64 = 0
+    let index = start
+    let open: u64 = count
+    let found = false
+    while index < count {
+        let kind = c.items[index].kind
+        match kind {
+            .Function => {
+                depth += 1
+                if depth > MAX_NESTING_DEPTH {
+                    return .None
+                }
+            }
+            .LeftParen => {
+                depth += 1
+                if depth > MAX_NESTING_DEPTH {
+                    return .None
+                }
+            }
+            .LeftBracket => {
+                depth += 1
+                if depth > MAX_NESTING_DEPTH {
+                    return .None
+                }
+            }
+            .RightParen => {
+                if depth > 0 {
+                    depth -= 1
+                }
+            }
+            .RightBracket => {
+                if depth > 0 {
+                    depth -= 1
+                }
+            }
+            .LeftBrace => {
+                if depth == 0 {
+                    open = index
+                    found = true
+                    break
+                }
+            }
+            _ => {}
+        }
+        index += 1
+    }
+    if !found {
+        return .Some((false, empty_rule(order), count))
+    }
+    let (close, next) = match c.find_block_end(open) {
+        .Some(pair) => pair,
+        .None => return .None,
+    }
+    let (ps, pe) = c.trimmed(start, open, false)
+    if pe <= ps {
+        return .Some((false, empty_rule(order), next))
+    }
+    let declarations = c.decl_range(input, open + 1, close)
+    let rule = QualifiedRule {
+        prelude_start: ps,
+        prelude_end: pe,
+        declarations: move declarations,
+        order: order,
+    }
+    .Some((true, rule, next))
+}
+
+fn empty_rule(order: u64) -> QualifiedRule {
+    QualifiedRule {
+        prelude_start: 0,
+        prelude_end: 0,
+        declarations: Vec.new<Declaration>(),
+        order: order,
+    }
+}
+
+fn Cursor.parse_at(c: Cursor, input: str, start: u64, order: u64) -> Option<(AtRule, u64)> {
+    let count = c.items.len()
+    let name_tok = c.items[start]
+    let ns = name_tok.start
+    let ne = name_tok.end
+    let depth: u64 = 0
+    let index = start + 1
+    let prelude_end = count
+    let stopped = false
+    while index < count {
+        let kind = c.items[index].kind
+        match kind {
+            .Function => {
+                depth += 1
+                if depth > MAX_NESTING_DEPTH {
+                    return .None
+                }
+            }
+            .LeftParen => {
+                depth += 1
+                if depth > MAX_NESTING_DEPTH {
+                    return .None
+                }
+            }
+            .LeftBracket => {
+                depth += 1
+                if depth > MAX_NESTING_DEPTH {
+                    return .None
+                }
+            }
+            .RightParen => {
+                if depth > 0 {
+                    depth -= 1
+                }
+            }
+            .RightBracket => {
+                if depth > 0 {
+                    depth -= 1
+                }
+            }
+            .Semicolon => {
+                if depth == 0 {
+                    prelude_end = index
+                    stopped = true
+                    break
+                }
+            }
+            .LeftBrace => {
+                if depth == 0 {
+                    prelude_end = index
+                    stopped = true
+                    break
+                }
+            }
+            _ => {}
+        }
+        index += 1
+    }
+    let (ps, pe) = c.trimmed(start + 1, prelude_end, false)
+    let _ = stopped
+    if prelude_end >= count {
+        let at = AtRule {
+            name_start: ns,
+            name_end: ne,
+            prelude_start: ps,
+            prelude_end: pe,
+            block_start: 0,
+            block_end: 0,
+            has_block: false,
+            order: order,
+        }
+        return .Some((at, count))
+    }
+    if c.items[prelude_end].kind is .Semicolon {
+        let at = AtRule {
+            name_start: ns,
+            name_end: ne,
+            prelude_start: ps,
+            prelude_end: pe,
+            block_start: 0,
+            block_end: 0,
+            has_block: false,
+            order: order,
+        }
+        return .Some((at, prelude_end + 1))
+    }
+    let (close, next) = match c.find_block_end(prelude_end) {
+        .Some(pair) => pair,
+        .None => return .None,
+    }
+    let (bs, be) = c.inner_span(input, prelude_end, close)
+    let at = AtRule {
+        name_start: ns,
+        name_end: ne,
+        prelude_start: ps,
+        prelude_end: pe,
+        block_start: bs,
+        block_end: be,
+        has_block: true,
+        order: order,
+    }
+    .Some((at, next))
+}
+
+fn Cursor.find_block_end(c: Cursor, open: u64) -> Option<(u64, u64)> {
+    let count = c.items.len()
+    let depth: u64 = 1
+    let index = open + 1
+    while index < count {
+        let kind = c.items[index].kind
+        match kind {
+            .LeftBrace => {
+                depth += 1
+                if depth > MAX_NESTING_DEPTH {
+                    return .None
+                }
+            }
+            .RightBrace => {
+                depth -= 1
+                if depth == 0 {
+                    return .Some((index, index + 1))
+                }
+            }
+            _ => {}
+        }
+        index += 1
+    }
+    .Some((count, count))
+}
+
+fn Cursor.inner_span(c: Cursor, input: str, open: u64, close: u64) -> (u64, u64) {
+    let count = c.items.len()
+    if open >= count {
+        return (0u64, 0u64)
+    }
+    let start = c.items[open].end
+    let end = if close < count { c.items[close].start } else { input.len() }
+    if start >= end {
+        (0u64, 0u64)
+    } else {
+        (start, end)
+    }
+}
+
+fn Cursor.decl_range(c: Cursor, input: str, from: u64, to: u64) -> Vec<Declaration> {
+    let declarations = Vec.new<Declaration>()
+    let segment_start = from
+    let depth: u64 = 0
+    let index = from
+    while index < to {
+        let kind = c.items[index].kind
+        match kind {
+            .Function => {
+                depth += 1
+            }
+            .LeftParen => {
+                depth += 1
+            }
+            .LeftBracket => {
+                depth += 1
+            }
+            .LeftBrace => {
+                depth += 1
+            }
+            .RightParen => {
+                if depth > 0 {
+                    depth -= 1
+                }
+            }
+            .RightBracket => {
+                if depth > 0 {
+                    depth -= 1
+                }
+            }
+            .RightBrace => {
+                if depth > 0 {
+                    depth -= 1
+                }
+            }
+            .Semicolon => {
+                if depth == 0 {
+                    match c.segment(input, segment_start, index) {
+                        .Some(d) => declarations.push(move d),
+                        .None => {}
+                    }
+                    segment_start = index + 1
+                }
+            }
+            _ => {}
+        }
+        index += 1
+    }
+    match c.segment(input, segment_start, to) {
+        .Some(d) => declarations.push(move d),
+        .None => {}
+    }
+    declarations
+}
+
+fn Cursor.segment(c: Cursor, input: str, from: u64, to: u64) -> Option<Declaration> {
+    let colon = match c.find_colon(from, to) {
+        .Some(v) => v,
+        .None => return .None,
+    }
+    let (ns, ne) = c.trimmed(from, colon, true)
+    if ne <= ns {
+        return .None
+    }
+    let name = span_text(input, ns, ne)
+    let decoded = decode_escapes(name)
+    if decoded.is_empty() {
+        return .None
+    }
+    let b: [u8] = decoded
+    let i: u64 = 0
+    while i < b.len() {
+        let ch = b[i]
+        if ch == ' ' || ch == '\t' || ch == '\n' || ch == '\r' || ch == 12 {
+            return .None
+        }
+        i += 1
+    }
+    let custom = decoded.starts_with("--")
+    if custom && decoded.len() <= 2 {
+        return .None
+    }
+    let value_end = c.strip_important(input, colon + 1, to)
+    let important = value_end < to
+    if important && c.has_important(input, colon + 1, value_end) {
+        return .None
+    }
+    if !c.value_valid(input, colon + 1, value_end) {
+        return .None
+    }
+    let (vs, ve) = c.trimmed(colon + 1, value_end, true)
+    if ve <= vs && !custom {
+        return .None
+    }
+    .Some(Declaration {
+        name_start: ns,
+        name_end: ne,
+        value_start: vs,
+        value_end: ve,
+        important: important,
+    })
+}
+
+fn Cursor.find_colon(c: Cursor, from: u64, to: u64) -> Option<u64> {
+    let depth: u64 = 0
+    let index = from
+    while index < to {
+        let kind = c.items[index].kind
+        match kind {
+            .Function => {
+                depth += 1
+            }
+            .LeftParen => {
+                depth += 1
+            }
+            .LeftBracket => {
+                depth += 1
+            }
+            .RightParen => {
+                if depth > 0 {
+                    depth -= 1
+                }
+            }
+            .RightBracket => {
+                if depth > 0 {
+                    depth -= 1
+                }
+            }
+            .Colon => {
+                if depth == 0 {
+                    return .Some(index)
+                }
+            }
+            _ => {}
+        }
+        index += 1
+    }
+    .None
+}
+
+fn Cursor.has_important(c: Cursor, input: str, from: u64, to: u64) -> bool {
+    let depth: u64 = 0
+    let index = from
+    while index < to {
+        let token = c.items[index]
+        match token.kind {
+            .Function => {
+                depth += 1
+            }
+            .LeftParen => {
+                depth += 1
+            }
+            .LeftBracket => {
+                depth += 1
+            }
+            .LeftBrace => {
+                depth += 1
+            }
+            .RightParen => {
+                if depth > 0 {
+                    depth -= 1
+                }
+            }
+            .RightBracket => {
+                if depth > 0 {
+                    depth -= 1
+                }
+            }
+            .RightBrace => {
+                if depth > 0 {
+                    depth -= 1
+                }
+            }
+            .Delim => {
+                let text = tok_text(input, token)
+                if depth == 0 && text == "!" {
+                    let probe = index + 1
+                    while probe < to && is_trivia(c.items[probe].kind) {
+                        probe += 1
+                    }
+                    if probe < to {
+                        let next = c.items[probe]
+                        if next.kind is .Ident && std.text.eq_ignore_ascii_case(tok_text(input, next), "important") {
+                            return true
+                        }
+                    }
+                }
+            }
+            _ => {}
+        }
+        index += 1
+    }
+    false
+}
+
+fn Cursor.value_valid(c: Cursor, input: str, from: u64, to: u64) -> bool {
+    let closers = Vec.new<TokenKind>()
+    let function_kind = Vec.new<bool>()
+    let limit = if to < c.items.len() { to } else { c.items.len() }
+    let index = from
+    while index < limit {
+        let token = c.items[index]
+        match token.kind {
+            .BadString => {
+                return false
+            }
+            .BadUrl => {
+                return false
+            }
+            .Function => {
+                closers.push(.RightParen)
+                function_kind.push(true)
+            }
+            .LeftParen => {
+                closers.push(.RightParen)
+                function_kind.push(false)
+            }
+            .LeftBracket => {
+                closers.push(.RightBracket)
+                function_kind.push(false)
+            }
+            .LeftBrace => {
+                closers.push(.RightBrace)
+                function_kind.push(false)
+            }
+            .Semicolon => {
+                if function_kind.len() == 0 || function_kind[function_kind.len() - 1] {
+                    return false
+                }
+            }
+            .Delim => {
+                if tok_text(input, token) == "!" {
+                    if function_kind.len() == 0 || function_kind[function_kind.len() - 1] {
+                        return false
+                    }
+                }
+            }
+            .RightParen => {
+                if !pop_closer(mut closers, mut function_kind, .RightParen) {
+                    return false
+                }
+            }
+            .RightBracket => {
+                if !pop_closer(mut closers, mut function_kind, .RightBracket) {
+                    return false
+                }
+            }
+            .RightBrace => {
+                if !pop_closer(mut closers, mut function_kind, .RightBrace) {
+                    return false
+                }
+            }
+            _ => {}
+        }
+        index += 1
+    }
+    true
+}
+
+fn pop_closer(mut closers: Vec<TokenKind>, mut function_kind: Vec<bool>, kind: TokenKind) -> bool {
+    if closers.len() == 0 {
+        return false
+    }
+    let last = closers[closers.len() - 1]
+    if last != kind {
+        return false
+    }
+    let _ = closers.pop() ?? .RightParen
+    let _ = function_kind.pop() ?? false
+    true
+}
+
+fn Cursor.strip_important(c: Cursor, input: str, from: u64, to: u64) -> u64 {
+    let last = to
+    while last > from && is_trivia(c.items[last - 1].kind) {
+        last -= 1
+    }
+    if last == from {
+        return to
+    }
+    let flag = c.items[last - 1]
+    if !(flag.kind is .Ident) || !std.text.eq_ignore_ascii_case(tok_text(input, flag), "important") {
+        return to
+    }
+    let bang = last - 1
+    while bang > from && is_trivia(c.items[bang - 1].kind) {
+        bang -= 1
+    }
+    if bang == from {
+        return to
+    }
+    let prev = c.items[bang - 1]
+    if !(prev.kind is .Delim) || tok_text(input, prev) != "!" {
+        return to
+    }
+    bang - 1
+}

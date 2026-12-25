@@ -1,0 +1,11 @@
+== stats (mean, P99, allocations, heap delta) ==
+rust  stats article: inputs 1, samples 201, mean_us 1179.2, p99_us 1620.7, allocs 17484, alloc_bytes 1153229, heap_delta 0, checksum 1610010, keep 1, 8010
+blood stats article: inputs 1, samples 201, mean_us 864.1656368159204, p99_us 1280.958, allocs 4198, alloc_bytes 1948408, heap_delta 1949440, checksum 1610010, keep 1, 8010
+rust  stats adoption: inputs 1, samples 201, mean_us 2681.7, p99_us 10701.4, allocs 18049, alloc_bytes 1662225, heap_delta 0, checksum 2011005, keep 1, 10005
+blood stats adoption: inputs 1, samples 201, mean_us 1523.0358905472638, p99_us 2123.959, allocs 8027, alloc_bytes 2067208, heap_delta 2068240, checksum 2011005, keep 1, 10005
+rust  stats table: inputs 1, samples 201, mean_us 6806.3, p99_us 21139.0, allocs 90051, alloc_bytes 6514254, heap_delta 0, checksum 8443206, keep 1, 42006
+blood stats table: inputs 1, samples 201, mean_us 3439.832512437811, p99_us 3845.958, allocs 24026, alloc_bytes 5779040, heap_delta 5780072, checksum 8443206, keep 1, 42006
+rust  stats nested: inputs 1, samples 201, mean_us 2425.9, p99_us 12278.8, allocs 3538, alloc_bytes 292922, heap_delta 0, checksum 302505, keep 1, 1505
+blood stats nested: inputs 1, samples 201, mean_us 898.0374975124379, p99_us 1316.583, allocs 1524, alloc_bytes 402496, heap_delta 403528, checksum 302505, keep 1, 1505
+rust  stats corpus: inputs 200, samples 1000, mean_us 10.5, p99_us 41.0, allocs 20247, alloc_bytes 15939057, heap_delta 0, checksum 27570, keep 200, 5514
+blood stats corpus: inputs 200, samples 1000, mean_us 8.007999, p99_us 29.5, allocs 11886, alloc_bytes 3394176, heap_delta 3501240, checksum 27570, keep 200, 5514

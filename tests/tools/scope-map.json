@@ -22,7 +22,8 @@
         "rust-toolchain.toml",
         "assets/*",
         "tools/*",
-        "lane"
+        "lane",
+        "experiments/*"
       ],
       "none": true
     },
