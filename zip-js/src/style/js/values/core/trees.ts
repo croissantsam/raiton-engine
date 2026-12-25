@@ -12,6 +12,9 @@ import {
 } from './state';
 import { cascadePut, parse, put, textOf } from './properties';
 import { parseRules } from './counter-rules';
+import { resolveEnvFunctions } from './env';
+import { cssSupports } from '../../../../shared/css-supports';
+import { supportsCondition } from '../../../../shared/supports-condition';
 import {
   getDefaultStyleTitle,
   linkActive,
@@ -214,13 +217,20 @@ export function documentStylesheets(element: Element): DocumentRules {
         matchable.push(rule);
       } else {
         var atName = /^@([a-z-]+)/i.exec((rule.cssText || '').trim());
-        if (
-          atName !== null &&
-          atName[1]!.toLowerCase() === 'media' &&
-          rule.cssRules !== undefined
-        ) {
-          if (mediaQueryMatches(rule.conditionText || '')) {
-            collect(rule.cssRules);
+        if (atName !== null && rule.cssRules !== undefined) {
+          var atKind = atName[1]!.toLowerCase();
+          if (atKind === 'media') {
+            if (mediaQueryMatches(rule.conditionText || '')) {
+              collect(rule.cssRules);
+            }
+          } else if (atKind === 'supports') {
+            if (
+              supportsCondition(rule.conditionText || '', function (name: string, value: string) {
+                return cssSupports(name, value);
+              })
+            ) {
+              collect(rule.cssRules);
+            }
           }
         }
       }
@@ -370,13 +380,30 @@ export function stylesheetItems(element: Element): StyleItem[] {
     }
     if (!matched) continue;
     var declarations = (rules[index] as { declarations?: StyleItem[] }).declarations!;
+    // A rule whose winning declaration for a property is `revert-rule` rolls
+    // that property back to the value of the previous rule. Mark those
+    // properties so none of this rule's declarations apply to them.
+    var revertNames: Record<string, boolean> = Object.create(null);
+    for (var rd = 0; rd < declarations.length; rd++) {
+      var rdDecl = declarations[rd]!;
+      delete revertNames[rdDecl.name];
+      var rdValue = String(rdDecl.value);
+      var rdResolved = /env\(/i.test(rdValue) ? resolveEnvFunctions(rdValue, globalThis) : rdValue;
+      if (rdResolved !== null && rdResolved.trim().toLowerCase() === 'revert-rule') {
+        revertNames[rdDecl.name] = true;
+      }
+    }
     for (var pos = 0; pos < declarations.length; pos++) {
-      cascadePut(
-        items,
-        declarations[pos]!.name,
-        declarations[pos]!.value,
-        declarations[pos]!.important,
-      );
+      var ruleDecl = declarations[pos]!;
+      if (revertNames[ruleDecl.name] === true) continue;
+      var declValue = String(ruleDecl.value);
+      if (/env\(/i.test(declValue)) {
+        var declResolved = resolveEnvFunctions(declValue, globalThis);
+        if (declResolved !== null && declResolved.trim().toLowerCase() === 'revert-rule') {
+          continue;
+        }
+      }
+      cascadePut(items, ruleDecl.name, ruleDecl.value, ruleDecl.important);
     }
   }
   if (S.COMPUTED_SCOPE_SHEET_ITEMS !== null) {

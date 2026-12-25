@@ -3,6 +3,7 @@ import { CMS_KEYWORDS, MATHML_NS } from './state';
 import { namedColorToRgb, normalizeColor, parseRelativeRgbColor } from './normalize-color';
 import { mathmlAttribute } from './trees';
 import { elementRaw } from './computed-values-raw';
+import { resolveEnvFunctions } from './env';
 
 var META_COLOR_SCHEME = new WeakMap<object, { revision: number; value: string }>();
 
@@ -91,6 +92,10 @@ export function computedColorOf(element: Element | null | undefined, depth: numb
     return 'rgb(0, 0, 0)';
   }
   var found = elementRaw(element, 'color', true);
+  if (found !== null && /env\(/i.test(String(found.raw))) {
+    var envRaw = resolveEnvFunctions(String(found.raw), globalThis);
+    found = envRaw === null ? null : { raw: envRaw, source: found.source };
+  }
   if (found !== null) {
     var lower = String(found.raw).trim().toLowerCase();
     if (lower === 'canvastext') return canvasTextColor(element);

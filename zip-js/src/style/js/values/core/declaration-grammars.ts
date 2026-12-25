@@ -94,6 +94,7 @@ export var WIDE_KEYWORDS: Record<string, boolean> = {
   initial: true,
   unset: true,
   revert: true,
+  'revert-rule': true,
   'revert-layer': true,
 };
 

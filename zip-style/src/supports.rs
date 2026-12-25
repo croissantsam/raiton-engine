@@ -247,10 +247,13 @@ fn declaration_supported(tokens: &[Token<'_>]) -> Option<bool> {
     if value.is_empty() || !value_valid(value, false) {
         return Some(false);
     }
+    if !env_functions_valid(value) {
+        return Some(false);
+    }
     if is_color_property(&decoded) {
         let text: String = value.iter().map(|token| token.text).collect();
         let text = text.trim();
-        let wide = ["inherit", "initial", "unset", "revert"]
+        let wide = ["inherit", "initial", "unset", "revert", "revert-rule"]
             .iter()
             .any(|keyword| text.eq_ignore_ascii_case(keyword));
         // A `var()` or `env()` substitution is assumed valid at parse time.
@@ -442,6 +445,101 @@ fn known_property(name: &str) -> bool {
     ]
     .iter()
     .any(|property| property.eq_ignore_ascii_case(name))
+}
+
+/// Reports whether every `env()` function has a valid argument.
+///
+/// The argument is a <declaration-value> at parse time: the name must not be
+/// empty or hold a brace block, and a brace-wrapped fallback cannot be
+/// followed by more tokens.
+fn env_functions_valid(tokens: &[Token<'_>]) -> bool {
+    let mut index = 0;
+    while index < tokens.len() {
+        let token = &tokens[index];
+        if token.kind == TokenKind::Function {
+            let name = token.text.strip_suffix('(').unwrap_or(token.text);
+            if name.eq_ignore_ascii_case("env") {
+                let Some(close) =
+                    matching_close(tokens, index, TokenKind::LeftParen, TokenKind::RightParen)
+                else {
+                    return false;
+                };
+                let inner = &tokens[index + 1..close];
+                if !env_argument_valid(inner) || !env_functions_valid(inner) {
+                    return false;
+                }
+                index = close + 1;
+                continue;
+            }
+        }
+        index += 1;
+    }
+    true
+}
+
+/// Checks the tokens inside one `env()` call.
+fn env_argument_valid(tokens: &[Token<'_>]) -> bool {
+    let mut depth = 0usize;
+    let mut comma = None;
+    for (index, token) in tokens.iter().enumerate() {
+        match token.kind {
+            TokenKind::Function
+            | TokenKind::LeftParen
+            | TokenKind::LeftBracket
+            | TokenKind::LeftBrace => depth += 1,
+            TokenKind::RightParen | TokenKind::RightBracket | TokenKind::RightBrace => {
+                depth = depth.saturating_sub(1);
+            }
+            TokenKind::Comma if depth == 0 => {
+                comma = Some(index);
+                break;
+            }
+            _ => {}
+        }
+    }
+    let name = match comma {
+        Some(index) => &tokens[..index],
+        None => tokens,
+    };
+    let mut name_start = 0;
+    while name_start < name.len() && is_trivia(name[name_start].kind) {
+        name_start += 1;
+    }
+    let mut name_end = name.len();
+    while name_end > name_start && is_trivia(name[name_end - 1].kind) {
+        name_end -= 1;
+    }
+    if name_start >= name_end {
+        return false;
+    }
+    if name[name_start..name_end]
+        .iter()
+        .any(|token| matches!(token.kind, TokenKind::LeftBrace | TokenKind::RightBrace))
+    {
+        return false;
+    }
+    let Some(comma) = comma else {
+        return true;
+    };
+    let fallback = &tokens[comma + 1..];
+    let mut start = 0;
+    while start < fallback.len() && is_trivia(fallback[start].kind) {
+        start += 1;
+    }
+    if fallback.get(start).map(|token| token.kind) == Some(TokenKind::LeftBrace) {
+        let Some(close) =
+            matching_close(fallback, start, TokenKind::LeftBrace, TokenKind::RightBrace)
+        else {
+            return false;
+        };
+        if fallback[close + 1..]
+            .iter()
+            .any(|token| !is_trivia(token.kind))
+        {
+            return false;
+        }
+    }
+    true
 }
 
 /// Skips whitespace and comment tokens from `index`.

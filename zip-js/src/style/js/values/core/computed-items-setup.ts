@@ -2,6 +2,7 @@ import { presentationalHints } from './mathml';
 import { cascadePut, find, put } from './properties';
 import { inlineItemsFor, stylesheetItems } from './trees';
 import { resolveEnvFunctions, resolveVariableFunctions } from './env';
+import { prepareDeclaration } from './declaration';
 import { resolveCustomPropertyValue } from './custom-props';
 import {
   expandMarginShorthand,
@@ -36,10 +37,28 @@ export function setupComputedItems(
   }
   // Resolve `env()` values from the viewport segments, then substitute
   // `var()` references from the custom properties declared on the element.
-  for (var envIndex = 0; envIndex < items.length; envIndex++) {
-    if (/env\(/i.test(items[envIndex]!.value)) {
-      items[envIndex]!.value = resolveEnvFunctions(items[envIndex]!.value, globalThis);
+  // An env() without a value or fallback, or one whose fallback is invalid
+  // for the property, is invalid at computed-value time and is dropped.
+  for (var envIndex = 0; envIndex < items.length;) {
+    var envItem = items[envIndex]!;
+    if (!/env\(/i.test(envItem.value)) {
+      envIndex++;
+      continue;
     }
+    var envResolved = resolveEnvFunctions(envItem.value, globalThis);
+    if (envResolved === null) {
+      items.splice(envIndex, 1);
+      continue;
+    }
+    if (
+      envItem.name.slice(0, 2) !== '--' &&
+      (envResolved.trim() === '' || prepareDeclaration(envItem.name, envResolved, element) === null)
+    ) {
+      items.splice(envIndex, 1);
+      continue;
+    }
+    envItem.value = envResolved;
+    envIndex++;
   }
   var customValues: Record<string, string> = Object.create(null);
   var rawCustom: Record<string, string> = Object.create(null);

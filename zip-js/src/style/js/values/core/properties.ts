@@ -5,6 +5,7 @@ import { childElementIndex } from './mathml';
 import type { StyleItem } from './computed-values';
 import { CSSStyleDeclaration } from './declaration';
 import { prepareBackgroundImage } from './declaration-checks';
+import { envSyntaxValid } from './env';
 import { INITIAL_VALUES } from './css-initials';
 import { expandShorthandItems, gapShorthandValue, shorthandFromValues } from './shorthands';
 
@@ -430,6 +431,7 @@ export function parse(text: unknown): StyleItem[] {
       if (hasOutsideBlock(value) || !validValueSyntax(value) || value.charAt(0) === ':') {
         continue;
       }
+      if (!envSyntaxValid(value)) continue;
     } else {
       value = normalizeEscapedEof(value);
     }

@@ -349,7 +349,7 @@ export function installPart3(): void {
     if (text === '') return false;
     if (text.indexOf('\u000b') !== -1) return false;
     if (name === 'glyph-orientation-horizontal') return false;
-    if (/^(?:inherit|initial|unset|revert|revert-layer)$/i.test(text)) {
+    if (/^(?:inherit|initial|unset|revert|revert-rule|revert-layer)$/i.test(text)) {
       return SVG_DEFS[name] !== undefined || PROPERTIES.indexOf(name) !== -1;
     }
     if (isGridShorthand(name)) return expandGridShorthand(name, text) !== null;
