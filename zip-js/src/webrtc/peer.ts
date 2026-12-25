@@ -29,12 +29,22 @@ import {
 import type { LoopbackMediaSession } from './media';
 import {
   convertSendEncodings,
+  defaultEncoding,
   isSupportedScalabilityMode,
   RTCRtpReceiver,
   RTCRtpSender,
   RTCRtpTransceiver,
   type RTCRtpTrackLike,
 } from './rtp';
+import { generateCertificateFor, makeDefaultCertificate, type RTCCertificate } from './certificate';
+import {
+  checkConfigurationChange,
+  configurationCopy,
+  parseConfiguration,
+  type PeerConfiguration,
+} from './configuration';
+import { RTCDtlsTransport, RTCSctpTransport } from './transport';
+import { certificateDerBytes } from './certificate';
 import type { SessionDescription } from './sdp';
 import {
   convertPriority,
@@ -43,12 +53,13 @@ import {
   installGlobal,
   randomIceString,
   toUnsigned,
+  usvString,
+  utf8Length,
 } from './support';
 import { DIRECTIONS, readDictionary, type IdentityProviderConfig } from './peer-helpers';
 import {
   applyFailureFields,
   generateIdentityFor,
-  getConfigurationFor,
   getIdentityAssertionFor,
   loadProviderFor,
   resetPeerIdentity,
@@ -107,24 +118,46 @@ export class RTCPeerConnection extends EventTarget {
   __peerIdentityReject: ((reason: unknown) => void) | null;
   __idpLoginUrl: string | null;
   __idpErrorInfo: string | null;
+  __config: PeerConfiguration;
+  __defaultCertificate: RTCCertificate;
+  __currentLocalDescription: SessionDescription | null;
+  __pendingLocalDescription: SessionDescription | null;
+  __currentRemoteDescription: SessionDescription | null;
+  __pendingRemoteDescription: SessionDescription | null;
+  __canTrickle: boolean | null;
+  __iceUfrag: string;
+  __icePwd: string;
+  __noRemoteCandidates: boolean;
+  __lastOffer: SessionDescription | null;
+  __lastAnswer: SessionDescription | null;
+  __bundleTransport: RTCDtlsTransport | null;
+  __sctp: RTCSctpTransport | null;
+  __implicitRollbackPending: boolean;
 
-  constructor(configuration?: unknown) {
+  constructor(...args: unknown[]) {
     super();
-    if (
-      configuration !== undefined &&
-      configuration !== null &&
-      typeof configuration !== 'object'
-    ) {
-      throw new TypeError(
-        "Failed to construct 'RTCPeerConnection': the configuration is not a dictionary.",
-      );
-    }
+    const parsed = parseConfiguration(args[0], null);
+    this.__config = parsed.config;
+    this.__defaultCertificate = makeDefaultCertificate();
     this.signalingState = 'stable';
     this.connectionState = 'new';
     this.iceConnectionState = 'new';
     this.iceGatheringState = 'new';
     this.localDescription = null;
     this.remoteDescription = null;
+    this.__currentLocalDescription = null;
+    this.__pendingLocalDescription = null;
+    this.__currentRemoteDescription = null;
+    this.__pendingRemoteDescription = null;
+    this.__canTrickle = null;
+    this.__iceUfrag = randomIceString(8);
+    this.__icePwd = randomIceString(24);
+    this.__noRemoteCandidates = false;
+    this.__lastOffer = null;
+    this.__lastAnswer = null;
+    this.__bundleTransport = null;
+    this.__sctp = null;
+    this.__implicitRollbackPending = false;
     this.__channels = [];
     this.__transceivers = [];
     this.__pendingRemoteChannels = [];
@@ -135,14 +168,7 @@ export class RTCPeerConnection extends EventTarget {
     this.__remotePeer = null;
     this.__mediaSession = null;
     brandPeerConnection(this);
-    this.__peerIdentityTarget = null;
-    if (configuration !== undefined && configuration !== null) {
-      const rawPeer = (configuration as Record<string, unknown>)['peerIdentity'];
-      if (rawPeer !== undefined) {
-        // DOMString conversion: a throwing getter or toString propagates.
-        this.__peerIdentityTarget = String(rawPeer);
-      }
-    }
+    this.__peerIdentityTarget = this.__config.peerIdentity;
     this.__identityProvider = null;
     this.__identityAssertion = null;
     this.__identityHandle = null;
@@ -160,6 +186,154 @@ export class RTCPeerConnection extends EventTarget {
     resetPeerIdentity(this);
   }
 
+  __syncRemoteCertificates(): void {
+    const remote = this.__remotePeer;
+    if (remote === null) return;
+    const certificates =
+      remote.__config.certificates.length > 0
+        ? remote.__config.certificates
+        : [remote.__defaultCertificate];
+    const ders = certificates.map((certificate) => certificateDerBytes(certificate));
+    const seen = new Set<RTCDtlsTransport | null>();
+    if (this.__bundleTransport !== null) seen.add(this.__bundleTransport);
+    for (const transceiver of this.__transceivers) {
+      seen.add(transceiver.sender.transport);
+      seen.add(transceiver.receiver.transport);
+    }
+    for (const transport of seen) {
+      if (transport !== null) transport.__setRemoteCertificates(ders);
+    }
+  }
+
+  __hasDataSection(): boolean {
+    if (this.__channels.length > 0) return true;
+    for (const description of [this.localDescription, this.remoteDescription]) {
+      if (description !== null && /^m=application/m.test(description.sdp)) return true;
+    }
+    return false;
+  }
+
+  __ensureSctp(): RTCSctpTransport | null {
+    if (!this.__hasDataSection()) return this.__sctp;
+    if (this.__sctp === null) this.__sctp = new RTCSctpTransport();
+    return this.__sctp;
+  }
+
+  __assignTransports(): void {
+    const sctp = this.__ensureSctp();
+    if (this.__config.bundlePolicy === 'max-bundle') {
+      if (this.__bundleTransport === null) this.__bundleTransport = new RTCDtlsTransport();
+      for (const transceiver of this.__transceivers) {
+        transceiver.sender.transport = this.__bundleTransport;
+        transceiver.receiver.transport = this.__bundleTransport;
+      }
+      if (sctp !== null) sctp.transport = this.__bundleTransport;
+      return;
+    }
+    for (const transceiver of this.__transceivers) {
+      if (transceiver.sender.transport === null) {
+        const transport = new RTCDtlsTransport();
+        transceiver.sender.transport = transport;
+        transceiver.receiver.transport = transport;
+      } else {
+        transceiver.receiver.transport = transceiver.sender.transport;
+      }
+    }
+    if (sctp !== null) {
+      const shared = this.__transceivers.some(
+        (transceiver) => transceiver.sender.transport === sctp.transport,
+      );
+      if (sctp.transport === null || shared || sctp.transport === this.__bundleTransport) {
+        sctp.transport = new RTCDtlsTransport();
+      }
+    }
+  }
+
+  __mergeTransports(): void {
+    this.__ensureSctp();
+    if (this.__bundleTransport === null) {
+      const first = this.__transceivers.find((entry) => entry.sender.transport !== null);
+      this.__bundleTransport = first?.sender.transport ?? new RTCDtlsTransport();
+    }
+    for (const transceiver of this.__transceivers) {
+      transceiver.sender.transport = this.__bundleTransport;
+      transceiver.receiver.transport = this.__bundleTransport;
+    }
+    if (this.__sctp !== null) this.__sctp.transport = this.__bundleTransport;
+  }
+
+  __clearTransports(): void {
+    this.__bundleTransport = null;
+    for (const transceiver of this.__transceivers) {
+      transceiver.sender.transport = null;
+      transceiver.receiver.transport = null;
+    }
+    if (this.__sctp !== null) this.__sctp.transport = null;
+  }
+
+  __connectTransports(): void {
+    const seen = new Set<RTCDtlsTransport | null>();
+    if (this.__bundleTransport !== null) seen.add(this.__bundleTransport);
+    if (this.__sctp !== null && this.__sctp.transport !== null) seen.add(this.__sctp.transport);
+    for (const transceiver of this.__transceivers) {
+      seen.add(transceiver.sender.transport);
+      seen.add(transceiver.receiver.transport);
+    }
+    for (const transport of seen) {
+      if (transport !== null) transport.__connect();
+    }
+    if (this.__sctp !== null) {
+      const sctp = this.__sctp;
+      setTimeout(() => {
+        if (this.signalingState !== 'closed') sctp.__connect();
+      }, 0);
+    }
+  }
+
+  __closeLocalTransports(): void {
+    const seen = new Set<RTCDtlsTransport | null>();
+    if (this.__bundleTransport !== null) seen.add(this.__bundleTransport);
+    if (this.__sctp !== null && this.__sctp.transport !== null) seen.add(this.__sctp.transport);
+    if (this.__sctp !== null) this.__sctp.__close();
+    for (const transceiver of this.__transceivers) {
+      seen.add(transceiver.sender.transport);
+      seen.add(transceiver.receiver.transport);
+    }
+    for (const transport of seen) {
+      if (transport !== null) transport.__closeSilent();
+    }
+  }
+
+  __closeRemoteTransports(): void {
+    const seen = new Set<RTCDtlsTransport | null>();
+    if (this.__bundleTransport !== null) seen.add(this.__bundleTransport);
+    if (this.__sctp !== null && this.__sctp.transport !== null) seen.add(this.__sctp.transport);
+    if (this.__sctp !== null) this.__sctp.__close();
+    for (const transceiver of this.__transceivers) {
+      seen.add(transceiver.sender.transport);
+      seen.add(transceiver.receiver.transport);
+    }
+    for (const transport of seen) {
+      if (transport !== null) transport.__closeRemote();
+    }
+  }
+
+  __assignMids(): void {
+    const used = new Set<string>();
+    for (const transceiver of this.__transceivers) {
+      if (transceiver.mid !== null) used.add(transceiver.mid);
+    }
+    let next = this.__nextMid;
+    for (const transceiver of this.__transceivers) {
+      if (transceiver.mid !== null) continue;
+      while (used.has(String(next))) next += 1;
+      transceiver.mid = String(next);
+      used.add(transceiver.mid);
+      next += 1;
+    }
+    this.__nextMid = next;
+  }
+
   __applyFailureFields(failure: IdentityFailure): void {
     applyFailureFields(this, failure);
   }
@@ -172,8 +346,48 @@ export class RTCPeerConnection extends EventTarget {
     setIdentityProviderOn(this, provider, options, arguments.length);
   }
 
+  static generateCertificate(algorithm: unknown): Promise<RTCCertificate> {
+    return generateCertificateFor(algorithm);
+  }
+
+  get currentLocalDescription(): SessionDescription | null {
+    return this.__currentLocalDescription;
+  }
+
+  get pendingLocalDescription(): SessionDescription | null {
+    return this.__pendingLocalDescription;
+  }
+
+  get currentRemoteDescription(): SessionDescription | null {
+    return this.__currentRemoteDescription;
+  }
+
+  get pendingRemoteDescription(): SessionDescription | null {
+    return this.__pendingRemoteDescription;
+  }
+
+  get canTrickleIceCandidates(): boolean | null {
+    return this.__canTrickle;
+  }
+
   getConfiguration(): Record<string, unknown> {
-    return getConfigurationFor(this);
+    return configurationCopy(this.__config);
+  }
+
+  setConfiguration(configuration?: unknown): void {
+    if (this.signalingState === 'closed') {
+      throw domError(
+        'InvalidStateError',
+        "Failed to execute 'setConfiguration' on 'RTCPeerConnection': the connection is closed.",
+      );
+    }
+    const parsed = parseConfiguration(configuration, this.__config);
+    checkConfigurationChange(this.__config, parsed.config, parsed.certificatesProvided);
+    if (this.__config.iceTransportPolicy !== parsed.config.iceTransportPolicy) {
+      this.__iceUfrag = randomIceString(8);
+      this.__icePwd = randomIceString(24);
+    }
+    this.__config = parsed.config;
   }
 
   async __generateIdentity(contents: string): Promise<ParsedAssertionResult> {
@@ -184,15 +398,21 @@ export class RTCPeerConnection extends EventTarget {
     return getIdentityAssertionFor(this);
   }
 
-  createDataChannel(label: string, init?: unknown): RTCDataChannelObject {
+  createDataChannel(label: string, ...rest: unknown[]): RTCDataChannelObject {
+    const init = rest[0];
     if (this.signalingState === 'closed') {
       throw domError(
         'InvalidStateError',
         "Failed to execute 'createDataChannel' on 'RTCPeerConnection': the connection is closed.",
       );
     }
-    const labelText = String(label);
-    if (labelText.length > 65535) {
+    if (arguments.length === 0) {
+      throw new TypeError(
+        "Failed to execute 'createDataChannel' on 'RTCPeerConnection': 1 argument required, but only 0 present.",
+      );
+    }
+    const labelText = usvString(label);
+    if (utf8Length(labelText) > 65535) {
       throw new TypeError(
         "Failed to execute 'createDataChannel' on 'RTCPeerConnection': the label is too long.",
       );
@@ -212,8 +432,8 @@ export class RTCPeerConnection extends EventTarget {
         "Failed to execute 'createDataChannel' on 'RTCPeerConnection': maxPacketLifeTime and maxRetransmits cannot both be set.",
       );
     }
-    const protocol = dict['protocol'] === undefined ? '' : String(dict['protocol']);
-    if (protocol.length > 65535) {
+    const protocol = dict['protocol'] === undefined ? '' : usvString(dict['protocol']);
+    if (utf8Length(protocol) > 65535) {
       throw new TypeError(
         "Failed to execute 'createDataChannel' on 'RTCPeerConnection': the protocol is too long.",
       );
@@ -221,7 +441,17 @@ export class RTCPeerConnection extends EventTarget {
     const negotiated = dict['negotiated'] === undefined ? false : Boolean(dict['negotiated']);
     const priority =
       dict['priority'] === undefined ? 'low' : convertPriority(dict['priority'], 'priority');
-    const id = dict['id'] === undefined ? null : toUnsigned(dict['id'], 65535, 'id');
+    const rawId = dict['id'];
+    if (negotiated && rawId === undefined) {
+      throw new TypeError(
+        "Failed to execute 'createDataChannel' on 'RTCPeerConnection': negotiated channels need an id.",
+      );
+    }
+    let id: number | null = null;
+    if (rawId !== undefined) {
+      const converted = toUnsigned(rawId, negotiated ? 65534 : 65535, 'id');
+      if (negotiated) id = converted;
+    }
     const config: DataChannelConfig = {
       label: labelText,
       ordered,
@@ -236,7 +466,8 @@ export class RTCPeerConnection extends EventTarget {
     return createDataChannel(config);
   }
 
-  addTransceiver(trackOrKind: unknown, init?: unknown): RTCRtpTransceiver {
+  addTransceiver(trackOrKind: unknown, ...rest: unknown[]): RTCRtpTransceiver {
+    const init = rest[0];
     if (this.signalingState === 'closed') {
       throw domError(
         'InvalidStateError',
@@ -272,6 +503,11 @@ export class RTCPeerConnection extends EventTarget {
         "Failed to execute 'addTransceiver' on 'RTCPeerConnection': the direction is not valid.",
       );
     }
+    const initStreams = dict['streams'];
+    const streams: unknown[] =
+      initStreams === undefined || initStreams === null
+        ? []
+        : Array.from(initStreams as ArrayLike<unknown>);
     const encodings = convertSendEncodings(dict['sendEncodings']);
     for (const encoding of encodings) {
       if (
@@ -282,13 +518,32 @@ export class RTCPeerConnection extends EventTarget {
           "Failed to execute 'addTransceiver' on 'RTCPeerConnection': the scalabilityMode is not supported.",
         );
       }
+      if (
+        encoding.rid !== undefined &&
+        (encoding.rid.length > 16 || !/^[A-Za-z0-9]+$/.test(encoding.rid))
+      ) {
+        throw new TypeError(
+          "Failed to execute 'addTransceiver' on 'RTCPeerConnection': the rid is not valid.",
+        );
+      }
     }
-    const mid = String(this.__nextMid);
-    this.__nextMid += 1;
+    const seenRids = new Set<string>();
+    for (const encoding of encodings) {
+      if (encoding.rid === undefined) continue;
+      if (seenRids.has(encoding.rid)) {
+        throw new TypeError(
+          "Failed to execute 'addTransceiver' on 'RTCPeerConnection': duplicate rid.",
+        );
+      }
+      seenRids.add(encoding.rid);
+    }
     const sender = new RTCRtpSender(kind, encodings, this.__cname, track);
+    sender.__peer = this;
+    sender.__streams = streams;
     const receiver = new RTCRtpReceiver(kind);
-    const transceiver = new RTCRtpTransceiver(kind, mid, sender, receiver, direction);
+    const transceiver = new RTCRtpTransceiver(kind, null, sender, receiver, direction);
     this.__transceivers.push(transceiver);
+    this.__lastOffer = null;
     return transceiver;
   }
 
@@ -298,6 +553,93 @@ export class RTCPeerConnection extends EventTarget {
 
   getSenders(): RTCRtpSender[] {
     return this.__transceivers.map((transceiver) => transceiver.sender);
+  }
+
+  getReceivers(): RTCRtpReceiver[] {
+    return this.__transceivers.map((transceiver) => transceiver.receiver);
+  }
+
+  get sctp(): RTCSctpTransport | null {
+    return this.__sctp;
+  }
+
+  addTrack(track: unknown, ..._streams: unknown[]): RTCRtpSender {
+    if (this.signalingState === 'closed') {
+      throw domError(
+        'InvalidStateError',
+        "Failed to execute 'addTrack' on 'RTCPeerConnection': the connection is closed.",
+      );
+    }
+    if (
+      track === null ||
+      typeof track !== 'object' ||
+      typeof (track as Record<string, unknown>)['kind'] !== 'string'
+    ) {
+      throw new TypeError(
+        "Failed to execute 'addTrack' on 'RTCPeerConnection': the argument is not a MediaStreamTrack.",
+      );
+    }
+    const kind = String((track as Record<string, unknown>)['kind']);
+    if (kind !== 'audio' && kind !== 'video') {
+      throw new TypeError(
+        "Failed to execute 'addTrack' on 'RTCPeerConnection': the track kind is not valid.",
+      );
+    }
+    for (const transceiver of this.__transceivers) {
+      if (transceiver.sender.__track === track) {
+        throw domError(
+          'InvalidAccessError',
+          "Failed to execute 'addTrack' on 'RTCPeerConnection': the track is already sent.",
+        );
+      }
+    }
+    for (const transceiver of this.__transceivers) {
+      if (
+        transceiver.sender.__track === null &&
+        transceiver.kind === kind &&
+        !transceiver.__everSent
+      ) {
+        transceiver.sender.__track = track as RTCRtpTrackLike;
+        transceiver.sender.__streams = _streams;
+        this.__lastOffer = null;
+        if (transceiver.direction === 'recvonly') transceiver.direction = 'sendrecv';
+        else if (transceiver.direction === 'inactive') transceiver.direction = 'sendonly';
+        return transceiver.sender;
+      }
+    }
+    const sender = new RTCRtpSender(
+      kind,
+      [defaultEncoding()],
+      this.__cname,
+      track as RTCRtpTrackLike,
+    );
+    sender.__peer = this;
+    sender.__streams = _streams;
+    const receiver = new RTCRtpReceiver(kind);
+    const transceiver = new RTCRtpTransceiver(kind, null, sender, receiver, 'sendrecv');
+    this.__transceivers.push(transceiver);
+    this.__lastOffer = null;
+    return sender;
+  }
+
+  removeTrack(sender: unknown): void {
+    if (this.signalingState === 'closed') {
+      throw domError(
+        'InvalidStateError',
+        "Failed to execute 'removeTrack' on 'RTCPeerConnection': the connection is closed.",
+      );
+    }
+    const transceiver = this.__transceivers.find((entry) => entry.sender === sender);
+    if (transceiver === undefined) {
+      throw domError(
+        'InvalidAccessError',
+        "Failed to execute 'removeTrack' on 'RTCPeerConnection': the sender does not belong to the connection.",
+      );
+    }
+    transceiver.sender.__track = null;
+    this.__lastOffer = null;
+    if (transceiver.direction === 'sendrecv') transceiver.direction = 'recvonly';
+    else if (transceiver.direction === 'sendonly') transceiver.direction = 'inactive';
   }
 
   async createOffer(options?: unknown): Promise<SessionDescription> {
@@ -321,21 +663,32 @@ export class RTCPeerConnection extends EventTarget {
   }
 
   async addIceCandidate(candidate?: unknown): Promise<void> {
-    void candidate;
     if (this.signalingState === 'closed') {
       throw domError(
         'InvalidStateError',
         "Failed to execute 'addIceCandidate' on 'RTCPeerConnection': the connection is closed.",
       );
     }
+    if (this.remoteDescription === null && !this.__implicitRollbackPending) {
+      throw domError(
+        'InvalidStateError',
+        "Failed to execute 'addIceCandidate' on 'RTCPeerConnection': there is no remote description.",
+      );
+    }
+    void candidate;
   }
 
   close(): void {
     if (this.signalingState === 'closed') return;
+    const remote = this.__remotePeer;
+    this.__closeLocalTransports();
+    if (remote !== null) remote.__closeRemoteTransports();
     this.signalingState = 'closed';
     this.connectionState = 'closed';
     this.iceConnectionState = 'closed';
     this.iceGatheringState = 'complete';
+    this.__pendingLocalDescription = null;
+    this.__pendingRemoteDescription = null;
     this.__channels = [];
     this.__pendingRemoteChannels = [];
     this.__remotePeer = null;

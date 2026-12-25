@@ -4,12 +4,18 @@ import { installGlobal, parseCandidate } from './support';
 import type { CandidateFields } from './support';
 
 const fieldsOfCandidate = new WeakMap<object, CandidateFields | null>();
+const relayOfCandidate = new WeakMap<
+  object,
+  { relayProtocol: string | null; url: string | null }
+>();
 
 export interface RTCIceCandidateInitLike {
   candidate?: string;
   sdpMid?: string | null;
   sdpMLineIndex?: number | null;
   usernameFragment?: string | null;
+  relayProtocol?: string | null;
+  url?: string | null;
 }
 
 export class RTCIceCandidate {
@@ -22,18 +28,33 @@ export class RTCIceCandidate {
     const init =
       candidateInitDict === undefined || candidateInitDict === null ? {} : candidateInitDict;
     const raw = init.candidate === undefined ? '' : String(init.candidate);
-    this.candidate = raw;
-    this.sdpMid = init.sdpMid === undefined || init.sdpMid === null ? null : String(init.sdpMid);
-    this.sdpMLineIndex =
+    const sdpMid = init.sdpMid === undefined || init.sdpMid === null ? null : String(init.sdpMid);
+    const sdpMLineIndex =
       init.sdpMLineIndex === undefined || init.sdpMLineIndex === null
         ? null
         : Number(init.sdpMLineIndex);
+    // The constructor rejects a candidate without either SDP field.
+    if (sdpMid === null && sdpMLineIndex === null) {
+      throw new TypeError(
+        "Failed to construct 'RTCIceCandidate': sdpMid and sdpMLineIndex are both null.",
+      );
+    }
+    this.candidate = raw;
+    this.sdpMid = sdpMid;
+    this.sdpMLineIndex = sdpMLineIndex;
     const parsed = raw === '' ? null : parseCandidate(raw);
     this.usernameFragment =
       init.usernameFragment === undefined || init.usernameFragment === null
-        ? (parsed?.usernameFragment ?? null)
+        ? null
         : String(init.usernameFragment);
     fieldsOfCandidate.set(this, parsed);
+    relayOfCandidate.set(this, {
+      relayProtocol:
+        init.relayProtocol === undefined || init.relayProtocol === null
+          ? null
+          : String(init.relayProtocol),
+      url: init.url === undefined || init.url === null ? null : String(init.url),
+    });
   }
 
   get foundation(): string | null {
@@ -88,11 +109,11 @@ export class RTCIceCandidate {
   }
 
   get relayProtocol(): string | null {
-    return null;
+    return relayOfCandidate.get(this)?.relayProtocol ?? null;
   }
 
   get url(): string | null {
-    return null;
+    return relayOfCandidate.get(this)?.url ?? null;
   }
 
   toJSON(): {

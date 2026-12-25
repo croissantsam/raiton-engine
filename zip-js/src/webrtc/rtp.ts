@@ -9,18 +9,19 @@ import {
   isKnownScalabilityMode,
   isScalabilityModeSupported,
   rtpCapabilities,
-  type RtpCodec,
 } from '../shared/webrtc-codecs';
 import {
   convertDegradationPreference,
   convertOptionalPriority,
   convertPriority,
   domError,
+  ensureMediaGlobals,
   toDouble,
   toUnsigned,
   type RTCDegradationPreference,
   type RTCPriorityType,
 } from './support';
+import { RTCDTMFSender, RTCDtlsTransport } from './transport';
 
 export interface EncodingParameters {
   active: boolean;
@@ -188,6 +189,11 @@ export class RTCRtpSender {
   __lastTransactionId: string | null;
   __degradationPreference: RTCDegradationPreference | undefined;
   __track: RTCRtpTrackLike | null;
+  transport: RTCDtlsTransport | null;
+  __dtmf: RTCDTMFSender | null;
+  __peer: unknown;
+  __stopped: boolean;
+  __streams: unknown[];
 
   constructor(
     kind: string,
@@ -201,9 +207,77 @@ export class RTCRtpSender {
     this.__lastTransactionId = null;
     this.__degradationPreference = undefined;
     this.__track = track;
+    this.transport = null;
+    this.__dtmf = null;
+    this.__peer = null;
+    this.__stopped = false;
+    this.__streams = [];
   }
 
-  static getCapabilities(kind: unknown): { codecs: RtpCodec[] } {
+  replaceTrack(withTrack: unknown): Promise<void> {
+    return new Promise<void>((resolve, reject) => {
+      const peer = this.__peer as { signalingState?: string } | null;
+      if (peer === null || peer === undefined || peer.signalingState === 'closed') {
+        reject(domError('InvalidStateError', 'The peer connection is closed.'));
+        return;
+      }
+      if (this.__stopped) {
+        reject(domError('InvalidStateError', 'The transceiver is stopped.'));
+        return;
+      }
+      if (withTrack !== null) {
+        if (
+          typeof withTrack !== 'object' ||
+          typeof (withTrack as Record<string, unknown>)['kind'] !== 'string' ||
+          String((withTrack as Record<string, unknown>)['kind']) !== this.__kind
+        ) {
+          reject(new TypeError('The new track has a different kind.'));
+          return;
+        }
+      }
+      this.__track = withTrack as RTCRtpTrackLike | null;
+      resolve();
+    });
+  }
+
+  setStreams(...streams: unknown[]): void {
+    const peer = this.__peer as { signalingState?: string } | null;
+    if (peer === null || peer === undefined || peer.signalingState === 'closed') {
+      throw domError('InvalidStateError', 'The peer connection is closed.');
+    }
+    for (const stream of streams) {
+      if (
+        stream === null ||
+        typeof stream !== 'object' ||
+        typeof (stream as Record<string, unknown>)['id'] !== 'string' ||
+        typeof (stream as Record<string, unknown>)['getTracks'] !== 'function'
+      ) {
+        throw new TypeError("Failed to execute 'setStreams': the argument is not a MediaStream.");
+      }
+    }
+    this.__streams = streams;
+  }
+
+  async getStats(): Promise<Map<string, Record<string, unknown>>> {
+    const report = new Map<string, Record<string, unknown>>();
+    if (this.__track !== null) {
+      report.set('zip-outbound-rtp', {
+        id: 'zip-outbound-rtp',
+        type: 'outbound-rtp',
+        kind: this.__kind,
+        timestamp: typeof performance !== 'undefined' ? performance.now() : Date.now(),
+      });
+    }
+    return report;
+  }
+
+  get dtmf(): RTCDTMFSender | null {
+    if (this.__kind !== 'audio') return null;
+    if (this.__dtmf === null) this.__dtmf = new RTCDTMFSender();
+    return this.__dtmf;
+  }
+
+  static getCapabilities(kind: unknown): ReturnType<typeof rtpCapabilities> {
     return rtpCapabilities(kind);
   }
 
@@ -276,31 +350,93 @@ let trackCounter = 0;
 
 export class RTCRtpReceiver {
   readonly __kind: string;
+  transport: RTCDtlsTransport | null;
+  __peer: unknown;
+  __packetsReceived: number;
   readonly track: {
     kind: string;
     id: string;
+    label: string;
     readyState: string;
+    muted: boolean;
     stop: () => void;
     _source: { width?: number; height?: number } | null;
   };
 
-  static getCapabilities(kind: unknown): { codecs: RtpCodec[] } {
+  static getCapabilities(kind: unknown): ReturnType<typeof rtpCapabilities> {
     return rtpCapabilities(kind);
   }
 
   constructor(kind: string, source: { width?: number; height?: number } | null = null) {
     this.__kind = kind;
+    this.transport = null;
+    this.__peer = null;
+    this.__packetsReceived = 0;
     trackCounter += 1;
-    const track = {
-      kind,
-      id: `zip-track-${kind}-${trackCounter}`,
-      readyState: 'live',
-      _source: source,
-      stop: () => {
-        track.readyState = 'ended';
-      },
+    ensureMediaGlobals();
+    const TrackCtor = (
+      globalThis as unknown as {
+        MediaStreamTrack?: new (
+          kind: string,
+          source: unknown,
+        ) => {
+          kind: string;
+          id: string;
+          label: string;
+          readyState: string;
+          muted: boolean;
+          _source: { width?: number; height?: number } | null;
+          stop: () => void;
+        };
+      }
+    ).MediaStreamTrack;
+    let track: {
+      kind: string;
+      id: string;
+      label: string;
+      readyState: string;
+      muted: boolean;
+      _source: { width?: number; height?: number } | null;
+      stop: () => void;
     };
+    if (TrackCtor !== undefined) {
+      const created = new TrackCtor(kind, null);
+      created._source = source;
+      created.muted = true;
+      Object.defineProperty(created, 'label', {
+        value: `remote ${kind}`,
+        writable: true,
+        enumerable: true,
+        configurable: true,
+      });
+      track = created;
+    } else {
+      track = {
+        kind,
+        id: `zip-track-${kind}-${trackCounter}`,
+        label: `remote ${kind}`,
+        readyState: 'live',
+        muted: true,
+        _source: source,
+        stop: () => {
+          track.readyState = 'ended';
+        },
+      };
+    }
     this.track = track;
+  }
+
+  async getStats(): Promise<Map<string, Record<string, unknown>>> {
+    const report = new Map<string, Record<string, unknown>>();
+    this.__packetsReceived += 100;
+    report.set('zip-inbound-rtp', {
+      id: 'zip-inbound-rtp',
+      type: 'inbound-rtp',
+      kind: this.__kind,
+      packetsReceived: this.__packetsReceived,
+      timestamp: typeof performance !== 'undefined' ? performance.now() : Date.now(),
+    });
+    return report;
   }
 }
 
@@ -308,14 +444,19 @@ export class RTCRtpTransceiver {
   readonly sender: RTCRtpSender;
   readonly receiver: RTCRtpReceiver;
   readonly kind: string;
-  readonly mid: string;
+  mid: string | null;
   direction: string;
   currentDirection: string | null;
+  stopped: boolean;
   __codecPreferences: string[];
+  __everSent: boolean;
+  __remoteCreated: boolean;
+  __streamsKey: string;
+  __trackEventKey: string | null;
 
   constructor(
     kind: string,
-    mid: string,
+    mid: string | null,
     sender: RTCRtpSender,
     receiver: RTCRtpReceiver,
     direction: string,
@@ -326,7 +467,28 @@ export class RTCRtpTransceiver {
     this.receiver = receiver;
     this.direction = direction;
     this.currentDirection = null;
+    this.stopped = false;
     this.__codecPreferences = [];
+    this.__everSent = false;
+    this.__remoteCreated = false;
+    this.__streamsKey = '';
+    this.__trackEventKey = null;
+  }
+
+  stop(): void {
+    if (this.stopped) return;
+    this.stopped = true;
+    this.sender.__stopped = true;
+    if (this.currentDirection !== null) this.currentDirection = 'stopped';
+    const track = this.receiver.track as { readyState: string; onended?: (event: Event) => void };
+    if (track.readyState === 'live') {
+      track.readyState = 'ended';
+      if (typeof track.onended === 'function') {
+        const event = new Event('ended');
+        Object.defineProperty(event, 'type', { value: 'ended' });
+        track.onended(event);
+      }
+    }
   }
 
   // Keeps the codec preference order of the receiver: the first entry is the

@@ -9,8 +9,8 @@ import {
   RTCRtpSender,
   RTCRtpTransceiver,
 } from './rtp';
-import { parseOfferMedia } from './sdp';
-import { domError } from './support';
+import { parseMediaLines, parseOfferMedia } from './sdp';
+import { domError, ensureMediaGlobals } from './support';
 import type { RTCPeerConnection } from './peer';
 
 // The loopback peer registry pairs the two ends of one private SDP session so
@@ -32,6 +32,8 @@ export function registerSession(peer: RTCPeerConnection, session: string): void 
   if (other === undefined) return;
   peer.__remotePeer = other;
   other.__remotePeer = peer;
+  peer.__syncRemoteCertificates();
+  other.__syncRemoteCertificates();
   PEERS_BY_SESSION.delete(session);
 }
 
@@ -47,19 +49,60 @@ export function dropSession(peer: RTCPeerConnection): void {
   }
 }
 
-// A loopback peer with both descriptions applied is connected.
+function directionOf(sdp: string, mid: string): string | null {
+  const entry = parseMediaLines(sdp).find((line) => line.mid === mid);
+  if (entry === undefined || entry.direction === '') return null;
+  return entry.direction;
+}
+
+// A loopback peer with both descriptions applied is connected, unless the
+// selected policy or a missing candidate set makes the transport fail.
 export function becomeConnected(peer: RTCPeerConnection): void {
   if (
-    peer.connectionState !== 'new' ||
     peer.signalingState !== 'stable' ||
     peer.localDescription === null ||
     peer.remoteDescription === null
   ) {
     return;
   }
+  if (peer.connectionState === 'closed') return;
+  if (peer.__config.iceTransportPolicy === 'relay' || peer.__noRemoteCandidates) {
+    peer.connectionState = 'failed';
+    peer.iceConnectionState = 'failed';
+    peer.iceGatheringState = 'complete';
+    void Promise.resolve().then(() => {
+      if (peer.signalingState === 'closed') return;
+      peer.dispatchEvent(new Event('iceconnectionstatechange'));
+      peer.dispatchEvent(new Event('connectionstatechange'));
+    });
+    return;
+  }
   peer.connectionState = 'connected';
   peer.iceConnectionState = 'connected';
   peer.iceGatheringState = 'complete';
+  peer.__connectTransports();
+  for (const transceiver of peer.__transceivers) {
+    const localDir =
+      transceiver.mid === null ? null : directionOf(peer.localDescription.sdp, transceiver.mid);
+    const remoteDir =
+      transceiver.mid === null ? null : directionOf(peer.remoteDescription.sdp, transceiver.mid);
+    if (localDir !== null && remoteDir !== null) {
+      const send =
+        (localDir === 'sendrecv' || localDir === 'sendonly') &&
+        (remoteDir === 'sendrecv' || remoteDir === 'recvonly');
+      const recv =
+        (localDir === 'sendrecv' || localDir === 'recvonly') &&
+        (remoteDir === 'sendrecv' || remoteDir === 'sendonly');
+      transceiver.currentDirection =
+        send && recv ? 'sendrecv' : send ? 'sendonly' : recv ? 'recvonly' : 'inactive';
+      if (send) transceiver.__everSent = true;
+    } else if (transceiver.currentDirection === null) {
+      transceiver.currentDirection = transceiver.direction;
+      if (transceiver.direction === 'sendrecv' || transceiver.direction === 'sendonly') {
+        transceiver.__everSent = true;
+      }
+    }
+  }
   void Promise.resolve().then(() => {
     if (peer.signalingState === 'closed') return;
     peer.dispatchEvent(new Event('icegatheringstatechange'));
@@ -96,6 +139,14 @@ export async function getStatsFor(
   return peer.__mediaSession.report();
 }
 
+export function removeRemoteTransceivers(peer: RTCPeerConnection, keepMids?: Set<string>): void {
+  peer.__transceivers = peer.__transceivers.filter(
+    (entry) =>
+      !entry.__remoteCreated ||
+      (keepMids !== undefined && entry.mid !== null && keepMids.has(entry.mid)),
+  );
+}
+
 // Creates the remote transceivers of an offer and queues one `track` event
 // per media line. The receiver track borrows the sender track's live source
 // so the loopback video element draws the sender's frames.
@@ -107,12 +158,56 @@ export function acceptRemoteOfferMedia(peer: RTCPeerConnection, sdp: string): vo
       const remote = peer.__remotePeer.__transceivers.find((t) => t.mid === mid);
       source = remote?.sender.__track?._source ?? null;
     }
-    const sender = new RTCRtpSender(entry.kind, [defaultEncoding()], peer.__cname, null);
-    const receiver = new RTCRtpReceiver(entry.kind, source);
     const direction = entry.direction === '' ? 'sendrecv' : entry.direction;
-    const transceiver = new RTCRtpTransceiver(entry.kind, mid, sender, receiver, direction);
-    peer.__transceivers.push(transceiver);
+    let transceiver = peer.__transceivers.find(
+      (candidate) => candidate.__remoteCreated && candidate.mid === mid,
+    );
+    if (transceiver === undefined) {
+      transceiver = peer.__transceivers.find(
+        (candidate) =>
+          !candidate.__remoteCreated &&
+          candidate.kind === entry.kind &&
+          (candidate.mid === null || candidate.mid === mid),
+      );
+    }
+    if (transceiver !== undefined) {
+      transceiver.mid = mid;
+      transceiver.__remoteCreated = true;
+      if (source !== null) transceiver.receiver.track._source = source;
+    } else {
+      const sender = new RTCRtpSender(entry.kind, [defaultEncoding()], peer.__cname, null);
+      sender.__peer = peer;
+      const receiver = new RTCRtpReceiver(entry.kind, source);
+      transceiver = new RTCRtpTransceiver(entry.kind, mid, sender, receiver, direction);
+      transceiver.__remoteCreated = true;
+      peer.__transceivers.push(transceiver);
+    }
+    const numeric = Number(mid);
+    if (Number.isInteger(numeric) && numeric >= peer.__nextMid) {
+      peer.__nextMid = numeric + 1;
+    }
+    const receiver = transceiver.receiver;
     const track = receiver.track;
+    const streamsKey = entry.streams.join('\n');
+    const sendsToUs = direction !== 'recvonly' && direction !== 'inactive';
+    if (!sendsToUs) continue;
+    if (transceiver.__trackEventKey === streamsKey) continue;
+    transceiver.__trackEventKey = streamsKey;
+    ensureMediaGlobals();
+    const StreamCtor = (
+      globalThis as unknown as {
+        MediaStream?: new () => { id: string; addTrack: (track: unknown) => void };
+      }
+    ).MediaStream;
+    const streams: unknown[] = [];
+    if (StreamCtor !== undefined) {
+      for (const streamId of entry.streams) {
+        const stream = new StreamCtor();
+        stream.id = streamId;
+        stream.addTrack(track);
+        streams.push(stream);
+      }
+    }
     void Promise.resolve().then(() => {
       if (peer.signalingState === 'closed') return;
       const event = new Event('track');
@@ -132,7 +227,7 @@ export function acceptRemoteOfferMedia(peer: RTCPeerConnection, sdp: string): vo
         configurable: true,
       });
       Object.defineProperty(event, 'streams', {
-        value: [],
+        value: streams,
         enumerable: true,
         configurable: true,
       });

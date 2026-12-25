@@ -2,9 +2,9 @@
 
 [Back to the conformance index](README.md)
 
-225 test files: 1 pass, 224 fail, 0 skip, 0 not run. Remaining: 224 (0.7 % of all remaining).
+225 test files: 64 pass, 161 fail, 0 skip, 0 not run. Remaining: 161 (0.5 % of all remaining).
 
-Run of 2026-12-22 at WPT `3d7a5a5`. The scope and rules are in the [conformance index](README.md).
+Run of 2026-12-25 at WPT `3d7a5a5`. The scope and rules are in the [conformance index](README.md).
 
 ## By subfolder
 
@@ -12,11 +12,11 @@ From the recorded area results. Each scope runs alone with `tests/tools/run-subd
 
 | Scope | Test files | Pass | Fail | Skip |
 |---|---:|---:|---:|---:|
-| `webrtc/` | 159 | 1 | 158 | 0 |
+| `webrtc/` | 159 | 53 | 106 | 0 |
 | `webrtc/legacy` | 5 | 0 | 5 | 0 |
-| `webrtc/protocol` | 48 | 0 | 48 | 0 |
+| `webrtc/protocol` | 48 | 11 | 37 | 0 |
 | `webrtc/simulcast` | 13 | 0 | 13 | 0 |
-| **Total** | **225** | **1** | **224** | **0** |
+| **Total** | **225** | **64** | **161** | **0** |
 
 ## Commands
 

@@ -4,7 +4,13 @@
 import { installIce } from './ice';
 import { installIdentity } from './identity';
 import { installPeerConnection } from './peer';
+import { installCertificate } from './certificate';
+import { installSessionDescription } from './session';
+import { installTransport } from './transport';
 
 installIce();
+installTransport();
+installCertificate();
+installSessionDescription();
 installIdentity();
 installPeerConnection();

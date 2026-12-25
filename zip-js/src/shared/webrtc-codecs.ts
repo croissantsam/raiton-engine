@@ -95,13 +95,14 @@ export function fallbackScalabilityMode(mimeType: string): string | null {
 }
 
 // Returns the `RTCRtpCapabilities` dictionary of one kind.
-export function rtpCapabilities(kind: unknown): { codecs: RtpCodec[] } {
-  if (kind !== 'audio' && kind !== 'video') {
-    throw new TypeError(
-      `Failed to execute 'getCapabilities': '${String(kind)}' is not a valid RTCRtpKind.`,
-    );
-  }
-  return { codecs: RTP_CODECS[kind].map((codec) => ({ ...codec })) };
+export function rtpCapabilities(
+  kind: unknown,
+): { codecs: RtpCodec[]; headerExtensions: unknown[] } | null {
+  if (kind !== 'audio' && kind !== 'video') return null;
+  return {
+    codecs: RTP_CODECS[kind].map((codec) => ({ ...codec })),
+    headerExtensions: [],
+  };
 }
 
 // Tells whether a normalized media type essence is a WebRTC codec of `kind`.

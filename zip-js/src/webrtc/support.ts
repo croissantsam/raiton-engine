@@ -101,6 +101,41 @@ export function toDouble(value: unknown, member: string): number {
   return number;
 }
 
+// Counts the UTF-8 bytes of a string.
+export function utf8Length(value: string): number {
+  let bytes = 0;
+  for (let index = 0; index < value.length; index += 1) {
+    const code = value.charCodeAt(index);
+    if (code < 0x80) bytes += 1;
+    else if (code < 0x800) bytes += 2;
+    else if (code >= 0xd800 && code <= 0xdbff) {
+      bytes += 4;
+      index += 1;
+    } else bytes += 3;
+  }
+  return bytes;
+}
+
+// Converts one value to a USVString, replacing lone surrogates.
+// Loads the lazy audio bundle when the media globals are not installed yet.
+export function ensureMediaGlobals(): void {
+  const host = globalThis as unknown as {
+    __zipAudioEnsure?: () => void;
+    MediaStreamTrack?: unknown;
+    MediaStream?: unknown;
+  };
+  if (host.MediaStreamTrack === undefined || host.MediaStream === undefined) {
+    if (typeof host.__zipAudioEnsure === 'function') host.__zipAudioEnsure();
+  }
+}
+
+export function usvString(value: unknown): string {
+  return String(value).replace(
+    /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g,
+    '\uFFFD',
+  );
+}
+
 export function installGlobal(name: string, value: unknown): void {
   Object.defineProperty(globalThis, name, {
     value: value,
@@ -131,36 +166,40 @@ function parseUnsigned(value: string, maximum: number): number | null {
 }
 
 // Parses one `candidate:` attribute line. Returns `null` when the line does not
-// follow the ICE candidate grammar.
+// follow the ICE candidate grammar of RFC 8839.
 export function parseCandidate(raw: string): CandidateFields | null {
-  const text = raw.trim();
+  const text = raw;
   if (!text.startsWith('candidate:')) return null;
-  const parts = text.slice('candidate:'.length).split(/\s+/);
+  const parts = text.slice('candidate:'.length).split(/ +/);
   if (parts.length < 8) return null;
   const foundation = parts[0] ?? '';
-  if (foundation === '') return null;
-  const component = parseUnsigned(parts[1] ?? '', 2);
+  if (foundation === '' || foundation.length > 32 || !ICE_CHARS.test(foundation)) return null;
+  const component = parseUnsigned(parts[1] ?? '', 256);
   if (component === null || component < 1) return null;
-  const protocol = parts[2] ?? '';
+  const protocol = (parts[2] ?? '').toLowerCase();
   if (!PROTOCOLS.has(protocol)) return null;
-  const priority = parseUnsigned(parts[3] ?? '', 0xffffffff);
-  if (priority === null) return null;
+  const priority = parseUnsigned(parts[3] ?? '', 0x7fffffff);
+  if (priority === null || priority < 1) return null;
   const address = parts[4] ?? '';
   if (address === '') return null;
   const port = parseUnsigned(parts[5] ?? '', 65535);
   if (port === null || port < 1) return null;
-  if (parts[6] !== 'typ') return null;
-  const kind = parts[7] ?? '';
+  if ((parts[6] ?? '').toLowerCase() !== 'typ') return null;
+  const kind = (parts[7] ?? '').toLowerCase();
   if (!CANDIDATE_TYPES.has(kind)) return null;
   let relatedAddress: string | null = null;
   let relatedPort: number | null = null;
   let tcpType: string | null = null;
   let usernameFragment: string | null = null;
   let index = 8;
-  while (index + 1 < parts.length) {
-    const key = parts[index];
+  let sawExtension = false;
+  let sawTcpType = false;
+  while (index < parts.length) {
+    if (index + 1 >= parts.length) return null;
+    const key = (parts[index] ?? '').toLowerCase();
     const value = parts[index + 1] ?? '';
     if (key === 'raddr') {
+      if (value === '') return null;
       relatedAddress = value;
       index += 2;
     } else if (key === 'rport') {
@@ -169,17 +208,27 @@ export function parseCandidate(raw: string): CandidateFields | null {
       relatedPort = parsed;
       index += 2;
     } else if (key === 'tcptype') {
-      if (!TCP_TYPES.has(value)) return null;
-      tcpType = value;
+      const lowered = value.toLowerCase();
+      if (!TCP_TYPES.has(lowered)) return null;
+      // RFC 6544 places tcptype before the generic extensions.
+      if (sawExtension) return null;
+      tcpType = lowered;
+      sawTcpType = true;
       index += 2;
     } else if (key === 'ufrag') {
       usernameFragment = value;
+      sawExtension = true;
       index += 2;
     } else {
       // Unknown extension: skip its value with the key and continue.
+      sawExtension = true;
       index += 2;
     }
   }
+  if (kind !== 'host') {
+    if (relatedAddress === null || relatedPort === null) return null;
+  }
+  if (protocol === 'tcp' && kind !== 'relay' && !sawTcpType) return null;
   return {
     foundation,
     component,

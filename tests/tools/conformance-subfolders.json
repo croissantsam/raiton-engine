@@ -6630,12 +6630,12 @@
  "webrtc": [
   {
    "filename": "wpt.webrtc.results",
-   "label": "",
+   "label": "testharness",
    "rows": [
     [
      "webrtc/",
-     1,
-     158,
+     53,
+     106,
      0
     ],
     [
@@ -6646,8 +6646,8 @@
     ],
     [
      "webrtc/protocol",
-     0,
-     48,
+     11,
+     37,
      0
     ],
     [

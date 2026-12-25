@@ -231,10 +231,24 @@ export class RTCIceTransport extends EventTarget {
       remoteCandidate === undefined || remoteCandidate === null
         ? {}
         : (remoteCandidate as Record<string, unknown>);
-    const candidate =
-      remoteCandidate instanceof RTCIceCandidate
-        ? remoteCandidate
-        : new RTCIceCandidate(init as { candidate?: string });
+    let candidate: RTCIceCandidate;
+    if (remoteCandidate instanceof RTCIceCandidate) {
+      candidate = remoteCandidate;
+    } else {
+      const fallback = {
+        ...init,
+        sdpMid:
+          init['sdpMid'] === undefined || init['sdpMid'] === null ? undefined : init['sdpMid'],
+        sdpMLineIndex:
+          init['sdpMLineIndex'] === undefined || init['sdpMLineIndex'] === null
+            ? undefined
+            : init['sdpMLineIndex'],
+      };
+      if (fallback.sdpMid === undefined && fallback.sdpMLineIndex === undefined) {
+        fallback.sdpMid = '';
+      }
+      candidate = new RTCIceCandidate(fallback as { candidate?: string });
+    }
     if (candidate.candidate === '') return;
     const fields = fieldsOf(candidate);
     if (fields === null) {
@@ -283,7 +297,7 @@ function localCandidateFor(transport: RTCIceTransport, encoded: string): RTCIceC
     (candidate) => candidate.candidate === fields.candidate,
   );
   if (existing !== undefined) return existing;
-  const created = new RTCIceCandidate({ candidate: fields.candidate });
+  const created = new RTCIceCandidate({ candidate: fields.candidate, sdpMid: '' });
   transport.__zipLocalCandidates.push(created);
   return created;
 }
@@ -293,7 +307,7 @@ function remoteCandidateFor(transport: RTCIceTransport, encoded: string): RTCIce
   const existing = transport.__zipRemoteCandidates.find(
     (candidate) => candidate.candidate === fields.candidate,
   );
-  return existing ?? new RTCIceCandidate({ candidate: fields.candidate });
+  return existing ?? new RTCIceCandidate({ candidate: fields.candidate, sdpMid: '' });
 }
 
 interface QueuedIceEvent {

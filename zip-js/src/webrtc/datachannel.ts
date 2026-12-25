@@ -46,7 +46,7 @@ export class RTCDataChannel extends EventTarget {
   readyState: 'connecting' | 'open' | 'closing' | 'closed';
   bufferedAmount: number;
   bufferedAmountLowThreshold: number;
-  binaryType: 'blob' | 'arraybuffer';
+  __binaryType: 'blob' | 'arraybuffer';
 
   constructor(config: DataChannelConfig) {
     if (!constructing) {
@@ -64,7 +64,17 @@ export class RTCDataChannel extends EventTarget {
     this.readyState = 'connecting';
     this.bufferedAmount = 0;
     this.bufferedAmountLowThreshold = 0;
-    this.binaryType = 'blob';
+    this.__binaryType = 'arraybuffer';
+  }
+
+  get binaryType(): 'blob' | 'arraybuffer' {
+    return this.__binaryType;
+  }
+
+  set binaryType(value: unknown) {
+    if (value === 'blob' || value === 'arraybuffer') {
+      this.__binaryType = value;
+    }
   }
 
   send(_data: unknown): void {
