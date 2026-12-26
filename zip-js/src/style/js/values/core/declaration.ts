@@ -626,6 +626,38 @@ export function prepareDeclaration(
     if (/^\d+$/.test(depthText)) return String(parseInt(depthText, 10));
     return null;
   }
+  if (name === 'background-blend-mode') {
+    var blendLower = text.toLowerCase();
+    if (WIDE_KEYWORDS[blendLower] === true) return blendLower;
+    var blendModes = [
+      'normal',
+      'multiply',
+      'screen',
+      'overlay',
+      'darken',
+      'lighten',
+      'color-dodge',
+      'color-burn',
+      'hard-light',
+      'soft-light',
+      'difference',
+      'exclusion',
+      'hue',
+      'saturation',
+      'color',
+      'luminosity',
+      'plus-darker',
+      'plus-lighter',
+    ];
+    var blendParts = text.split(',');
+    var blendOut: string[] = [];
+    for (var bi = 0; bi < blendParts.length; bi++) {
+      var blendToken = blendParts[bi]!.trim().toLowerCase();
+      if (blendToken === '' || blendModes.indexOf(blendToken) === -1) return null;
+      blendOut.push(blendToken);
+    }
+    return blendOut.join(', ');
+  }
   var keywordValue = checkKeyword(name, text);
   if (keywordValue !== undefined) return keywordValue;
   var numeric = checkNumber(name, text);

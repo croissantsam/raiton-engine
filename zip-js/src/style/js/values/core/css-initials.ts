@@ -217,6 +217,7 @@ export var INITIAL_VALUES: Record<string, string> = {
   'max-width': 'auto',
   'min-height': 'auto',
   'min-width': 'auto',
+  'background-blend-mode': 'normal',
   'mix-blend-mode': 'normal',
   'object-fit': 'fill',
   'object-position': '50% 50%',

@@ -1014,3 +1014,10 @@ down as a gap and the next cluster starts.
   `css/css-navigation/tentative/parsing` files pass. The `css/` count moves to
   17,118 pass and 15,951 fail; the global count moves to 33,125 pass and 26,330
   fail.
+
+- Compositing parsing (2026-12-26): `background-blend-mode` accepts the
+  `<blend-mode>#` grammar, normalizes case and spacing, rejects invalid values,
+  and computes as specified without truncating the list. The `isolation` and
+  `mix-blend-mode` parsing files also pass. All recorded
+  `css/compositing/parsing` files pass. The `css/` count moves to 17,121 pass
+  and 15,948 fail; the global count moves to 33,128 pass and 26,327 fail.

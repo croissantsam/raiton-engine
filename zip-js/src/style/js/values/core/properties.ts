@@ -67,7 +67,7 @@ export var PROPERTIES = (
   'transition-duration transition-property transition-timing-function ' +
   'user-select vector-effect vertical-align visibility ' +
   'unicode-bidi white-space white-space-collapse widows width word-break word-spacing word-wrap ' +
-  'alignment-baseline writing-mode x y z-index zoom list-style-position counter-set shape-outside text-emphasis-style text-emphasis-color text-emphasis-position backdrop-filter mix-blend-mode line-clamp anchor-name position-anchor position-area position-try-fallbacks position-try position-visibility anchor-scope hyphens text-combine-upright text-decoration-inset dominant-baseline column-span scrollbar-gutter scrollbar-width ' +
+  'alignment-baseline writing-mode x y z-index zoom list-style-position counter-set shape-outside text-emphasis-style text-emphasis-color text-emphasis-position backdrop-filter mix-blend-mode background-blend-mode line-clamp anchor-name position-anchor position-area position-try-fallbacks position-try position-visibility anchor-scope hyphens text-combine-upright text-decoration-inset dominant-baseline column-span scrollbar-gutter scrollbar-width ' +
   'border-top-left-radius border-top-right-radius border-bottom-right-radius border-bottom-left-radius flex-line-count column-width column-height column-wrap border-shape corner-shape corner-top-left-shape corner-top-right-shape corner-bottom-right-shape corner-bottom-left-shape -webkit-line-clamp -webkit-box-orient -webkit-box-direction -webkit-box-align -webkit-box-pack -webkit-box-flex ' +
   'rule rule-color rule-style rule-width row-rule row-rule-color row-rule-style row-rule-width ' +
   'column-rule column-rule-color column-rule-style column-rule-width rule-break rule-overlap ' +

@@ -59,9 +59,6 @@ fail css/compositing/inheritance.html @wpt.css 6 tests, 0 passed, 6 failed, 0 ti
 fail css/compositing/isolation/animation/isolation-no-interpolation.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
 skip css/compositing/mix-blend-mode/mix-blend-mode-plus-lighter-svg.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
 skip css/compositing/mix-blend-mode/mix-blend-mode-plus-lighter.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
-fail css/compositing/parsing/background-blend-mode-computed-multiple.html @wpt.css 7 tests, 0 passed, 7 failed, 0 timed out, 0.1s
-fail css/compositing/parsing/background-blend-mode-computed.html @wpt.css 19 tests, 0 passed, 19 failed, 0 timed out, 0.2s
-fail css/compositing/parsing/background-blend-mode-valid.html @wpt.css 17 tests, 0 passed, 17 failed, 0 timed out, 0.1s
 fail css/compositing/test-plan/css-blending-test-plan-proposal.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
 fail css/compositing/test-plan/test-plan.src.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
 fail css/css-align/abspos/align-self-default-overflow-htb-ltr-htb.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
