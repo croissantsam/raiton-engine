@@ -199,4 +199,23 @@ export function finalizeComputedItems(
   if (resolvedBgImage !== -1) {
     items[resolvedBgImage]!.value = absolutizeCssUrls(items[resolvedBgImage]!.value, element);
   }
+  // The user agent stylesheet forces `overflow: hidden !important` on a
+  // marquee, so an author rule or inline style cannot change it.
+  if (
+    element.namespaceURI === 'http://www.w3.org/1999/xhtml' &&
+    String(element.localName).toLowerCase() === 'marquee'
+  ) {
+    var overflowNames = ['overflow', 'overflow-x', 'overflow-y'];
+    var sawOverflow = false;
+    for (var overflowIndex = 0; overflowIndex < overflowNames.length; overflowIndex++) {
+      var overflowPosition = find(items, overflowNames[overflowIndex]!);
+      if (overflowPosition !== -1) {
+        items[overflowPosition]!.value = 'hidden';
+        sawOverflow = true;
+      }
+    }
+    if (!sawOverflow) {
+      items.push({ name: 'overflow', value: 'hidden', important: true } as StyleItem);
+    }
+  }
 }

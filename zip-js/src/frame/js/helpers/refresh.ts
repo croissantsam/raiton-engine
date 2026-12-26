@@ -20,9 +20,46 @@ import type { FrameDocument, FrameElement, FrameWindow } from './types';
 import { referrerPageUrl } from './url-policy';
 
 export function parseRefresh(text: unknown): { delay: number; target: string } | null {
-  var match = /^(\d+(?:\.\d+)?)\s*(?:[;,]\s*url\s*=\s*(.*))?$/i.exec(String(text).trim());
-  if (match === null) return null;
-  var target = match[2] === undefined ? '' : match[2]!.trim();
+  var input = String(text);
+  var length = input.length;
+  var index = 0;
+  function skipWhitespace(): void {
+    while (index < length && /[\t\n\f\r ]/.test(input.charAt(index))) index++;
+  }
+  skipWhitespace();
+  var digitsStart = index;
+  while (index < length && input.charAt(index) >= '0' && input.charAt(index) <= '9') index++;
+  var integerPart = input.slice(digitsStart, index);
+  var fractionPart = '';
+  // A single period separates the fractional digits; any later period ends
+  // the number and is ignored.
+  if (index < length && input.charAt(index) === '.') {
+    index++;
+    var fractionStart = index;
+    while (index < length && input.charAt(index) >= '0' && input.charAt(index) <= '9') index++;
+    fractionPart = input.slice(fractionStart, index);
+  }
+  if (integerPart === '' && fractionPart === '') return null;
+  var seconds = Number(integerPart === '' ? '0' : integerPart);
+  if (fractionPart !== '') seconds += Number('0.' + fractionPart);
+  // Skip the rest of the time clause up to the separator.
+  while (index < length && input.charAt(index) !== ';' && input.charAt(index) !== ',') index++;
+  var target = '';
+  if (index < length) {
+    index++;
+    skipWhitespace();
+    if (input.slice(index, index + 3).toLowerCase() === 'url') {
+      index += 3;
+      skipWhitespace();
+      if (index < length && input.charAt(index) === '=') {
+        index++;
+        skipWhitespace();
+        target = input.slice(index).trim();
+      }
+    } else {
+      target = input.slice(index).trim();
+    }
+  }
   if (
     target.length >= 2 &&
     ((target.charAt(0) === '"' && target.charAt(target.length - 1) === '"') ||
@@ -30,7 +67,7 @@ export function parseRefresh(text: unknown): { delay: number; target: string } |
   ) {
     target = target.slice(1, -1);
   }
-  var delay = Math.round(Number(match[1]!) * 1000);
+  var delay = Math.round(seconds * 1000);
   if (!(delay >= 0)) delay = 0;
   return { delay: delay, target: target };
 }

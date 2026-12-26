@@ -115,4 +115,27 @@ import { installNamedProperties } from './window-events-named';
     writable: true,
     configurable: true,
   });
+
+  // Obsolete methods that must do nothing and return undefined.
+  Object.defineProperty(view, 'captureEvents', {
+    value: function captureEvents() {},
+    writable: true,
+    configurable: true,
+  });
+  Object.defineProperty(view, 'releaseEvents', {
+    value: function releaseEvents() {},
+    writable: true,
+    configurable: true,
+  });
+
+  // `window.external` is an own property of the window whose obsolete search
+  // provider methods are no-ops that return undefined.
+  Object.defineProperty(view, 'external', {
+    value: {
+      AddSearchProvider: function AddSearchProvider() {},
+      IsSearchProviderInstalled: function IsSearchProviderInstalled() {},
+    },
+    writable: true,
+    configurable: true,
+  });
 })();

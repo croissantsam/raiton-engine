@@ -163,6 +163,22 @@ export function installDocumentBasics(): void {
     enumerable: true,
     configurable: true,
   });
+  // Obsolete methods that must do nothing and return undefined.
+  Object.defineProperty(Document.prototype, 'clear', {
+    value: function clear() {},
+    writable: true,
+    configurable: true,
+  });
+  Object.defineProperty(Document.prototype, 'captureEvents', {
+    value: function captureEvents() {},
+    writable: true,
+    configurable: true,
+  });
+  Object.defineProperty(Document.prototype, 'releaseEvents', {
+    value: function releaseEvents() {},
+    writable: true,
+    configurable: true,
+  });
   // `document.styleSheets` lists the active style sheets of the document.
   Object.defineProperty(Document.prototype, 'styleSheets', {
     get: function (this: Document) {

@@ -596,6 +596,7 @@ import { host as zipHost } from 'zip:host';
       bgColor: 's',
       height: 's',
       hspace: 'n',
+      loop: { t: 'i', d: -1 },
       scrollAmount: { t: 'n', d: 6 },
       scrollDelay: { t: 'n', d: 85 },
       trueSpeed: 'b',

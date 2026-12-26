@@ -165,6 +165,10 @@ import {
     }
     if (kind === 'i') {
       var parsed = raw === null ? null : parseInteger(raw);
+      if (name === 'loop' && element.localName === 'marquee') {
+        if (parsed === null || parsed > MAX_INT || parsed < 1) return -1;
+        return parsed;
+      }
       if (parsed === null || parsed > MAX_INT || parsed < MIN_INT) {
         return spec.d !== undefined ? spec.d : 0;
       }
@@ -294,7 +298,9 @@ import {
       return;
     }
     if (kind === 'i') {
-      writeReflected(element, attr, String(toLong(value)));
+      var integer = toLong(value);
+      if (name === 'loop' && element.localName === 'marquee' && integer < 1) integer = -1;
+      writeReflected(element, attr, String(integer));
       return;
     }
     if (kind === 'I') {
@@ -660,11 +666,13 @@ import {
         get: function () {
           var body = document!.body;
           if (body === null || body === undefined) return '';
+          if (String(body.localName).toLowerCase() !== 'body') return '';
           return reflectRead(body, attribute, spec);
         },
         set: function (value: unknown) {
           var body = document!.body;
           if (body === null || body === undefined) return;
+          if (String(body.localName).toLowerCase() !== 'body') return;
           reflectWrite(body, attribute, spec, value);
         },
       });

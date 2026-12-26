@@ -63,6 +63,33 @@ export function installPart2(): void {
   ).__zipSetDefaultStyleTitle = function (document_: object, title: string) {
     setDefaultStyleTitle(document_, title);
   };
+  // The MIME type of a `data:` stylesheet address, or `text/plain` when the
+  // header names no valid media type.
+  function linkDataMimeEssence(href: string): string {
+    var comma = href.indexOf(',');
+    var header = comma === -1 ? href.slice(5) : href.slice(5, comma);
+    var semicolon = header.indexOf(';');
+    if (semicolon !== -1) header = header.slice(0, semicolon);
+    var essence = header.trim().toLowerCase();
+    if (!/^[a-z0-9!#$&^_.+-]+\/[a-z0-9!#$&^_.+-]+$/.test(essence)) return 'text/plain';
+    return essence;
+  }
+  // A non-CSS stylesheet applies in quirks mode only when it is same-origin.
+  function dataSheetAllowed(link: StyleElement, href: string, page: string): boolean {
+    var essence = linkDataMimeEssence(href);
+    if (essence === 'text/css') return true;
+    var owner = link.ownerDocument;
+    if (owner === null || owner === undefined || owner.compatMode !== 'BackCompat') return false;
+    var pageOrigin = '';
+    var sheetOrigin = '';
+    try {
+      pageOrigin = new globalThis.URL(page).origin;
+    } catch (error) {}
+    try {
+      sheetOrigin = new globalThis.URL(href).origin;
+    } catch (error) {}
+    return pageOrigin !== '' && pageOrigin !== 'null' && pageOrigin === sheetOrigin;
+  }
   zipHost.__zipProcessLink = function (link: StyleElement) {
     if (
       link === null ||
@@ -278,6 +305,19 @@ export function installPart2(): void {
       url === '' ||
       (href !== null && String(href).trim().slice(0, 5).toLowerCase() === 'data:')
     ) {
+      var isDataUrl = href !== null && String(href).trim().slice(0, 5).toLowerCase() === 'data:';
+      if (isDataUrl && !dataSheetAllowed(link, String(href).trim(), info.page)) {
+        state.done = true;
+        var blockedSheet = makeSheet('');
+        state.sheet = blockedSheet;
+        LINK_SHEETS.set(link, blockedSheet);
+        S.LINK_EPOCH += 1;
+        try {
+          var dataBlockedError = new Event('error');
+          if (typeof link.dispatchEvent === 'function') link.dispatchEvent(dataBlockedError);
+        } catch (error) {}
+        return;
+      }
       if (link.__zipParserInserted === true) {
         finish(linkCssText(link), info.base, info.policy);
         return;

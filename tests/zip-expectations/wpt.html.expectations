@@ -4838,14 +4838,7 @@ skip html/links/manifest/mime-type-none-manual.html @wpt.html 0 tests, 0 passed,
 skip html/links/manifest/mime-type-text-json-manual.html @wpt.html 0 tests, 0 passed, 0 failed, 0 timed out, 0.1s
 skip html/links/manifest/no-manifest-from-iframe-manual.html @wpt.html 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
 skip html/links/manifest/wrong-mime-type-text-plain-manual.html @wpt.html 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
-fail html/links/stylesheet/quirk-origin-check-recursive-import.html @wpt.html 1 tests, 0 passed, 0 failed, 1 timed out, 1.3s
-fail html/links/stylesheet/quirk-origin-check.html @wpt.html 1 tests, 0 passed, 0 failed, 1 timed out, 1.4s
-fail html/meta/refresh-time.html @wpt.html 3 tests, 2 passed, 0 failed, 1 timed out, 1.9s
 fail html/obsolete/requirements-for-implementations/other-elements-attributes-and-apis/document-all.html @wpt.html 2 tests, 0 passed, 2 failed, 0 timed out, 0.7s
-fail html/obsolete/requirements-for-implementations/other-elements-attributes-and-apis/document-applets.html @wpt.html 1 tests, 0 passed, 1 failed, 0 timed out, 1.6s
-fail html/obsolete/requirements-for-implementations/other-elements-attributes-and-apis/document-color-01.html @wpt.html 6 tests, 5 passed, 1 failed, 0 timed out, 0.9s
-fail html/obsolete/requirements-for-implementations/other-elements-attributes-and-apis/nothing.html @wpt.html 5 tests, 0 passed, 5 failed, 0 timed out, 0.4s
-fail html/obsolete/requirements-for-implementations/other-elements-attributes-and-apis/window-external.html @wpt.html 2 tests, 0 passed, 2 failed, 0 timed out, 0.5s
 skip html/obsolete/requirements-for-implementations/the-marquee-element-0/crashtests/marquee-with-calc.html @wpt.html 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
 skip html/obsolete/requirements-for-implementations/the-marquee-element-0/crashtests/marquee-with-table.html @wpt.html 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
 skip html/obsolete/requirements-for-implementations/the-marquee-element-0/marquee-adopt-to-inactive-document-crash.html @wpt.html 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
@@ -4853,9 +4846,7 @@ skip html/obsolete/requirements-for-implementations/the-marquee-element-0/marque
 skip html/obsolete/requirements-for-implementations/the-marquee-element-0/marquee-direction-left-manual.html @wpt.html 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
 skip html/obsolete/requirements-for-implementations/the-marquee-element-0/marquee-direction-right-manual.html @wpt.html 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
 skip html/obsolete/requirements-for-implementations/the-marquee-element-0/marquee-direction-up-manual.html @wpt.html 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
-fail html/obsolete/requirements-for-implementations/the-marquee-element-0/marquee-loop.html @wpt.html 3 tests, 0 passed, 3 failed, 0 timed out, 0.5s
 skip html/obsolete/requirements-for-implementations/the-marquee-element-0/marquee-min-intrinsic-size.html @wpt.html 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
-fail html/obsolete/requirements-for-implementations/the-marquee-element-0/marquee-overflow.html @wpt.html 1 tests, 0 passed, 1 failed, 0 timed out, 0.5s
 skip html/obsolete/requirements-for-implementations/the-marquee-element-0/marquee-scrollamount-effect-manual.html @wpt.html 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
 skip html/obsolete/requirements-for-implementations/the-marquee-element-0/marquee-start-manual.html @wpt.html 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
 skip html/obsolete/requirements-for-implementations/the-marquee-element-0/marquee-stop-manual.html @wpt.html 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
