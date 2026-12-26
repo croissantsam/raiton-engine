@@ -35,9 +35,60 @@ pub(crate) fn document_write_text(
     newline: bool,
 ) {
     let mut text = String::new();
+    let mut all_trusted = true;
+    let is_trusted = crate::js_modules::lookup(scope, "__zipTTIsTrusted")
+        .and_then(|value| Local::<v8::Function>::try_from(value).ok());
     for index in 0..arguments.length() {
         let value = arguments.get(index);
+        let mut trusted = false;
+        if let Some(check) = is_trusted {
+            let global = scope.get_current_context().global(scope);
+            if let Some(kind) = v8::String::new(scope, "TrustedHTML")
+                && let Some(result) = check.call(scope, global.into(), &[kind.into(), value])
+            {
+                trusted = result.boolean_value(scope);
+            }
+        }
+        if !trusted {
+            all_trusted = false;
+        }
         text.push_str(&value.to_rust_string_lossy(scope));
+    }
+    if !all_trusted && arguments.length() > 0 {
+        if let Some(sink) = crate::js_modules::lookup(scope, "__zipTTSink")
+            .and_then(|value| Local::<v8::Function>::try_from(value).ok())
+        {
+            let global = scope.get_current_context().global(scope);
+            let Some(kind) = string(scope, "TrustedHTML") else {
+                return;
+            };
+            let Some(sink_name) = string(
+                scope,
+                if newline {
+                    "Document writeln"
+                } else {
+                    "Document write"
+                },
+            ) else {
+                return;
+            };
+            let Some(text_string) = string(scope, &text) else {
+                return;
+            };
+            let Some(result) = sink.call(
+                scope,
+                global.into(),
+                &[
+                    arguments.this().into(),
+                    kind.into(),
+                    text_string.into(),
+                    sink_name.into(),
+                ],
+            ) else {
+                return;
+            };
+            text = result.to_rust_string_lossy(scope);
+        }
     }
     if newline {
         text.push('\n');
@@ -67,6 +118,46 @@ pub(crate) fn document_write_text(
     // A parser script writes into the input stream at its end tag. The parser
     // tokenizes the text after the script, so the tree gets it in its place.
     if is_page && crate::live_parser::capture_parser_write(&text) {
+        // Show the written nodes in the tree while the script runs, so a
+        // script that reads the DOM right after `document.write` sees them.
+        // The parser builds the final tree from the text after the script.
+        let Some((snapshot, script)) = crate::live_parser::parser_write_state() else {
+            return;
+        };
+        let added_scripts = with_session_mut(|session| {
+            let document = &mut session.document;
+            crate::live_parser::discard_parser_writes(document);
+            let Some((target, context, created_body)) =
+                parser_write_location(document, root, script)
+            else {
+                return Vec::new();
+            };
+            let before: Vec<NodeId> = document
+                .node(target)
+                .map(|node| node.children().to_vec())
+                .unwrap_or_default();
+            let _ = dom::write_html_at(document, target, &context, &snapshot);
+            let added: Vec<NodeId> = document
+                .node(target)
+                .map(|node| node.children().to_vec())
+                .unwrap_or_default()
+                .into_iter()
+                .filter(|child| !before.contains(child))
+                .collect();
+            let mut scripts = Vec::new();
+            for node in &added {
+                scripts.extend(script_nodes(document, *node));
+            }
+            crate::live_parser::record_parser_write_nodes(added, created_body);
+            scripts
+        })
+        .unwrap_or_default();
+        if let Some(key) = string(scope, "__zipParserWritePending") {
+            for node in added_scripts {
+                let object = crate::bindings::node_object(scope, node);
+                object.set(scope, key.into(), v8::Boolean::new(scope, true).into());
+            }
+        }
         with_session_mut(|session| {
             session.writes += 1;
             session.bytes += bytes;
@@ -278,7 +369,33 @@ pub(crate) fn document_exec_command(
             done = insert_text(scope, document, &text);
         }
         "inserthtml" => {
-            let html = arguments.get(2).to_rust_string_lossy(scope);
+            let raw_value = arguments.get(2);
+            let html = if let Some(hook) = crate::js_modules::lookup(scope, "__zipTTSink")
+                .and_then(|value| Local::<v8::Function>::try_from(value).ok())
+            {
+                let global = scope.get_current_context().global(scope);
+                let Some(kind) = string(scope, "TrustedHTML") else {
+                    return;
+                };
+                let Some(sink_name) = string(scope, "Document execCommand") else {
+                    return;
+                };
+                let Some(result) = hook.call(
+                    scope,
+                    global.into(),
+                    &[
+                        arguments.this().into(),
+                        kind.into(),
+                        raw_value,
+                        sink_name.into(),
+                    ],
+                ) else {
+                    return;
+                };
+                result.to_rust_string_lossy(scope)
+            } else {
+                raw_value.to_rust_string_lossy(scope)
+            };
             done = call_document_helper(scope, document, "__zipInsertHTML", Some(&html));
         }
         "delete" | "forwarddelete" => {
@@ -350,4 +467,106 @@ pub(crate) fn insert_text(
     insert
         .call(scope, global.into(), &[element, text_value.into()])
         .is_some_and(|value| value.is_true())
+}
+
+/// Returns the insertion point of a parser write, the fragment context and the
+/// `body` element it created when the write opened the body.
+fn parser_write_location(
+    document: &mut zip_dom::Document,
+    root: NodeId,
+    script: Option<NodeId>,
+) -> Option<(NodeId, String, Option<NodeId>)> {
+    let name_of = |document: &zip_dom::Document, node: NodeId| -> Option<String> {
+        document.element_name(node).map(str::to_owned)
+    };
+    let script_parent = script.and_then(|node| document.node(node)?.parent());
+    let mut current = script_parent;
+    let mut body_mode = false;
+    let mut head_mode = false;
+    while let Some(node) = current {
+        if node == root {
+            head_mode = true;
+            break;
+        }
+        match name_of(document, node).as_deref() {
+            Some("head") => {
+                head_mode = true;
+                break;
+            }
+            Some("html") => {
+                head_mode = true;
+                break;
+            }
+            Some("body") => {
+                body_mode = true;
+                break;
+            }
+            Some(_) => {
+                body_mode = true;
+                break;
+            }
+            None => {
+                current = document.node(node).and_then(|node| node.parent());
+            }
+        }
+    }
+    if body_mode {
+        let target = script_parent.filter(|node| {
+            document
+                .node(*node)
+                .is_some_and(|node| node.data().as_element().is_some())
+        })?;
+        let context = dom::fragment_context(document, target);
+        return Some((target, context, None));
+    }
+    if !head_mode {
+        let target = script_parent?;
+        let context = dom::fragment_context(document, target);
+        return Some((target, context, None));
+    }
+    let html = match document.document_element_of(root) {
+        Some(element) if name_of(document, element).as_deref() == Some("html") => element,
+        _ => {
+            let element = document.create_element("html");
+            document.append_child(root, element).ok()?;
+            element
+        }
+    };
+    let existing_body = document.node(html).and_then(|node| {
+        node.children()
+            .iter()
+            .copied()
+            .find(|child| name_of(document, *child).as_deref() == Some("body"))
+    });
+    let (body, created) = match existing_body {
+        Some(body) => (body, None),
+        None => {
+            let body = document.create_element("body");
+            document.append_child(html, body).ok()?;
+            (body, Some(body))
+        }
+    };
+    Some((body, "body".to_owned(), created))
+}
+
+/// Returns the `script` elements in the subtree of `root`, in tree order.
+fn script_nodes(document: &zip_dom::Document, root: zip_dom::NodeId) -> Vec<zip_dom::NodeId> {
+    let mut found = Vec::new();
+    let mut stack = vec![root];
+    while let Some(node_id) = stack.pop() {
+        let Some(node) = document.node(node_id) else {
+            continue;
+        };
+        if node
+            .data()
+            .as_element()
+            .is_some_and(|element| element.name() == "script")
+        {
+            found.push(node_id);
+        }
+        for child in node.children().iter().rev() {
+            stack.push(*child);
+        }
+    }
+    found
 }

@@ -18,6 +18,19 @@ pub(crate) fn write_html(
     Ok(copied)
 }
 
+/// Parses `html` as a fragment in `context` and appends it to `target`.
+pub(crate) fn write_html_at(
+    document: &mut Document,
+    target: NodeId,
+    context: &str,
+    html: &str,
+) -> Result<usize, DomError> {
+    let (holder, copied) =
+        parse_into_fragment_count(document, context, html, &FragmentSanitizer::none())?;
+    insert_before(document, target, holder, None)?;
+    Ok(copied)
+}
+
 /// Parses `html` as a whole HTML document into the children of `root`.
 ///
 /// A document without a parser (`document.open()` or `createHTMLDocument`)

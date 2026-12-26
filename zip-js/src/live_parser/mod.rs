@@ -13,7 +13,9 @@ mod sink;
 mod writes;
 
 pub(crate) use parse::{parse_html_live, parse_xml_live};
-pub(crate) use writes::capture_parser_write;
+pub(crate) use writes::{
+    capture_parser_write, discard_parser_writes, parser_write_state, record_parser_write_nodes,
+};
 
 use crate::realm_local::RealmLocal;
 use std::cell::RefCell;

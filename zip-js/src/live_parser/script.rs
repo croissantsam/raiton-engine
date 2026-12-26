@@ -4,7 +4,9 @@ use super::helpers::{
     parser_script_text, report_script_error, script_started, sync_parser_forms,
 };
 use super::sink::LiveHtmlSink;
-use super::writes::{PendingMutation, begin_parser_writes, take_parser_writes};
+use super::writes::{
+    PendingMutation, begin_parser_writes, set_parser_write_script, take_parser_writes,
+};
 use crate::ScriptError;
 use v8::PinScope;
 use zip_dom::{Document, NodeId};
@@ -22,6 +24,7 @@ pub(super) fn run_script_node(scope: &mut PinScope<'_, '_>, node: NodeId, source
         return;
     }
     call_global_node(scope, "__zipPushCurrentScript", node);
+    set_parser_write_script(node);
     let result = if info.is_module {
         // Call __zipEvalModuleScript(node, text, base, page, policy)
         // The JavaScript implementation reads baseURI, URL, and __zipReferrerPolicy from the document
@@ -73,6 +76,7 @@ pub(super) fn run_script_node(scope: &mut PinScope<'_, '_>, node: NodeId, source
         crate::eval_in_scope(scope, &info.text).map(|_| ())
     };
     call_global(scope, "__zipPopCurrentScript");
+    call_global(scope, "__zipClearCurrentScriptPosition");
     if let Err(error) = result {
         report_script_error(scope, &error.message);
     }
@@ -132,7 +136,7 @@ pub(super) fn run_html_script(
     let script = sink.last_script.take();
     let previous = enter_parser_document(&mut sink.document, Document::new())?;
     sync_parser_forms(scope, sink);
-    begin_parser_writes();
+    begin_parser_writes(None);
     // A script inside a template is inert until a patch moves it into the
     // document. A patch that already moved a script runs it before the next
     // parser script and in source order.
@@ -177,6 +181,9 @@ pub(super) fn run_html_script(
         sink.patch_index.clear();
         break;
     }
+    crate::with_session_mut(|session| {
+        crate::live_parser::discard_parser_writes(&mut session.document);
+    });
     let written = take_parser_writes();
     leave_parser_document(&mut sink.document, previous);
     written

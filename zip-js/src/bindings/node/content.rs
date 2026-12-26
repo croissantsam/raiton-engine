@@ -1,6 +1,5 @@
 use super::*;
 use crate::bindings::{document::*, support::*, wrapper::*};
-use crate::connection;
 use crate::dom;
 use crate::mutation;
 use crate::{with_session, with_session_mut};
@@ -277,7 +276,7 @@ pub(crate) fn node_set_text_content(
             // A text write into a connected script element is its children
             // changed steps, so a script that now has text runs.
             if kind == Some(dom::NodeKind::Element) {
-                connection::post_connection(scope, node, &[]);
+                crate::connection::post_connection(scope, node, &[]);
             }
         }
         Some(Err(error)) => throw_dom_error(scope, error),
