@@ -237,6 +237,20 @@ export function createLifecycle(deps: LifecycleDeps): {
     resolve(registration);
   }
 
+  function hasControllee(scope: string): boolean {
+    var found = false;
+    forEachRealm(function (hook) {
+      if (
+        hook.isDocument &&
+        typeof hook.hasControllee === 'function' &&
+        hook.hasControllee(scope)
+      ) {
+        found = true;
+      }
+    });
+    return found;
+  }
+
   function unregisterRecord(record: RegistrationData): boolean {
     if (record.unregistered) return false;
     if (registry!.records[record.scope] !== record) return false;
@@ -248,14 +262,16 @@ export function createLifecycle(deps: LifecycleDeps): {
     var finish = function (): void {
       record.installing = null;
       record.waiting = null;
-      record.active = null;
       if (waiting !== null && waiting !== active) {
         setWorkerState(waiting, 'redundant');
       }
       if (installing !== null && installing !== active) {
         setWorkerState(installing, 'redundant');
       }
-      if (active !== null) setWorkerState(active, 'redundant');
+      if (active !== null && !hasControllee(record.scope)) {
+        record.active = null;
+        setWorkerState(active, 'redundant');
+      }
     };
     if (active !== null && active.realmId > 0 && pendingCount(active.realmId) > 0) {
       waitPending(active.realmId, finish);

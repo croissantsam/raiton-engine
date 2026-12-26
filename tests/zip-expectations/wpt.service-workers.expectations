@@ -46,7 +46,6 @@ fail service-workers/service-worker/detached-context.https.html @wpt.service-wor
 skip service-workers/service-worker/detached-register-crash.https.html @wpt.service-workers 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
 fail service-workers/service-worker/embed-and-object-are-not-intercepted.https.html @wpt.service-workers 7 tests, 2 passed, 3 failed, 2 timed out, 2.2s
 fail service-workers/service-worker/extendable-event-async-waituntil.https.html @wpt.service-workers 14 tests, 0 passed, 14 failed, 0 timed out, 0.4s
-fail service-workers/service-worker/extendable-event-waituntil.https.html @wpt.service-workers 6 tests, 0 passed, 6 failed, 0 timed out, 0.3s
 fail service-workers/service-worker/fetch-audio-tainting.https.html @wpt.service-workers 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
 fail service-workers/service-worker/fetch-canvas-tainting-double-write.https.html @wpt.service-workers 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
 fail service-workers/service-worker/fetch-canvas-tainting-image-cache.https.html @wpt.service-workers 39 tests, 0 passed, 0 failed, 39 timed out, 1.3s

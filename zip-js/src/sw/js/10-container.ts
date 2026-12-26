@@ -88,10 +88,9 @@ import { createServiceWorkerContainer } from './10-container-container';
     (globalThis as { top?: unknown }).top === globalThis &&
     typeof globalThis.setTimeout === 'function'
   ) {
-    registry.scheduleTask = globalThis.setTimeout.bind(globalThis) as (
-      callback: () => void,
-      delay: number,
-    ) => unknown;
+    registry.scheduleTask = function (callback: () => void, delay: number): unknown {
+      return globalThis.setTimeout(callback, delay);
+    };
   }
 
   var myClientId = registry.nextClient++;

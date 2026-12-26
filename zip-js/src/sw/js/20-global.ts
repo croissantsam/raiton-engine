@@ -624,14 +624,15 @@ import { host as zipHost } from 'zip:host';
 
   var dispatchLifecycle = function (kind: string): void {
     if (kind === 'install' || kind === 'activate') {
+      if (pendingCount === 0) waitFailed = false;
       var event = makeLifecycleEvent(kind);
       dispatchLocal(kind, event as unknown as Event);
       return;
     }
   };
   var pendingReporter = function (): number {
-    if (waitFailed) return -1;
-    return pendingCount;
+    if (pendingCount > 0) return pendingCount;
+    return waitFailed ? -1 : 0;
   };
   function parseFetchHeaders(text: string): [string, string][] {
     var list: [string, string][] = [];
