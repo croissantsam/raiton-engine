@@ -923,6 +923,12 @@ down as a gap and the next cluster starts.
   moves to 16,947 pass and 16,122 fail; the global count moves to 32,954 pass
   and 26,501 fail.
 
+- Content visibility parsing (2026-12-26): `content-visibility` accepts
+  `visible`, `auto` and `hidden` and rejects other values. All recorded
+  `css/css-contain/content-visibility/parsing` files pass. The `css/` count
+  moves to 17,018 pass and 16,051 fail; the global count moves to 33,025 pass
+  and 26,430 fail.
+
 - Scroll snap parsing (2026-12-26): `scroll-margin` and `scroll-padding`
   longhands, logical longhands and shorthands accept the CSS Scroll Snap
   grammar with computed math and clamping. `scroll-snap-type`,

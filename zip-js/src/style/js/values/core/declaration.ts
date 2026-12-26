@@ -205,6 +205,14 @@ export function prepareDeclaration(
   var blockStepValue = prepareBlockStepDeclaration(name, text);
   if (blockStepValue !== undefined) return blockStepValue;
   if (name === 'dynamic-range-limit') return prepareDynamicRangeLimit(text);
+  if (name === 'content-visibility') {
+    var contentVisibility = text.toLowerCase();
+    if (contentVisibility === 'visible' || contentVisibility === 'auto' || contentVisibility === 'hidden') {
+      return contentVisibility;
+    }
+    if (WIDE_KEYWORDS[contentVisibility] === true) return contentVisibility;
+    return null;
+  }
   if (name === 'page') return preparePageProperty(text);
   if (name === 'page-orientation') return null;
   if (name === 'contain') return prepareContainValue(text);

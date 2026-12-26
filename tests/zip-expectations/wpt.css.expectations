@@ -1360,7 +1360,6 @@ fail css/css-contain/content-visibility/inheritance.html @wpt.css 2 tests, 0 pas
 fail css/css-contain/content-visibility/media-events-deferred-in-skipped-iframe.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
 fail css/css-contain/content-visibility/media-events-deferred-while-skipped.html @wpt.css 2 tests, 0 passed, 2 failed, 0 timed out, 0.1s
 fail css/css-contain/content-visibility/media-events-not-deferred-for-auto.html @wpt.css 1 tests, 0 passed, 0 failed, 1 timed out, 0.1s
-fail css/css-contain/content-visibility/parsing/content-visibility-invalid.html @wpt.css not triaged
 fail css/css-contain/inheritance.html @wpt.css 2 tests, 0 passed, 2 failed, 0 timed out, 0.1s
 fail css/css-content/content-animation.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
 fail css/css-content/content-no-interpolation.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
