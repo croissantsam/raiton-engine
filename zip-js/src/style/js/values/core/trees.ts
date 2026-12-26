@@ -10,7 +10,7 @@ import {
   STYLE_RULES,
   SVG_NS,
 } from './state';
-import { cascadePut, parse, put, textOf } from './properties';
+import { cascadePut, find, parse, put, textOf } from './properties';
 import { parseRules } from './counter-rules';
 import { RULE_STATE } from './cssom-state';
 import type { RuleState } from './cssom-state';
@@ -22,6 +22,7 @@ import {
   getDefaultStyleTitle,
   linkActive,
   linkCssText,
+  makeSheet,
   mediaQueryMatches,
   styleElementDisabled,
   styleElementTypeIsCss,
@@ -420,6 +421,42 @@ function containerFeatureMatches(condition: string, axis: string, value: number)
   return false;
 }
 
+function specifiedRuleValue(element: Element, name: string): string {
+  var inlineText = inlineStyleText(element, name);
+  if (inlineText !== '') return inlineText;
+  var found = '';
+  try {
+    var matchable = documentStylesheets(element).matchable;
+    for (var index = 0; index < matchable.length; index++) {
+      var rule = matchable[index] as { selectorText: string; declarations?: StyleItem[] };
+      if (rule.declarations === undefined) continue;
+      var hasName = false;
+      var value = '';
+      for (var di = 0; di < rule.declarations.length; di++) {
+        if (rule.declarations[di]!.name === name) {
+          hasName = true;
+          value = String(rule.declarations[di]!.value);
+        }
+      }
+      if (!hasName) continue;
+      var selectors = splitSelectorText(rule.selectorText);
+      var matched = false;
+      for (var si = 0; si < selectors.length; si++) {
+        var selector = selectors[si]!.trim();
+        if (selector === '') continue;
+        try {
+          if (typeof element.matches === 'function' && element.matches(selector)) {
+            matched = true;
+            break;
+          }
+        } catch (error) {}
+      }
+      if (matched) found = value;
+    }
+  } catch (error) {}
+  return found;
+}
+
 function containerConditionMatches(element: Element, condition: string): boolean {
   var text = condition.trim();
   var feature = /(width|height)/i.exec(text);
@@ -427,9 +464,9 @@ function containerConditionMatches(element: Element, condition: string): boolean
   var axis = feature[1]!.toLowerCase();
   var node: Element | null = element.parentElement;
   while (node !== null && node !== undefined) {
-    var typeText = inlineStyleText(node, 'container-type');
+    var typeText = specifiedRuleValue(node, 'container-type');
     if (typeText !== '' && !/^normal$/i.test(typeText)) {
-      var lengthText = inlineStyleText(node, axis);
+      var lengthText = specifiedRuleValue(node, axis);
       var value = containerLengthPx(lengthText);
       if (isNaN(value)) value = 0;
       if (axis === 'height' && typeText.toLowerCase() === 'inline-size') return false;
@@ -438,6 +475,20 @@ function containerConditionMatches(element: Element, condition: string): boolean
     node = node.parentElement;
   }
   return false;
+}
+
+function decodeDataCssUrl(href: string): string | null {
+  if (href.slice(0, 5).toLowerCase() !== 'data:') return null;
+  var comma = href.indexOf(',');
+  if (comma === -1) return null;
+  var header = href.slice(5, comma).toLowerCase();
+  var payload = href.slice(comma + 1);
+  try {
+    if (header.indexOf(';base64') !== -1) return atob(payload);
+    return decodeURIComponent(payload);
+  } catch (error) {
+    return payload;
+  }
 }
 
 export function documentStylesheets(element: Element): DocumentRules {
@@ -456,10 +507,17 @@ export function documentStylesheets(element: Element): DocumentRules {
   }
   var rules: unknown[] = [];
   var matchable: unknown[] = [];
+  interface LayerNode {
+    children: LayerNode[];
+    byName: Record<string, LayerNode>;
+    anonymousId: number;
+    rank?: number;
+  }
   interface FlatRule {
     selectorText: string;
     declarations: StyleItem[];
     __zipLayer?: number;
+    __zipLayerNode?: LayerNode;
     __zipContainer?: string[];
   }
   function scopeParentSelector(text: string): string {
@@ -492,21 +550,48 @@ export function documentStylesheets(element: Element): DocumentRules {
     }
     return trimmed;
   }
-  var layerOrder: string[] = [];
-  var anonymousLayers = 0;
   var UNLAYERED = 1000000000;
-  function layerRank(name: string): number {
-    var key = name.trim() === '' ? '\u0001anon' + anonymousLayers++ : name.trim();
-    var index = layerOrder.indexOf(key);
-    if (index === -1) {
-      layerOrder.push(key);
-      index = layerOrder.length - 1;
+  var layerRoot: LayerNode = { children: [], byName: Object.create(null), anonymousId: 0 };
+  var anonymousLayerId = 0;
+  function splitLayerName(name: string): string[] | null {
+    var trimmed = name.trim();
+    if (trimmed === '') return null;
+    var parts = trimmed.split('.');
+    for (var index = 0; index < parts.length; index++) {
+      if (!/^(?:--|-?[A-Za-z_])[A-Za-z0-9_-]*$/.test(parts[index]!)) return null;
     }
-    return index;
+    return parts;
   }
-  function registerLayer(name: string): void {
-    var key = name.trim();
-    if (key !== '' && layerOrder.indexOf(key) === -1) layerOrder.push(key);
+  function layerChild(parent: LayerNode, component: string): LayerNode {
+    var existing = parent.byName[component];
+    if (existing !== undefined) return existing;
+    var node: LayerNode = { children: [], byName: Object.create(null), anonymousId: 0 };
+    parent.byName[component] = node;
+    parent.children.push(node);
+    return node;
+  }
+  function ensureLayerPath(parent: LayerNode, parts: string[]): LayerNode {
+    var current = parent;
+    for (var index = 0; index < parts.length; index++) {
+      current = layerChild(current, parts[index]!);
+    }
+    return current;
+  }
+  function layerBlockNode(parent: LayerNode | null, name: string): LayerNode | null {
+    var owner = parent === null ? layerRoot : parent;
+    var trimmed = name.trim();
+    if (trimmed === '') {
+      var anon: LayerNode = {
+        children: [],
+        byName: Object.create(null),
+        anonymousId: anonymousLayerId++,
+      };
+      owner.children.push(anon);
+      return anon;
+    }
+    var parts = splitLayerName(trimmed);
+    if (parts === null) return null;
+    return ensureLayerPath(owner, parts);
   }
   function splitParents(text: string): string[] {
     var parts = splitSelectorText(text);
@@ -517,7 +602,11 @@ export function documentStylesheets(element: Element): DocumentRules {
     }
     return out;
   }
-  function resolveSelectorText(selector: string, parents: string[] | null): string {
+  function resolveSelectorText(
+    selector: string,
+    parents: string[] | null,
+    inScope: boolean,
+  ): string {
     if (parents === null) return replaceNesting(selector, ':where(:root)').trim();
     var parts = splitParents(selector);
     var out: string[] = [];
@@ -528,6 +617,8 @@ export function documentStylesheets(element: Element): DocumentRules {
         var parent = parents[parentIndex]!;
         if (hasAmp) {
           out.push(replaceNesting(part, parent));
+        } else if (inScope && part.indexOf(':scope') !== -1) {
+          out.push(part.split(':scope').join(parent));
         } else {
           out.push(parent + ' ' + part);
         }
@@ -538,15 +629,15 @@ export function documentStylesheets(element: Element): DocumentRules {
   function emitFlat(
     selectorText: string,
     declarations: StyleItem[],
-    layer: number,
+    layer: LayerNode | null,
     container: string[] | null,
   ): void {
     if (selectorText === '' || declarations.length === 0) return;
     var entry: FlatRule = {
       selectorText: selectorText,
       declarations: declarations,
-      __zipLayer: layer,
     };
+    if (layer !== null) entry.__zipLayerNode = layer;
     if (container !== null && container.length > 0) entry.__zipContainer = container;
     rules.push(entry);
     matchable.push(entry);
@@ -554,7 +645,7 @@ export function documentStylesheets(element: Element): DocumentRules {
   function emitChildren(
     state: RuleState,
     parents: string[] | null,
-    layer: number,
+    layer: LayerNode | null,
     container: string[] | null,
     scopeZero: boolean,
   ): void {
@@ -566,7 +657,7 @@ export function documentStylesheets(element: Element): DocumentRules {
   function emitRule(
     rule: object,
     parents: string[] | null,
-    layer: number,
+    layer: LayerNode | null,
     container: string[] | null,
     scopeZero: boolean,
   ): void {
@@ -580,7 +671,7 @@ export function documentStylesheets(element: Element): DocumentRules {
       };
       if (typeof plain.selectorText === 'string') {
         var plainRule = rule as unknown as FlatRule;
-        plainRule.__zipLayer = layer;
+        if (layer !== null) plainRule.__zipLayerNode = layer;
         rules.push(plainRule);
         matchable.push(plainRule);
       } else {
@@ -610,7 +701,7 @@ export function documentStylesheets(element: Element): DocumentRules {
     }
     var kind = state.kind;
     if (kind === 'style') {
-      var resolved = resolveSelectorText(state.selectorText || '', parents);
+      var resolved = resolveSelectorText(state.selectorText || '', parents, scopeZero);
       if (state.items !== undefined && state.items.length > 0) {
         emitFlat(resolved, state.items, layer, container);
       }
@@ -628,6 +719,42 @@ export function documentStylesheets(element: Element): DocumentRules {
               .join(', ')
           : parents.join(', ');
         emitFlat(nestedSelector, state.items, layer, container);
+      }
+      return;
+    }
+    if (kind === 'import') {
+      var importHref = (rule as unknown as { __zipImportHref?: unknown }).__zipImportHref;
+      if (typeof importHref !== 'string') return;
+      var importText = decodeDataCssUrl(importHref);
+      if (importText === null) return;
+      var importExtra = state.extra || {};
+      var importLayer = layer;
+      if (importExtra.layer !== null && importExtra.layer !== undefined) {
+        importLayer = layerBlockNode(layer, String(importExtra.layer));
+        if (importLayer === null) return;
+      }
+      if (
+        importExtra.supports !== null &&
+        importExtra.supports !== undefined &&
+        !supportsCondition(String(importExtra.supports), function (name: string, value: string) {
+          return cssSupports(name, value);
+        })
+      ) {
+        return;
+      }
+      var importMedia = String(importExtra.media || '');
+      if (importMedia !== '' && !mediaQueryMatches(importMedia)) return;
+      var importedSheet = makeSheet(importText);
+      var importedSheetState = SHEETS.get(importedSheet);
+      var importedRules = importedSheetState === undefined ? [] : importedSheetState.rules;
+      for (var importedIndex = 0; importedIndex < importedRules.length; importedIndex++) {
+        emitRule(
+          importedRules[importedIndex] as object,
+          parents,
+          importLayer,
+          container,
+          scopeZero,
+        );
       }
       return;
     }
@@ -655,7 +782,17 @@ export function documentStylesheets(element: Element): DocumentRules {
     }
     if (kind === 'layer-block') {
       var name = (state.extra && state.extra.name) || '';
-      emitChildren(state, parents, layerRank(name), container, scopeZero);
+      var childLayer = layerBlockNode(layer, name);
+      if (childLayer !== null) emitChildren(state, parents, childLayer, container, scopeZero);
+      return;
+    }
+    if (kind === 'layer-statement') {
+      var layerNames = (state.extra && state.extra.names) || [];
+      var layerOwner = layer === null ? layerRoot : layer;
+      for (var ln = 0; ln < layerNames.length; ln++) {
+        var layerParts = splitLayerName(String(layerNames[ln]));
+        if (layerParts !== null) ensureLayerPath(layerOwner, layerParts);
+      }
       return;
     }
     if (kind === 'scope') {
@@ -675,11 +812,12 @@ export function documentStylesheets(element: Element): DocumentRules {
       if (state !== undefined && state.kind === 'layer-statement') {
         var names = (state.extra && state.extra.names) || [];
         for (var nameIndex = 0; nameIndex < names.length; nameIndex++) {
-          registerLayer(names[nameIndex]!);
+          var statementParts = splitLayerName(String(names[nameIndex]));
+          if (statementParts !== null) ensureLayerPath(layerRoot, statementParts);
         }
         continue;
       }
-      emitRule(rule, null, UNLAYERED, null, false);
+      emitRule(rule, null, null, null, false);
     }
   }
   function sortRulesFlat(rulesList: unknown[]): unknown[] {
@@ -717,6 +855,29 @@ export function documentStylesheets(element: Element): DocumentRules {
       if (piSheetState !== undefined) collect(piSheetState.rules);
     }
   }
+  var nextLayerRank = 0;
+  function assignLayerRanks(node: LayerNode): void {
+    for (var childIndex = 0; childIndex < node.children.length; childIndex++) {
+      assignLayerRanks(node.children[childIndex]!);
+    }
+    node.rank = nextLayerRank++;
+  }
+  for (var rootChild = 0; rootChild < layerRoot.children.length; rootChild++) {
+    assignLayerRanks(layerRoot.children[rootChild]!);
+  }
+  function applyLayerRanks(list: unknown[]): void {
+    for (var entryIndex = 0; entryIndex < list.length; entryIndex++) {
+      var entry = list[entryIndex] as FlatRule;
+      if (entry.__zipLayerNode !== undefined) {
+        entry.__zipLayer =
+          entry.__zipLayerNode.rank === undefined ? UNLAYERED : entry.__zipLayerNode.rank;
+      } else if (entry.__zipLayer === undefined) {
+        entry.__zipLayer = UNLAYERED;
+      }
+    }
+  }
+  applyLayerRanks(rules);
+  applyLayerRanks(matchable);
   rules = sortRulesFlat(rules);
   matchable = sortRulesFlat(matchable);
   var value: DocumentRules = { rules: rules, matchable: matchable };
@@ -896,35 +1057,78 @@ export function stylesheetItems(element: Element, pseudo?: string): StyleItem[] 
     if (specificityOrder !== 0) return specificityOrder;
     return left.order - right.order;
   });
-  for (var matchedIndex = 0; matchedIndex < matchedRules.length; matchedIndex++) {
-    var matchedRule = matchedRules[matchedIndex]!;
-    var declarations = matchedRule.declarations;
-    // A rule whose winning declaration for a property is `revert-rule` rolls
-    // that property back to the value of the previous rule. Mark those
-    // properties so none of this rule's declarations apply to them.
-    var revertNames: Record<string, boolean> = Object.create(null);
-    for (var rd = 0; rd < declarations.length; rd++) {
-      var rdDecl = declarations[rd]!;
-      delete revertNames[rdDecl.name];
-      var rdValue = String(rdDecl.value);
-      var rdResolved = /env\(/i.test(rdValue) ? resolveEnvFunctions(rdValue, globalThis) : rdValue;
-      if (rdResolved !== null && rdResolved.trim().toLowerCase() === 'revert-rule') {
-        revertNames[rdDecl.name] = true;
-      }
-    }
-    for (var pos = 0; pos < declarations.length; pos++) {
-      var ruleDecl = declarations[pos]!;
-      if (revertNames[ruleDecl.name] === true) continue;
-      var declValue = String(ruleDecl.value);
-      if (/env\(/i.test(declValue)) {
-        var declResolved = resolveEnvFunctions(declValue, globalThis);
-        if (declResolved !== null && declResolved.trim().toLowerCase() === 'revert-rule') {
-          continue;
+  function applyMatchedRules(list: MatchedRule[], wantImportant: boolean): void {
+    var layerSnapshot: Record<string, { value: string; important: boolean }> | null = null;
+    var currentLayer = -2;
+    for (var matchedIndex = 0; matchedIndex < list.length; matchedIndex++) {
+      var matchedRule = list[matchedIndex]!;
+      if (matchedRule.layer !== currentLayer) {
+        currentLayer = matchedRule.layer;
+        layerSnapshot = Object.create(null);
+        for (var snapshotIndex = 0; snapshotIndex < items.length; snapshotIndex++) {
+          var snapshotItem = items[snapshotIndex]!;
+          layerSnapshot![snapshotItem.name] = {
+            value: snapshotItem.value,
+            important: snapshotItem.important,
+          };
         }
       }
-      cascadePut(items, ruleDecl.name, ruleDecl.value, ruleDecl.important);
+      var declarations = matchedRule.declarations;
+      // A rule whose winning declaration for a property is `revert-rule` rolls
+      // that property back to the value of the previous rule. Mark those
+      // properties so none of this rule's declarations apply to them.
+      var revertNames: Record<string, boolean> = Object.create(null);
+      for (var rd = 0; rd < declarations.length; rd++) {
+        var rdDecl = declarations[rd]!;
+        delete revertNames[rdDecl.name];
+        var rdValue = String(rdDecl.value);
+        var rdResolved = /env\(/i.test(rdValue)
+          ? resolveEnvFunctions(rdValue, globalThis)
+          : rdValue;
+        if (rdResolved !== null && rdResolved.trim().toLowerCase() === 'revert-rule') {
+          revertNames[rdDecl.name] = true;
+        }
+      }
+      for (var pos = 0; pos < declarations.length; pos++) {
+        var ruleDecl = declarations[pos]!;
+        if (ruleDecl.important !== wantImportant) continue;
+        if (revertNames[ruleDecl.name] === true) continue;
+        var declValue = String(ruleDecl.value);
+        if (/env\(/i.test(declValue)) {
+          var declResolved = resolveEnvFunctions(declValue, globalThis);
+          if (declResolved !== null && declResolved.trim().toLowerCase() === 'revert-rule') {
+            continue;
+          }
+        }
+        if (declValue.trim().toLowerCase() === 'revert-layer') {
+          var previous = layerSnapshot === null ? undefined : layerSnapshot[ruleDecl.name];
+          var existingPosition = find(items, ruleDecl.name);
+          if (previous === undefined) {
+            if (existingPosition !== -1) items.splice(existingPosition, 1);
+          } else if (existingPosition === -1) {
+            items.push({
+              name: ruleDecl.name,
+              value: previous.value,
+              important: previous.important,
+            });
+          } else {
+            items[existingPosition]!.value = previous.value;
+            items[existingPosition]!.important = previous.important;
+          }
+          continue;
+        }
+        cascadePut(items, ruleDecl.name, ruleDecl.value, ruleDecl.important);
+      }
     }
   }
+  applyMatchedRules(matchedRules, false);
+  var importantRules = matchedRules.slice().sort(function (left, right) {
+    if (left.layer !== right.layer) return right.layer - left.layer;
+    var importantSpecificity = compareSpecificity(left.specificity, right.specificity);
+    if (importantSpecificity !== 0) return importantSpecificity;
+    return left.order - right.order;
+  });
+  applyMatchedRules(importantRules, true);
   if (pseudoText === '') {
     if (S.COMPUTED_SCOPE_SHEET_ITEMS !== null) {
       S.COMPUTED_SCOPE_SHEET_ITEMS.set(element, items);

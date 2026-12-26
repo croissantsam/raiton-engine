@@ -8,6 +8,7 @@ import { normalizeSvgSpecified } from './normalize-svg';
 import {
   PROPERTIES,
   camelCase,
+  cascadePut,
   declarationElement,
   find,
   parse,
@@ -199,7 +200,7 @@ export function installPart3(): void {
       withSheets(function () {
         var sheetItems = stylesheetItems(element);
         for (var sheet = 0; sheet < sheetItems.length; sheet++) {
-          put(
+          cascadePut(
             preview!,
             sheetItems[sheet]!.name,
             sheetItems[sheet]!.value,
@@ -209,7 +210,7 @@ export function installPart3(): void {
       });
       var inline = parse(textOf(element));
       for (var at = 0; at < inline.length; at++) {
-        put(preview!, inline[at]!.name, inline[at]!.value, inline[at]!.important);
+        cascadePut(preview!, inline[at]!.name, inline[at]!.value, inline[at]!.important);
       }
       return preview;
     }

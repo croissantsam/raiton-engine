@@ -230,7 +230,26 @@ export function installRulePrototypesAndAccessors(): void {
       var rules = childRules(this);
       var position = index === undefined ? 0 : toUnsignedLong(index);
       if (position > rules.length) throw new DOMException('Index size error', 'IndexSizeError');
-      var parsed = parseRules(String(ruleText));
+      var context = ruleInsertionContext(this);
+      var parsed = parseRules(String(ruleText), false);
+      for (var pi = 0; pi < parsed.length; pi++) {
+        var rawEntry = parsed[pi]!;
+        if (rawEntry.selectorText === undefined) continue;
+        var canonicalEntry =
+          context === 'nest'
+            ? canonicalNestedSelector(rawEntry.selectorText, true)
+            : context === 'scope'
+              ? canonicalNestedSelector(rawEntry.selectorText, false)
+              : canonicalSelector(rawEntry.selectorText);
+        if (canonicalEntry === null) {
+          throw new DOMException('Invalid rule', 'SyntaxError');
+        }
+        rawEntry.selectorText = canonicalEntry;
+        rawEntry.cssText =
+          canonicalEntry +
+          ' {' +
+          (rawEntry.cssText || '').slice((rawEntry.cssText || '').indexOf('{') + 1);
+      }
       var state = ruleState(this);
       var inserted: object[] = [];
       if (parsed.length === 0) {
@@ -464,11 +483,19 @@ export function installRulePrototypesAndAccessors(): void {
     var names = (ruleState(this).extra!.names as string[]) || [];
     return Object.freeze(names.slice());
   });
+  function scopeSelectorText(raw: unknown): string | null {
+    var text = typeof raw === 'string' ? raw.trim() : '';
+    if (text === '') return null;
+    if (text.charAt(0) === '(' && text.charAt(text.length - 1) === ')') {
+      return text.slice(1, -1).trim();
+    }
+    return text;
+  }
   defineAccessor(CSSScopeRule.prototype, 'start', function () {
-    return (ruleState(this).extra!.start as string) || '';
+    return scopeSelectorText(ruleState(this).extra!.start);
   });
   defineAccessor(CSSScopeRule.prototype, 'end', function () {
-    return (ruleState(this).extra!.end as string) || '';
+    return scopeSelectorText(ruleState(this).extra!.end);
   });
   defineAccessor(CSSPropertyRule.prototype, 'name', function () {
     return (ruleState(this).extra!.name as string) || '';
@@ -483,6 +510,17 @@ export function installRulePrototypesAndAccessors(): void {
     var value = ruleState(this).extra!.initialValue;
     return value === undefined ? null : value;
   });
+}
+
+function ruleInsertionContext(rule: object): string {
+  var state = RULE_STATE.get(rule);
+  while (state !== undefined) {
+    if (state.kind === 'scope') return 'scope';
+    if (state.kind === 'style') return 'nest';
+    if (state.parentRule === null || state.parentRule === undefined) return 'top';
+    state = RULE_STATE.get(state.parentRule);
+  }
+  return 'top';
 }
 
 function inNestingContext(rule: object): boolean {

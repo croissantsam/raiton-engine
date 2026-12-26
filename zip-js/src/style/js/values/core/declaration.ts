@@ -133,6 +133,19 @@ export function prepareDeclaration(
   if (name.startsWith('--')) return normalizeEscapedEof(cssTrim(String(raw)));
   if (name === 'unicode-range') return parseUnicodeRange(String(raw));
   var text = cssTrim(String(raw).replace(/\/\*[\s\S]*?\*\//g, ' '));
+  if (name === 'all') {
+    var allLower = text.toLowerCase();
+    if (
+      allLower === 'initial' ||
+      allLower === 'inherit' ||
+      allLower === 'unset' ||
+      allLower === 'revert' ||
+      allLower === 'revert-layer'
+    ) {
+      return allLower;
+    }
+    return null;
+  }
   if (text === '') return text;
   // U+000B is a delimiter token, not CSS whitespace, and no standard property
   // value grammar accepts it inside a numeric or keyword value.

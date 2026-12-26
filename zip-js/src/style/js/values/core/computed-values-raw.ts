@@ -46,7 +46,14 @@ export function elementRaw(
   }
   var inlineItems = inlineItemsFor(element);
   var inlinePosition = find(inlineItems, name);
-  if (inlinePosition !== -1) {
+  var sheetItems = stylesheetItems(element);
+  var sheetPosition = find(sheetItems, name);
+  var sheetImportant = sheetPosition !== -1 && sheetItems[sheetPosition]!.important === true;
+  var inlineImportant = inlinePosition !== -1 && inlineItems[inlinePosition]!.important === true;
+  var inlineRevertRule =
+    inlinePosition !== -1 &&
+    String(inlineItems[inlinePosition]!.value).trim().toLowerCase() === 'revert-rule';
+  if (inlinePosition !== -1 && !inlineRevertRule && !(sheetImportant && !inlineImportant)) {
     var inlineValue: string | null = inlineItems[inlinePosition]!.value;
     if (/^attr\(/i.test(inlineValue.trim())) {
       inlineValue = resolveAttrFunction(element, inlineValue);
@@ -54,8 +61,6 @@ export function elementRaw(
     }
     return { raw: inlineValue, source: 'inline' };
   }
-  var sheetItems = stylesheetItems(element);
-  var sheetPosition = find(sheetItems, name);
   if (sheetPosition !== -1) {
     var sheetValue: string | null = sheetItems[sheetPosition]!.value;
     if (/^attr\(/i.test(sheetValue.trim())) {

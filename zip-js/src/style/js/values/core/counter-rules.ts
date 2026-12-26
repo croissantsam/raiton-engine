@@ -29,6 +29,175 @@ export interface ParsedRule {
   [key: string]: unknown;
 }
 
+export function parseLayerNamePath(name: string): string[] | null {
+  var trimmed = name.trim();
+  if (trimmed === '') return null;
+  var parts = trimmed.split('.');
+  for (var index = 0; index < parts.length; index++) {
+    if (!/^(?:--|-?[A-Za-z_])[A-Za-z0-9_-]*$/.test(parts[index]!)) return null;
+  }
+  return parts;
+}
+
+export function parseLayerStatementNames(prelude: string): string[] | null {
+  var trimmed = prelude.trim();
+  if (!/^@layer\b/i.test(trimmed)) return null;
+  var rest = trimmed.replace(/^@layer\b/i, '').trim();
+  if (rest === '') return null;
+  var parts = rest.split(',');
+  var names: string[] = [];
+  for (var index = 0; index < parts.length; index++) {
+    var part = parts[index]!.trim();
+    if (parseLayerNamePath(part) === null) return null;
+    names.push(part);
+  }
+  return names;
+}
+
+function readParenGroup(text: string, start: number): { inner: string; next: number } | null {
+  if (text.charAt(start) !== '(') return null;
+  var depth = 0;
+  var quote = '';
+  for (var index = start; index < text.length; index++) {
+    var ch = text.charAt(index);
+    if (quote !== '') {
+      if (ch === '\\') index++;
+      else if (ch === quote) quote = '';
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+      continue;
+    }
+    if (ch === '(') depth++;
+    else if (ch === ')') {
+      depth--;
+      if (depth === 0) return { inner: text.slice(start + 1, index), next: index + 1 };
+    }
+  }
+  return null;
+}
+
+function scopeSelectorListValid(inner: string): boolean {
+  if (inner.trim() === '') return false;
+  var depth = 0;
+  var quote = '';
+  var part = '';
+  var parts: string[] = [];
+  for (var index = 0; index < inner.length; index++) {
+    var ch = inner.charAt(index);
+    if (quote !== '') {
+      part += ch;
+      if (ch === '\\' && index + 1 < inner.length) {
+        part += inner.charAt(++index);
+        continue;
+      }
+      if (ch === quote) quote = '';
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+      part += ch;
+      continue;
+    }
+    if (ch === '(') depth++;
+    else if (ch === ')') {
+      depth--;
+      if (depth < 0) return false;
+    } else if (ch === ',' && depth === 0) {
+      parts.push(part);
+      part = '';
+      continue;
+    }
+    part += ch;
+  }
+  if (depth !== 0 || quote !== '') return false;
+  parts.push(part);
+  for (var partIndex = 0; partIndex < parts.length; partIndex++) {
+    var selector = parts[partIndex]!.trim();
+    if (selector === '') return false;
+    var skeleton = '';
+    var bracketDepth = 0;
+    var selectorQuote = '';
+    for (var sc = 0; sc < selector.length; sc++) {
+      var sch = selector.charAt(sc);
+      if (selectorQuote !== '') {
+        if (sch === '\\' && sc + 1 < selector.length) {
+          sc++;
+          skeleton += ' ';
+          continue;
+        }
+        if (sch === selectorQuote) selectorQuote = '';
+        skeleton += ' ';
+        continue;
+      }
+      if (sch === '"' || sch === "'") {
+        selectorQuote = sch;
+        skeleton += ' ';
+        continue;
+      }
+      if (sch === '[') {
+        bracketDepth++;
+        skeleton += ' ';
+        continue;
+      }
+      if (sch === ']' && bracketDepth > 0) {
+        bracketDepth--;
+        skeleton += ' ';
+        continue;
+      }
+      skeleton += bracketDepth === 0 ? sch : ' ';
+    }
+    if (/<>|>>|<<|::/.test(skeleton)) return false;
+    if (/\bslotted\s*\(/i.test(skeleton)) return false;
+  }
+  return true;
+}
+
+export function parseScopePrelude(prelude: string): { start: string; end: string } | null {
+  if (!/^@scope(?:\s|$|\()/i.test(prelude.trim())) return null;
+  var rest = prelude
+    .trim()
+    .replace(/^@scope/i, '')
+    .trim();
+  if (rest === '') return { start: '', end: '' };
+  var start = '';
+  var end = '';
+  if (rest.charAt(0) === '(') {
+    var startGroup = readParenGroup(rest, 0);
+    if (startGroup === null) return null;
+    if (!scopeSelectorListValid(startGroup.inner)) return null;
+    start = '(' + startGroup.inner + ')';
+    rest = rest.slice(startGroup.next).trim();
+  } else if (!/^to(?![A-Za-z0-9_-])/i.test(rest)) {
+    return null;
+  }
+  if (rest !== '') {
+    if (!/^to(?![A-Za-z0-9_-])/i.test(rest)) return null;
+    var afterTo = rest.slice(2).trim();
+    var endGroup = readParenGroup(afterTo, 0);
+    if (endGroup === null) return null;
+    if (!scopeSelectorListValid(endGroup.inner)) return null;
+    if (afterTo.slice(endGroup.next).trim() !== '') return null;
+    end = '(' + endGroup.inner + ')';
+  }
+  return { start: start, end: end };
+}
+
+export function validAtRulePrelude(prelude: string): boolean {
+  var trimmed = prelude.trim();
+  var match = /^@([a-z-]+)/i.exec(trimmed);
+  if (match === null) return false;
+  var name = match[1]!.toLowerCase();
+  if (name === 'scope') return parseScopePrelude(trimmed) !== null;
+  if (name === 'layer') {
+    var rest = trimmed.replace(/^@layer\b/i, '').trim();
+    if (rest === '') return true;
+    return parseLayerNamePath(rest) !== null;
+  }
+  return true;
+}
+
 export var COUNTER_STYLE_FORBIDDEN = [
   'initial',
   'inherit',
@@ -575,7 +744,13 @@ export function parseStyleBlock(source: string, implicit = true): StyleBlockResu
         var innerEnd = atCursor - 1;
         var nestedAtBody = source.slice(atBrace + 1, innerEnd);
         var nestedAtPrelude = source.slice(start, atBrace).trim();
-        var nestedAtParsed = parseStyleBlock(nestedAtBody, atName !== 'scope');
+        if (atName === 'scope' || atName === 'layer') {
+          if (!validAtRulePrelude(nestedAtPrelude)) {
+            index = atCursor;
+            continue;
+          }
+        }
+        var nestedAtParsed = parseStyleBlock(nestedAtBody, atName === 'scope' ? false : implicit);
         children.push({
           atPrelude: nestedAtPrelude,
           atBody: nestedAtBody,
@@ -585,8 +760,13 @@ export function parseStyleBlock(source: string, implicit = true): StyleBlockResu
         });
         seenChild = true;
       } else {
+        var statementPrelude = atPrelude.replace(/;$/, '').trim();
+        if (atName === 'layer' && parseLayerStatementNames(statementPrelude) === null) {
+          index = atCursor;
+          continue;
+        }
         children.push({
-          atPrelude: atPrelude.replace(/;$/, '').trim(),
+          atPrelude: statementPrelude,
           cssText: atPrelude,
         });
         seenChild = true;
@@ -715,6 +895,8 @@ export function parseRules(text: unknown, validateSelectors = true): ParsedRule[
     if (index >= length) break;
     var start = index;
     var quote = '';
+    var preludeParens = 0;
+    var preludeBrackets = 0;
     while (index < length) {
       var code = source.charAt(index);
       if (quote !== '') {
@@ -740,7 +922,11 @@ export function parseRules(text: unknown, validateSelectors = true): ParsedRule[
         index = nextComment === -1 ? length : nextComment + 2;
         continue;
       }
-      if (code === '{' || code === ';') break;
+      if (code === '(') preludeParens++;
+      else if (code === ')') preludeParens = Math.max(0, preludeParens - 1);
+      else if (code === '[') preludeBrackets++;
+      else if (code === ']') preludeBrackets = Math.max(0, preludeBrackets - 1);
+      if (preludeParens === 0 && preludeBrackets === 0 && (code === '{' || code === ';')) break;
       index++;
     }
     if (index >= length) break;
@@ -753,6 +939,10 @@ export function parseRules(text: unknown, validateSelectors = true): ParsedRule[
       if (/^@import\b/i.test(semiPrelude)) {
         rules.push({ importPrelude: semiPrelude, cssText: semiPrelude + ';' });
       } else if (/^@[a-z-]+/i.test(semiPrelude)) {
+        if (/^@layer\b/i.test(semiPrelude) && parseLayerStatementNames(semiPrelude) === null) {
+          index++;
+          continue;
+        }
         rules.push({ atPrelude: semiPrelude, cssText: semiPrelude + ';' });
       }
       index++;
@@ -822,11 +1012,13 @@ export function parseRules(text: unknown, validateSelectors = true): ParsedRule[
         });
       }
     } else if (/^@[a-z-]+/i.test(prelude)) {
-      rules.push({
-        atPrelude: prelude,
-        atBody: body,
-        cssText: prelude + ' {' + body + '}',
-      });
+      if (validAtRulePrelude(prelude)) {
+        rules.push({
+          atPrelude: prelude,
+          atBody: body,
+          cssText: prelude + ' {' + body + '}',
+        });
+      }
     }
   }
   return rules;

@@ -1,5 +1,10 @@
 import { SHEETS } from './state';
-import { parseRules, parseStyleBlock } from './counter-rules';
+import {
+  parseLayerNamePath,
+  parseRules,
+  parseScopePrelude,
+  parseStyleBlock,
+} from './counter-rules';
 import type { ParsedRule } from './counter-rules';
 import { parse } from './properties';
 import type { StyleItem } from './computed-values';
@@ -31,20 +36,36 @@ import {
 } from './cssom';
 import type { RuleState } from './cssom';
 
-function parseImportPrelude(prelude: string): { href: string; media: string; rest: string } | null {
+interface ParsedImportPrelude {
+  href: string;
+  media: string;
+  rest: string;
+  layer: string | null;
+  supports: string | null;
+}
+
+function parseImportPrelude(prelude: string): ParsedImportPrelude | null {
   var match = /^@import\s+(?:url\(\s*(['"]?)([^'")]+)\1\s*\)|(['"])([^'"]+)\3)\s*([\s\S]*)$/i.exec(
     prelude.trim(),
   );
   if (match === null) return null;
   var href = match[2] !== undefined ? match[2]! : match[4]!;
   var rest = (match[5] || '').trim();
-  var layer = '';
-  var supports = '';
+  var layer: string | null = null;
+  var supports: string | null = null;
   var media = rest;
-  if (/^layer\b/i.test(media)) {
-    var layerMatch = /^layer(?:\(\s*([^)]*)\))?\s*/i.exec(media);
-    layer = layerMatch && layerMatch[1] ? layerMatch[1].trim() : '';
-    media = media.slice(layerMatch ? layerMatch[0].length : 0).trim();
+  var layerMatch = /^layer(\s*\(([^)]*)\))?\s*/i.exec(media);
+  if (layerMatch !== null) {
+    if (layerMatch[2] !== undefined) {
+      var layerName = layerMatch[2].trim();
+      if (parseLayerNamePath(layerName) !== null) {
+        layer = layerName;
+        media = media.slice(layerMatch[0].length).trim();
+      }
+    } else {
+      layer = '';
+      media = media.slice(layerMatch[0].length).trim();
+    }
   }
   if (/^supports\(/i.test(media)) {
     var depth = 0;
@@ -64,7 +85,18 @@ function parseImportPrelude(prelude: string): { href: string; media: string; res
       media = media.slice(end).trim();
     }
   }
-  return { href: href, media: media, rest: rest };
+  return { href: href, media: media, rest: rest, layer: layer, supports: supports };
+}
+
+function canonicalImportText(parsed: ParsedImportPrelude): string {
+  var escapedHref = parsed.href.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+  var text = '@import url("' + escapedHref + '")';
+  if (parsed.layer !== null) {
+    text += parsed.layer === '' ? ' layer' : ' layer(' + parsed.layer + ')';
+  }
+  if (parsed.supports !== null) text += ' supports(' + parsed.supports + ')';
+  if (parsed.media !== '') text += ' ' + parsed.media;
+  return text + ';';
 }
 
 function atNameOf(prelude: string): string {
@@ -171,12 +203,17 @@ export function makeRule(
     RULE_STATE.set(importRule, {
       kind: 'import',
       type: 3,
-      rawCss: raw.cssText || raw.importPrelude + ';',
+      rawCss: canonicalImportText(parsedImport),
       prelude: raw.importPrelude,
       body: '',
       parentRule: parentRule,
       parentStyleSheet: parentSheet,
-      extra: { media: parsedImport.media, importRule: importRule },
+      extra: {
+        media: parsedImport.media,
+        layer: parsedImport.layer,
+        supports: parsedImport.supports,
+        importRule: importRule,
+      },
     });
     return importRule;
   }
@@ -355,16 +392,9 @@ export function makeRule(
     }
     if (name === 'scope') {
       var scopeRule = Object.create(CSSScopeRule.prototype);
-      var scopeRest = prelude.replace(/^@scope\b/i, '').trim();
-      var start = '';
-      var end = '';
-      var toMatch = /^(.*?)\bto\s+(.*)$/i.exec(scopeRest);
-      if (toMatch !== null) {
-        start = toMatch[1]!.trim();
-        end = toMatch[2]!.trim();
-      } else {
-        start = scopeRest;
-      }
+      var scopeParsed = parseScopePrelude(prelude) || { start: '', end: '' };
+      var start = scopeParsed.start;
+      var end = scopeParsed.end;
       RULE_STATE.set(scopeRule, {
         kind: 'scope',
         type: 0,

@@ -15,6 +15,8 @@ export interface RuleExtra {
   inherits?: string;
   initialValue?: string;
   importRule?: object;
+  layer?: string | null;
+  supports?: string | null;
 }
 
 export interface RuleState {

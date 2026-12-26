@@ -33,7 +33,11 @@ export function setupComputedItems(
   }
   var inline = inlineItemsFor(element);
   for (var at = 0; at < inline.length; at++) {
+    if (String(inline[at]!.value).trim().toLowerCase() === 'revert-rule') continue;
     cascadePut(items, inline[at]!.name, inline[at]!.value, inline[at]!.important);
+  }
+  for (var allIndex = items.length - 1; allIndex >= 0; allIndex--) {
+    if (items[allIndex]!.name === 'all') items.splice(allIndex, 1);
   }
   // Resolve `env()` values from the viewport segments, then substitute
   // `var()` references from the custom properties declared on the element.

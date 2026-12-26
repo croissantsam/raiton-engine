@@ -42,9 +42,15 @@ function isGroupingKind(kind: string): boolean {
 }
 
 function groupPrelude(rule: object, state: RuleState): string {
+  var extra = state.extra || {};
+  if (state.kind === 'scope') {
+    var scopeText = '@scope';
+    if (extra.start) scopeText += ' ' + extra.start;
+    if (extra.end) scopeText += ' to ' + extra.end;
+    return scopeText;
+  }
   var prelude = (state.prelude || '').trim();
   if (prelude !== '') return prelude;
-  var extra = state.extra || {};
   if (state.kind === 'media') return '@media ' + (extra.condition || '');
   if (state.kind === 'supports') return '@supports ' + (extra.condition || '');
   if (state.kind === 'container') {
@@ -52,12 +58,6 @@ function groupPrelude(rule: object, state: RuleState): string {
     return '@container ' + name + (extra.containerQuery || '');
   }
   if (state.kind === 'layer-block') return '@layer ' + (extra.name || '');
-  if (state.kind === 'scope') {
-    var scopeText = '@scope';
-    if (extra.start) scopeText += ' ' + extra.start;
-    if (extra.end) scopeText += ' to ' + extra.end;
-    return scopeText;
-  }
   return ruleState(rule).prelude || '';
 }
 
@@ -93,7 +93,10 @@ export function ruleCssText(rule: object): string {
     if (keyBody === '') return (state.selectorText || '') + ' { }';
     return (state.selectorText || '') + ' { ' + keyBody + ' }';
   }
-  if (isGroupingKind(state.kind) && (state.dirty === true || state.parentRule !== null)) {
+  if (
+    isGroupingKind(state.kind) &&
+    (state.dirty === true || state.parentRule !== null || state.kind === 'scope')
+  ) {
     var header = groupPrelude(rule, state);
     var groupChildren = childCssTexts(rule);
     if (groupChildren.length === 0) return header + ' {\n}';

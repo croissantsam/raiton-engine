@@ -10,7 +10,7 @@ import { INITIAL_VALUES } from './css-initials';
 import { expandShorthandItems, gapShorthandValue, shorthandFromValues } from './shorthands';
 
 export var PROPERTIES = (
-  'align-content align-items align-self alignment-baseline animation animation-composition ' +
+  'all align-content align-items align-self alignment-baseline animation animation-composition ' +
   'animation-delay animation-direction animation-duration animation-fill-mode ' +
   'animation-iteration-count animation-name animation-play-state ' +
   'animation-timeline animation-range animation-range-start animation-range-end ' +

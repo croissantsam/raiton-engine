@@ -181,6 +181,14 @@ function canonicalNestedPart(text: string, implicit: boolean): string | null {
   } else if (implicit) {
     candidate = placeholder + ' ' + trimmed;
   } else {
+    if (startsWithCombinator(trimmed)) {
+      var relative = canonicalRaw(placeholder + ' ' + trimmed);
+      if (relative !== null) {
+        var stripped = relative.split(placeholder).join('&');
+        if (stripped.indexOf('& ') === 0) stripped = stripped.slice(2);
+        return stripped;
+      }
+    }
     return canonicalRaw(trimmed);
   }
   var canonical = canonicalRaw(candidate);

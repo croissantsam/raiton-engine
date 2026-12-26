@@ -217,6 +217,30 @@ class ConditionParser {
         const valid = typeof check === 'function' ? check(body) === true : false;
         return { value: valid, index: close + 1 };
       }
+      if (token.text === 'font-tech' || token.text === 'font-format') {
+        var techBody = this.source.slice(token.end, this.tokens[close]!.start).trim().toLowerCase();
+        var techWords = techBody.split(/\s+/).filter(function (word) {
+          return word !== '';
+        });
+        if (techWords.length !== 1) return { value: false, index: close + 1 };
+        var knownTech =
+          token.text === 'font-tech'
+            ? [
+                'color-colrv0',
+                'color-colrv1',
+                'color-svg',
+                'color-sbix',
+                'color-cbdt',
+                'features-opentype',
+                'features-aat',
+                'features-graphite',
+                'variations',
+                'palettes',
+                'incremental',
+              ]
+            : ['woff2', 'woff', 'truetype', 'opentype', 'embedded-opentype', 'collection', 'svg'];
+        return { value: knownTech.indexOf(techWords[0]!) !== -1, index: close + 1 };
+      }
       if (token.text === 'at-rule') {
         const start = skip(this.tokens, index + 1);
         const nameToken = this.tokens[start];
@@ -308,7 +332,8 @@ class ConditionParser {
       const item = valueTokens[at]!;
       text += this.source.slice(item.start, item.end);
     }
-    return this.declarationCheck(name, text.trim());
+    var valueText = text.trim().replace(/\s*!\s*important\s*$/i, '');
+    return this.declarationCheck(name, valueText);
   }
 }
 
