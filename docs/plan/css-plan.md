@@ -1057,4 +1057,4 @@ down as a gap and the next cluster starts.
   moves to 17,135 pass and 15,934 fail; the global count moves to 33,142 pass
   and 26,313 fail.
 
-- Form pseudo-element parsing (2026-12-26): `::picker(select)` now accepts only `select` as its argument, canonicalizes it to lowercase and allows a following pseudo-element. `::checkmark` and `::picker-icon` also parse as form pseudo-elements. All recorded `css/css-forms/parsing` files pass. The `css/` count moves to 17,184 pass and 15,885 fail; the global count moves to 33,191 pass and 26,264 fail.
+- Form pseudo-element parsing (2026-12-26): `::picker(select)` now accepts only `select` as its argument, canonicalizes it to lowercase and allows a following pseudo-element. `::checkmark` and `::picker-icon` also parse as form pseudo-elements. All recorded `css/css-forms/parsing` files pass. The `css/` count moves to 17,187 pass and 15,882 fail; the global count moves to 33,194 pass and 26,261 fail.
