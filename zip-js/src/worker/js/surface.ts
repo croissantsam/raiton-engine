@@ -10,6 +10,7 @@ import {
 } from './transfer';
 type ZipWorkerScopeGlobals = {
   __zipWorkerShared?: boolean;
+  __zipWorkerService?: boolean;
   __zipWorkerSharedPort?: ZipWorkerPort | null;
   __zipWorkerUrl?: string;
   __zipCSPWorkerDocument?: unknown;
@@ -280,7 +281,19 @@ interface ZipWorkerPort {
       throw new TypeError("Failed to execute 'importScripts': not allowed in a module worker.");
     }
     for (var index = 0; index < arguments.length; index += 1) {
-      var resolved = new globalThis.URL(String(arguments[index]), href).href;
+      var rawUrl: unknown = arguments[index];
+      var resolveSink =
+        windowState(globalThis)['ttSink'] ||
+        (globalThis as unknown as Record<string, unknown>)['__zipTTSink'];
+      if (typeof resolveSink === 'function') {
+        rawUrl = (resolveSink as (...args: unknown[]) => unknown)(
+          zipHost.__zipCSPWorkerDocument,
+          'TrustedScriptURL',
+          rawUrl,
+          'WorkerGlobalScope importScripts',
+        );
+      }
+      var resolved = new globalThis.URL(String(rawUrl), href).href;
       if (typeof zipHost.__zipMixedContentURL === 'function') {
         var mixedScript = zipHost.__zipMixedContentURL(
           resolved,
@@ -310,7 +323,9 @@ interface ZipWorkerPort {
         throw new globalThis.DOMException('The script could not be loaded', 'NetworkError');
       }
       try {
-        (0, eval)(text);
+        var runner = windowState(globalThis)['evalTrusted'];
+        if (typeof runner === 'function') runner(text);
+        else (0, eval)(text);
       } catch (error) {
         if (
           error instanceof globalThis.SyntaxError &&
@@ -527,7 +542,10 @@ interface ZipWorkerPort {
           })
         : rawList;
     var source: MessageEventSource | null = null;
-    if ((zipHost as unknown as ZipWorkerScopeGlobals).__zipWorkerShared === true) {
+    if (
+      (zipHost as unknown as ZipWorkerScopeGlobals).__zipWorkerShared === true ||
+      (zipHost as unknown as ZipWorkerScopeGlobals).__zipWorkerService === true
+    ) {
       var sourceLookup = (globalThis as unknown as Record<string, unknown>)['__zipSwClientSource'];
       if (typeof sourceLookup === 'function') {
         var lookedUp = (sourceLookup as (id: unknown) => unknown)(Number(clientId) || 0);
@@ -643,26 +661,51 @@ interface ZipWorkerPort {
       }
     };
   }
-  function timerCallback(callback: unknown): (this: unknown) => unknown {
+  function timerCallback(callback: unknown, sinkName: string): (this: unknown) => unknown {
     if (typeof callback === 'function') {
       return callback as (this: unknown) => unknown;
     }
     var source = String(callback);
+    var resolveSink =
+      windowState(globalThis)['ttSink'] ||
+      (globalThis as unknown as Record<string, unknown>)['__zipTTSink'];
+    if (typeof resolveSink === 'function') {
+      source = (resolveSink as (...args: unknown[]) => unknown)(
+        zipHost.__zipCSPWorkerDocument,
+        'TrustedScript',
+        callback,
+        sinkName,
+      ) as string;
+    }
+    var allowEval = windowState(globalThis)['cspAllowEval'];
+    if (
+      typeof allowEval === 'function' &&
+      (allowEval as (...args: unknown[]) => unknown)(zipHost.__zipCSPWorkerDocument, source) ===
+        false
+    ) {
+      return function () {};
+    }
     return function () {
+      var runner = windowState(globalThis)['evalTrusted'];
+      if (typeof runner === 'function') return runner(source);
       return (0, eval)(source);
     };
   }
   globalThis.setTimeout = function (callback, delay) {
     if (closed) return ++closedTimerId;
     return zipHost.__zipWorkerSetTimer(
-      timerCallback(callback),
+      timerCallback(callback, 'WorkerGlobalScope setTimeout'),
       Number(delay) || 0,
       false,
     ) as number;
   };
   globalThis.setInterval = function (callback, delay) {
     if (closed) return ++closedTimerId;
-    return zipHost.__zipWorkerSetTimer(timerCallback(callback), Number(delay) || 0, true) as number;
+    return zipHost.__zipWorkerSetTimer(
+      timerCallback(callback, 'WorkerGlobalScope setInterval'),
+      Number(delay) || 0,
+      true,
+    ) as number;
   };
   globalThis.clearTimeout = function (id) {
     zipHost.__zipWorkerClearTimer(Number(id));
