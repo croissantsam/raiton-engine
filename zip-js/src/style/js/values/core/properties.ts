@@ -17,8 +17,11 @@ export var PROPERTIES = (
   'scroll-timeline scroll-timeline-name scroll-timeline-axis ' +
   'view-timeline view-timeline-name view-timeline-axis view-timeline-inset ' +
   'timeline-scope animation-trigger timeline-trigger timeline-trigger-name ' +
+  'timeline-trigger-source ' +
   'timeline-trigger-axis timeline-trigger-entry-range-start ' +
-  'timeline-trigger-entry-range-end timeline-trigger-active-range-start ' +
+  'timeline-trigger-entry-range-end timeline-trigger-activation-range ' +
+  'timeline-trigger-activation-range-start timeline-trigger-activation-range-end ' +
+  'timeline-trigger-active-range timeline-trigger-active-range-start ' +
   'timeline-trigger-active-range-end timeline-trigger-exit-range-start ' +
   'timeline-trigger-exit-range-end trigger-scope ' +
   'animation-timing-function background background-color ' +
@@ -49,13 +52,14 @@ export var PROPERTIES = (
   'list-style-type margin margin-bottom margin-left margin-right margin-top margin-trim ' +
   'marker marker-end marker-mid marker-start max-height max-width min-height min-width size min-size max-size ' +
   'mask mask-type object-fit opacity order outline ' +
-  'orphans overflow-anchor overflow overflow-x overflow-y overscroll-behavior padding padding-bottom padding-left page ' +
+  'orphans overflow-anchor overflow overflow-x overflow-y overflow-block overflow-inline overscroll-behavior padding padding-bottom padding-left page ' +
   'padding-right padding-top paint-order path-length perspective pointer-events position ' +
   'quotes r resize scale ' +
   'right row-gap ruby-align ruby-merge ruby-overhang ruby-position rx ry shape-image-threshold shape-margin shape-rendering ' +
   'stop-color stop-opacity stroke stroke-dasharray stroke-dashoffset ' +
   'stroke-linecap stroke-linejoin stroke-miterlimit stroke-opacity stroke-width ' +
   'table-layout text-align text-align-all text-align-last text-anchor text-decoration ' +
+  'text-box text-box-edge text-box-trim ' +
   'text-decoration-color text-decoration-line text-decoration-style text-indent ' +
   'text-orientation text-overflow text-rendering text-shadow text-transform top transform ' +
   'math-depth math-shift math-style ' +

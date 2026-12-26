@@ -29,6 +29,7 @@ import {
   prepareShapeOutsideValue,
 } from './shapes-values';
 import { prepareBorderValue } from './border-values';
+import { prepareTextBoxEdgeValue, prepareTextBoxTrimValue } from './text-box';
 import { prepareBaselineShiftValue, prepareVerticalAlignValue } from './inline-values';
 import { isGridLonghand, prepareGridValue } from './grid';
 import { CSSStyleDeclaration, handler } from './declaration-proxy';
@@ -485,6 +486,8 @@ export function prepareDeclaration(
   if (scrollSnapPrepared !== undefined) return scrollSnapPrepared;
   if (name === 'shape-outside') return prepareShapeOutsideValue(text);
   if (name === 'border-shape') return prepareBorderShapeValue(text);
+  if (name === 'text-box-edge') return prepareTextBoxEdgeValue(text);
+  if (name === 'text-box-trim') return prepareTextBoxTrimValue(text);
   var borderValue = prepareBorderValue(name, text);
   if (borderValue !== undefined) return borderValue;
   if (name === 'clip') return prepareClipValue(text);

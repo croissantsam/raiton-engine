@@ -870,6 +870,12 @@ down as a gap and the next cluster starts.
   and the expectation diff.
 - **Counts move.** Take every number in this plan from a run before you use it.
 
+- Text box parsing (2026-12-26): `text-box`, `text-box-trim` and
+  `text-box-edge` parse, expand, inherit and compute. All recorded
+  `css/css-inline/text-box-trim/parsing` files pass; the `css/` count moves to
+  17,110 pass and 15,959 fail; the global count moves to 33,117 pass and 26,338
+  fail.
+
 - Border values parsing (2026-12-26): `border-clip`, the side radius
   shorthands, `border-shape` and the `box-shadow-*` longhands parse, validate
   and compute. All recorded `css/css-borders/tentative/parsing` files pass; the

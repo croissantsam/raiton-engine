@@ -42,6 +42,7 @@ import { containerShorthandValue, expandContainerShorthand } from './container-v
 import { blockStepShorthandValue, expandBlockStepShorthand } from './block-step';
 import { SIZE_PROPERTIES, checkSizeToken } from './declaration-grammars';
 import { expandScrollSnapShorthand, scrollSnapShorthandValue } from './scroll-snap-values';
+import { expandTextBoxShorthand, textBoxShorthandValue } from './text-box';
 
 var WIDE = /^(?:inherit|initial|unset|revert|revert-layer)$/;
 
@@ -100,6 +101,7 @@ export function isShorthand(name: string): boolean {
     name === 'size' ||
     name === 'min-size' ||
     name === 'max-size' ||
+    name === 'text-box' ||
     name === 'timeline-trigger' ||
     name === 'timeline-trigger-activation-range' ||
     name === 'timeline-trigger-active-range' ||
@@ -147,6 +149,7 @@ export function shorthandLonghands(name: string): string[] | null {
   if (name === 'block-step') {
     return ['block-step-size', 'block-step-insert', 'block-step-align', 'block-step-round'];
   }
+  if (name === 'text-box') return ['text-box-trim', 'text-box-edge'];
   if (name === 'size') return ['width', 'height'];
   if (name === 'min-size') return ['min-width', 'min-height'];
   if (name === 'max-size') return ['max-width', 'max-height'];
@@ -229,6 +232,7 @@ export function gapShorthandValue(row: string, column: string): string {
 
 export function shorthandFromValues(name: string, get: (longhand: string) => string): string {
   if (name === 'container') return containerShorthandValue(get);
+  if (name === 'text-box') return textBoxShorthandValue(get);
   if (isGridShorthand(name)) return gridShorthandValue(name, get);
   if (name === 'scroll-timeline') return scrollTimelineShorthand(get);
   if (name === 'view-timeline') return viewTimelineShorthand(get);
@@ -821,6 +825,7 @@ export function expandShorthand(name: string, text: string): Array<[string, stri
   }
   if (isGridShorthand(name)) return expandGridShorthand(name, trimmed);
   if (name === 'container') return expandContainerShorthand(trimmed);
+  if (name === 'text-box') return expandTextBoxShorthand(trimmed);
   if (name === 'flex') return expandFlexValue(trimmed, lower);
   if (name === 'flex-flow') return expandFlexFlowValue(trimmed, lower);
   if (name === 'scroll-timeline' || name === 'view-timeline') {

@@ -2701,14 +2701,6 @@ fail css/css-inline/inheritance.html @wpt.css 18 tests, 0 passed, 18 failed, 0 t
 fail css/css-inline/initial-letter/initial-letter-computed.html @wpt.css 8 tests, 0 passed, 8 failed, 0 timed out, 0.2s
 fail css/css-inline/initial-letter/initial-letter-sign-function.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
 fail css/css-inline/initial-letter/initial-letter-valid.html @wpt.css 8 tests, 0 passed, 8 failed, 0 timed out, 0.2s
-fail css/css-inline/text-box-trim/parsing/inheritance.html @wpt.css 4 tests, 0 passed, 4 failed, 0 timed out, 0.2s
-fail css/css-inline/text-box-trim/parsing/text-box-computed.html @wpt.css 38 tests, 0 passed, 38 failed, 0 timed out, 0.3s
-fail css/css-inline/text-box-trim/parsing/text-box-edge-computed.html @wpt.css 27 tests, 0 passed, 27 failed, 0 timed out, 0.2s
-fail css/css-inline/text-box-trim/parsing/text-box-edge-valid.html @wpt.css 27 tests, 0 passed, 27 failed, 0 timed out, 0.2s
-fail css/css-inline/text-box-trim/parsing/text-box-shorthand.html @wpt.css 18 tests, 0 passed, 18 failed, 0 timed out, 0.2s
-fail css/css-inline/text-box-trim/parsing/text-box-trim-computed.html @wpt.css 4 tests, 0 passed, 4 failed, 0 timed out, 0.2s
-fail css/css-inline/text-box-trim/parsing/text-box-trim-valid.html @wpt.css 4 tests, 0 passed, 4 failed, 0 timed out, 0.2s
-fail css/css-inline/text-box-trim/parsing/text-box-valid.html @wpt.css 38 tests, 0 passed, 38 failed, 0 timed out, 0.3s
 fail css/css-inline/text-box-trim/text-box-on-non-root-inline-box.html @wpt.css 4 tests, 0 passed, 4 failed, 0 timed out, 0.2s
 fail css/css-inline/text-box-trim/text-box-trim-multicol-013.html @wpt.css 5 tests, 0 passed, 5 failed, 0 timed out, 0.2s
 fail css/css-inline/text-box-trim/text-box-trim-om-001.html @wpt.css 4 tests, 0 passed, 4 failed, 0 timed out, 0.2s

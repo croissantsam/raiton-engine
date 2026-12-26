@@ -1224,3 +1224,7 @@ For the current full-run numbers, see [`conformance/README.md`](conformance/READ
   `border-clip`, the side radius shorthands, `border-shape`, `box-shadow-blur`,
   `box-shadow-color`, `box-shadow-offset`, `box-shadow-position` and
   `box-shadow-spread` now parse and compute.
+
+- 2026-12-26: finished the `css/css-inline/text-box-trim/parsing` files.
+  `text-box`, `text-box-trim` and `text-box-edge` now parse, expand, inherit
+  and compute.
