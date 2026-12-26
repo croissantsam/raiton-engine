@@ -185,6 +185,13 @@ export function prepareDeclaration(
   if (name === 'page-orientation') return null;
   if (name === 'contain') return prepareContainValue(text);
   if (name === 'display') return prepareDisplayValue(text);
+  if (name === 'ruby-overhang') {
+    var rubyOverhang = text.toLowerCase();
+    if (rubyOverhang === 'none') return 'spaces';
+    if (rubyOverhang === 'auto' || rubyOverhang === 'spaces') return rubyOverhang;
+    if (WIDE_KEYWORDS[rubyOverhang] === true) return rubyOverhang;
+    return null;
+  }
   if (name === 'margin-trim') {
     var trimLower = text.toLowerCase();
     if (trimLower === 'none' || trimLower === 'block' || trimLower === 'block-start' || trimLower === 'block-end') {

@@ -3833,10 +3833,6 @@ fail css/css-ruby/line-break-around-ruby-001.html @wpt.css 6 tests, 0 passed, 6 
 fail css/css-ruby/line-break-around-ruby-preserved-space.html @wpt.css 9 tests, 1 passed, 8 failed, 0 timed out, 0.3s
 fail css/css-ruby/line-spacing-on-edges.tentative.html @wpt.css 5 tests, 2 passed, 3 failed, 0 timed out, 0.2s
 fail css/css-ruby/line-spacing.html @wpt.css 11 tests, 4 passed, 7 failed, 0 timed out, 0.2s
-fail css/css-ruby/parsing/ruby-align-valid.html @wpt.css 4 tests, 0 passed, 4 failed, 0 timed out, 0.2s
-fail css/css-ruby/parsing/ruby-merge-valid.html @wpt.css 3 tests, 0 passed, 3 failed, 0 timed out, 0.2s
-fail css/css-ruby/parsing/ruby-overhang-valid.html @wpt.css 3 tests, 0 passed, 3 failed, 0 timed out, 0.2s
-fail css/css-ruby/parsing/ruby-position-valid.html @wpt.css 3 tests, 0 passed, 3 failed, 0 timed out, 0.2s
 fail css/css-ruby/position-relative.html @wpt.css 3 tests, 0 passed, 3 failed, 0 timed out, 0.2s
 fail css/css-ruby/rt-display-blockified.html @wpt.css not triaged
 fail css/css-ruby/ruby-overhang-no-overlap.html @wpt.css not triaged

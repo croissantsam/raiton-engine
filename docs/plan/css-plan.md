@@ -909,3 +909,9 @@ down as a gap and the next cluster starts.
   delegates display checks to the style parser. All five
   `css/css-display/parsing` files pass. The `css/` count moves to 16,933 pass and
   16,136 fail; the global count moves to 32,940 pass and 26,515 fail.
+
+- Ruby parsing (2026-12-26): `ruby-align`, `ruby-merge`, `ruby-overhang` and
+  `ruby-position` are recognized properties with keyword validation and initial
+  values. `ruby-overhang: none` canonicalizes to `spaces`. All four listed
+  `css/css-ruby/parsing` files pass. The `css/` count moves to 16,937 pass and
+  16,132 fail; the global count moves to 32,944 pass and 26,511 fail.

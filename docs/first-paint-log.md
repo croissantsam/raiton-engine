@@ -1185,3 +1185,5 @@ For the current full-run numbers, see [`conformance/README.md`](conformance/READ
 
 - 2026-12-26: finished the `css/css-display/parsing` files, including the
   tentative `grid-lanes` values.
+
+- 2026-12-26: finished the `css/css-ruby/parsing` valid and invalid files.
