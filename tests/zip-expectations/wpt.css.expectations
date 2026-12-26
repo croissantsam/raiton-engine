@@ -6424,8 +6424,6 @@ fail css/cssom-view/offsetTopLeft-leading-space-inline.html @wpt.css not triaged
 fail css/cssom-view/offsetTopLeft-table-caption.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
 fail css/cssom-view/offsetTopLeft-trailing-space-inline.html @wpt.css 3 tests, 0 passed, 3 failed, 0 timed out, 0.2s
 fail css/cssom-view/offsetTopLeftInScrollableParent.html @wpt.css 8 tests, 0 passed, 8 failed, 0 timed out, 0.2s
-fail css/cssom-view/parsing/scroll-behavior-computed.html @wpt.css 2 tests, 0 passed, 2 failed, 0 timed out, 0.1s
-fail css/cssom-view/parsing/scroll-behavior-valid.html @wpt.css 2 tests, 0 passed, 2 failed, 0 timed out, 0.1s
 fail css/cssom-view/position-sticky-root-scroller-with-scroll-behavior.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
 fail css/cssom-view/pt-to-px-width.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
 fail css/cssom-view/range-bounding-client-rect-rtl-ligature-split.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s

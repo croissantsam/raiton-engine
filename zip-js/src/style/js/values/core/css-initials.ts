@@ -284,6 +284,7 @@ export var INITIAL_VALUES: Record<string, string> = {
   scale: 'none',
   'scrollbar-gutter': 'auto',
   'scrollbar-width': 'auto',
+  'scroll-behavior': 'auto',
   'scroll-initial-target': 'none',
   'scroll-margin-top': '0px',
   'scroll-margin-right': '0px',

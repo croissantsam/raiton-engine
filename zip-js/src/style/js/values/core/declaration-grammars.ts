@@ -43,6 +43,7 @@ var KEYWORD_PROPERTIES: Record<string, string> = {
   'overscroll-behavior-y': 'contain none auto chain',
   'print-color-adjust': 'economy exact',
   'ruby-align': 'start center space-between space-around',
+  'scroll-behavior': 'auto smooth',
   'scroll-initial-target': 'none nearest',
   'ruby-merge': 'separate merge auto',
   'ruby-overhang': 'auto spaces none',

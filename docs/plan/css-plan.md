@@ -1021,3 +1021,8 @@ down as a gap and the next cluster starts.
   `mix-blend-mode` parsing files also pass. All recorded
   `css/compositing/parsing` files pass. The `css/` count moves to 17,121 pass
   and 15,948 fail; the global count moves to 33,128 pass and 26,327 fail.
+
+- CSSOM View parsing (2026-12-26): `scroll-behavior` accepts `auto` and
+  `smooth`, rejects other values and computes as specified. All recorded
+  `css/cssom-view/parsing` files pass. The `css/` count moves to 17,123 pass
+  and 15,946 fail; the global count moves to 33,130 pass and 26,325 fail.

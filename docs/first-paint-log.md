@@ -1236,3 +1236,6 @@ For the current full-run numbers, see [`conformance/README.md`](conformance/READ
 - 2026-12-26: finished the `css/compositing/parsing` files.
   `background-blend-mode` now accepts a comma-separated list of blend modes,
   rejects invalid values and computes as specified.
+
+- 2026-12-26: finished the `css/cssom-view/parsing` files. `scroll-behavior`
+  now accepts `auto` and `smooth` and computes as specified.
