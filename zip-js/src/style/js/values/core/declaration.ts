@@ -14,6 +14,7 @@ import { fmtNum, normalizeLength } from './normalize-length';
 import { WIDE_KEYWORDS } from './declaration-grammars';
 import type { StyleItem } from './computed-values-types';
 import { textCombineUprightValue, textOrientationValue, writingModeValue } from './writing-modes';
+import { prepareBlockStepDeclaration } from './block-step';
 import { isGridLonghand, prepareGridValue } from './grid';
 import { CSSStyleDeclaration, handler } from './declaration-proxy';
 import {
@@ -173,6 +174,8 @@ export function prepareDeclaration(
   if (name === 'flex-basis') return prepareFlexBasis(text);
   if (isGridLonghand(name)) return prepareGridValue(name, text);
   if (name === 'writing-mode') return writingModeValue(text);
+  var blockStepValue = prepareBlockStepDeclaration(name, text);
+  if (blockStepValue !== undefined) return blockStepValue;
   if (name === 'text-orientation') return textOrientationValue(text);
   if (name === 'text-combine-upright') return textCombineUprightValue(text);
   if (

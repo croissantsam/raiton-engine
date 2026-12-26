@@ -84,9 +84,12 @@ Rules that do not change ([`07-testing.md`](../07-testing.md), §16):
   image symbols and either order of weight and symbol, serialize predefined
   and alias names, and expose named IDL accessors (the `css/css-counter-styles`
   testharness row has no failing file left; 13 files pass and only the manual
-  `speak-as-manual.html` stays skipped), and the stale records of
-  `css/css-env`, `css/css-parser-api` and `css/css-device-adapt` are cleaned
-  up. Start the next step from the queue,
+  `speak-as-manual.html` stays skipped), and the CSS Rhythm `block-step-size`,
+  `block-step-insert`, `block-step-align`, `block-step-round` and
+  `block-step` properties parse, serialize their shorthand and compute lengths
+  (all 10 recording files of `css/css-rhythm/parsing` pass), and the stale
+  records of `css/css-env`, `css/css-parser-api` and `css/css-device-adapt`
+  are cleaned up. Start the next step from the queue,
   not from those done.
 
 - The computed-style harness work (writing modes, logical sizes, initials,

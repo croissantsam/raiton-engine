@@ -1144,3 +1144,11 @@ For the current full-run numbers, see [`conformance/README.md`](conformance/READ
   16,879 pass and 16,190 fail; the global count moves to 32,886 pass and
   26,569 fail.
 
+- Block step (2026-12-26): `block-step-size`, `block-step-insert`,
+  `block-step-align` and `block-step-round` parse and compute their values,
+  and the `block-step` shorthand expands and serializes its longhands in size,
+  insert, align, round order. All 10 recorded failures of
+  `css/css-rhythm/parsing` pass; the two `computedstyle` layout files stay
+  recorded. The `css/` count moves to 16,889 pass and 16,180 fail; the global
+  count moves to 32,896 pass and 26,559 fail.
+

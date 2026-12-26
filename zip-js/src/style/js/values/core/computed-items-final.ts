@@ -138,6 +138,18 @@ export function finalizeComputedItems(
       }
     }
   }
+  var blockStepSizePosition = find(items, 'block-step-size');
+  if (blockStepSizePosition !== -1) {
+    var blockStepSizeRaw = String(items[blockStepSizePosition]!.value).trim();
+    var blockStepSizeLower = blockStepSizeRaw.toLowerCase();
+    if (blockStepSizeLower !== 'none' && WIDE_COMPUTED_LOWER[blockStepSizeLower] !== true) {
+      var blockStepSizePx = evaluateLengthText(blockStepSizeRaw, flexCtx, element);
+      if (blockStepSizePx !== null) {
+        if (blockStepSizePx < 0) blockStepSizePx = 0;
+        items[blockStepSizePosition]!.value = fmtComputedNumber(blockStepSizePx) + 'px';
+      }
+    }
+  }
   var rotatePosition = find(items, 'rotate');
   if (rotatePosition !== -1) {
     var rotateRaw = String(items[rotatePosition]!.value).trim();

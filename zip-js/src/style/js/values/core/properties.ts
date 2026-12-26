@@ -25,6 +25,7 @@ export var PROPERTIES = (
   'background-image border border-bottom border-collapse border-color border-left ' +
   'border-bottom-width border-left-width border-right-width border-top-width ' +
   'block-size inline-size min-block-size max-block-size min-inline-size max-inline-size ' +
+  'block-step block-step-align block-step-insert block-step-round block-step-size ' +
   'padding-block-start padding-block-end padding-inline-start padding-inline-end ' +
   'margin-block-start margin-block-end margin-inline-start margin-inline-end ' +
   'contain contain-intrinsic-inline-size contain-intrinsic-block-size ' +
