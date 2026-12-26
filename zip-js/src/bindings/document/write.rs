@@ -230,11 +230,14 @@ pub(crate) fn document_write_text(
             .zip(string(scope, "__zipAllowDeclarativeShadowRoots"))
             .and_then(|(object, key)| object.get(scope, key.into()))
             .is_some_and(|value| value.boolean_value(scope));
+    let frame_script = crate::realm::current_frame_script();
     let result = with_session_mut(|session| {
         session.writes += 1;
         session.bytes += bytes;
-        if is_page || parsing_scripts {
+        if is_page {
             dom::write_html(&mut session.document, root, &text)
+        } else if parsing_scripts {
+            frame_write_html(&mut session.document, root, frame_script, &text)
         } else if custom_changed {
             let input = session.write_inputs.entry(root).or_default();
             input.push_str(&text);
@@ -591,6 +594,58 @@ fn parser_write_location(
         }
     };
     Some((body, "body".to_owned(), created))
+}
+
+/// Writes `html` into a frame document at the position of the running script.
+fn frame_write_html(
+    document: &mut zip_dom::Document,
+    root: NodeId,
+    script: Option<NodeId>,
+    html: &str,
+) -> Result<usize, zip_dom::DomError> {
+    let Some(script) = script.filter(|node| {
+        document
+            .node(*node)
+            .is_some_and(|node| node.parent().is_some())
+    }) else {
+        return dom::write_html(document, root, html);
+    };
+    let mut target = None;
+    let mut reference = None;
+    let mut current = document.node(script).and_then(|node| node.parent());
+    while let Some(node) = current {
+        if node == root {
+            break;
+        }
+        match document.element_name(node) {
+            Some("head") | Some("html") => {
+                let body = document.find_element_of(root, "body");
+                if let Some(body) = body {
+                    reference = document
+                        .node(body)
+                        .and_then(|node| node.children().first().copied());
+                    target = Some(body);
+                }
+                break;
+            }
+            Some(_) => {
+                target = Some(node);
+                reference = document.node(script).and_then(|node| {
+                    let parent = node.parent()?;
+                    let children = document.node(parent)?.children().to_vec();
+                    let index = children.iter().position(|child| *child == script)?;
+                    children.get(index + 1).copied()
+                });
+                break;
+            }
+            None => current = document.node(node).and_then(|node| node.parent()),
+        }
+    }
+    let Some(target) = target else {
+        return dom::write_html(document, root, html);
+    };
+    let context = dom::fragment_context(document, target);
+    dom::write_html_at_position(document, target, &context, html, reference)
 }
 
 /// Collects the `script` elements in the subtree of `root`, in tree order.

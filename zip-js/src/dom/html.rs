@@ -18,6 +18,20 @@ pub(crate) fn write_html(
     Ok(copied)
 }
 
+/// Parses `html` as a fragment in `context` and inserts it before `reference`.
+pub(crate) fn write_html_at_position(
+    document: &mut Document,
+    target: NodeId,
+    context: &str,
+    html: &str,
+    reference: Option<NodeId>,
+) -> Result<usize, DomError> {
+    let (holder, copied) =
+        parse_into_fragment_count(document, context, html, &FragmentSanitizer::none())?;
+    insert_before(document, target, holder, reference)?;
+    Ok(copied)
+}
+
 /// Parses `html` as a fragment in `context` and appends it to `target`.
 pub(crate) fn write_html_at(
     document: &mut Document,
@@ -25,10 +39,7 @@ pub(crate) fn write_html_at(
     context: &str,
     html: &str,
 ) -> Result<usize, DomError> {
-    let (holder, copied) =
-        parse_into_fragment_count(document, context, html, &FragmentSanitizer::none())?;
-    insert_before(document, target, holder, None)?;
-    Ok(copied)
+    write_html_at_position(document, target, context, html, None)
 }
 
 /// Parses `html` as a whole HTML document into the children of `root`.
@@ -48,12 +59,44 @@ pub(crate) fn write_document_html(
     for child in children {
         document.remove_child(root, child)?;
     }
+    let (holder, copied) =
+        parse_into_fragment_count(document, "html", html, &FragmentSanitizer::none())?;
+    // A document that only holds comments keeps them at the root until the
+    // content needs `html`, `head` or `body`. The fragment parser adds empty
+    // `head` and `body` elements, which do not count as content.
+    let children = document
+        .node(holder)
+        .map(|node| node.children().to_vec())
+        .unwrap_or_default();
+    let only_comments = !children.is_empty()
+        && children.iter().all(|child| {
+            let Some(node) = document.node(*child) else {
+                return true;
+            };
+            match node.data() {
+                zip_dom::NodeData::Comment(_) => true,
+                _ => {
+                    matches!(document.element_name(*child), Some("head") | Some("body"))
+                        && node.children().is_empty()
+                }
+            }
+        });
+    if only_comments {
+        for child in children {
+            if document
+                .node(child)
+                .is_some_and(|node| !matches!(node.data(), zip_dom::NodeData::Comment(_)))
+            {
+                let _ = document.remove_child(holder, child);
+            }
+        }
+        insert_before(document, root, holder, None)?;
+        return Ok(copied);
+    }
     // The fragment parser gives the head and the body of the document without
     // the `html` root, so a fresh `html` element holds them.
     let element = document.create_element("html");
     document.append_child(root, element)?;
-    let (holder, copied) =
-        parse_into_fragment_count(document, "html", html, &FragmentSanitizer::none())?;
     insert_before(document, element, holder, None)?;
     Ok(copied)
 }

@@ -1,4 +1,15 @@
 use super::*;
+use std::cell::RefCell;
+
+thread_local! {
+    /// The frame script that is running, for `document.write` insertion.
+    static CURRENT_FRAME_SCRIPTS: RefCell<Vec<NodeId>> = const { RefCell::new(Vec::new()) };
+}
+
+/// Returns the frame script that is running now, if any.
+pub(crate) fn current_frame_script() -> Option<NodeId> {
+    CURRENT_FRAME_SCRIPTS.with(|cell| cell.borrow().last().copied())
+}
 
 /// Opens the realm of a frame document, or returns the one it already has.
 ///
@@ -172,11 +183,15 @@ pub(crate) fn eval_in_frame_realm(
     let context = FRAME_REALMS.with(|cell| Local::new(scope, &cell.borrow()[index].1));
     let scope = &mut v8::ContextScope::new(scope, context);
     push_frame_script(scope, script);
+    CURRENT_FRAME_SCRIPTS.with(|cell| cell.borrow_mut().push(script));
     if let Err(error) = crate::eval_in_scope(scope, source)
         && std::env::var_os("ZIP_HARNESS_DEBUG").is_some()
     {
         eprintln!("frame script error: {error}");
     }
+    CURRENT_FRAME_SCRIPTS.with(|cell| {
+        cell.borrow_mut().pop();
+    });
     pop_frame_script(scope);
 }
 
