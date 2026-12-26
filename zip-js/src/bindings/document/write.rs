@@ -231,6 +231,15 @@ pub(crate) fn document_write_text(
             .and_then(|(object, key)| object.get(scope, key.into()))
             .is_some_and(|value| value.boolean_value(scope));
     let frame_script = crate::realm::current_frame_script();
+    let inactive = !is_page
+        && receiver
+            .to_object(scope)
+            .zip(string(scope, "__zipNotFullyActive"))
+            .and_then(|(object, key)| object.get(scope, key.into()))
+            .is_some_and(|value| value.boolean_value(scope));
+    if inactive {
+        return;
+    }
     let frame_loaded = if is_page {
         false
     } else {
@@ -261,11 +270,15 @@ pub(crate) fn document_write_text(
     if module_loading {
         return;
     }
+    // A write from a frame mutation observer callback replaces the document.
+    let frame_replace = !is_page && crate::realm::in_frame_mutation();
     let result = with_session_mut(|session| {
         session.writes += 1;
         session.bytes += bytes;
         if is_page {
             dom::write_html(&mut session.document, root, &text)
+        } else if frame_replace {
+            dom::write_document_html(&mut session.document, root, &text)
         } else if parsing_scripts {
             frame_write_html(&mut session.document, root, frame_script, &text)
         } else if custom_changed {

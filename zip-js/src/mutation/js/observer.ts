@@ -266,6 +266,68 @@ import { windowState } from '../../shared/window-state';
   var notificationQueued = false;
   var batching = false;
   var pendingNotifications = false;
+  function notifyObservers() {
+    // Take the slot changes before the observers run: a change an observer
+    // makes belongs to the next microtask.
+    var takeSlots = zipHost.__zipTakeSlotChanges;
+    var pendingSlots = typeof takeSlots === 'function' ? takeSlots() : null;
+    // Only the observers with records at the start of this microtask run. A
+    // record queued by a callback waits for the next microtask.
+    var snapshot: Array<{
+      observer: MutationObserverLike;
+      records: MutationRecordState[];
+      notify: boolean;
+    }> = [];
+    for (var listed = 0; listed < observers.length; listed++) {
+      var waiting = observers[listed]!;
+      var temporary = waiting.__observations.some(function (observation) {
+        return observation.transient === true;
+      });
+      if (waiting.__records.length === 0 && !temporary) continue;
+      snapshot.push({
+        observer: waiting,
+        records: waiting.__records,
+        notify: waiting.__records.length > 0,
+      });
+      waiting.__records = [];
+    }
+    for (var index = 0; index < snapshot.length; index++) {
+      var observer = snapshot[index]!.observer;
+      // A removed subtree stays observed only until this notification, so the
+      // temporary registrations go before the callback runs.
+      observer.__observations = observer.__observations.filter(function (observation) {
+        return observation.transient !== true;
+      });
+      // A removal that queued no record still drops its temporary
+      // registrations, without calling the callback.
+      if (!snapshot[index]!.notify) continue;
+      var pending = snapshot[index]!.records;
+      try {
+        observer.__callback(pending, observer);
+      } catch (error) {
+        // A throwing observer has no effect on the other observers, and the
+        // exception is reported in the global of its callback.
+        var callback = observer.__callback;
+        var realm = (
+          typeof zipHost.__zipRealmGlobalOf === 'function'
+            ? zipHost.__zipRealmGlobalOf(callback)
+            : null
+        ) as unknown;
+        var realmReport =
+          realm === null || realm === undefined ? undefined : windowState(realm)['reportException'];
+        if (typeof realmReport === 'function') {
+          (realmReport as (this: unknown, ...args: unknown[]) => unknown).call(realm, error);
+        } else if (typeof windowState(globalThis)['reportException'] === 'function') {
+          (windowState(globalThis)['reportException'] as (...args: unknown[]) => unknown)(error);
+        }
+      }
+    }
+    var fireSlots = zipHost.__zipFireSlotChanges;
+    if (typeof fireSlots === 'function') {
+      fireSlots(pendingSlots);
+    }
+  }
+
   function queueNotification() {
     if (batching) {
       pendingNotifications = true;
@@ -275,69 +337,15 @@ import { windowState } from '../../shared/window-state';
     notificationQueued = true;
     void Promise.resolve().then(function () {
       notificationQueued = false;
-      // Take the slot changes before the observers run: a change an observer
-      // makes belongs to the next microtask.
-      var takeSlots = zipHost.__zipTakeSlotChanges;
-      var pendingSlots = typeof takeSlots === 'function' ? takeSlots() : null;
-      // Only the observers with records at the start of this microtask run. A
-      // record queued by a callback waits for the next microtask.
-      var snapshot: Array<{
-        observer: MutationObserverLike;
-        records: MutationRecordState[];
-        notify: boolean;
-      }> = [];
-      for (var listed = 0; listed < observers.length; listed++) {
-        var waiting = observers[listed]!;
-        var temporary = waiting.__observations.some(function (observation) {
-          return observation.transient === true;
-        });
-        if (waiting.__records.length === 0 && !temporary) continue;
-        snapshot.push({
-          observer: waiting,
-          records: waiting.__records,
-          notify: waiting.__records.length > 0,
-        });
-        waiting.__records = [];
-      }
-      for (var index = 0; index < snapshot.length; index++) {
-        var observer = snapshot[index]!.observer;
-        // A removed subtree stays observed only until this notification, so the
-        // temporary registrations go before the callback runs.
-        observer.__observations = observer.__observations.filter(function (observation) {
-          return observation.transient !== true;
-        });
-        // A removal that queued no record still drops its temporary
-        // registrations, without calling the callback.
-        if (!snapshot[index]!.notify) continue;
-        var pending = snapshot[index]!.records;
-        try {
-          observer.__callback(pending, observer);
-        } catch (error) {
-          // A throwing observer has no effect on the other observers, and the
-          // exception is reported in the global of its callback.
-          var callback = observer.__callback;
-          var realm = (
-            typeof zipHost.__zipRealmGlobalOf === 'function'
-              ? zipHost.__zipRealmGlobalOf(callback)
-              : null
-          ) as unknown;
-          var realmReport =
-            realm === null || realm === undefined
-              ? undefined
-              : windowState(realm)['reportException'];
-          if (typeof realmReport === 'function') {
-            (realmReport as (this: unknown, ...args: unknown[]) => unknown).call(realm, error);
-          } else if (typeof windowState(globalThis)['reportException'] === 'function') {
-            (windowState(globalThis)['reportException'] as (...args: unknown[]) => unknown)(error);
-          }
-        }
-      }
-      var fireSlots = zipHost.__zipFireSlotChanges;
-      if (typeof fireSlots === 'function') {
-        fireSlots(pendingSlots);
-      }
+      notifyObservers();
     });
   }
+
+  (zipHost as unknown as { __zipFlushMutationObservers?: () => void }).__zipFlushMutationObservers =
+    function () {
+      notificationQueued = false;
+      notifyObservers();
+    };
 
   // A slot signal queues the same compound microtask as a mutation record.
   (zipHost as unknown as { __zipQueueMutationMicrotask: unknown }).__zipQueueMutationMicrotask =

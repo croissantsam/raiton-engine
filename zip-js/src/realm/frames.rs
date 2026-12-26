@@ -4,6 +4,13 @@ use std::cell::RefCell;
 thread_local! {
     /// The frame script that is running, for `document.write` insertion.
     static CURRENT_FRAME_SCRIPTS: RefCell<Vec<NodeId>> = const { RefCell::new(Vec::new()) };
+    /// Set while a frame mutation observer notification runs.
+    static IN_FRAME_MUTATION: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// Returns whether a frame mutation observer callback is running now.
+pub(crate) fn in_frame_mutation() -> bool {
+    IN_FRAME_MUTATION.with(|cell| cell.get())
 }
 
 /// Returns the frame script that is running now, if any.
@@ -193,6 +200,51 @@ pub(crate) fn eval_in_frame_realm(
         cell.borrow_mut().pop();
     });
     pop_frame_script(scope);
+}
+
+/// Announces one frame script node to the mutation observers of the frame
+/// realm, as the parser adds it before the script runs.
+pub(crate) fn announce_frame_script(scope: &mut PinScope<'_, '_>, root: NodeId, script: NodeId) {
+    let index =
+        FRAME_REALMS.with(|cell| cell.borrow().iter().position(|(id, _)| *id == root.get()));
+    let Some(index) = index else {
+        return;
+    };
+    let context = FRAME_REALMS.with(|cell| Local::new(scope, &cell.borrow()[index].1));
+    let announced = {
+        let frame_scope = &mut v8::ContextScope::new(scope, context);
+        let info = crate::with_session(|session| {
+            let document = &session.document;
+            let parent = document.node(script)?.parent()?;
+            let siblings = document.node(parent)?.children().to_vec();
+            let position = siblings.iter().position(|child| *child == script)?;
+            let previous = position
+                .checked_sub(1)
+                .and_then(|index| siblings.get(index).copied());
+            let next = siblings.get(position + 1).copied();
+            Some((parent, previous, next))
+        })
+        .flatten();
+        if let Some((parent, previous, next)) = info {
+            crate::mutation::announce_child_list_exact(
+                frame_scope,
+                parent,
+                &[script],
+                &[],
+                previous,
+                next,
+            );
+            let previous = IN_FRAME_MUTATION.with(|cell| cell.replace(true));
+            crate::js_modules::call_host(frame_scope, "__zipFlushMutationObservers");
+            IN_FRAME_MUTATION.with(|cell| cell.set(previous));
+            true
+        } else {
+            false
+        }
+    };
+    if announced {
+        scope.perform_microtask_checkpoint();
+    }
 }
 
 /// Marks `script` as the current script of the frame realm while it runs.

@@ -221,6 +221,10 @@ export function runScripts(frame: FrameElement, deferExternal = false): void {
           document_.__zipCurrentScriptPosition = framePosition;
         }
       }
+      if (typeof zipHost.__zipFrameScriptParsed === 'function') {
+        zipHost.__zipFrameScriptParsed(script);
+        if (script.isConnected !== true) continue;
+      }
       SCRIPTED_SCRIPTS.add(script);
       if (deferExternal && source !== null) {
         // An external script from `document.write` runs after the script
@@ -288,6 +292,10 @@ export function runScripts(frame: FrameElement, deferExternal = false): void {
       }
       if (typeof moduleText !== 'string' || moduleText.replace(/\s/g, '') === '') {
         continue;
+      }
+      if (typeof zipHost.__zipFrameScriptParsed === 'function') {
+        zipHost.__zipFrameScriptParsed(moduleScript);
+        if (moduleScript.isConnected !== true) continue;
       }
       SCRIPTED_SCRIPTS.add(moduleScript);
       if (/\bimport\s*\(/.test(moduleText)) {

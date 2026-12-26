@@ -50,6 +50,7 @@ pub(crate) fn install(scope: &mut PinScope<'_, '_>) -> Result<(), ScriptError> {
     crate::js_modules::set_function(scope, "__zipOpenFrameRealm", open_frame_realm);
     crate::js_modules::set_function(scope, "__zipEvalInFrame", eval_in_frame);
     crate::js_modules::set_function(scope, "__zipEvalModuleInFrame", eval_module_in_frame);
+    crate::js_modules::set_function(scope, "__zipFrameScriptParsed", frame_script_parsed);
     Ok(())
 }
 
@@ -198,6 +199,26 @@ fn eval_in_frame(
     };
     let source = arguments.get(2).to_rust_string_lossy(scope);
     super::realm::eval_in_frame_realm(scope, root, script, &source);
+}
+
+/// Runs `__zipFrameScriptParsed`: announces a frame script node to the
+/// mutation observers of its frame realm before the script runs.
+fn frame_script_parsed(
+    scope: &mut PinScope<'_, '_>,
+    arguments: FunctionCallbackArguments<'_>,
+    _return_value: ReturnValue<'_, Value>,
+) {
+    let Some(script) = arguments
+        .get(0)
+        .to_object(scope)
+        .and_then(|object| crate::bindings::node_from_object(scope, object))
+    else {
+        return;
+    };
+    let root = crate::with_session(|session| session.document.document_of(script)).flatten();
+    if let Some(root) = root {
+        super::realm::announce_frame_script(scope, root, script);
+    }
 }
 
 /// Runs `__zipEvalModuleInFrame`: one module script of a frame document.
