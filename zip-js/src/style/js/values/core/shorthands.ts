@@ -28,6 +28,7 @@ import {
   scrollTimelineShorthand,
   viewTimelineShorthand,
 } from './timeline-props';
+import { expandListStyleShorthand, listStyleShorthandValue } from './list-values';
 
 var WIDE = /^(?:inherit|initial|unset|revert|revert-layer)$/;
 
@@ -63,6 +64,7 @@ export function isShorthand(name: string): boolean {
     name === 'place-self' ||
     name === 'flex' ||
     name === 'flex-flow' ||
+    name === 'list-style' ||
     name === 'grid-template' ||
     name === 'scroll-timeline' ||
     name === 'view-timeline' ||
@@ -79,6 +81,7 @@ export function shorthandLonghands(name: string): string[] | null {
   if (name === 'place-self') return ['align-self', 'justify-self'];
   if (name === 'flex') return ['flex-grow', 'flex-shrink', 'flex-basis'];
   if (name === 'flex-flow') return ['flex-direction', 'flex-wrap'];
+  if (name === 'list-style') return ['list-style-position', 'list-style-image', 'list-style-type'];
   if (name === 'grid-row') return ['grid-row-start', 'grid-row-end'];
   if (name === 'grid-column') return ['grid-column-start', 'grid-column-end'];
   if (name === 'grid-area') {
@@ -119,6 +122,7 @@ export function shorthandFromValues(name: string, get: (longhand: string) => str
   if (isGridShorthand(name)) return gridShorthandValue(name, get);
   if (name === 'scroll-timeline') return scrollTimelineShorthand(get);
   if (name === 'view-timeline') return viewTimelineShorthand(get);
+  if (name === 'list-style') return listStyleShorthandValue(get);
   if (name === 'flex') {
     var grow = get('flex-grow');
     var shrink = get('flex-shrink');
@@ -633,6 +637,7 @@ export function expandShorthand(name: string, text: string): Array<[string, stri
   var trimmed = text.trim();
   var lower = trimmed.toLowerCase();
   if (lower === '') return null;
+  if (name === 'list-style') return expandListStyleShorthand(trimmed);
   if (isGridShorthand(name)) return expandGridShorthand(name, trimmed);
   if (name === 'flex') return expandFlexValue(trimmed, lower);
   if (name === 'flex-flow') return expandFlexFlowValue(trimmed, lower);

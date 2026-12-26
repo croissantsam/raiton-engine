@@ -7,7 +7,7 @@ import { computedBackgroundColor } from './computed-values-background';
 import { find } from './properties';
 import type { StyleItem } from './computed-values-types';
 
-interface CvToken {
+export interface CvToken {
   kind: 'string' | 'ident' | 'function' | 'comma' | 'slash' | 'delim';
   raw: string;
   name: string;
@@ -69,7 +69,7 @@ function skipEscape(text: string, index: number): number {
 
 // Splits a property value into top-level component tokens. Strings and
 // functions stay one token, and an unclosed function closes at end of text.
-function scanTokens(text: string): CvToken[] | null {
+export function scanTokens(text: string): CvToken[] | null {
   var tokens: CvToken[] = [];
   var index = 0;
   while (index < text.length) {
@@ -210,7 +210,7 @@ function scanTokens(text: string): CvToken[] | null {
 }
 
 // Splits the top-level comma arguments of a function body.
-function splitArgs(inner: string): string[] | null {
+export function splitArgs(inner: string): string[] | null {
   var args: string[] = [];
   var start = 0;
   var index = 0;
@@ -256,7 +256,7 @@ function joinArgs(args: string[]): string {
   return args.join(', ');
 }
 
-function serializeSymbols(inner: string): string | null {
+export function serializeSymbols(inner: string): string | null {
   var tokens = scanTokens(inner);
   if (tokens === null || tokens.length === 0) return null;
   var type = 'symbolic';
@@ -529,6 +529,16 @@ function normalizeLengthPercent(raw: string, ctx: GradientCtx): string {
   return text.toLowerCase();
 }
 
+function normalizeRadialSize(raw: string, ctx: GradientCtx): string {
+  var normalized = normalizeLengthPercent(raw, ctx);
+  var numeric = numericToken(normalized);
+  if (numeric !== null && Number(numeric[1]) < 0) {
+    var unit = numeric[2]!.toLowerCase();
+    return '0' + (unit === '' ? 'px' : unit);
+  }
+  return normalized;
+}
+
 function normalizeConicPosition(raw: string, ctx: GradientCtx): string {
   var text = raw.trim();
   var numeric = numericToken(text);
@@ -557,41 +567,46 @@ function normalizeStops(args: string[], conic: boolean, ctx: GradientCtx): strin
   for (var index = 0; index < args.length; index++) {
     var tokens = scanTokens(args[index]!);
     if (tokens === null || tokens.length === 0) return null;
-    var parts: string[] = [];
+    var colorPart: string | null = null;
+    var positionParts: string[] = [];
     for (var t = 0; t < tokens.length; t++) {
       var token = tokens[t]!;
-      if (token.kind === 'comma' || token.kind === 'slash') return null;
+      if (token.kind === 'comma' || token.kind === 'slash' || token.kind === 'string') return null;
       var color = normalizeColor(token.raw);
-      if (color !== null && token.kind !== 'function') {
-        parts.push(color);
+      if (color !== null && (token.kind !== 'function' || !GRADIENT_NAMES[token.name])) {
+        if (colorPart !== null) return null;
+        colorPart = color;
         continue;
       }
-      if (token.kind === 'function') {
-        var fnColor = normalizeColor(token.raw);
-        if (fnColor !== null && !GRADIENT_NAMES[token.name]) {
-          parts.push(fnColor);
-          continue;
-        }
-        parts.push(
+      if (token.kind === 'ident') {
+        positionParts.push(
           conic ? normalizeConicPosition(token.raw, ctx) : normalizeLengthPercent(token.raw, ctx),
         );
         continue;
       }
-      if (token.kind === 'ident') {
-        if (color !== null) parts.push(color);
-        else parts.push(token.name);
-        continue;
-      }
-      if (token.kind === 'delim') {
-        parts.push(
+      if (token.kind === 'function' || token.kind === 'delim') {
+        positionParts.push(
           conic ? normalizeConicPosition(token.raw, ctx) : normalizeLengthPercent(token.raw, ctx),
         );
         continue;
       }
       return null;
     }
-    if (parts.length === 0) return null;
-    stops.push(parts.join(' '));
+    if (colorPart === null && positionParts.length === 0) return null;
+    if (colorPart !== null) {
+      if (positionParts.length > 2) return null;
+      if (positionParts.length === 2) {
+        stops.push(colorPart + ' ' + positionParts[0]);
+        stops.push(colorPart + ' ' + positionParts[1]);
+      } else if (positionParts.length === 1) {
+        stops.push(colorPart + ' ' + positionParts[0]);
+      } else {
+        stops.push(colorPart);
+      }
+    } else {
+      if (positionParts.length > 2) return null;
+      stops.push(positionParts.join(' '));
+    }
   }
   return stops;
 }
@@ -745,7 +760,7 @@ function normalizeRadialHead(tokens: CvToken[], ctx: GradientCtx): string | null
         return null;
       }
     } else if (part.kind === 'function' || part.kind === 'delim') {
-      sizes.push(normalizeLengthPercent(part.raw, ctx));
+      sizes.push(normalizeRadialSize(part.raw, ctx));
     } else {
       return null;
     }

@@ -2,9 +2,9 @@
 
 [Back to the conformance index](README.md)
 
-34,842 test files: 16,844 pass, 16,222 fail, 1,626 skip, 150 not run. Remaining: 17,998 (56.6 % of all remaining).
+34,842 test files: 16,866 pass, 16,203 fail, 1,623 skip, 150 not run. Remaining: 17,976 (56.6 % of all remaining).
 
-Run of 2026-12-25 at WPT `3d7a5a5`. The scope and rules are in the [conformance index](README.md).
+Run of 2026-12-26 at WPT `3d7a5a5`. The scope and rules are in the [conformance index](README.md).
 
 The `css/` area has two runners: `zip-wpt-harness` runs the testharness files and `zip-wpt-reftest` renders the reftests.
 
@@ -53,7 +53,7 @@ From the recorded area results. Each scope runs alone with `tests/tools/run-subd
 | `css/css-inline` | 63 / 150 / 3 | 11 / 49 / 0 |
 | `css/css-layout-api` | 0 / 4 / 131 | 0 / 0 / 154 |
 | `css/css-link-params` | — | 1 / 8 / 0 |
-| `css/css-lists` | 147 / 46 / 12 | 10 / 25 / 3 |
+| `css/css-lists` | 147 / 46 / 12 | 32 / 6 / 0 |
 | `css/css-logical` | 2 / 4 / 0 | 16 / 59 / 11 |
 | `css/css-masking` | 199 / 127 / 77 | 10 / 63 / 5 |
 | `css/css-mixins` | — | 2 / 66 / 0 |
@@ -103,7 +103,7 @@ From the recorded area results. Each scope runs alone with `tests/tools/run-subd
 | `css/motion` | 61 / 46 / 0 | 6 / 41 / 0 |
 | `css/printing` | 25 / 9 / 8 | — |
 | `css/selectors` | 154 / 58 / 17 | 27 / 284 / 4 |
-| **Total** | **15250 / 9800 / 1547** | **944 / 7127 / 471** |
+| **Total** | **15250 / 9800 / 1547** | **966 / 7108 / 468** |
 
 </details>
 

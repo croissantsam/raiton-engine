@@ -1117,3 +1117,17 @@ For the current full-run numbers, see [`conformance/README.md`](conformance/READ
   no-interpolation files stay recorded failures. The `css/` count moves to
   16,844 pass and 16,222 fail; the global count moves to 32,807 pass and
   26,645 fail.
+
+- Lists and counters (2026-12-26): `counter-reset`, `counter-increment` and
+  `counter-set` parse their counter lists, insert the omitted default integers,
+  accept `reversed()` only for `counter-reset` and resolve `calc()` integers
+  in computed values. `list-style-type` accepts keywords, strings,
+  counter-style names and `symbols()`, `list-style-image` accepts images and
+  gradients, and the `list-style` shorthand expands and serializes its three
+  longhands including `none` ambiguity. All 23 parsing files of
+  `css/css-lists` and its inheritance and counter files pass (32 of 38
+  testharness files pass); 19 recorded lines are removed from
+  `wpt.css.expectations`. The remaining failures wait on animation, layout
+  margin collapsing and tree-scope transitions. The `css/` count moves to
+  16,866 pass and 16,203 fail; the global count moves to 32,849 pass and
+  26,606 fail.

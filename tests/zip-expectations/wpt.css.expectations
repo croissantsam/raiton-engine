@@ -3001,30 +3001,11 @@ fail css/css-link-params/link-parameters-substitution.html @wpt.css 0 tests, 0 p
 fail css/css-link-params/link-parameters-typed.html @wpt.css 15 tests, 4 passed, 11 failed, 0 timed out, 0.1s
 fail css/css-link-params/url-modifier-param-typed.html @wpt.css 3 tests, 1 passed, 2 failed, 0 timed out, 0.1s
 fail css/css-lists/animations/list-style-image-interpolation.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
-fail css/css-lists/counter-important.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
 fail css/css-lists/css-lists-no-interpolation.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.1s
-fail css/css-lists/inheritance.html @wpt.css 10 tests, 0 passed, 10 failed, 0 timed out, 0.1s
-fail css/css-lists/li-counter-increment-computed-style.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
 fail css/css-lists/list-and-margin-collapse-001.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
 fail css/css-lists/list-and-margin-collapse-002.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
 fail css/css-lists/list-style-type-transition-tree-scope-custom-ident.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
 fail css/css-lists/list-style-type-transition-tree-scope-keyword.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
-fail css/css-lists/parsing/content-invalid.html @wpt.css 24 tests, 0 passed, 24 failed, 0 timed out, 0.2s
-fail css/css-lists/parsing/counter-increment-computed.html @wpt.css 10 tests, 0 passed, 10 failed, 0 timed out, 0.2s
-fail css/css-lists/parsing/counter-increment-valid.html @wpt.css 10 tests, 0 passed, 10 failed, 0 timed out, 0.2s
-fail css/css-lists/parsing/counter-reset-computed.html @wpt.css 10 tests, 0 passed, 10 failed, 0 timed out, 0.2s
-fail css/css-lists/parsing/counter-reset-valid.html @wpt.css 16 tests, 0 passed, 16 failed, 0 timed out, 0.2s
-fail css/css-lists/parsing/counter-set-computed.html @wpt.css 10 tests, 0 passed, 10 failed, 0 timed out, 0.2s
-fail css/css-lists/parsing/counter-set-invalid.html @wpt.css not triaged
-fail css/css-lists/parsing/counter-set-valid.html @wpt.css 10 tests, 0 passed, 10 failed, 0 timed out, 0.2s
-fail css/css-lists/parsing/list-style-computed.sub.html @wpt.css not triaged
-fail css/css-lists/parsing/list-style-image-computed.sub.html @wpt.css not triaged
-fail css/css-lists/parsing/list-style-image-valid.html @wpt.css 3 tests, 0 passed, 3 failed, 0 timed out, 0.2s
-fail css/css-lists/parsing/list-style-invalid.html @wpt.css not triaged
-fail css/css-lists/parsing/list-style-shorthand.sub.html @wpt.css not triaged
-fail css/css-lists/parsing/list-style-type-invalid.html @wpt.css not triaged
-fail css/css-lists/parsing/list-style-type-valid.html @wpt.css 27 tests, 0 passed, 27 failed, 0 timed out, 0.3s
-fail css/css-lists/parsing/list-style-valid.html @wpt.css 24 tests, 0 passed, 24 failed, 0 timed out, 0.2s
 fail css/css-logical/animation-001.html @wpt.css 24 tests, 0 passed, 24 failed, 0 timed out, 0.2s
 fail css/css-logical/animation-002.html @wpt.css 15 tests, 0 passed, 15 failed, 0 timed out, 0.2s
 fail css/css-logical/animation-003.tentative.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s

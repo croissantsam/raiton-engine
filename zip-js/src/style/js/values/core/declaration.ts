@@ -50,6 +50,13 @@ import {
   checkContent,
   checkQuotes,
 } from './content-values';
+import {
+  checkCounterIncrement,
+  checkCounterReset,
+  checkCounterSet,
+  checkListStyleImage,
+  checkListStyleType,
+} from './list-values';
 
 // Parses a CSS <urange> descriptor value. Comments may separate tokens, but
 // other CSS whitespace is not allowed. Returns the canonical uppercase form.
@@ -127,6 +134,11 @@ export function prepareDeclaration(
     if (/env\(/i.test(text) && !envSyntaxValid(text)) return null;
     return text;
   }
+  if (name === 'counter-reset') return checkCounterReset(text);
+  if (name === 'counter-increment') return checkCounterIncrement(text);
+  if (name === 'counter-set') return checkCounterSet(text);
+  if (name === 'list-style-type') return checkListStyleType(text);
+  if (name === 'list-style-image') return checkListStyleImage(text);
   if (name === 'line-height') return checkLineHeight(text);
   if (isTimelineProperty(name)) return prepareTimelineDeclaration(name, text);
   if (name === 'row-gap' || name === 'column-gap') return prepareGapValue(text);

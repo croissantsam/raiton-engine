@@ -11,6 +11,7 @@ import { finalizeComputedItems } from './computed-items-final';
 import { applyTimelineComputedValues } from './timeline-props';
 import { computedFontSizeFor } from './computed-values';
 import { finalizeContentValues } from './content-values';
+import { finalizeListValues } from './list-values';
 
 export function computedItemsInner(element: Element, pseudo: string): StyleItem[] {
   if (pseudo !== '') {
@@ -52,6 +53,7 @@ export function computedItemsInner(element: Element, pseudo: string): StyleItem[
   );
   finalizeComputedItems(element, items, appearance.flexCtx);
   finalizeContentValues(items, appearance.flexCtx);
+  finalizeListValues(items, appearance.flexCtx, element);
   if (S.SNAPSHOT_SHEETS !== null) S.SNAPSHOT_SHEETS.set(element, items);
   return items;
 }
