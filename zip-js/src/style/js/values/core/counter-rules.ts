@@ -241,11 +241,8 @@ export var COUNTER_STYLE_FORBIDDEN = [
 ];
 
 export var COUNTER_STYLE_PREDEFINED = [
-  'decimal-leading-zero',
   'arabic-indic',
   'armenian',
-  'upper-armenian',
-  'lower-armenian',
   'bengali',
   'cambodian',
   'khmer',
@@ -268,6 +265,7 @@ export var COUNTER_STYLE_PREDEFINED = [
   'telugu',
   'thai',
   'tibetan',
+  'decimal-leading-zero',
   'lower-alpha',
   'lower-latin',
   'upper-alpha',
@@ -279,23 +277,224 @@ export var COUNTER_STYLE_PREDEFINED = [
   'katakana-iroha',
   'cjk-earthly-branch',
   'cjk-heavenly-stem',
-  'japanese-informal',
+  'japanese',
   'japanese-formal',
-  'korean-hangul-formal',
-  'korean-hanja-informal',
+  'korean-hangul',
+  'korean-hanja',
   'korean-hanja-formal',
-  'simp-chinese-informal',
+  'simp-chinese',
   'simp-chinese-formal',
-  'trad-chinese-informal',
+  'trad-chinese',
   'trad-chinese-formal',
   'ethiopic-numeric',
+  'nko-ordinal',
 ];
 
+// Every predefined counter style name, including the non-overridable ones and
+// the legacy aliases, mapped to its canonical lower-case name.
+var PREDEFINED_CANONICAL: Record<string, string> = {
+  decimal: 'decimal',
+  disc: 'disc',
+  circle: 'circle',
+  square: 'square',
+  'disclosure-open': 'disclosure-open',
+  'disclosure-closed': 'disclosure-closed',
+  'japanese-informal': 'japanese',
+  'korean-hangul-formal': 'korean-hangul',
+  'korean-hanja-informal': 'korean-hanja',
+  'simp-chinese-informal': 'simp-chinese',
+  'trad-chinese-informal': 'trad-chinese',
+  'cjk-ideographic': 'trad-chinese',
+};
+for (
+  var predefinedIndex = 0;
+  predefinedIndex < COUNTER_STYLE_PREDEFINED.length;
+  predefinedIndex++
+) {
+  PREDEFINED_CANONICAL[COUNTER_STYLE_PREDEFINED[predefinedIndex]!] =
+    COUNTER_STYLE_PREDEFINED[predefinedIndex]!;
+}
+
+export function predefinedCounterStyleName(lower: string): string | null {
+  var canonical = PREDEFINED_CANONICAL[lower];
+  return canonical === undefined ? null : canonical;
+}
+
+var COUNTER_STYLE_WIDE = ['initial', 'inherit', 'unset', 'revert', 'revert-layer', 'revert-rule'];
+
+// Consumes one CSS escape at `index` and returns the index after it.
+function escapeEnd(word: string, index: number): number {
+  var next = index + 1;
+  if (next >= word.length) return next;
+  if (/[0-9a-fA-F]/.test(word.charAt(next))) {
+    var digits = 0;
+    while (next < word.length && digits < 6 && /[0-9a-fA-F]/.test(word.charAt(next))) {
+      next++;
+      digits++;
+    }
+    if (next < word.length && /[ \t\n\r\f]/.test(word.charAt(next))) {
+      if (word.charAt(next) === '\r' && word.charAt(next + 1) === '\n') next += 2;
+      else next++;
+    }
+    return next;
+  }
+  return next + 1;
+}
+
+function decodeCounterEscapes(word: string): string {
+  var out = '';
+  var index = 0;
+  while (index < word.length) {
+    var ch = word.charAt(index);
+    if (ch !== '\\') {
+      out += ch;
+      index++;
+      continue;
+    }
+    var end = escapeEnd(word, index);
+    var body = word.slice(index + 1, end);
+    var hex = /^[0-9a-fA-F]{1,6}/.exec(body);
+    if (hex !== null) {
+      var code = parseInt(hex[0], 16);
+      if (code > 0 && code <= 0x10ffff) out += String.fromCodePoint(code);
+    } else if (body !== '') {
+      out += body.charAt(0);
+    }
+    index = end;
+  }
+  return out;
+}
+
+function identSkeleton(word: string): string | null {
+  if (word === '') return null;
+  var out = '';
+  var index = 0;
+  while (index < word.length) {
+    var ch = word.charAt(index);
+    if (ch === '\\') {
+      if (index + 1 >= word.length) return null;
+      var next = word.charAt(index + 1);
+      if (next === '\n' || next === '\r' || next === '\f') return null;
+      out += 'x';
+      index = escapeEnd(word, index);
+      continue;
+    }
+    if (/[A-Za-z0-9_\-\u0080-\uFFFF]/.test(ch)) {
+      out += ch;
+      index++;
+      continue;
+    }
+    return null;
+  }
+  return out;
+}
+
 export function counterStyleIdent(word: string): boolean {
-  return (
-    /^--?[A-Za-z_\u0080-\uFFFF][A-Za-z0-9_\-\u0080-\uFFFF]*$/.test(word) ||
-    /^[A-Za-z_\u0080-\uFFFF][A-Za-z0-9_\-\u0080-\uFFFF]*$/.test(word)
-  );
+  var skeleton = identSkeleton(word);
+  if (skeleton === null) return false;
+  if (/^\d/.test(skeleton) || /^-\d/.test(skeleton)) return false;
+  return true;
+}
+
+// A name used to define a counter style: no CSS-wide keyword, `none`,
+// `default` or non-overridable name; predefined names are ASCII-lowercased.
+export function counterStyleRuleName(word: string): string | null {
+  if (!counterStyleIdent(word)) return null;
+  var lower = decodeCounterEscapes(word).toLowerCase();
+  if (COUNTER_STYLE_FORBIDDEN.indexOf(lower) !== -1) return null;
+  if (COUNTER_STYLE_WIDE.indexOf(lower) !== -1) return null;
+  var canonical = PREDEFINED_CANONICAL[lower];
+  if (canonical !== undefined && canonical === lower) return lower;
+  return word;
+}
+
+// A counter style name used by a descriptor: `none`, `default` and CSS-wide
+// keywords are invalid, while non-overridable predefined names stay valid.
+function counterStyleReference(word: string): string | null {
+  if (!counterStyleIdent(word)) return null;
+  var lower = decodeCounterEscapes(word).toLowerCase();
+  if (lower === 'none' || lower === 'default') return null;
+  if (COUNTER_STYLE_WIDE.indexOf(lower) !== -1) return null;
+  var predefined = predefinedCounterStyleName(lower);
+  if (predefined !== null) return predefined;
+  return word;
+}
+
+function readSymbolString(source: string, start: number): { token: string; next: number } | null {
+  var quote = source.charAt(start);
+  var index = start + 1;
+  while (index < source.length) {
+    var ch = source.charAt(index);
+    if (ch === '\\') {
+      index = escapeEnd(source, index);
+      continue;
+    }
+    if (ch === quote) return { token: source.slice(start, index + 1), next: index + 1 };
+    index++;
+  }
+  return null;
+}
+
+function canonicalImageFunction(raw: string): string {
+  var open = raw.indexOf('(');
+  var name = raw.slice(0, open);
+  var inner = raw.slice(open + 1, raw.length - 1).trim();
+  if (name.toLowerCase() === 'url') {
+    if (inner === '') return '';
+    if (inner.charAt(0) === '"' || inner.charAt(0) === "'") return 'url(' + inner + ')';
+    return 'url("' + inner + '")';
+  }
+  return name + '(' + inner + ')';
+}
+
+// Reads one <symbol> token: a string, an image function or a custom ident.
+function readSymbolToken(source: string, start: number): { token: string; next: number } | null {
+  var ch = source.charAt(start);
+  if (ch === '"' || ch === "'") return readSymbolString(source, start);
+  var index = start;
+  while (index < source.length) {
+    var current = source.charAt(index);
+    if (current === '\\') {
+      index = escapeEnd(source, index);
+      continue;
+    }
+    if (current === '(') {
+      var depth = 0;
+      var quote = '';
+      var cursor = index;
+      while (cursor < source.length) {
+        var inside = source.charAt(cursor);
+        if (quote !== '') {
+          if (inside === '\\') {
+            cursor = escapeEnd(source, cursor);
+            continue;
+          }
+          if (inside === quote) quote = '';
+          cursor++;
+          continue;
+        }
+        if (inside === '"' || inside === "'") {
+          quote = inside;
+          cursor++;
+          continue;
+        }
+        if (inside === '(') depth++;
+        else if (inside === ')') {
+          depth--;
+          if (depth === 0) {
+            var token = canonicalImageFunction(source.slice(start, cursor + 1));
+            return token === '' ? null : { token: token, next: cursor + 1 };
+          }
+        }
+        cursor++;
+      }
+      return null;
+    }
+    if (/\s/.test(current)) break;
+    index++;
+  }
+  if (index === start) return null;
+  return { token: source.slice(start, index), next: index };
 }
 
 export function parseCounterSymbols(text: unknown): string[] | null {
@@ -305,34 +504,17 @@ export function parseCounterSymbols(text: unknown): string[] | null {
   while (index < source.length) {
     while (index < source.length && /\s/.test(source.charAt(index))) index++;
     if (index >= source.length) break;
-    var ch = source.charAt(index);
-    if (ch === '"' || ch === "'") {
-      var quote = ch;
-      var start = index;
-      index++;
-      var closed = false;
-      while (index < source.length) {
-        var code = source.charAt(index);
-        if (code === '\\') {
-          index += 2;
-          continue;
-        }
-        if (code === quote) {
-          closed = true;
-          index++;
-          break;
-        }
-        index++;
-      }
-      if (!closed) return null;
-      symbols.push(source.slice(start, index));
-      continue;
+    var read = readSymbolToken(source, index);
+    if (read === null) return null;
+    var token = read.token;
+    var ch = token.charAt(0);
+    if (ch !== '"' && ch !== "'" && token.indexOf('(') === -1) {
+      if (!counterStyleIdent(token)) return null;
+      var lower = decodeCounterEscapes(token).toLowerCase();
+      if (lower === 'default' || COUNTER_STYLE_WIDE.indexOf(lower) !== -1) return null;
     }
-    var begin = index;
-    while (index < source.length && !/\s/.test(source.charAt(index))) index++;
-    var word = source.slice(begin, index);
-    if (!counterStyleIdent(word)) return null;
-    symbols.push(word);
+    symbols.push(token);
+    index = read.next;
   }
   return symbols.length === 0 ? null : symbols;
 }
@@ -348,11 +530,27 @@ export function parseCounterSystem(text: unknown): string | null {
   }
   var ext = /^extends\s+(\S+)$/i.exec(value);
   if (ext !== null) {
-    var target = ext[1];
-    var lower = target!.toLowerCase();
-    if (!counterStyleIdent(target!) || COUNTER_STYLE_FORBIDDEN.indexOf(lower) !== -1) return null;
-    if (COUNTER_STYLE_PREDEFINED.indexOf(lower) !== -1) target = lower;
+    var target = counterStyleReference(ext[1]!);
+    if (target === null) return null;
     return 'extends ' + target;
+  }
+  return null;
+}
+
+function parseCounterWeightedSymbol(part: string): { weight: number; symbol: string } | null {
+  var first = /^([+-]?\d+)\s+([\s\S]+)$/.exec(part);
+  if (first !== null) {
+    var symbols = parseCounterSymbols(first[2]);
+    if (symbols !== null && symbols.length === 1) {
+      return { weight: parseInt(first[1]!, 10), symbol: symbols[0]! };
+    }
+  }
+  var second = /^([\s\S]+?)\s+([+-]?\d+)$/.exec(part);
+  if (second !== null) {
+    var prefix = parseCounterSymbols(second[1]);
+    if (prefix !== null && prefix.length === 1) {
+      return { weight: parseInt(second[2]!, 10), symbol: prefix[0]! };
+    }
   }
   return null;
 }
@@ -364,15 +562,13 @@ export function parseCounterAdditive(text: unknown): string | null {
   for (var index = 0; index < parts.length; index++) {
     var part = parts[index]!.trim();
     if (part === '') return null;
-    var match = /^([+-]?\d+)\s+(.+)$/.exec(part);
-    if (match === null) return null;
-    var weight = parseInt(match[1]!, 10);
+    var parsed = parseCounterWeightedSymbol(part);
+    if (parsed === null) return null;
+    var weight = parsed.weight;
     if (weight < 0) return null;
     if (previous !== null && weight >= previous) return null;
     previous = weight;
-    var symbols = parseCounterSymbols(match[2]);
-    if (symbols === null || symbols.length !== 1) return null;
-    entries.push(weight + ' ' + symbols[0]);
+    entries.push(weight + ' ' + parsed.symbol);
   }
   return entries.length === 0 ? null : entries.join(', ');
 }
@@ -385,30 +581,32 @@ export function parseCounterRange(text: unknown): string | null {
   for (var index = 0; index < parts.length; index++) {
     var words = parts[index]!.trim().split(/\s+/);
     if (words.length !== 2) return null;
-    var first = /^[+-]?\d+$/.test(words[0]!) ? parseInt(words[0]!, 10) : null;
-    if (first === null) return null;
-    var second;
+    var first: number;
+    if (/^[+-]?\d+$/.test(words[0]!)) first = parseInt(words[0]!, 10);
+    else if (/^infinite$/i.test(words[0]!)) first = Infinity;
+    else return null;
+    var second: number;
     if (/^[+-]?\d+$/.test(words[1]!)) {
       second = parseInt(words[1]!, 10);
-    } else if (/^infinity$/i.test(words[1]!)) {
+    } else if (/^infinite$/i.test(words[1]!)) {
       second = Infinity;
     } else {
       return null;
     }
-    if (second < first) return null;
-    out.push(first + ' ' + (second === Infinity ? 'infinity' : String(second)));
+    if (first !== Infinity && second !== Infinity && second < first) return null;
+    out.push(
+      (first === Infinity ? 'infinite' : String(first)) +
+        ' ' +
+        (second === Infinity ? 'infinite' : String(second)),
+    );
   }
   return out.length === 0 ? null : out.join(', ');
 }
 
 export function parseCounterPad(text: unknown): string | null {
-  var match = /^([+-]?\d+)\s+(.+)$/.exec(String(text).trim());
-  if (match === null) return null;
-  var length = parseInt(match[1]!, 10);
-  if (length < 0) return null;
-  var symbols = parseCounterSymbols(match[2]);
-  if (symbols === null || symbols.length !== 1) return null;
-  return length + ' ' + symbols[0];
+  var parsed = parseCounterWeightedSymbol(String(text).trim());
+  if (parsed === null || parsed.weight < 0) return null;
+  return parsed.weight + ' ' + parsed.symbol;
 }
 
 export function parseCounterNegative(text: unknown): string | null {
@@ -418,12 +616,23 @@ export function parseCounterNegative(text: unknown): string | null {
 }
 
 export function parseCounterFallback(text: unknown): string | null {
+  return counterStyleReference(String(text).trim());
+}
+
+export function parseCounterSpeakAs(text: unknown): string | null {
   var value = String(text).trim();
-  if (!counterStyleIdent(value)) return null;
+  if (value === '' || /\s/.test(value)) return null;
   var lower = value.toLowerCase();
-  if (COUNTER_STYLE_FORBIDDEN.indexOf(lower) !== -1) return null;
-  if (COUNTER_STYLE_PREDEFINED.indexOf(lower) !== -1) return lower;
-  return value;
+  if (
+    lower === 'auto' ||
+    lower === 'bullets' ||
+    lower === 'numbers' ||
+    lower === 'words' ||
+    lower === 'spell-out'
+  ) {
+    return lower;
+  }
+  return counterStyleReference(value);
 }
 
 export function counterStyleSystemName(value: unknown): string {
@@ -447,8 +656,9 @@ export function syncCounterRule(rule: Record<string, unknown>): void {
 
 export function makeCounterStyleRule(name: unknown, body: unknown): Record<string, unknown> {
   var rule = Object.create(CSSCounterStyleRule.prototype);
+  var ruleName = String(name).trim();
   var data = {
-    name: String(name).trim(),
+    name: counterStyleRuleName(ruleName) || ruleName,
     system: '',
     symbols: '',
     additiveSymbols: '',
@@ -484,7 +694,10 @@ export function makeCounterStyleRule(name: unknown, body: unknown): Record<strin
     } else if (property === 'range') data.range = parseCounterRange(value) || data.range;
     else if (property === 'pad') data.pad = parseCounterPad(value) || data.pad;
     else if (property === 'fallback') data.fallback = parseCounterFallback(value) || data.fallback;
-    else if (property === 'speak-as') data.speakAs = value;
+    else if (property === 'speak-as') {
+      var speakAs = parseCounterSpeakAs(value);
+      if (speakAs !== null) data.speakAs = speakAs;
+    }
   }
   return rule;
 }
@@ -505,9 +718,11 @@ export function counterData(rule: object): Record<string, string> {
 }
 
 export function counterGetter(property: string, key?: string): () => string {
-  return function (this: Record<string, string>): string {
+  var getter = function (this: Record<string, string>): string {
     return counterData(this)[key || property]!;
   };
+  Object.defineProperty(getter, 'name', { value: 'get ' + property, configurable: true });
+  return getter;
 }
 
 export var COUNTER_DESCRIPTORS = [
@@ -1010,9 +1225,11 @@ export function parseRules(text: unknown, validateSelectors = true): ParsedRule[
     }
     var bodyEnd = depth === 0 ? index - 1 : length;
     var body = source.slice(bodyStart, bodyEnd);
-    var counterMatch = /^@counter-style\s+(\S+)\s*$/i.exec(prelude);
-    if (counterMatch !== null) {
-      rules.push(makeCounterStyleRule(counterMatch[1], body));
+    var counterMatch = /^@counter-style\s+([\s\S]+)$/i.exec(prelude);
+    if (/^@counter-style(?![A-Za-z0-9_-])/i.test(prelude)) {
+      var counterName =
+        counterMatch === null ? null : counterStyleRuleName(counterMatch[1]!.trim());
+      if (counterName !== null) rules.push(makeCounterStyleRule(counterName, body));
     } else if (prelude !== '' && prelude.charAt(0) !== '@') {
       if (validateSelectors) {
         // A top-level rule that looks like a custom property declaration is

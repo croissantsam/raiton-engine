@@ -79,9 +79,14 @@ Rules that do not change ([`07-testing.md`](../07-testing.md), §16):
   compute across math properties, length math and `rgb()` channels (the
   `minmax`, `clamp` and `progress` scopes pass whole, and invalid `color`
   values are rejected), and `forced-color-adjust` joins the keyword properties
-  with inheritance (`css/css-forced-color-adjust` passes whole), and the
-  stale records of `css/css-env`, `css/css-parser-api` and
-  `css/css-device-adapt` are cleaned up. Start the next step from the queue,
+  with inheritance (`css/css-forced-color-adjust` passes whole), and counter
+  style rules parse escaped names, reject reserved and CSS-wide names, accept
+  image symbols and either order of weight and symbol, serialize predefined
+  and alias names, and expose named IDL accessors (the `css/css-counter-styles`
+  testharness row has no failing file left; 13 files pass and only the manual
+  `speak-as-manual.html` stays skipped), and the stale records of
+  `css/css-env`, `css/css-parser-api` and `css/css-device-adapt` are cleaned
+  up. Start the next step from the queue,
   not from those done.
 
 - The computed-style harness work (writing modes, logical sizes, initials,

@@ -6,6 +6,7 @@ import { evaluateAngleDegrees } from './zoom-value';
 import { computedBackgroundColor } from './computed-values-background';
 import { find } from './properties';
 import type { StyleItem } from './computed-values-types';
+import { predefinedCounterStyleName } from './counter-rules';
 
 export interface CvToken {
   kind: 'string' | 'ident' | 'function' | 'comma' | 'slash' | 'delim';
@@ -284,9 +285,12 @@ function parseCounterStyle(raw: string): string | null | undefined {
   if (tokens === null || tokens.length !== 1) return null;
   var token = tokens[0]!;
   if (token.kind === 'ident') {
-    if (WIDE_KEYWORDS[token.name] === true) return null;
-    if (token.name === 'none') return null;
-    if (token.name === 'decimal') return undefined;
+    var lower = token.raw.toLowerCase();
+    if (WIDE_KEYWORDS[lower] === true) return null;
+    if (lower === 'none' || lower === 'default') return null;
+    if (lower === 'decimal') return undefined;
+    var predefined = predefinedCounterStyleName(lower);
+    if (predefined !== null) return predefined;
     return token.raw;
   }
   if (token.kind === 'function' && token.name === 'symbols') {

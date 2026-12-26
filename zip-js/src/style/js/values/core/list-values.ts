@@ -7,6 +7,7 @@ import type { CvToken } from './content-values';
 import { find } from './properties';
 import type { StyleItem } from './computed-values-types';
 import type { StyleCtx } from './state';
+import { predefinedCounterStyleName } from './counter-rules';
 
 var WIDE = /^(?:inherit|initial|unset|revert|revert-layer)$/;
 
@@ -17,63 +18,6 @@ var GRADIENT_NAMES: Record<string, boolean> = {
   'repeating-radial-gradient': true,
   'conic-gradient': true,
   'repeating-conic-gradient': true,
-};
-
-var PREDEFINED_COUNTER_STYLES: Record<string, boolean> = {
-  disc: true,
-  circle: true,
-  square: true,
-  'disclosure-open': true,
-  'disclosure-closed': true,
-  decimal: true,
-  'decimal-leading-zero': true,
-  'arabic-indic': true,
-  armenian: true,
-  'upper-armenian': true,
-  'lower-armenian': true,
-  bengali: true,
-  cambodian: true,
-  'cjk-decimal': true,
-  devanagari: true,
-  georgian: true,
-  gujarati: true,
-  gurmukhi: true,
-  hebrew: true,
-  kannada: true,
-  khmer: true,
-  lao: true,
-  malayalam: true,
-  mongolian: true,
-  myanmar: true,
-  oriya: true,
-  persian: true,
-  'lower-roman': true,
-  'upper-roman': true,
-  tamil: true,
-  telugu: true,
-  thai: true,
-  tibetan: true,
-  'lower-alpha': true,
-  'lower-latin': true,
-  'upper-alpha': true,
-  'upper-latin': true,
-  'lower-greek': true,
-  hiragana: true,
-  'hiragana-iroha': true,
-  katakana: true,
-  'katakana-iroha': true,
-  'cjk-earthly-branch': true,
-  'cjk-heavenly-stem': true,
-  'ethiopic-numeric': true,
-  'japanese-formal': true,
-  'japanese-informal': true,
-  'korean-hangul-formal': true,
-  'korean-hanja-formal': true,
-  'korean-hanja-informal': true,
-  'simp-chinese-formal': true,
-  'simp-chinese-informal': true,
-  'trad-chinese-formal': true,
-  'trad-chinese-informal': true,
 };
 
 var MATH_FUNCTION =
@@ -109,7 +53,8 @@ function isValidCounterName(token: CvToken): boolean {
 function canonicalListTypeIdent(token: CvToken): string {
   var lower = token.raw.toLowerCase();
   if (lower === 'none') return 'none';
-  if (PREDEFINED_COUNTER_STYLES[lower] === true) return lower;
+  var predefined = predefinedCounterStyleName(lower);
+  if (predefined !== null) return predefined;
   return token.raw;
 }
 

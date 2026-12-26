@@ -3,12 +3,10 @@ import { CSS_COLOR_KEYWORDS, CSS_COLOR_SET, LINK_SHEETS, S, SHEETS } from './sta
 import { toUnsignedLong } from './properties';
 import {
   COUNTER_DESCRIPTORS,
-  COUNTER_STYLE_FORBIDDEN,
-  COUNTER_STYLE_PREDEFINED,
   CSSCounterStyleRule,
   counterData,
   counterGetter,
-  counterStyleIdent,
+  counterStyleRuleName,
   counterStyleSystemName,
   makeCounterStyleRule,
   parseCounterAdditive,
@@ -16,6 +14,7 @@ import {
   parseCounterNegative,
   parseCounterPad,
   parseCounterRange,
+  parseCounterSpeakAs,
   parseCounterSymbols,
   parseCounterSystem,
   parseRules,
@@ -25,6 +24,11 @@ import {
 import type { MediaListLike, StyleSheetListLike } from './counter-rules';
 import { CSSImportRule, CSSStyleSheet, StyleSheet, linkActive, styleSheetFor } from './stylesheets';
 import type { StylePendingElement, StyleSheetDocument } from './stylesheets';
+
+function namedAccessor<T>(fn: T, name: string): T {
+  Object.defineProperty(fn, 'name', { value: name, configurable: true });
+  return fn;
+}
 
 export function installPart1(): void {
   for (var keywordIndex = 0; keywordIndex < CSS_COLOR_KEYWORDS.length; keywordIndex++) {
@@ -36,16 +40,14 @@ export function installPart1(): void {
   });
   Object.defineProperty(CSSCounterStyleRule.prototype, 'name', {
     get: counterGetter('name'),
-    set: function (value) {
+    set: namedAccessor(function (this: Record<string, string>, value: unknown) {
       var data = counterData(this);
       var text = String(value).trim();
-      if (!counterStyleIdent(text)) return;
-      var lower = text.toLowerCase();
-      if (COUNTER_STYLE_FORBIDDEN.indexOf(lower) !== -1) return;
-      (data as { name: string }).name =
-        COUNTER_STYLE_PREDEFINED.indexOf(lower) !== -1 ? lower : text;
+      var normalized = counterStyleRuleName(text);
+      if (normalized === null) return;
+      (data as { name: string }).name = normalized;
       syncCounterRule(this);
-    },
+    }, 'set name'),
     enumerable: true,
     configurable: true,
   });
@@ -88,7 +90,7 @@ export function installPart1(): void {
         parseValue = parseCounterFallback;
       } else if (key === 'speakAs') {
         parseValue = function (value: string) {
-          return value.trim() === '' ? null : value.trim();
+          return parseCounterSpeakAs(value);
         };
       } else {
         parseValue = function (value: string) {
@@ -108,8 +110,8 @@ export function installPart1(): void {
         syncCounterRule(this);
       }
       Object.defineProperty(CSSCounterStyleRule.prototype, key!, {
-        get: getter,
-        set: setter,
+        get: namedAccessor(getter, 'get ' + key),
+        set: namedAccessor(setter, 'set ' + key),
         enumerable: true,
         configurable: true,
       });
@@ -132,9 +134,11 @@ export function installPart1(): void {
     set: function (value) {
       var data = counterData(this);
       var text = String(value);
-      var match = /^@counter-style\s+(\S+)\s*\{([\s\S]*)\}\s*$/.exec(text.trim());
+      var match = /^@counter-style\s+([\s\S]+?)\s*\{([\s\S]*)\}\s*$/.exec(text.trim());
       if (match === null) return;
-      var replacement = makeCounterStyleRule(match[1], match[2]);
+      var replacementName = counterStyleRuleName(match[1]!.trim());
+      if (replacementName === null) return;
+      var replacement = makeCounterStyleRule(replacementName, match[2]);
       var parsed = (replacement as { __zipCounter?: Record<string, string> }).__zipCounter!;
       for (var key in parsed) data[key] = parsed[key]!;
       syncCounterRule(this);
@@ -149,6 +153,7 @@ export function installPart1(): void {
   });
   (globalThis as unknown as { CSSCounterStyleRule: unknown }).CSSCounterStyleRule =
     CSSCounterStyleRule;
+  Object.defineProperty(CSSCounterStyleRule, 'prototype', { writable: false });
 
   // Splits a stylesheet into top-level rules. Nested blocks of an at-rule are
   // kept in the text of that rule; the selectors and declarations of plain

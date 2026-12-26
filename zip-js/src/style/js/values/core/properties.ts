@@ -151,6 +151,10 @@ export function hasOutsideBlock(text: string): boolean {
       else if (ch === quote) quote = '';
       continue;
     }
+    if (ch === '\\') {
+      index++;
+      continue;
+    }
     if (ch === '"' || ch === "'") {
       quote = ch;
       continue;

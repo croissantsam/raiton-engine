@@ -1128,6 +1128,19 @@ For the current full-run numbers, see [`conformance/README.md`](conformance/READ
   `css/css-lists` and its inheritance and counter files pass (32 of 38
   testharness files pass); 19 recorded lines are removed from
   `wpt.css.expectations`. The remaining failures wait on animation, layout
-  margin collapsing and tree-scope transitions. The `css/` count moves to
+  margin collapsing and tree-scope transitions.   The `css/` count moves to
   16,866 pass and 16,203 fail; the global count moves to 32,849 pass and
   26,606 fail.
+
+- Counter styles (2026-12-26): `@counter-style` rules parse escaped
+  identifier names, reject reserved, CSS-wide and non-overridable names,
+  ASCII-lowercase predefined names, accept image and string symbols, accept
+  either order of weight and symbol in `additive-symbols` and `pad`, accept
+  `infinite` as the first `range` endpoint, validate `speak-as`, canonicalize
+  predefined and legacy alias names in `list-style-type` and `content`, and
+  name the `CSSCounterStyleRule` IDL accessors. All 13 recorded failures of the
+  `css/css-counter-styles` testharness row pass; only the manual
+  `speak-as-manual.html` stays skipped. The `css/` count moves to
+  16,879 pass and 16,190 fail; the global count moves to 32,886 pass and
+  26,569 fail.
+
