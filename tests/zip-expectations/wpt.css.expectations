@@ -4402,9 +4402,6 @@ fail css/css-tables/html5-table-formatting-2.html @wpt.css 12 tests, 0 passed, 1
 fail css/css-tables/html5-table-formatting-3.html @wpt.css 8 tests, 0 passed, 8 failed, 0 timed out, 0.3s
 fail css/css-tables/html5-table-formatting-fixed-layout-1.html @wpt.css 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
 fail css/css-tables/inheritance.html @wpt.css 10 tests, 0 passed, 10 failed, 0 timed out, 0.2s
-fail css/css-tables/parsing/border-spacing-computed.html @wpt.css 6 tests, 0 passed, 6 failed, 0 timed out, 0.2s
-fail css/css-tables/parsing/border-spacing-invalid.html @wpt.css not triaged
-fail css/css-tables/parsing/border-spacing-valid.html @wpt.css 4 tests, 0 passed, 4 failed, 0 timed out, 0.2s
 fail css/css-tables/percent-height-overflow-auto-in-restricted-block-size-cell.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
 fail css/css-tables/percent-width-ignored-001.tentative.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
 fail css/css-tables/percent-width-ignored-002.tentative.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s

@@ -2,7 +2,7 @@
 
 [Back to the conformance index](README.md)
 
-34,842 test files: 17,129 pass, 15,940 fail, 1,623 skip, 150 not run. Remaining: 17,713 (56.2 % of all remaining).
+34,842 test files: 17,132 pass, 15,937 fail, 1,623 skip, 150 not run. Remaining: 17,710 (56.2 % of all remaining).
 
 Run of 2026-12-26 at WPT `3d7a5a5`. The scope and rules are in the [conformance index](README.md).
 

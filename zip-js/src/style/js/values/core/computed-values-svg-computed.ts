@@ -14,6 +14,7 @@ import {
   svgViewportSize,
 } from './computed-values-svg';
 import { absolutizeUrlValue } from './computed-values-urls';
+import { computeBorderSpacing } from './border-spacing';
 
 export function computedSvgValue(
   name: string,
@@ -120,6 +121,7 @@ export function computedSvgValue(
     return normalizeAlpha(specified, 'computed') as string;
   }
   if (def.kind === 'spacing') {
+    if (name === 'border-spacing') return computeBorderSpacing(specified, styleCtx, element);
     return normalizeSvgSpecified(name, specified, 'computed') as string;
   }
   if (def.kind === 'dasharray')

@@ -14,6 +14,7 @@ import {
 } from './shapes-values';
 import { computeBorderValue } from './border-values';
 import { computeTextShadow } from './text-shadow';
+import { computeBorderSpacing } from './border-spacing';
 import { computeVerticalAlignValue } from './inline-values';
 import { computeSizeValue, isSizingComputedProperty } from './sizing-values';
 import { calcExpression } from './normalize-length';
@@ -237,6 +238,14 @@ export function finalizeComputedItems(
     if (bvPosition === -1) continue;
     var bvComputed = computeBorderValue(bvName, String(items[bvPosition]!.value), flexCtx, element);
     if (bvComputed !== null) items[bvPosition]!.value = bvComputed;
+  }
+  var borderSpacingPosition = find(items, 'border-spacing');
+  if (borderSpacingPosition !== -1) {
+    items[borderSpacingPosition]!.value = computeBorderSpacing(
+      String(items[borderSpacingPosition]!.value),
+      flexCtx,
+      element,
+    );
   }
   var textShadowPosition = find(items, 'text-shadow');
   if (textShadowPosition !== -1) {

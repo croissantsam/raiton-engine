@@ -1247,3 +1247,7 @@ For the current full-run numbers, see [`conformance/README.md`](conformance/READ
 - 2026-12-26: finished the `css/css-sizing/aspect-ratio/parsing` files.
   `aspect-ratio` now parses `auto` and number ratios with canonical spacing and
   rejects negative or unit-bearing values.
+
+- 2026-12-26: finished the `css/css-tables/parsing` files. `border-spacing`
+  now parses one or two non-negative lengths, accepts `calc()`, rejects
+  percentages and computes absolute lengths.

@@ -32,6 +32,7 @@ import { prepareBorderValue } from './border-values';
 import { prepareTextBoxEdgeValue, prepareTextBoxTrimValue } from './text-box';
 import { prepareTextShadow } from './text-shadow';
 import { prepareAspectRatio } from './aspect-ratio';
+import { prepareBorderSpacing } from './border-spacing';
 import { prepareBaselineShiftValue, prepareVerticalAlignValue } from './inline-values';
 import { isGridLonghand, prepareGridValue } from './grid';
 import { CSSStyleDeclaration, handler } from './declaration-proxy';
@@ -489,6 +490,7 @@ export function prepareDeclaration(
   if (name === 'shape-outside') return prepareShapeOutsideValue(text);
   if (name === 'border-shape') return prepareBorderShapeValue(text);
   if (name === 'aspect-ratio') return prepareAspectRatio(text);
+  if (name === 'border-spacing') return prepareBorderSpacing(text);
   if (name === 'text-shadow') return prepareTextShadow(text);
   if (name === 'text-box-edge') return prepareTextBoxEdgeValue(text);
   if (name === 'text-box-trim') return prepareTextBoxTrimValue(text);

@@ -1041,3 +1041,10 @@ down as a gap and the next cluster starts.
   `css/css-sizing/aspect-ratio/parsing` files pass. The `css/` count moves to
   17,129 pass and 15,940 fail; the global count moves to 33,136 pass and 26,319
   fail.
+
+- Tables parsing (2026-12-26): `border-spacing` accepts one or two non-negative
+  lengths, accepts `calc()` expressions, rejects percentages and unitless
+  non-zero numbers, and computes absolute lengths with shortest
+  serialization. All recorded `css/css-tables/parsing` files pass. The `css/`
+  count moves to 17,132 pass and 15,937 fail; the global count moves to 33,139
+  pass and 26,316 fail.
