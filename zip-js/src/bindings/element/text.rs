@@ -130,6 +130,7 @@ pub(crate) fn element_set_text(
             if !before.is_empty() {
                 crate::interfaces::focus_tree_removed(scope, &before);
             }
+            crate::connection::post_connection(scope, node, &[]);
         }
         Some(Err(error)) => throw_dom_error(scope, error),
         None => {}

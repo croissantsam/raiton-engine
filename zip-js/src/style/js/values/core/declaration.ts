@@ -112,6 +112,18 @@ function checkLineHeight(text: string): string | null {
   );
 }
 
+export function normalizeDeclarationValue(name: string, value: string): string {
+  if (
+    value.indexOf('var(') !== -1 ||
+    value.indexOf('env(') !== -1 ||
+    value.indexOf('attr(') !== -1
+  ) {
+    return value;
+  }
+  var color = checkColor(name, value);
+  return typeof color === 'string' ? color : value;
+}
+
 export function prepareDeclaration(
   name: string,
   raw: unknown,

@@ -574,9 +574,6 @@ export function dispatchLinkLoad(link: StyleElement): void {
 export function dispatchStyleEvent(element: StyleElement, type: string): void {
   try {
     var event = new Event(type);
-    if (typeof element.dispatchEvent === 'function') {
-      element.dispatchEvent(event);
-    }
     var handler = type === 'load' ? element.onload : element.onerror;
     if (typeof handler === 'function') {
       var invokeHandler = windowState(globalThis)['invokeEventHandler'] as
@@ -587,6 +584,9 @@ export function dispatchStyleEvent(element: StyleElement, type: string): void {
       } else {
         handler.call(element, event);
       }
+    }
+    if (typeof element.dispatchEvent === 'function') {
+      element.dispatchEvent(event);
     }
   } catch (error) {}
 }

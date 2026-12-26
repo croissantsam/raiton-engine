@@ -23,6 +23,11 @@ export function installParseState(): void {
     if (PARSING > 0) {
       return;
     }
+    var flushStyleLoads = (zipHost as unknown as { __zipFlushStyleLoads?: () => void })
+      .__zipFlushStyleLoads;
+    if (typeof flushStyleLoads === 'function') {
+      flushStyleLoads();
+    }
     while (DEFERRED_EXTERNAL.length > 0) {
       var task = DEFERRED_EXTERNAL.shift()!;
       try {

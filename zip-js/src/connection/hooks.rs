@@ -292,11 +292,11 @@ pub(crate) fn needs_post_connection(parent: NodeId, nodes: &[NodeId]) -> bool {
     let custom_or_shadow = crate::custom_elements::active() || crate::shadow::active();
     crate::with_session(|session| {
         let document = &session.document;
-        let parent_is_script = document
+        let parent_needs_hook = document
             .node(parent)
             .and_then(|node| node.data().as_element())
-            .is_some_and(|element| element.name() == "script");
-        if parent_is_script {
+            .is_some_and(|element| matches!(element.name(), "script" | "style"));
+        if parent_needs_hook {
             return true;
         }
         nodes

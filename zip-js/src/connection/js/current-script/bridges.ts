@@ -55,6 +55,15 @@ export function installConnectionBridges(): void {
     ) {
       prepare(parent);
     }
+    if (
+      parent !== null &&
+      parent !== undefined &&
+      parent.nodeType === 1 &&
+      parent.localName === 'style' &&
+      typeof zipHost.__zipProcessStyle === 'function'
+    ) {
+      zipHost.__zipProcessStyle(parent, true);
+    }
     if (nodes === null || nodes === undefined) {
       return;
     }
@@ -98,7 +107,7 @@ export function installConnectionBridges(): void {
           child.localName === 'style' &&
           typeof zipHost.__zipProcessStyle === 'function'
         ) {
-          zipHost.__zipProcessStyle(child);
+          zipHost.__zipProcessStyle(child, true);
         }
         if (child.nodeType === 7 && typeof zipHost.__zipProcessStylesheetPI === 'function') {
           zipHost.__zipProcessStylesheetPI(child);

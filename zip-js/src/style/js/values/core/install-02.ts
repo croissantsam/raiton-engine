@@ -52,6 +52,7 @@ import {
   assignDeclaration,
   markerFromItems,
   method,
+  normalizeDeclarationValue,
 } from './declaration';
 import { canonicalProperty, isShorthand, shorthandFromValues } from './shorthands';
 
@@ -387,6 +388,44 @@ export function installPart2(): void {
     void triggerCssText(String(text), info.base, info.page, info.policy, 0);
   } as unknown as (...args: unknown[]) => unknown;
 
+  var STYLE_PROCESSED = new WeakMap<object, string>();
+  function styleImportUrls(text: string, base: string): string[] {
+    var urls: string[] = [];
+    var pattern =
+      /@import\s+(?:url\(\s*(?:'([^']*)'|"([^"]*)"|([^)\s]*))\s*\)|'([^']*)'|"([^"]*)")/gi;
+    var match: RegExpExecArray | null;
+    while ((match = pattern.exec(text)) !== null) {
+      var raw = match[1] || match[2] || match[3] || match[4] || match[5] || '';
+      var resolved = cssResolve(raw, base);
+      if (resolved !== null) urls.push(resolved);
+    }
+    return urls;
+  }
+  function deliverStyleOutcome(element: StyleElement, failed: boolean): void {
+    var type = failed ? 'error' : 'load';
+    var fire = function () {
+      if (element.isConnected === true) dispatchStyleEvent(element, type);
+    };
+    var isParsing = (zipHost as unknown as { __zipIsParsing?: () => boolean }).__zipIsParsing;
+    if (typeof isParsing === 'function' && isParsing() === true) {
+      var parseState = windowState(globalThis);
+      var pending = parseState['__zipDeferredStyleEvents'];
+      if (!Array.isArray(pending)) {
+        pending = [];
+        parseState['__zipDeferredStyleEvents'] = pending;
+      }
+      (pending as Array<() => void>).push(fire);
+      return;
+    }
+    setTimeout(fire, 0);
+  }
+  (zipHost as unknown as { __zipFlushStyleLoads?: () => void }).__zipFlushStyleLoads = function () {
+    var parseState = windowState(globalThis);
+    var pending = parseState['__zipDeferredStyleEvents'];
+    if (!Array.isArray(pending)) return;
+    var list = (pending as Array<() => void>).splice(0);
+    for (var index = 0; index < list.length; index++) list[index]!();
+  };
   zipHost.__zipProcessStyle = function (element: StyleElement) {
     if (
       element === null ||
@@ -398,6 +437,8 @@ export function installPart2(): void {
       return;
     }
     var text = typeof element.textContent === 'string' ? element.textContent : '';
+    if (STYLE_PROCESSED.get(element) === text) return;
+    STYLE_PROCESSED.set(element, text);
     if (
       typeof zipHost.__zipCSPAllowStyle === 'function' &&
       element.__zipCSPInlineChecked !== text
@@ -411,13 +452,39 @@ export function installPart2(): void {
         return;
       }
       element.__zipCSPBlockedStyle = false;
-      zipHost.__zipTriggerInlineStyle(element, text);
+    }
+    if (element.__zipCSPBlockedStyle === true) {
       setTimeout(function () {
-        dispatchStyleEvent(element, 'load');
+        dispatchStyleEvent(element, 'error');
       }, 0);
       return;
     }
     zipHost.__zipTriggerInlineStyle(element, text);
+    var info = cssPageInfo(element);
+    var imports = styleImportUrls(text, info.base);
+    if (imports.length === 0) {
+      deliverStyleOutcome(element, false);
+      return;
+    }
+    void Promise.all(
+      imports.map(function (url) {
+        return loadCssSheet(url, info.page, info.policy).then(
+          function (sheet) {
+            return sheet !== null;
+          },
+          function () {
+            return false;
+          },
+        );
+      }),
+    ).then(function (results) {
+      if (element.isConnected !== true) return;
+      var failed = false;
+      for (var index = 0; index < results.length; index++) {
+        if (results[index] !== true) failed = true;
+      }
+      dispatchStyleEvent(element, failed ? 'error' : 'load');
+    });
   } as unknown as (...args: unknown[]) => unknown;
 
   zipHost.__zipProcessStylesheetPI = function (node: StyleProcessingInstruction) {
@@ -642,7 +709,7 @@ export function installPart2(): void {
       if (key === 'marker') return markerFromItems(items);
       return '';
     }
-    return items[position]!.value;
+    return normalizeDeclarationValue(key, items[position]!.value);
   });
 
   method('getPropertyPriority', function (name) {

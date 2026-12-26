@@ -37,6 +37,7 @@ import {
   isSizeProperty,
   markerFromItems,
   method,
+  normalizeDeclarationValue,
   prepareDeclaration,
   setMarkerShorthand,
 } from './declaration';
@@ -116,7 +117,7 @@ export function installPart3(): void {
             if (key === 'marker') return markerFromItems(items);
             return '';
           }
-          return items[position]!.value;
+          return normalizeDeclarationValue(key, items[position]!.value);
         },
         function (value) {
           if (COMPUTED.has(this)) return;
