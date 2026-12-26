@@ -12,6 +12,7 @@ import {
   registerPropertyForDocument,
 } from './registered-properties';
 import { normalizeSvgSpecified } from './normalize-svg';
+import { preparePageSizeDescriptor } from './page';
 import {
   PROPERTIES,
   camelCase,
@@ -49,7 +50,7 @@ import {
   prepareDeclaration,
   setMarkerShorthand,
 } from './declaration';
-import { canonicalProperty, isShorthand, shorthandFromValues } from './shorthands';
+import { canonicalProperty, expandShorthand, isShorthand, shorthandFromValues } from './shorthands';
 import { expandGridShorthand, isGridLonghand, isGridShorthand, prepareGridValue } from './grid';
 import {
   CSSKeywordValue,
@@ -151,6 +152,28 @@ export function installPart3(): void {
           var element = declarationElement(this);
           var rawText = value === null || value === undefined ? '' : String(value).trim();
           var items = itemsOf(this);
+          var ownerRule = RULE_DECL_RULES.get(this);
+          if (
+            key === 'size' &&
+            ownerRule !== undefined &&
+            ruleState(ownerRule).kind === 'page'
+          ) {
+            var sizePosition = find(items, 'size');
+            if (rawText === '') {
+              if (sizePosition !== -1) items.splice(sizePosition, 1);
+              commit(this, items);
+              return;
+            }
+            var pageSizeValue = preparePageSizeDescriptor(rawText);
+            if (pageSizeValue === null) return;
+            if (sizePosition === -1) {
+              items.push({ name: 'size', value: pageSizeValue, important: false });
+            } else {
+              items[sizePosition]!.value = pageSizeValue;
+            }
+            commit(this, items);
+            return;
+          }
           if (!assignDeclaration(items, key, rawText, false, element)) return;
           commit(this, items);
         },
@@ -382,6 +405,9 @@ export function installPart3(): void {
     }
     if (isGridShorthand(name)) return expandGridShorthand(name, text) !== null;
     if (isGridLonghand(name)) return prepareGridValue(name, text) !== null;
+    if (name === 'size' || name === 'min-size' || name === 'max-size') {
+      return expandShorthand(name, text) !== null;
+    }
     if (isSizeProperty(name)) return prepareDeclaration(name, text, null) !== null;
     if (name === 'translate') return prepareDeclaration('translate', text, null) !== null;
     if (name === 'transform') return prepareDeclaration('transform', text, null) !== null;

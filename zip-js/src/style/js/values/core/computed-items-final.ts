@@ -10,6 +10,7 @@ import {
   computeShapeOutsideValue,
 } from './shapes-values';
 import { computeVerticalAlignValue } from './inline-values';
+import { computeSizeValue, isSizingComputedProperty } from './sizing-values';
 import { calcExpression } from './normalize-length';
 import { splitValueTokens } from './env';
 import { parseTransformList } from './normalize-svg';
@@ -137,6 +138,12 @@ export function finalizeComputedItems(
     var boxPx = boxCalc.px! + (boxCalc.pct! * boxWidth) / 100;
     if (boxName.indexOf('padding-') === 0 && boxPx < 0) boxPx = 0;
     items[boxPosition]!.value = fmtComputedNumber(boxPx) + 'px';
+  }
+  for (var sizeIndex = 0; sizeIndex < items.length; sizeIndex++) {
+    var sizeItem = items[sizeIndex]!;
+    if (!isSizingComputedProperty(sizeItem.name)) continue;
+    var sizeComputed = computeSizeValue(String(sizeItem.value), flexCtx);
+    if (sizeComputed !== null) sizeItem.value = sizeComputed;
   }
   var displayPosition = find(items, 'display');
   if (displayPosition !== -1) {

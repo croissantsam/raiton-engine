@@ -31,6 +31,7 @@ import {
 import { expandListStyleShorthand, listStyleShorthandValue } from './list-values';
 import { containerShorthandValue, expandContainerShorthand } from './container-values';
 import { blockStepShorthandValue, expandBlockStepShorthand } from './block-step';
+import { SIZE_PROPERTIES, checkSizeToken } from './declaration-grammars';
 
 var WIDE = /^(?:inherit|initial|unset|revert|revert-layer)$/;
 
@@ -71,6 +72,9 @@ export function isShorthand(name: string): boolean {
     name === 'container' ||
     name === 'list-style' ||
     name === 'block-step' ||
+    name === 'size' ||
+    name === 'min-size' ||
+    name === 'max-size' ||
     name === 'grid-template' ||
     name === 'scroll-timeline' ||
     name === 'view-timeline' ||
@@ -95,6 +99,9 @@ export function shorthandLonghands(name: string): string[] | null {
   if (name === 'block-step') {
     return ['block-step-size', 'block-step-insert', 'block-step-align', 'block-step-round'];
   }
+  if (name === 'size') return ['width', 'height'];
+  if (name === 'min-size') return ['min-width', 'min-height'];
+  if (name === 'max-size') return ['max-width', 'max-height'];
   if (name === 'grid-row') return ['grid-row-start', 'grid-row-end'];
   if (name === 'grid-column') return ['grid-column-start', 'grid-column-end'];
   if (name === 'grid-area') {
@@ -138,6 +145,15 @@ export function shorthandFromValues(name: string, get: (longhand: string) => str
   if (name === 'view-timeline') return viewTimelineShorthand(get);
   if (name === 'list-style') return listStyleShorthandValue(get);
   if (name === 'block-step') return blockStepShorthandValue(get);
+  if (name === 'size' || name === 'min-size' || name === 'max-size') {
+    var sizeNames = shorthandLonghands(name)!;
+    var sizeFirst = get(sizeNames[0]!);
+    var sizeSecond = get(sizeNames[1]!);
+    if (sizeFirst === '' || sizeSecond === '') return '';
+    if (sizeFirst === sizeSecond) return sizeFirst;
+    if (WIDE.test(sizeFirst.toLowerCase()) || WIDE.test(sizeSecond.toLowerCase())) return '';
+    return sizeFirst + ' ' + sizeSecond;
+  }
   if (name === 'flex') {
     var grow = get('flex-grow');
     var shrink = get('flex-shrink');
@@ -659,10 +675,44 @@ function expandFlexFlowValue(text: string, lower: string): Array<[string, string
   ];
 }
 
+function expandSizeShorthand(
+  name: string,
+  trimmed: string,
+  lower: string,
+): Array<[string, string]> | null {
+  var names = shorthandLonghands(name)!;
+  if (WIDE.test(lower)) {
+    return [
+      [names[0]!, lower],
+      [names[1]!, lower],
+    ];
+  }
+  if (/var\(|env\(|attr\(/i.test(trimmed)) return null;
+  var grammarName = name === 'size' ? 'width' : name === 'min-size' ? 'min-width' : 'max-width';
+  var grammar = SIZE_PROPERTIES[grammarName]!;
+  if (name === 'max-size') {
+    // The shorthand grammar has no obsolete `available` or box keyword.
+    grammar = { ...grammar, allowBox: false, allowAvailable: false };
+  }
+  var tokens = splitValueTokens(trimmed);
+  if (tokens.length === 0 || tokens.length > 2) return null;
+  var first = checkSizeToken(tokens[0]!.toLowerCase(), grammar);
+  if (first === null) return null;
+  var second = tokens.length === 1 ? first : checkSizeToken(tokens[1]!.toLowerCase(), grammar);
+  if (second === null) return null;
+  return [
+    [names[0]!, first],
+    [names[1]!, second],
+  ];
+}
+
 export function expandShorthand(name: string, text: string): Array<[string, string]> | null {
   var trimmed = text.trim();
   var lower = trimmed.toLowerCase();
   if (lower === '') return null;
+  if (name === 'size' || name === 'min-size' || name === 'max-size') {
+    return expandSizeShorthand(name, trimmed, lower);
+  }
   if (name === 'list-style') return expandListStyleShorthand(trimmed);
   if (name === 'block-step') return expandBlockStepShorthand(trimmed);
   if (isGridShorthand(name)) return expandGridShorthand(name, trimmed);
@@ -832,10 +882,14 @@ export function computeGapLengths(items: StyleItem[], ctx: StyleCtx): void {
 
 // Expands the shorthands and legacy aliases that arrive from a stylesheet or a
 // style attribute into their longhands. An invalid shorthand is dropped.
-export function expandShorthandItems(items: StyleItem[]): void {
+export function expandShorthandItems(items: StyleItem[], keepPageSize?: boolean): void {
   for (var index = 0; index < items.length;) {
     var item = items[index]!;
     var canonical = canonicalProperty(item.name);
+    if (keepPageSize === true && canonical === 'size') {
+      index++;
+      continue;
+    }
     if (isShorthand(canonical)) {
       var expansion = expandShorthand(canonical, item.value);
       if (expansion === null && /var\(|env\(|attr\(/i.test(item.value)) {

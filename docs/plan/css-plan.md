@@ -930,3 +930,12 @@ down as a gap and the next cluster starts.
   recorded `css/css-inline/parsing` files pass. The `css/` count moves to
   16,958 pass and 16,111 fail; the global count moves to 32,965 pass and 26,490
   fail.
+
+- Sizing parsing (2026-12-26): `size`, `min-size` and `max-size` are
+  shorthands of the physical width and height pairs, with single-value
+  serialization when both dimensions match. `stretch()` accepts a
+  non-negative length-percentage in the twelve sizing properties. Computed
+  `min-width`, `min-height`, `max-width` and `max-height` resolve lengths and
+  clamp negative results to zero. All recorded `css/css-sizing/parsing` files
+  pass. The `css/` count moves to 16,973 pass and 16,096 fail; the global
+  count moves to 32,980 pass and 26,475 fail.

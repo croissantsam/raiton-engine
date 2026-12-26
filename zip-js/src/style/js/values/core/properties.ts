@@ -47,7 +47,7 @@ export var PROPERTIES = (
   'height image-rendering inline-size isolation justify-content left letter-spacing ' +
   'lighting-color line-height link-parameters list-style ' +
   'list-style-type margin margin-bottom margin-left margin-right margin-top margin-trim ' +
-  'marker marker-end marker-mid marker-start max-height max-width min-height min-width ' +
+  'marker marker-end marker-mid marker-start max-height max-width min-height min-width size min-size max-size ' +
   'mask object-fit opacity order outline ' +
   'orphans overflow overflow-x overflow-y overscroll-behavior padding padding-bottom padding-left page ' +
   'padding-right padding-top paint-order path-length perspective pointer-events position ' +
@@ -417,7 +417,7 @@ export function normalizeEscapedEof(value: string): string {
   return value;
 }
 
-export function parse(text: unknown): StyleItem[] {
+export function parse(text: unknown, keepPageSize?: boolean): StyleItem[] {
   var items: StyleItem[] = [];
   var parts = splitDeclarations(String(text));
   for (var index = 0; index < parts.length; index++) {
@@ -460,7 +460,7 @@ export function parse(text: unknown): StyleItem[] {
     }
     put(items, name, value, important);
   }
-  expandShorthandItems(items);
+  expandShorthandItems(items, keepPageSize);
   return items;
 }
 

@@ -75,7 +75,7 @@ var MODERN_COLOR_FUNCTION = /^(?:lab|lch|oklab|oklch|color|color-mix|light-dark|
 // a content keyword. `allowAuto` adds `auto`, `allowNone` adds `none`,
 // `allowBox` adds one `content-box` or `border-box` word, and
 // `allowAvailable` adds the `available` and bare `fit-content` keywords.
-var SIZE_PROPERTIES: Record<
+export var SIZE_PROPERTIES: Record<
   string,
   { allowAuto: boolean; allowNone: boolean; allowBox: boolean; allowAvailable: boolean }
 > = {
@@ -323,6 +323,17 @@ export function checkColor(name: string, text: string): string | null | undefine
   return parts.join(' ');
 }
 
+function normalizeSizeInner(inner: string): string | null {
+  if (inner === '') return null;
+  if (/^(?:calc|min|max|clamp|progress)\(/i.test(inner)) {
+    if (!balanced(inner) || inner.charAt(inner.length - 1) !== ')') return null;
+    var kind = mathValueKind(inner);
+    if (kind !== 'length' && kind !== 'percentage' && kind !== 'mixed') return null;
+    return canonicalMathValue(inner);
+  }
+  return normalizeLength(SIZE_LENGTH, inner, 'specified');
+}
+
 export function checkSizeToken(
   token: string,
   grammar: { allowAuto: boolean; allowNone: boolean; allowBox: boolean; allowAvailable: boolean },
@@ -336,9 +347,17 @@ export function checkSizeToken(
   if (token === 'fit-content') return grammar.allowAvailable ? token : null;
   if (token === 'available') return grammar.allowAvailable ? token : null;
   if (token.slice(0, 12) === 'fit-content(' && token.charAt(token.length - 1) === ')') {
+    if (!balanced(token)) return null;
     var inner = token.slice(12, -1).trim();
-    var normalizedInner = normalizeLength(SIZE_LENGTH, inner, 'specified');
+    var normalizedInner = normalizeSizeInner(inner);
     return normalizedInner === null ? null : 'fit-content(' + normalizedInner + ')';
+  }
+  if (token.slice(0, 8) === 'stretch(' && token.charAt(token.length - 1) === ')') {
+    if (!balanced(token)) return null;
+    var stretchInner = token.slice(8, -1).trim();
+    if (stretchInner === '') return null;
+    var normalizedStretch = normalizeSizeInner(stretchInner);
+    return normalizedStretch === null ? null : 'stretch(' + normalizedStretch + ')';
   }
   if (/^(?:calc|min|max|clamp|progress)\(/i.test(token)) {
     if (!balanced(token) || token.charAt(token.length - 1) !== ')') return null;

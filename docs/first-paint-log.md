@@ -1193,3 +1193,7 @@ For the current full-run numbers, see [`conformance/README.md`](conformance/READ
 
 - 2026-12-26: finished the `css/css-inline/parsing` files, including computed
   `line-height` math and the `vertical-align` shorthand.
+
+- 2026-12-26: finished the `css/css-sizing/parsing` files, including the
+  `size`, `min-size` and `max-size` shorthands, `stretch()` and computed
+  min/max size values.

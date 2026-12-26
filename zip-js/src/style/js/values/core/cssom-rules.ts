@@ -329,7 +329,7 @@ export function makeRule(
     if (name === 'page') {
       var pageRule = Object.create(CSSPageRule.prototype);
       var pageParts = splitPageBody(body);
-      var pageItems = parse(pageParts.declarations);
+      var pageItems = parse(pageParts.declarations, true);
       expandPageMargin(pageItems);
       for (var pageItemIndex = pageItems.length - 1; pageItemIndex >= 0; pageItemIndex--) {
         var pageItem = pageItems[pageItemIndex]!;

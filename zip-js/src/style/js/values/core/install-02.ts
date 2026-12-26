@@ -32,7 +32,7 @@ import {
   setDefaultStyleTitle,
 } from './stylesheets';
 import { ruleState } from './cssom-state';
-import { expandPageMargin } from './page';
+import { expandPageMargin, preparePageSizeDescriptor } from './page';
 import {
   cssPageInfo,
   cssResolve,
@@ -762,6 +762,25 @@ export function installPart2(): void {
         commit(this, items);
         return;
       }
+    }
+    if (property === 'size' && ownerRule !== undefined && ruleState(ownerRule).kind === 'page') {
+      var pageSizePosition = find(items, 'size');
+      if (rawText === '') {
+        if (pageSizePosition !== -1) items.splice(pageSizePosition, 1);
+        commit(this, items);
+        return;
+      }
+      if (wanted !== '' && wanted !== 'important') return;
+      var pageSizeValue = preparePageSizeDescriptor(rawText);
+      if (pageSizeValue === null) return;
+      if (pageSizePosition === -1) {
+        items.push({ name: 'size', value: pageSizeValue, important: wanted === 'important' });
+      } else {
+        items[pageSizePosition]!.value = pageSizeValue;
+        items[pageSizePosition]!.important = wanted === 'important';
+      }
+      commit(this, items);
+      return;
     }
     if (rawText === '') {
       assignDeclaration(items, property, '', false, element);
