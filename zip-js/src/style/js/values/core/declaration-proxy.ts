@@ -1,4 +1,4 @@
-import { SVG_DEFS } from './state';
+import { COMPUTED, SVG_DEFS } from './state';
 import { toUnsignedLong } from './properties';
 import { itemsOf } from './computed-items';
 
@@ -44,6 +44,9 @@ export var handler: ProxyHandler<CSSStyleDeclaration> = {
       if (typeof method === 'function') {
         return method.call(receiver, key);
       }
+    }
+    if (value === undefined && typeof key === 'string' && COMPUTED.get(receiver) !== undefined) {
+      if (/^[a-z][A-Za-z0-9]*$/.test(key)) return '';
     }
     return value;
   },

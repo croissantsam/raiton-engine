@@ -368,6 +368,11 @@ export function installRulePrototypesAndAccessors(): void {
   defineAccessor(CSSPageRule.prototype, 'style', function () {
     return ownDeclaration(this).decl;
   });
+  defineAccessor(CSSPageRule.prototype, 'cssRules', function () {
+    var state = ruleState(this);
+    if (state.childList === undefined) state.childList = makeRuleList(childRules(this));
+    return state.childList;
+  });
   defineAccessor(CSSMarginRule.prototype, 'name', function () {
     return (ruleState(this).extra!.name as string) || '';
   });

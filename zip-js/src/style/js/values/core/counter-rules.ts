@@ -4,6 +4,7 @@ import type { StyleItem } from './computed-values';
 import { canonicalNestedSelector, canonicalSelector } from './selector-text';
 import { parseContainerAtPrelude } from './container-query';
 import { atPropertyDefinition, syntaxStringForRule } from './registered-properties';
+import { isMarginAtName, validPagePrelude } from './page';
 
 export interface MediaListLike {
   length: number;
@@ -216,6 +217,8 @@ export function validAtRulePrelude(prelude: string): boolean {
   var name = match[1]!.toLowerCase();
   if (name === 'scope') return parseScopePrelude(trimmed) !== null;
   if (name === 'container') return parseContainerAtPrelude(trimmed) !== null;
+  if (name === 'page') return validPagePrelude(trimmed);
+  if (isMarginAtName(name)) return false;
   if (name === 'layer') {
     var rest = trimmed.replace(/^@layer\b/i, '').trim();
     if (rest === '') return true;
@@ -1163,6 +1166,10 @@ export function parseRules(text: unknown, validateSelectors = true): ParsedRule[
         index = nextComment === -1 ? length : nextComment + 2;
         continue;
       }
+      if (code === '\\') {
+        index += 2;
+        continue;
+      }
       if (code === '(') preludeParens++;
       else if (code === ')') preludeParens = Math.max(0, preludeParens - 1);
       else if (code === '[') preludeBrackets++;
@@ -1217,6 +1224,10 @@ export function parseRules(text: unknown, validateSelectors = true): ParsedRule[
       if (source.slice(index, index + 2) === '/*') {
         var bodyComment = source.indexOf('*/', index + 2);
         index = bodyComment === -1 ? length : bodyComment + 2;
+        continue;
+      }
+      if (bodyCode === '\\') {
+        index += 2;
         continue;
       }
       if (bodyCode === '{') depth++;

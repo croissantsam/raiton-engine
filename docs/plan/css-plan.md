@@ -91,7 +91,12 @@ Rules that do not change ([`07-testing.md`](../07-testing.md), §16):
   `dynamic-range-limit` property parses keywords and nested
   `dynamic-range-limit-mix()` lists, inherits, and normalizes mixed weights in
   computed values (the `computed.html`, `inheritance.html` and `parsing.html`
-  files of `css/css-color-hdr` pass), and the stale records of
+  files of `css/css-color-hdr` pass), and the `page` property, `@page`
+  selectors, the `size` descriptor, margin at-rules and `CSSPageRule` /
+  `CSSMarginRule` objects parse and serialize (the `css/css-page/parsing` files,
+  `css/css-page/inheritance.html`, `cssom/page-001.html`,
+  `cssom/margin-001.html` and `page-rule-declarations-002.html` pass), and the
+  stale records of
   `css/css-env`, `css/css-parser-api` and `css/css-device-adapt` are cleaned
   up. Start the next step from the queue,
   not from those done.

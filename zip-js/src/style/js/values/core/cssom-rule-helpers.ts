@@ -17,8 +17,71 @@ function declItemsFor(rule: object, state: RuleState, body: string): StyleItem[]
 function styleForRule(rule: object, state: RuleState, body: string): CSSStyleDeclaration {
   if (state.decl === undefined) {
     state.decl = ruleDeclaration(rule, declItemsFor(rule, state, body));
+    if (state.kind === 'page' || state.kind === 'margin-rule') {
+      Object.defineProperty(state.decl, 'cssText', {
+        configurable: true,
+        enumerable: true,
+        get: function () {
+          return serializePageDeclarations(declItemsFor(rule, state, body));
+        },
+        set: function (value: unknown) {
+          var descriptor = Object.getOwnPropertyDescriptor(
+            CSSStyleDeclaration.prototype,
+            'cssText',
+          );
+          if (descriptor !== undefined && descriptor.set !== undefined) {
+            descriptor.set.call(state.decl, value);
+          }
+        },
+      });
+    }
   }
   return state.decl;
+}
+
+function serializePageDeclarations(items: StyleItem[]): string {
+  var marginNames = ['margin-top', 'margin-right', 'margin-bottom', 'margin-left'];
+  var values: string[] = [];
+  var firstIndex = -1;
+  for (var marginIndex = 0; marginIndex < marginNames.length; marginIndex++) {
+    var marginPosition = -1;
+    for (var itemIndex = 0; itemIndex < items.length; itemIndex++) {
+      if (items[itemIndex]!.name === marginNames[marginIndex]) {
+        marginPosition = itemIndex;
+        break;
+      }
+    }
+    if (marginPosition === -1) return serialize(items);
+    values.push(String(items[marginPosition]!.value));
+    if (firstIndex === -1 || marginPosition < firstIndex) firstIndex = marginPosition;
+  }
+  var top = values[0]!;
+  var right = values[1]!;
+  var bottom = values[2]!;
+  var left = values[3]!;
+  var shorthand: string;
+  if (top === right && right === bottom && bottom === left) {
+    shorthand = top;
+  } else if (top === bottom && right === left) {
+    shorthand = top + ' ' + right;
+  } else if (right === left) {
+    shorthand = top + ' ' + right + ' ' + bottom;
+  } else {
+    shorthand = top + ' ' + right + ' ' + bottom + ' ' + left;
+  }
+  var filtered: StyleItem[] = [];
+  var inserted = false;
+  for (var copyIndex = 0; copyIndex < items.length; copyIndex++) {
+    var copyItem = items[copyIndex]!;
+    if (!inserted && copyIndex > firstIndex) {
+      filtered.push({ name: 'margin', value: shorthand, important: false });
+      inserted = true;
+    }
+    if (marginNames.indexOf(copyItem.name) !== -1) continue;
+    filtered.push(copyItem);
+  }
+  if (!inserted) filtered.push({ name: 'margin', value: shorthand, important: false });
+  return serialize(filtered);
 }
 
 function childCssTexts(rule: object): string[] {
@@ -111,6 +174,31 @@ export function ruleCssText(rule: object): string {
     if (keyBody === '') return (state.selectorText || '') + ' { }';
     return (state.selectorText || '') + ' { ' + keyBody + ' }';
   }
+  if (state.kind === 'margin-rule') {
+    var marginItems = serializePageDeclarations(declItemsFor(rule, state, state.body));
+    var marginHeader = state.prelude || '@top-left';
+    if (marginItems === '') return marginHeader + ' { }';
+    return marginHeader + ' { ' + marginItems + ' }';
+  }
+  if (state.kind === 'page') {
+    var pageItemText = serializePageDeclarations(declItemsFor(rule, state, state.body));
+    var pageChildren = childCssTexts(rule);
+    if (pageItemText === '' && pageChildren.length === 0) {
+      return '@page' + (state.selectorText ? ' ' + state.selectorText : '') + ' { }';
+    }
+    var pagePieces: string[] = [];
+    if (pageItemText !== '') pagePieces.push(pageItemText);
+    for (var pageChildIndex = 0; pageChildIndex < pageChildren.length; pageChildIndex++) {
+      pagePieces.push(pageChildren[pageChildIndex]!);
+    }
+    return (
+      '@page' +
+      (state.selectorText ? ' ' + state.selectorText : '') +
+      ' { ' +
+      pagePieces.join(' ') +
+      ' }'
+    );
+  }
   if (
     isGroupingKind(state.kind) &&
     (state.dirty === true ||
@@ -128,15 +216,6 @@ export function ruleCssText(rule: object): string {
     return header + ' {\n' + groupLines.join('\n') + '\n}';
   }
   if (state.dirty === true) {
-    if (state.kind === 'page') {
-      return (
-        '@page' +
-        (state.selectorText ? ' ' + state.selectorText : '') +
-        ' { ' +
-        serialize(declItemsFor(rule, state, state.body)) +
-        ' }'
-      );
-    }
     if (state.kind === 'font-face') {
       return '@font-face { ' + serialize(declItemsFor(rule, state, state.body)) + ' }';
     }

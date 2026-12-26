@@ -216,6 +216,7 @@ export var INITIAL_VALUES: Record<string, string> = {
   'overscroll-behavior-inline': 'auto',
   'overscroll-behavior-x': 'auto',
   'overscroll-behavior-y': 'auto',
+  page: 'auto',
   'padding-bottom': '0px',
   'padding-left': '0px',
   'padding-right': '0px',

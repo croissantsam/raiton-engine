@@ -7,6 +7,12 @@ import {
 } from './counter-rules';
 import type { ParsedRule } from './counter-rules';
 import { parseContainerAtPrelude } from './container-query';
+import {
+  expandPageMargin,
+  pageRuleSelector,
+  preparePageSizeDescriptor,
+  splitPageBody,
+} from './page';
 import { atPropertyDefinition, syntaxStringForRule } from './registered-properties';
 import { parse } from './properties';
 import type { StyleItem } from './computed-values';
@@ -322,16 +328,51 @@ export function makeRule(
     }
     if (name === 'page') {
       var pageRule = Object.create(CSSPageRule.prototype);
+      var pageParts = splitPageBody(body);
+      var pageItems = parse(pageParts.declarations);
+      expandPageMargin(pageItems);
+      for (var pageItemIndex = pageItems.length - 1; pageItemIndex >= 0; pageItemIndex--) {
+        var pageItem = pageItems[pageItemIndex]!;
+        if (pageItem.name !== 'size') continue;
+        var pageSize = preparePageSizeDescriptor(String(pageItem.value));
+        if (pageSize === null) {
+          pageItems.splice(pageItemIndex, 1);
+        } else {
+          pageItem.value = pageSize;
+        }
+      }
       RULE_STATE.set(pageRule, {
         kind: 'page',
         type: 6,
         rawCss: raw.cssText || prelude + ' {' + body + '}',
         prelude: prelude,
         body: body,
-        selectorText: prelude.replace(/^@page\b/i, '').trim(),
+        selectorText: pageRuleSelector(prelude),
         parentRule: parentRule,
         parentStyleSheet: parentSheet,
+        items: pageItems,
+        children: [],
       });
+      var pageState = ruleState(pageRule);
+      for (var marginIndex = 0; marginIndex < pageParts.margins.length; marginIndex++) {
+        var marginPart = pageParts.margins[marginIndex]!;
+        var marginRule = Object.create(CSSMarginRule.prototype);
+        var marginBody = marginPart.body;
+        var marginItems = parse(marginBody);
+        expandPageMargin(marginItems);
+        RULE_STATE.set(marginRule, {
+          kind: 'margin-rule',
+          type: 0,
+          rawCss: marginPart.prelude + ' {' + marginBody + '}',
+          prelude: marginPart.prelude,
+          body: marginBody,
+          parentRule: pageRule,
+          parentStyleSheet: parentSheet,
+          items: marginItems,
+          extra: { name: marginPart.name },
+        });
+        pageState.children!.push(marginRule);
+      }
       return pageRule;
     }
     if (name === 'keyframes' || name === '-webkit-keyframes') {

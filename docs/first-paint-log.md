@@ -1162,3 +1162,14 @@ For the current full-run numbers, see [`conformance/README.md`](conformance/READ
   moves to 16,892 pass and 16,177 fail; the global count moves to 32,899 pass
   and 26,556 fail.
 
+- Page rules (2026-12-26): `page` parses and computes as a non-inherited
+  property, `size` validates as an `@page` descriptor, `@page` selectors and
+  escaped names parse, and margin at-rules build `CSSMarginRule` children with
+  their own declarations. `CSSPageRule` exposes its `style` and `cssRules` and
+  serializes page and margin declarations with a collapsed `margin` shorthand.
+  All nine `css/css-page/parsing` files pass, along with
+  `css/css-page/inheritance.html`, `cssom/page-001.html`,
+  `cssom/margin-001.html` and `page-rule-declarations-002.html`. The `css/`
+  count moves to 16,905 pass and 16,164 fail; the global count moves to
+  32,912 pass and 26,543 fail.
+
