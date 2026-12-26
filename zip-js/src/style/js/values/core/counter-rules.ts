@@ -773,7 +773,9 @@ export function parseStyleBlock(source: string, implicit = true): StyleBlockResu
 
   function flushDeclarations(): void {
     if (declarationTexts.length === 0) return;
-    var parsed = parse(declarationTexts.join(';'));
+    var parsed = parse(declarationTexts.join(';')).filter(function (item) {
+      return item.name !== 'page-orientation';
+    });
     declarationTexts = [];
     if (parsed.length === 0) return;
     if (!seenChild) {

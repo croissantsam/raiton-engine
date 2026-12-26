@@ -3471,13 +3471,6 @@ fail css/css-overscroll-behavior/overscroll-behavior-single-axis-keyboard.html @
 fail css/css-overscroll-behavior/overscroll-behavior-single-axis.html @wpt.css 3 tests, 1 passed, 2 failed, 0 timed out, 0.2s
 fail css/css-overscroll-behavior/overscroll-behavior-without-overflow.html @wpt.css 8 tests, 0 passed, 8 failed, 0 timed out, 0.2s
 fail css/css-overscroll-behavior/overscroll-behavior.html @wpt.css 6 tests, 0 passed, 6 failed, 0 timed out, 0.2s
-fail css/css-page/cssom/margin-002.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
-fail css/css-page/cssom/margin-003.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
-fail css/css-page/cssom/page-002.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.1s
-fail css/css-page/page-orientation.tentative.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
-fail css/css-page/page-rule-declarations-000.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
-fail css/css-page/page-rule-declarations-003.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
-fail css/css-page/page-rule-declarations-004.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
 skip css/css-paint-api/background-image-alpha.https.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
 skip css/css-paint-api/background-image-multiple.https.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
 skip css/css-paint-api/background-image-tiled.https.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s

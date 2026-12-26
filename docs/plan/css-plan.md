@@ -869,3 +869,15 @@ down as a gap and the next cluster starts.
 - **Speed must not hide loss.** A fast run is only useful with the smoke set
   and the expectation diff.
 - **Counts move.** Take every number in this plan from a run before you use it.
+
+- Page rules follow-up (2026-12-26): `CSSPageRule` exposes `insertRule` and
+  `deleteRule` for margin rules, page selectors canonicalize and reject invalid
+  names, `selectorText` ignores invalid assignments, and page/margin rule
+  styles expand and remove the `margin` shorthand. `page-orientation` validates
+  as an `@page` descriptor only, and `size` accepts orientation-first forms.
+  The remaining seven `css/css-page` files pass: `cssom/margin-002.html`,
+  `cssom/margin-003.html`, `cssom/page-002.html`,
+  `page-orientation.tentative.html`, `page-rule-declarations-000.html`,
+  `page-rule-declarations-003.html` and `page-rule-declarations-004.html`. The
+  `css/` count moves to 16,912 pass and 16,157 fail; the global count moves to
+  32,919 pass and 26,536 fail.

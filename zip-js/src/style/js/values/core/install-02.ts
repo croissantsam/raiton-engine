@@ -31,6 +31,8 @@ import {
   relTokens,
   setDefaultStyleTitle,
 } from './stylesheets';
+import { ruleState } from './cssom-state';
+import { expandPageMargin } from './page';
 import {
   cssPageInfo,
   cssResolve,
@@ -730,6 +732,37 @@ export function installPart2(): void {
     var rawText = value === null || value === undefined ? '' : cssTrim(String(value));
     var items = itemsOf(this);
     var wanted = priority === undefined || priority === null ? '' : String(priority);
+    var ownerRule = RULE_DECL_RULES.get(this);
+    if (property === 'margin' && ownerRule !== undefined) {
+      var ownerKind = ruleState(ownerRule).kind;
+      if (ownerKind === 'page' || ownerKind === 'margin-rule') {
+        if (rawText === '') {
+          var marginNames = ['margin-top', 'margin-right', 'margin-bottom', 'margin-left'];
+          for (var marginIndex = 0; marginIndex < marginNames.length; marginIndex++) {
+            var marginPosition = find(items, marginNames[marginIndex]!);
+            if (marginPosition !== -1) items.splice(marginPosition, 1);
+          }
+          commit(this, items);
+          return;
+        }
+        if (wanted !== '' && wanted !== 'important') return;
+        var marginTemp = [
+          { name: 'margin', value: rawText, important: wanted === 'important' },
+        ];
+        expandPageMargin(marginTemp);
+        if (marginTemp.length !== 4) return;
+        var replaceNames = ['margin-top', 'margin-right', 'margin-bottom', 'margin-left'];
+        for (var replaceIndex = 0; replaceIndex < replaceNames.length; replaceIndex++) {
+          var replacePosition = find(items, replaceNames[replaceIndex]!);
+          if (replacePosition !== -1) items.splice(replacePosition, 1);
+        }
+        for (var pushIndex = 0; pushIndex < marginTemp.length; pushIndex++) {
+          items.push(marginTemp[pushIndex]!);
+        }
+        commit(this, items);
+        return;
+      }
+    }
     if (rawText === '') {
       assignDeclaration(items, property, '', false, element);
       commit(this, items);

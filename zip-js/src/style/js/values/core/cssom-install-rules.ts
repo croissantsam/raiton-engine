@@ -1,4 +1,5 @@
-import { CSSOM_NAMES, makeNestedDeclarationsRule, makeRule } from './cssom-rules';
+import { CSSOM_NAMES, makeMarginRule, makeNestedDeclarationsRule, makeRule } from './cssom-rules';
+import { canonicalPageSelectorText, splitPageBody, validPageSelectorText } from './page';
 import { parseRules } from './counter-rules';
 import { CSSCounterStyleRule } from './counter-rules';
 import { canonicalNestedSelector, canonicalSelector } from './selector-text';
@@ -360,7 +361,9 @@ export function installRulePrototypesAndAccessors(): void {
     },
     function (value) {
       var state = ruleState(this);
-      state.selectorText = String(value);
+      var text = String(value);
+      if (!validPageSelectorText(text)) return;
+      state.selectorText = canonicalPageSelectorText(text);
       state.dirty = true;
       S.CSSOM_EPOCH += 1;
     },
@@ -372,6 +375,41 @@ export function installRulePrototypesAndAccessors(): void {
     var state = ruleState(this);
     if (state.childList === undefined) state.childList = makeRuleList(childRules(this));
     return state.childList;
+  });
+  Object.defineProperty(CSSPageRule.prototype, 'insertRule', {
+    value: function (this: object, ruleText: unknown, index?: unknown): number {
+      var state = ruleState(this);
+      var rules = childRules(this);
+      var position = index === undefined ? 0 : toUnsignedLong(index);
+      if (position > rules.length) throw new DOMException('Index size error', 'IndexSizeError');
+      var parsed = splitPageBody(String(ruleText));
+      if (parsed.declarations.trim() !== '' || parsed.margins.length !== 1) {
+        throw new DOMException('Invalid rule', 'SyntaxError');
+      }
+      var marginPart = parsed.margins[0]!;
+      rules.splice(
+        position,
+        0,
+        makeMarginRule(marginPart.prelude, marginPart.body, this, state.parentStyleSheet),
+      );
+      refreshList(this);
+      return position;
+    },
+    writable: true,
+    enumerable: true,
+    configurable: true,
+  });
+  Object.defineProperty(CSSPageRule.prototype, 'deleteRule', {
+    value: function (this: object, index: unknown): void {
+      var rules = childRules(this);
+      var position = toUnsignedLong(index);
+      if (position >= rules.length) throw new DOMException('Index size error', 'IndexSizeError');
+      rules.splice(position, 1);
+      refreshList(this);
+    },
+    writable: true,
+    enumerable: true,
+    configurable: true,
   });
   defineAccessor(CSSMarginRule.prototype, 'name', function () {
     return (ruleState(this).extra!.name as string) || '';

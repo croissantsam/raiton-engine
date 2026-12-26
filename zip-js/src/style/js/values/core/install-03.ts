@@ -1,5 +1,6 @@
 import { host as zipHost } from 'zip:host';
-import { COMPUTED, LINK_SHEETS, S, SVG_DEFS } from './state';
+import { COMPUTED, LINK_SHEETS, RULE_DECL_RULES, S, SVG_DEFS } from './state';
+import { ruleState } from './cssom-state';
 import { setCssSupports } from '../../../../shared/css-supports';
 import type { SvgDef } from './state';
 import { fmtNum, lengthFactor } from './normalize-length';
@@ -77,6 +78,25 @@ export function installPart3(): void {
         commit(this, items);
       }
       return combined;
+    }
+    if (key === 'margin') {
+      var marginOwner = RULE_DECL_RULES.get(this);
+      if (marginOwner !== undefined) {
+        var marginOwnerKind = ruleState(marginOwner).kind;
+        if (marginOwnerKind === 'page' || marginOwnerKind === 'margin-rule') {
+          var marginLonghands = ['margin-top', 'margin-right', 'margin-bottom', 'margin-left'];
+          var removedMargin = false;
+          for (var marginIndex = 0; marginIndex < marginLonghands.length; marginIndex++) {
+            var marginPosition = find(items, marginLonghands[marginIndex]!);
+            if (marginPosition !== -1) {
+              items.splice(marginPosition, 1);
+              removedMargin = true;
+            }
+          }
+          if (!COMPUTED.has(this) && removedMargin) commit(this, items);
+          return '';
+        }
+      }
     }
     var position = find(items, key);
     if (position === -1) {

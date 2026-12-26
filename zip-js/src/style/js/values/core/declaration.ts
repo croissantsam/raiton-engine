@@ -180,6 +180,7 @@ export function prepareDeclaration(
   if (blockStepValue !== undefined) return blockStepValue;
   if (name === 'dynamic-range-limit') return prepareDynamicRangeLimit(text);
   if (name === 'page') return preparePageProperty(text);
+  if (name === 'page-orientation') return null;
   if (name === 'text-orientation') return textOrientationValue(text);
   if (name === 'text-combine-upright') return textCombineUprightValue(text);
   if (

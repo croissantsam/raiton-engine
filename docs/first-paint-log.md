@@ -1173,3 +1173,5 @@ For the current full-run numbers, see [`conformance/README.md`](conformance/READ
   count moves to 16,905 pass and 16,164 fail; the global count moves to
   32,912 pass and 26,543 fail.
 
+- 2026-12-26: finished the `css/css-page` CSSOM and descriptor gaps. All
+  recorded `css/css-page` testharness files now pass.

@@ -68,14 +68,19 @@ export function preparePageProperty(text: string): string | null {
   return trimmed;
 }
 
-export function validPagePrelude(prelude: string): boolean {
-  var rest = prelude.replace(/^@page\b/i, '').trim();
-  if (rest === '') return true;
+function isPageTypeName(text: string): boolean {
+  if (text === '') return false;
+  var lower = text.toLowerCase();
+  if (WIDE.test(lower)) return false;
+  return /^-?(?:[A-Za-z_]|\\[\s\S])(?:[A-Za-z0-9_-]|\\[\s\S])*$/.test(text);
+}
+
+function splitPageSelectorParts(text: string): string[] {
   var parts: string[] = [];
   var current = '';
   var depth = 0;
-  for (var index = 0; index < rest.length; index++) {
-    var ch = rest.charAt(index);
+  for (var index = 0; index < text.length; index++) {
+    var ch = text.charAt(index);
     if (ch === '(') depth++;
     else if (ch === ')' && depth > 0) depth--;
     if (ch === ',' && depth === 0) {
@@ -86,25 +91,30 @@ export function validPagePrelude(prelude: string): boolean {
     current += ch;
   }
   parts.push(current);
-  for (var partIndex = 0; partIndex < parts.length; partIndex++) {
-    var tokens = splitValueTokens(parts[partIndex]!.trim());
-    if (tokens.length === 0) return false;
-    var sawName = false;
-    for (var tokenIndex = 0; tokenIndex < tokens.length; tokenIndex++) {
-      var token = tokens[tokenIndex]!;
-      if (token.charAt(0) === ':') {
-        var pseudo = token.toLowerCase();
-        if (
-          pseudo !== ':left' &&
-          pseudo !== ':right' &&
-          pseudo !== ':first' &&
-          pseudo !== ':blank'
-        ) {
-          return false;
-        }
-      } else if (!sawName && isCustomIdent(token)) {
-        sawName = true;
-      } else {
+  return parts;
+}
+
+function validPageSelectorPart(part: string): boolean {
+  var tokens = splitValueTokens(part.trim());
+  if (tokens.length === 0) return false;
+  var sawName = false;
+  for (var tokenIndex = 0; tokenIndex < tokens.length; tokenIndex++) {
+    var token = tokens[tokenIndex]!;
+    var pieces = token.split(':');
+    if (pieces[0] !== '') {
+      if (sawName || !isPageTypeName(pieces[0]!)) return false;
+      sawName = true;
+    } else if (pieces.length === 1) {
+      return false;
+    }
+    for (var pieceIndex = 1; pieceIndex < pieces.length; pieceIndex++) {
+      var pseudo = pieces[pieceIndex]!.toLowerCase();
+      if (
+        pseudo !== 'left' &&
+        pseudo !== 'right' &&
+        pseudo !== 'first' &&
+        pseudo !== 'blank'
+      ) {
         return false;
       }
     }
@@ -112,8 +122,34 @@ export function validPagePrelude(prelude: string): boolean {
   return true;
 }
 
+export function validPageSelectorText(text: string): boolean {
+  var trimmed = text.trim();
+  if (trimmed === '') return true;
+  var parts = splitPageSelectorParts(trimmed);
+  for (var partIndex = 0; partIndex < parts.length; partIndex++) {
+    if (!validPageSelectorPart(parts[partIndex]!)) return false;
+  }
+  return true;
+}
+
+export function canonicalPageSelectorText(text: string): string {
+  var trimmed = text.trim();
+  if (trimmed === '') return '';
+  var parts = splitPageSelectorParts(trimmed);
+  var out: string[] = [];
+  for (var partIndex = 0; partIndex < parts.length; partIndex++) {
+    out.push(parts[partIndex]!.trim());
+  }
+  return out.join(', ');
+}
+
+export function validPagePrelude(prelude: string): boolean {
+  if (!/^@page\b/i.test(prelude.trim())) return false;
+  return validPageSelectorText(prelude.replace(/^@page\b/i, ''));
+}
+
 export function pageRuleSelector(prelude: string): string {
-  return prelude.replace(/^@page\b/i, '').trim();
+  return canonicalPageSelectorText(prelude.replace(/^@page\b/i, ''));
 }
 
 function isPageLengthToken(token: string): boolean {
@@ -147,6 +183,9 @@ export function preparePageSizeDescriptor(text: string): string | null {
     if (isPageLengthToken(tokens[0]!) && isPageLengthToken(tokens[1]!)) {
       return tokens[0] + ' ' + tokens[1];
     }
+    if (PAGE_SIZES.indexOf(second) !== -1 && (first === 'portrait' || first === 'landscape')) {
+      return first === 'landscape' ? second + ' landscape' : second;
+    }
     if (isPageLengthToken(tokens[1]!) && (first === 'portrait' || first === 'landscape')) {
       return first + ' ' + tokens[1];
     }
@@ -164,6 +203,7 @@ export interface PageMarginPart {
 export interface PageBodyParts {
   declarations: string;
   margins: PageMarginPart[];
+  pageOrientation: string | null;
 }
 
 function skipTrivia(source: string, index: number): number {
@@ -206,6 +246,7 @@ export function expandPageMargin(items: StyleItem[]): void {
 export function splitPageBody(body: string): PageBodyParts {
   var declarations = '';
   var margins: PageMarginPart[] = [];
+  var pageOrientation: string | null = null;
   var index = 0;
   var length = body.length;
   while (index < length) {
@@ -339,8 +380,22 @@ export function splitPageBody(body: string): PageBodyParts {
       declCursor++;
     }
     var declarationText = body.slice(start, declCursor).trim();
-    if (declarationText !== '') declarations += declarationText + ';';
+    if (declarationText !== '') {
+      var orientationMatch = /^page-orientation\s*:\s*([\s\S]*)$/i.exec(declarationText);
+      if (orientationMatch !== null) {
+        var orientationValue = orientationMatch[1]!.trim().toLowerCase();
+        if (
+          orientationValue === 'rotate-left' ||
+          orientationValue === 'rotate-right' ||
+          orientationValue === 'upright'
+        ) {
+          pageOrientation = orientationValue;
+        }
+      } else {
+        declarations += declarationText + ';';
+      }
+    }
     index = declCursor < length ? declCursor + 1 : declCursor;
   }
-  return { declarations: declarations, margins: margins };
+  return { declarations: declarations, margins: margins, pageOrientation: pageOrientation };
 }

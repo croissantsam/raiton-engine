@@ -341,6 +341,13 @@ export function makeRule(
           pageItem.value = pageSize;
         }
       }
+      if (pageParts.pageOrientation !== null) {
+        pageItems.push({
+          name: 'page-orientation',
+          value: pageParts.pageOrientation,
+          important: false,
+        });
+      }
       RULE_STATE.set(pageRule, {
         kind: 'page',
         type: 6,
@@ -356,22 +363,9 @@ export function makeRule(
       var pageState = ruleState(pageRule);
       for (var marginIndex = 0; marginIndex < pageParts.margins.length; marginIndex++) {
         var marginPart = pageParts.margins[marginIndex]!;
-        var marginRule = Object.create(CSSMarginRule.prototype);
-        var marginBody = marginPart.body;
-        var marginItems = parse(marginBody);
-        expandPageMargin(marginItems);
-        RULE_STATE.set(marginRule, {
-          kind: 'margin-rule',
-          type: 0,
-          rawCss: marginPart.prelude + ' {' + marginBody + '}',
-          prelude: marginPart.prelude,
-          body: marginBody,
-          parentRule: pageRule,
-          parentStyleSheet: parentSheet,
-          items: marginItems,
-          extra: { name: marginPart.name },
-        });
-        pageState.children!.push(marginRule);
+        pageState.children!.push(
+          makeMarginRule(marginPart.prelude, marginPart.body, pageRule, parentSheet),
+        );
       }
       return pageRule;
     }
@@ -532,6 +526,31 @@ export function makeRule(
     }
   }
   return styleRule;
+}
+
+export function makeMarginRule(
+  prelude: string,
+  body: string,
+  parentRule: object | null,
+  parentSheet: object | null,
+): object {
+  var nameMatch = /^@([a-z-]+)/i.exec(prelude.trim());
+  var name = nameMatch === null ? '' : nameMatch[1]!.toLowerCase();
+  var marginItems = parse(body);
+  expandPageMargin(marginItems);
+  var marginRule = Object.create(CSSMarginRule.prototype);
+  RULE_STATE.set(marginRule, {
+    kind: 'margin-rule',
+    type: 0,
+    rawCss: prelude + ' {' + body + '}',
+    prelude: prelude,
+    body: body,
+    parentRule: parentRule,
+    parentStyleSheet: parentSheet,
+    items: marginItems,
+    extra: { name: name },
+  });
+  return marginRule;
 }
 
 function fillGroupingChildren(
