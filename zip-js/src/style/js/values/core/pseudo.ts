@@ -130,6 +130,7 @@ function pseudoContent(element: Element, type: string): string | null {
         var after = lower.slice(at + suffix.length);
         if (after !== '') continue;
         var base = selector.slice(0, at).trim();
+        if (/::slotted\s*\(|::part\s*\(|:host\s*\(|:host(?![A-Za-z0-9_-])/i.test(base)) continue;
         if (base === '') {
           matched = true;
           break;

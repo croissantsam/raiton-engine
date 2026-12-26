@@ -1065,7 +1065,6 @@ fail css/css-conditional/container-queries/container-longhand-animation-type.htm
 fail css/css-conditional/container-queries/container-name-host-nested-tree-scoped.html @wpt.css 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
 fail css/css-conditional/container-queries/container-name-host-slotted-tree-scoped.html @wpt.css 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
 fail css/css-conditional/container-queries/container-name-tree-scoped.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
-fail css/css-conditional/container-queries/container-size-shadow-invalidation.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
 fail css/css-conditional/container-queries/container-type-containment.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.1s
 fail css/css-conditional/container-queries/container-type-layout-invalidation.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.1s
 fail css/css-conditional/container-queries/container-units-computational-independence.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.1s
@@ -1074,7 +1073,6 @@ skip css/css-conditional/container-queries/container-units-gradient.html @wpt.cs
 fail css/css-conditional/container-queries/container-units-in-at-container-fallback.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.1s
 skip css/css-conditional/container-queries/container-units-rule-cache.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
 skip css/css-conditional/container-queries/container-units-selection-pseudo.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
-fail css/css-conditional/container-queries/container-units-shadow.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
 skip css/css-conditional/container-queries/container-units-sharing-via-rule-node.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
 fail css/css-conditional/container-queries/container-units-small-viewport-fallback.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
 fail css/css-conditional/container-queries/container-units-svglength.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
@@ -1199,7 +1197,6 @@ skip css/css-conditional/container-queries/pseudo-elements-010.html @wpt.css 0 t
 skip css/css-conditional/container-queries/pseudo-elements-011.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
 skip css/css-conditional/container-queries/pseudo-elements-012.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
 fail css/css-conditional/container-queries/pseudo-elements-013.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
-fail css/css-conditional/container-queries/query-container-name.html @wpt.css 5 tests, 1 passed, 4 failed, 0 timed out, 0.1s
 fail css/css-conditional/container-queries/query-content-box.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
 fail css/css-conditional/container-queries/query-evaluation-style.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
 fail css/css-conditional/container-queries/query-style-color-powerless.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s

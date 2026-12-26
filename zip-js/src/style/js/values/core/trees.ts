@@ -85,7 +85,26 @@ var SHEET_KEY_CACHE = new WeakMap<
 // The style and link nodes of a document change only with the DOM. The list
 // stays cached until the tree changes, while the key still reads the live
 // rules and attributes of every node.
-function sheetNodes(document_: Document): Element[] {
+function styleRootFor(element: Element): Document | ShadowRoot {
+  try {
+    if (typeof element.getRootNode === 'function') {
+      var registeredRoot = element.getRootNode() as Node;
+      if (
+        registeredRoot !== null &&
+        registeredRoot !== undefined &&
+        registeredRoot.nodeType === 11 &&
+        (registeredRoot as ShadowRoot).host !== null &&
+        (registeredRoot as ShadowRoot).host !== undefined
+      ) {
+        return registeredRoot as unknown as ShadowRoot;
+      }
+    }
+  } catch (error) {}
+  var ownerDoc = element.ownerDocument || globalThis.document;
+  return ownerDoc as Document;
+}
+
+function sheetNodes(document_: Document | ShadowRoot): Element[] {
   var revisionHook = (zipHost as unknown as { __zipDocumentRevision?: () => number })
     .__zipDocumentRevision;
   var revision = typeof revisionHook === 'function' ? revisionHook() : -1;
@@ -100,7 +119,7 @@ function sheetNodes(document_: Document): Element[] {
   return nodes;
 }
 
-export function stylesheetKey(document_: Document): string {
+export function stylesheetKey(document_: Document | ShadowRoot): string {
   if (S.COMPUTED_SCOPE_KEYS !== null) {
     var scopedKey = S.COMPUTED_SCOPE_KEYS.get(document_);
     if (scopedKey !== undefined) return scopedKey;
@@ -429,6 +448,10 @@ function containerFeatureMatches(condition: string, axis: string, value: number)
   return false;
 }
 
+function isShadowPseudoSelector(selector: string): boolean {
+  return /::slotted\s*\(|::part\s*\(|:host\s*\(|:host(?![A-Za-z0-9_-])/i.test(selector);
+}
+
 function specifiedRuleValue(element: Element, name: string): string {
   var inlineText = inlineStyleText(element, name);
   if (inlineText !== '') return inlineText;
@@ -451,7 +474,7 @@ function specifiedRuleValue(element: Element, name: string): string {
       var matched = false;
       for (var si = 0; si < selectors.length; si++) {
         var selector = selectors[si]!.trim();
-        if (selector === '') continue;
+        if (selector === '' || isShadowPseudoSelector(selector)) continue;
         try {
           if (typeof element.matches === 'function' && element.matches(selector)) {
             matched = true;
@@ -542,6 +565,20 @@ function specifiedBoxSize(element: Element, axis: 'width' | 'height', depth = 0)
       if (parent !== null && parent !== undefined) {
         size = (specifiedBoxSize(parent, axis, depth + 1) * Number(percent[1])) / 100;
       }
+    } else if (/cq(?:w|h|i|b|min|max)(?![a-z-])/i.test(raw)) {
+      var view = element.ownerDocument?.defaultView ?? globalThis;
+      var boxCtx = {
+        fontSize: 16,
+        rootFontSize: 16,
+        lineHeight: 19.2,
+        rootLineHeight: 19.2,
+        viewport: {
+          width: Number((view as any).innerWidth) || globalThis.innerWidth || 1024,
+          height: Number((view as any).innerHeight) || globalThis.innerHeight || 768,
+        },
+      };
+      var evaluated = evaluateLengthText(raw, boxCtx, element);
+      if (evaluated !== null && isFinite(evaluated)) size = evaluated;
     }
   }
   if (specifiedRuleValue(element, 'box-sizing').trim() === 'border-box') {
@@ -1133,7 +1170,7 @@ function decodeDataCssUrl(href: string): string | null {
 }
 
 export function documentStylesheets(element: Element): DocumentRules {
-  var document_ = element.ownerDocument || globalThis.document;
+  var document_ = styleRootFor(element);
   if (
     document_ === null ||
     document_ === undefined ||
@@ -1617,7 +1654,7 @@ export function stylesheetItems(element: Element, pseudo?: string): StyleItem[] 
     var bestSpecificity: Specificity | null = null;
     for (var at = 0; at < selectors.length; at++) {
       var selector = selectors[at]!.trim();
-      if (selector === '') continue;
+      if (selector === '' || isShadowPseudoSelector(selector)) continue;
       var matchSelector = selector;
       if (pseudoText !== '') {
         if (!selector.endsWith(pseudoText)) continue;
