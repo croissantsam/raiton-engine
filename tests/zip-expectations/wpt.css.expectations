@@ -1141,7 +1141,6 @@ skip css/css-conditional/container-queries/crashtests/table-in-columns-005-crash
 skip css/css-conditional/container-queries/crashtests/top-layer-crash.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
 skip css/css-conditional/container-queries/crashtests/top-layer-nested-crash.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
 skip css/css-conditional/container-queries/custom-layout-container-001.https.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
-fail css/css-conditional/container-queries/custom-property-style-queries.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
 fail css/css-conditional/container-queries/custom-property-style-query-change.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
 fail css/css-conditional/container-queries/deep-nested-inline-size-containers.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
 skip css/css-conditional/container-queries/dialog-backdrop-create.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
@@ -1193,7 +1192,6 @@ skip css/css-conditional/container-queries/pseudo-elements-011.html @wpt.css 0 t
 skip css/css-conditional/container-queries/pseudo-elements-012.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
 fail css/css-conditional/container-queries/pseudo-elements-013.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
 fail css/css-conditional/container-queries/query-content-box.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
-fail css/css-conditional/container-queries/query-evaluation-style.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
 fail css/css-conditional/container-queries/query-style-color-powerless.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
 skip css/css-conditional/container-queries/query-style-color.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
 fail css/css-conditional/container-queries/registered-color-style-queries.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s

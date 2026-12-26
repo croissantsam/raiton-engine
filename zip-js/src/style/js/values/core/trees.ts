@@ -37,7 +37,13 @@ import {
   styleSheetFor,
 } from './stylesheets';
 import type { StyleItem } from './computed-values';
-import { evaluateLengthText } from './zoom-value';
+import {
+  evaluateAngleDegrees,
+  evaluateLengthText,
+  evaluateMathNumberText,
+  evaluateResolutionDpi,
+  evaluateTimeSeconds,
+} from './zoom-value';
 import { hasShadowPseudo, shadowSelectorMatches } from './shadow-selector';
 import type { ShadowScopeKind } from './shadow-selector';
 import {
@@ -420,8 +426,79 @@ function specificityOfComplex(selector: string): Specificity {
 
 function inlineStyleText(element: Element, name: string): string {
   var text = typeof element.getAttribute === 'function' ? element.getAttribute('style') || '' : '';
-  var match = new RegExp('(?:^|;)\\s*' + name + '\\s*:\\s*([^;]+)', 'i').exec(text);
+  var escapedName = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  var match = new RegExp('(?:^|;)\\s*' + escapedName + '\\s*:\\s*([^;]+)', 'i').exec(text);
   return match === null ? '' : match[1]!.trim();
+}
+
+function specifiedOwnCustomRaw(element: Element, name: string): string | null {
+  if (name.slice(0, 2) !== '--') return null;
+  var escapedName = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  var text = typeof element.getAttribute === 'function' ? element.getAttribute('style') || '' : '';
+  var inlineMatch = new RegExp('(?:^|;)\\s*' + escapedName + '\\s*:\\s*([^;]*)', 'i').exec(text);
+  if (inlineMatch !== null) return inlineMatch[1]!;
+  var found: string | null = null;
+  try {
+    var sources = styleRuleSources(element);
+    for (var sourceIndex = 0; sourceIndex < sources.length; sourceIndex++) {
+      var source = sources[sourceIndex]!;
+      for (var index = 0; index < source.rules.length; index++) {
+        var rule = source.rules[index] as { selectorText: string; declarations?: StyleItem[] };
+        if (rule.declarations === undefined) continue;
+        var hasName = false;
+        var value = '';
+        for (var di = 0; di < rule.declarations.length; di++) {
+          if (rule.declarations[di]!.name === name) {
+            hasName = true;
+            value = String(rule.declarations[di]!.value);
+          }
+        }
+        if (!hasName) {
+          var ruleState = RULE_STATE.get(rule as object);
+          var ruleBody = ruleState ? String(ruleState.body || ruleState.rawCss || '') : '';
+          if (ruleBody !== '') {
+            var rawDeclaration = new RegExp(
+              '(?:^|[;{])\\s*' + escapedName + '\\s*:\\s*([^;}]*)',
+              'i',
+            ).exec(ruleBody);
+            if (rawDeclaration !== null) {
+              hasName = true;
+              value = rawDeclaration[1]!.trim();
+            }
+          }
+        }
+        if (!hasName) continue;
+        var selectors = splitSelectorText(rule.selectorText);
+        var matched = false;
+        for (var si = 0; si < selectors.length; si++) {
+          var selector = selectors[si]!.trim();
+          if (selector === '') continue;
+          if (matchesStyleSelector(element, selector, source, false)) {
+            matched = true;
+            break;
+          }
+        }
+        if (matched) found = value;
+      }
+    }
+  } catch (error) {}
+  if (found === null) {
+    try {
+      var document_ = element.ownerDocument || globalThis.document;
+      if (document_ && typeof document_.querySelectorAll === 'function') {
+        var emptyPattern = new RegExp(
+          '(?:^|[;{])\\s*' + escapedName + '\\s*:\\s*(?:!important\\s*)?(?:;|})',
+          'i',
+        );
+        var styleElements = document_.querySelectorAll('style');
+        for (var styleIndex = 0; styleIndex < styleElements.length; styleIndex++) {
+          var styleText = String(styleElements[styleIndex]!.textContent || '');
+          if (emptyPattern.test(styleText)) return '';
+        }
+      }
+    } catch (error) {}
+  }
+  return found;
 }
 
 function containerLengthPx(text: string): number {
@@ -1016,18 +1093,18 @@ function evaluateStyleExpression(
   if (depth > 24) return 'unknown';
   var trimmed = text.trim();
   if (trimmed === '') return 'unknown';
-  var notMatch = /^not(?![A-Za-z0-9_-])\s+/i.exec(trimmed);
+  var inner = stripStyleOuterParens(trimmed);
+  var notMatch = /^not(?![A-Za-z0-9_-])\s+/i.exec(inner);
   if (notMatch !== null) {
     var negated = evaluateStyleExpression(
       node,
-      trimmed.slice(notMatch[0].length),
+      inner.slice(notMatch[0].length),
       unknownStyle,
       depth + 1,
     );
     if (negated === 'unknown') return 'unknown';
     return !negated;
   }
-  var inner = stripStyleOuterParens(trimmed);
   var orPieces = splitStyleTopLevel(inner, 'or');
   if (orPieces.length > 0) {
     return combineStyleOr(
@@ -1163,6 +1240,403 @@ function registeredQueryValue(
   return registration.initialComputed;
 }
 
+var INVALID_CUSTOM_QUERY_VALUE = '\u0000zip-invalid-custom-query-value';
+
+function resolveStyleQueryVars(node: Element, value: string, depth: number): string {
+  if (depth > 10) return INVALID_CUSTOM_QUERY_VALUE;
+  var lower = value.toLowerCase();
+  var at = lower.indexOf('var(');
+  if (at === -1) return value;
+  var level = 1;
+  var end = -1;
+  for (var index = at + 4; index < value.length; index++) {
+    var ch = value.charAt(index);
+    if (ch === '(') level++;
+    else if (ch === ')') {
+      level--;
+      if (level === 0) {
+        end = index;
+        break;
+      }
+    }
+  }
+  if (end === -1) return INVALID_CUSTOM_QUERY_VALUE;
+  var inside = value.slice(at + 4, end);
+  var comma = -1;
+  var insideLevel = 0;
+  for (var ci = 0; ci < inside.length; ci++) {
+    var cch = inside.charAt(ci);
+    if (cch === '(') insideLevel++;
+    else if (cch === ')') insideLevel--;
+    else if (cch === ',' && insideLevel === 0) {
+      comma = ci;
+      break;
+    }
+  }
+  var name = (comma === -1 ? inside : inside.slice(0, comma)).trim();
+  var fallback = comma === -1 ? null : inside.slice(comma + 1).trim();
+  var replacement = INVALID_CUSTOM_QUERY_VALUE;
+  if (name.slice(0, 2) === '--') {
+    var registration = registeredPropertiesFor(node).get(name);
+    var customValue =
+      registration !== undefined
+        ? registeredQueryValue(node, name, registration, 0)
+        : styleQueryCustomValue(node, name, 0);
+    if (customValue !== null && customValue !== INVALID_CUSTOM_QUERY_VALUE) {
+      replacement = customValue;
+    }
+  }
+  if (replacement === INVALID_CUSTOM_QUERY_VALUE) {
+    if (fallback === null) return INVALID_CUSTOM_QUERY_VALUE;
+    replacement = resolveStyleQueryVars(node, fallback, depth + 1);
+    if (replacement === INVALID_CUSTOM_QUERY_VALUE) return INVALID_CUSTOM_QUERY_VALUE;
+  } else if (/var\(/i.test(replacement)) {
+    replacement = resolveStyleQueryVars(node, replacement, depth + 1);
+    if (replacement === INVALID_CUSTOM_QUERY_VALUE) return INVALID_CUSTOM_QUERY_VALUE;
+  }
+  var next = value.slice(0, at) + replacement + value.slice(end + 1);
+  return resolveStyleQueryVars(node, next, depth + 1);
+}
+
+function styleQueryCustomValue(node: Element, name: string, depth: number): string {
+  if (depth > 32 || name.slice(0, 2) !== '--') return INVALID_CUSTOM_QUERY_VALUE;
+  var own = specifiedOwnCustomRaw(node, name);
+  if (own !== null) {
+    var raw = own.trim();
+    var lower = raw.toLowerCase();
+    if (lower === 'initial') return INVALID_CUSTOM_QUERY_VALUE;
+    if (
+      lower === 'inherit' ||
+      lower === 'unset' ||
+      lower === 'revert' ||
+      lower === 'revert-layer' ||
+      lower === 'revert-rule'
+    ) {
+      var inheritParent = flatTreeParent(node);
+      if (inheritParent === null) return INVALID_CUSTOM_QUERY_VALUE;
+      return styleQueryCustomValue(inheritParent, name, depth + 1);
+    }
+    var resolved = raw;
+    if (/^attr\(/i.test(resolved)) {
+      var attrValue = resolveStyleAttr(node, resolved);
+      if (attrValue === null) return INVALID_CUSTOM_QUERY_VALUE;
+      resolved = attrValue;
+    }
+    if (/var\(/i.test(resolved)) {
+      resolved = resolveStyleQueryVars(node, resolved, 0);
+      if (resolved === INVALID_CUSTOM_QUERY_VALUE) return INVALID_CUSTOM_QUERY_VALUE;
+    }
+    return resolved;
+  }
+  var parent = flatTreeParent(node);
+  if (parent === null) return INVALID_CUSTOM_QUERY_VALUE;
+  return styleQueryCustomValue(parent, name, depth + 1);
+}
+
+function parentStyleQueryCustomValue(node: Element, name: string): string {
+  var parent = flatTreeParent(node);
+  if (parent === null) return INVALID_CUSTOM_QUERY_VALUE;
+  var registration = registeredPropertiesFor(parent).get(name);
+  if (registration !== undefined) {
+    var registered = registeredQueryValue(parent, name, registration, 1);
+    return registered === null ? INVALID_CUSTOM_QUERY_VALUE : registered;
+  }
+  return styleQueryCustomValue(parent, name, 1);
+}
+
+interface StyleQueryNumber {
+  kind: 'number' | 'length' | 'percentage' | 'angle' | 'time' | 'resolution';
+  value: number;
+}
+
+function splitStyleRange(text: string): { operands: string[]; operators: string[] } | null {
+  var operands: string[] = [];
+  var operators: string[] = [];
+  var start = 0;
+  var depth = 0;
+  var quote = '';
+  for (var index = 0; index < text.length; index++) {
+    var ch = text.charAt(index);
+    if (quote !== '') {
+      if (ch === '\\') index++;
+      else if (ch === quote) quote = '';
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+      continue;
+    }
+    if (ch === '\\') {
+      index++;
+      continue;
+    }
+    if (ch === '(') depth++;
+    else if (ch === ')') depth--;
+    if (depth !== 0) continue;
+    if (ch === '<' || ch === '>' || ch === '=') {
+      var op = ch;
+      if ((ch === '<' || ch === '>') && text.charAt(index + 1) === '=') {
+        op += '=';
+        index++;
+      } else if (ch === '=' && text.charAt(index + 1) === '=') {
+        op = '==';
+        index++;
+      }
+      operands.push(text.slice(start, index + 1 - op.length));
+      operators.push(op);
+      start = index + 1;
+    }
+  }
+  if (operators.length === 0) return null;
+  operands.push(text.slice(start));
+  for (var oi = 0; oi < operands.length; oi++) {
+    if (operands[oi]!.trim() === '') return null;
+  }
+  if (operators.indexOf('==') !== -1) return null;
+  return { operands: operands, operators: operators };
+}
+
+function resolveStyleRangeAttr(node: Element, raw: string): string | null {
+  var match = /^attr\(\s*([\s\S]*?)\s*\)$/i.exec(raw.trim());
+  if (match === null) return null;
+  var text = match[1]!.trim();
+  if (text === '') return null;
+  var comma = -1;
+  var level = 0;
+  for (var index = 0; index < text.length; index++) {
+    var ch = text.charAt(index);
+    if (ch === '(') level++;
+    else if (ch === ')') level--;
+    else if (ch === ',' && level === 0) {
+      comma = index;
+      break;
+    }
+  }
+  var head = (comma === -1 ? text : text.slice(0, comma)).trim();
+  var fallback = comma === -1 ? null : text.slice(comma + 1).trim();
+  var nameMatch = /^[^\s)]+/.exec(head);
+  if (nameMatch === null) return null;
+  var attrName = nameMatch[0]!;
+  var typeMatch = /\btype\s*\(\s*<([^>]+)>\s*\)/i.exec(head);
+  var attrType = typeMatch === null ? '' : typeMatch[1]!.trim().toLowerCase();
+  var attrValue = typeof node.getAttribute === 'function' ? node.getAttribute(attrName) : null;
+  if (attrValue !== null && attrValue !== undefined) {
+    if (attrType === '' || attrType === 'string') return null;
+    return String(attrValue).trim();
+  }
+  if (fallback === null || fallback === '') return null;
+  if (/^["']/.test(fallback)) return null;
+  return fallback;
+}
+
+function resolveStyleRangeVars(node: Element, value: string, depth: number): string | null {
+  if (depth > 10) return null;
+  var lower = value.toLowerCase();
+  var at = lower.indexOf('var(');
+  if (at === -1) return value;
+  var level = 1;
+  var end = -1;
+  for (var index = at + 4; index < value.length; index++) {
+    var ch = value.charAt(index);
+    if (ch === '(') level++;
+    else if (ch === ')') {
+      level--;
+      if (level === 0) {
+        end = index;
+        break;
+      }
+    }
+  }
+  if (end === -1) return null;
+  var inside = value.slice(at + 4, end);
+  var comma = -1;
+  var insideLevel = 0;
+  for (var ci = 0; ci < inside.length; ci++) {
+    var cch = inside.charAt(ci);
+    if (cch === '(') insideLevel++;
+    else if (cch === ')') insideLevel--;
+    else if (cch === ',' && insideLevel === 0) {
+      comma = ci;
+      break;
+    }
+  }
+  var name = (comma === -1 ? inside : inside.slice(0, comma)).trim();
+  var fallback = comma === -1 ? null : inside.slice(comma + 1).trim();
+  var replacement: string | null = null;
+  if (name.slice(0, 2) === '--') {
+    var registration = registeredPropertiesFor(node).get(name);
+    var customValue =
+      registration !== undefined
+        ? registeredQueryValue(node, name, registration, 0)
+        : styleQueryCustomValue(node, name, 0);
+    if (customValue !== null && customValue !== INVALID_CUSTOM_QUERY_VALUE) {
+      replacement = customValue;
+    }
+  }
+  if (replacement === null) {
+    if (fallback === null) return null;
+    replacement = fallback;
+  }
+  replacement = resolveStyleRangeVars(node, replacement, depth + 1);
+  if (replacement === null) return null;
+  var next = value.slice(0, at) + replacement + value.slice(end + 1);
+  return resolveStyleRangeVars(node, next, depth + 1);
+}
+
+function resolveStyleRangeOperand(
+  node: Element,
+  raw: string,
+  ctx: {
+    fontSize: number;
+    rootFontSize: number;
+    lineHeight: number;
+    rootLineHeight: number;
+    viewport: { width: number; height: number };
+  },
+  depth: number,
+): StyleQueryNumber | null {
+  if (depth > 8) return null;
+  var text = raw.trim();
+  if (text === '') return null;
+  if (text.slice(0, 2) === '--') {
+    var registration = registeredPropertiesFor(node).get(text);
+    var customValue =
+      registration !== undefined
+        ? registeredQueryValue(node, text, registration, 0)
+        : styleQueryCustomValue(node, text, 0);
+    if (customValue === null || customValue === INVALID_CUSTOM_QUERY_VALUE) return null;
+    return resolveStyleRangeOperand(node, customValue, ctx, depth + 1);
+  }
+  if (/^attr\(/i.test(text)) {
+    var attrValue = resolveStyleRangeAttr(node, text);
+    if (attrValue === null) return null;
+    return resolveStyleRangeOperand(node, attrValue, ctx, depth + 1);
+  }
+  if (/var\(/i.test(text)) {
+    var resolvedVars = resolveStyleRangeVars(node, text, 0);
+    if (resolvedVars === null) return null;
+    return resolveStyleRangeOperand(node, resolvedVars, ctx, depth + 1);
+  }
+  if (/^env\(/i.test(text)) {
+    var envValue = resolveEnvFunctions(text, globalThis);
+    if (envValue === null) return null;
+    return resolveStyleRangeOperand(node, envValue, ctx, depth + 1);
+  }
+  var lower = text.toLowerCase();
+  if (lower.indexOf('calc(') !== -1 || /^(?:min|max|clamp|round|mod|rem|abs|sign)\(/i.test(lower)) {
+    var lengthValue = evaluateLengthText(text, ctx, node);
+    if (lengthValue !== null && isFinite(lengthValue)) {
+      return { kind: 'length', value: lengthValue };
+    }
+    var mathValue = evaluateMathNumberText(text, ctx, node, true);
+    if (mathValue !== null && isFinite(mathValue)) {
+      if (/%/.test(text)) return { kind: 'percentage', value: mathValue * 100 };
+      return { kind: 'number', value: mathValue };
+    }
+    var angleValue = evaluateAngleDegrees(text, ctx, node);
+    if (angleValue !== null && isFinite(angleValue)) return { kind: 'angle', value: angleValue };
+    var timeValue = evaluateTimeSeconds(text, ctx, node);
+    if (timeValue !== null && isFinite(timeValue)) return { kind: 'time', value: timeValue };
+    var resolutionValue = evaluateResolutionDpi(text, ctx, node);
+    if (resolutionValue !== null && isFinite(resolutionValue)) {
+      return { kind: 'resolution', value: resolutionValue };
+    }
+    return null;
+  }
+  var numberMatch = /^([+-]?(?:\d+(?:\.\d+)?|\.\d+))$/.exec(lower);
+  if (numberMatch !== null) return { kind: 'number', value: Number(numberMatch[1]) };
+  var percentMatch = /^([+-]?(?:\d+(?:\.\d+)?|\.\d+))%$/.exec(lower);
+  if (percentMatch !== null) return { kind: 'percentage', value: Number(percentMatch[1]) };
+  if (
+    /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:px|cm|mm|q|in|pt|pc|em|rem|ex|ch|cap|ic|lh|rlh|vw|vh|vmin|vmax|vi|vb|svi|svb|lvi|lvb|dvi|dvb|cqw|cqh|cqi|cqb|cqmin|cqmax)$/i.test(
+      lower,
+    )
+  ) {
+    var parsedLength = evaluateLengthText(text, ctx, node);
+    if (parsedLength === null || !isFinite(parsedLength)) return null;
+    return { kind: 'length', value: parsedLength };
+  }
+  if (/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:deg|rad|grad|turn)$/i.test(lower)) {
+    var parsedAngle = evaluateAngleDegrees(text, ctx, node);
+    if (parsedAngle === null || !isFinite(parsedAngle)) return null;
+    return { kind: 'angle', value: parsedAngle };
+  }
+  if (/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:s|ms)$/i.test(lower)) {
+    var parsedTime = evaluateTimeSeconds(text, ctx, node);
+    if (parsedTime === null || !isFinite(parsedTime)) return null;
+    return { kind: 'time', value: parsedTime };
+  }
+  if (/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:dpi|dpcm|dppx)$/i.test(lower)) {
+    var parsedResolution = evaluateResolutionDpi(text, ctx, node);
+    if (parsedResolution === null || !isFinite(parsedResolution)) return null;
+    return { kind: 'resolution', value: parsedResolution };
+  }
+  return null;
+}
+
+function compareStyleRangeValues(
+  left: StyleQueryNumber,
+  op: string,
+  right: StyleQueryNumber,
+): boolean {
+  var leftValue = left.value;
+  var rightValue = right.value;
+  if (left.kind !== right.kind) {
+    if (left.kind === 'number' && left.value === 0 && right.kind === 'length') {
+      leftValue = 0;
+    } else if (right.kind === 'number' && right.value === 0 && left.kind === 'length') {
+      rightValue = 0;
+    } else {
+      return false;
+    }
+  }
+  if (op === '<') return leftValue < rightValue;
+  if (op === '<=') return leftValue <= rightValue;
+  if (op === '>') return leftValue > rightValue;
+  if (op === '>=') return leftValue >= rightValue;
+  if (op === '=') return leftValue === rightValue;
+  return false;
+}
+
+function evaluateStyleRange(node: Element, text: string): boolean {
+  var split = splitStyleRange(text);
+  if (split === null) return false;
+  if (split.operators.length > 1) {
+    var hasEquals = split.operators.indexOf('=') !== -1;
+    if (hasEquals) return false;
+    var direction = 0;
+    for (var oi = 0; oi < split.operators.length; oi++) {
+      var op = split.operators[oi]!;
+      if (op.charAt(0) === '<') {
+        if (direction < 0) return false;
+        direction = 1;
+      } else if (op.charAt(0) === '>') {
+        if (direction > 0) return false;
+        direction = -1;
+      }
+    }
+  }
+  var ctx = styleQueryContextFor(node);
+  var values: StyleQueryNumber[] = [];
+  for (var index = 0; index < split.operands.length; index++) {
+    var value = resolveStyleRangeOperand(node, split.operands[index]!, ctx, 0);
+    if (value === null) return false;
+    values.push(value);
+  }
+  for (var compareIndex = 0; compareIndex < split.operators.length; compareIndex++) {
+    if (
+      !compareStyleRangeValues(
+        values[compareIndex]!,
+        split.operators[compareIndex]!,
+        values[compareIndex + 1]!,
+      )
+    ) {
+      return false;
+    }
+  }
+  return true;
+}
+
 function evaluateStyleLeaf(
   node: Element,
   inner: string,
@@ -1215,6 +1689,37 @@ function evaluateStyleLeaf(
         return registeredActual === expectedRegistered;
       }
     }
+    if (name.slice(0, 2) === '--') {
+      var customActual = styleQueryCustomValue(node, name, 0);
+      var customExpectedRaw = expected;
+      if (/!important$/i.test(customExpectedRaw)) {
+        customExpectedRaw = customExpectedRaw.replace(/\s*!important\s*$/i, '').trim();
+      }
+      if (customExpectedRaw === '') {
+        return customActual === '';
+      }
+      if (/^attr\(/i.test(customExpectedRaw)) {
+        var customExpectedAttr = resolveStyleAttr(node, customExpectedRaw);
+        if (customExpectedAttr === null) return false;
+        customExpectedRaw = customExpectedAttr;
+      } else if (/var\(/i.test(customExpectedRaw)) {
+        customExpectedRaw = resolveStyleQueryVars(node, customExpectedRaw, 0);
+      }
+      if (customExpectedRaw === INVALID_CUSTOM_QUERY_VALUE) {
+        return customActual === INVALID_CUSTOM_QUERY_VALUE;
+      }
+      var customExpectedLower = customExpectedRaw.trim().toLowerCase();
+      if (customExpectedLower === 'initial') {
+        return customActual === INVALID_CUSTOM_QUERY_VALUE;
+      }
+      if (customExpectedLower === 'inherit' || customExpectedLower === 'unset') {
+        customExpectedRaw = parentStyleQueryCustomValue(node, name);
+        if (customExpectedRaw === INVALID_CUSTOM_QUERY_VALUE) {
+          return customActual === INVALID_CUSTOM_QUERY_VALUE;
+        }
+      }
+      return customActual === customExpectedRaw.trim();
+    }
     var actual = specifiedRuleValue(node, name).trim();
     if (expected === '') return actual !== '';
     if (/^attr\(/i.test(actual)) {
@@ -1244,8 +1749,15 @@ function evaluateStyleLeaf(
     }
     return actual === expected;
   }
-  if (/[<>=]/.test(trimmed)) return false;
-  if (trimmed.slice(0, 2) === '--') return specifiedRuleValue(node, trimmed) !== '';
+  if (/[<>=]/.test(trimmed)) return evaluateStyleRange(node, trimmed);
+  if (trimmed.slice(0, 2) === '--') {
+    var registration = registeredPropertiesFor(node).get(trimmed);
+    if (registration !== undefined) {
+      var value = registeredQueryValue(node, trimmed, registration, 0);
+      return value !== null && value !== '';
+    }
+    return styleQueryCustomValue(node, trimmed, 0) !== INVALID_CUSTOM_QUERY_VALUE;
+  }
   return 'unknown';
 }
 
@@ -1327,12 +1839,21 @@ function expandQueryVars(node: Element, text: string, depth = 0): string {
   }
   var name = (comma === -1 ? inner : inner.slice(0, comma)).trim();
   var fallback = comma === -1 ? null : inner.slice(comma + 1).trim();
-  var value = name.slice(0, 2) === '--' ? specifiedRuleValue(node, name).trim() : '';
+  var value = '';
+  if (name.slice(0, 2) === '--') {
+    var registration = registeredPropertiesFor(node).get(name);
+    if (registration !== undefined) {
+      var registeredValue = registeredQueryValue(node, name, registration, 0);
+      value = registeredValue === null ? '' : registeredValue.trim();
+    } else {
+      value = specifiedRuleValue(node, name).trim();
+    }
+  }
   var invalid = value === '' || /^(?:initial|inherit|unset|revert|revert-layer)$/i.test(value);
   var replacement = value;
   if (invalid) {
-    if (fallback === null) replacement = '';
-    else replacement = expandQueryVars(node, fallback, depth + 1);
+    if (fallback === null) return text;
+    replacement = expandQueryVars(node, fallback, depth + 1);
   } else {
     replacement = expandQueryVars(node, value, depth + 1);
   }
