@@ -17,7 +17,7 @@ pub(crate) use script::run_written_inline_script;
 pub(crate) use writes::{
     capture_parser_write, discard_parser_writes, executed_written_scripts, note_parser_write,
     note_written_script_executed, parser_write_generation, parser_write_state,
-    record_parser_write_nodes,
+    pop_script_write_offset, push_script_write_offset, record_parser_write_nodes,
 };
 
 use crate::realm_local::RealmLocal;

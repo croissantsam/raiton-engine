@@ -9,6 +9,7 @@ struct WriteState {
     created_body: Option<NodeId>,
     executed_scripts: usize,
     generation: u64,
+    insert_offsets: Vec<usize>,
 }
 
 thread_local! {
@@ -27,6 +28,7 @@ pub(super) fn begin_parser_writes(script: Option<NodeId>) {
             created_body: None,
             executed_scripts: 0,
             generation: 0,
+            insert_offsets: Vec::new(),
         });
     });
 }
@@ -104,24 +106,109 @@ pub(crate) fn capture_parser_write(text: &str) -> bool {
         let Some(state) = cell.last_mut() else {
             return false;
         };
+        let mut normalized = String::with_capacity(text.len());
         if text.contains('\r') {
             let mut after_cr = false;
             for ch in text.chars() {
                 if ch == '\r' {
-                    state.buffer.push('\n');
+                    normalized.push('\n');
                     after_cr = true;
                 } else if ch == '\n' && after_cr {
                     after_cr = false;
                 } else {
                     after_cr = false;
-                    state.buffer.push(ch);
+                    normalized.push(ch);
                 }
             }
         } else {
-            state.buffer.push_str(text);
+            normalized.push_str(text);
+        }
+        let insert_at = state.insert_offsets.last().copied();
+        match insert_at {
+            Some(offset) => {
+                let mut offset = offset.min(state.buffer.len());
+                while !state.buffer.is_char_boundary(offset) {
+                    offset += 1;
+                }
+                state.buffer.insert_str(offset, &normalized);
+                if let Some(slot) = state.insert_offsets.last_mut() {
+                    *slot = offset + normalized.len();
+                }
+            }
+            None => state.buffer.push_str(&normalized),
         }
         true
     })
+}
+
+/// Returns the text content of a script node.
+fn text_content(document: &Document, node: NodeId) -> String {
+    let mut out = String::new();
+    let mut stack = vec![node];
+    while let Some(current) = stack.pop() {
+        let Some(current_node) = document.node(current) else {
+            continue;
+        };
+        match current_node.data() {
+            zip_dom::NodeData::Text(text) => out.push_str(text),
+            zip_dom::NodeData::Comment(_) => {}
+            _ => {
+                for child in current_node.children().iter().rev() {
+                    stack.push(*child);
+                }
+            }
+        }
+    }
+    out
+}
+
+/// Finds the byte offset after the end tag of an inline script in `buffer`.
+fn script_end_offset(buffer: &str, text: &str) -> Option<usize> {
+    if text.is_empty() {
+        return None;
+    }
+    for (start, _) in buffer.match_indices(text) {
+        let after_text = start + text.len();
+        let rest = &buffer[after_text..];
+        let Some(close) = rest.find("</script") else {
+            continue;
+        };
+        if close != 0 {
+            continue;
+        }
+        let after_name = rest.len() > close + "</script".len();
+        let next = rest[close + "</script".len()..].chars().next();
+        let delimiter = next.is_some_and(|ch| ch == '>' || ch == '/' || ch.is_ascii_whitespace());
+        if !delimiter && after_name {
+            continue;
+        }
+        let gt = rest[close..].find('>')?;
+        return Some(after_text + close + gt + 1);
+    }
+    None
+}
+
+/// Starts writing of a nested script at the end tag of `node` in the buffer.
+pub(crate) fn push_script_write_offset(node: NodeId) {
+    let text =
+        crate::with_session(|session| text_content(&session.document, node)).unwrap_or_default();
+    PARSER_WRITES.with(|cell| {
+        let mut cell = cell.borrow_mut();
+        let Some(state) = cell.last_mut() else {
+            return;
+        };
+        let offset = script_end_offset(&state.buffer, &text).unwrap_or(state.buffer.len());
+        state.insert_offsets.push(offset);
+    });
+}
+
+/// Ends writing of a nested script and restores the previous insertion point.
+pub(crate) fn pop_script_write_offset() {
+    PARSER_WRITES.with(|cell| {
+        if let Some(state) = cell.borrow_mut().last_mut() {
+            state.insert_offsets.pop();
+        }
+    });
 }
 
 /// Returns the written text and the running script of the parser write.

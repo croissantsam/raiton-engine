@@ -22,7 +22,9 @@ thread_local! {
 /// Runs one inline script element that a parser write inserted.
 pub(crate) fn run_written_inline_script(scope: &mut PinScope<'_, '_>, node: NodeId) {
     let previous = parser_write_script();
+    crate::live_parser::push_script_write_offset(node);
     run_script_node(scope, node, "");
+    crate::live_parser::pop_script_write_offset();
     restore_parser_write_script(previous);
 }
 
