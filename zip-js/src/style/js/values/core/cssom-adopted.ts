@@ -100,7 +100,10 @@ export function installStyleDisabled(): void {
       var sheet = styleSheetFor(this);
       if (sheet !== null) {
         var state = SHEETS.get(sheet);
-        if (state !== undefined) state.disabled = Boolean(value);
+        if (state !== undefined) {
+          state.disabled = Boolean(value);
+          S.CSSOM_EPOCH += 1;
+        }
       }
       return;
     }

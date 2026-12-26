@@ -273,8 +273,12 @@ function clickKind(target: El, path: El[]) {
   if (pickerInput(target)) return 'picker';
   if (toggles(target)) return 'toggle';
   if (forwardsToControl(target)) {
-    // A click on interactive content inside the label does nothing.
-    return interactiveContent(path[0] as unknown as El) && path[0] !== target ? 'none' : 'label';
+    // A click on interactive content inside the label, or on a descendant of
+    // that content, does nothing.
+    for (var index = 0; index < path.length && path[index] !== target; index += 1) {
+      if (interactiveContent(path[index] as unknown as El)) return 'none';
+    }
+    return 'label';
   }
   return 'none';
 }

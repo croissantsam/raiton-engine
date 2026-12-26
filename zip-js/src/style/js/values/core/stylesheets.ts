@@ -68,8 +68,15 @@ export function styleElementBlockedByCSP(element: Element | null | undefined): b
 export function styleElementTypeIsCss(element: Element): boolean {
   if (styleElementBlockedByCSP(element)) return false;
   var raw = typeof element.getAttribute === 'function' ? element.getAttribute('type') : null;
-  if (raw === null || raw === undefined || String(raw).trim() === '') return true;
-  return String(raw).trim().toLowerCase() === 'text/css';
+  if (raw === null || raw === undefined || String(raw) === '') return true;
+  return String(raw).toLowerCase() === 'text/css';
+}
+
+export function styleElementDisabled(element: Element): boolean {
+  var sheet = styleSheetFor(element);
+  if (sheet === null) return false;
+  var state = SHEETS.get(sheet);
+  return state !== undefined && state.disabled === true;
 }
 
 function segmentCounts(): { horizontal: number; vertical: number } {

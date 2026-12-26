@@ -58,7 +58,6 @@ export var INTERACTIVE = {
   img: true,
   input: true,
   label: true,
-  object: true,
   select: true,
   textarea: true,
   video: true,

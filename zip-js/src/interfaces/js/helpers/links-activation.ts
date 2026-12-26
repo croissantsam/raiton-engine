@@ -112,18 +112,20 @@ export function labelsFor(control: El) {
 }
 
 export function interactiveContent(node: El) {
-  return (
-    node !== null &&
-    typeof node === 'object' &&
-    typeof node.localName === 'string' &&
-    (INTERACTIVE as Record<string, boolean>)[node.localName] === true
-  );
+  if (node === null || typeof node !== 'object' || typeof node.localName !== 'string') return false;
+  if (node.namespaceURI !== 'http://www.w3.org/1999/xhtml') return false;
+  var name = node.localName;
+  if (name === 'a') return plainHas(node, 'href');
+  if (name === 'audio' || name === 'video') return plainHas(node, 'controls');
+  if (name === 'img') return plainHas(node, 'usemap');
+  if (name === 'input') return inputType(node) !== 'hidden';
+  return (INTERACTIVE as Record<string, boolean>)[name] === true;
 }
 
 // A click on the summary of a details, or on the details itself, opens or
 // closes it, and the `toggle` event follows.
 export function toggles(element: El) {
-  return element.localName === 'details';
+  return element.localName === 'details' && element.namespaceURI === 'http://www.w3.org/1999/xhtml';
 }
 
 export function toggleDetails(element: El) {

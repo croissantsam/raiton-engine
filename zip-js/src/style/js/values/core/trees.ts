@@ -20,6 +20,7 @@ import {
   linkActive,
   linkCssText,
   mediaQueryMatches,
+  styleElementDisabled,
   styleElementTypeIsCss,
   styleMediaMatches,
   styleSheetFor,
@@ -116,6 +117,7 @@ export function stylesheetKey(document_: Document): string {
       parts.push(
         's' +
           (styleElementTypeIsCss(node!) ? '1' : '0') +
+          (styleElementDisabled(node!) ? '0' : '1') +
           '\u0001' +
           (node!.getAttribute('media') || '') +
           '\u0001' +
@@ -240,7 +242,8 @@ export function documentStylesheets(element: Element): DocumentRules {
   for (var index = 0; index < nodes.length; index++) {
     var node = nodes[index];
     if (node!.localName === 'style') {
-      if (!styleElementTypeIsCss(node!) || !styleMediaMatches(node!)) continue;
+      if (!styleElementTypeIsCss(node!) || !styleMediaMatches(node!) || styleElementDisabled(node!))
+        continue;
       collect(sheetRulesForNode(node!));
     } else if (node!.localName === 'link' && linkActive(node!) && styleMediaMatches(node!)) {
       collect(sheetRulesForNode(node!));

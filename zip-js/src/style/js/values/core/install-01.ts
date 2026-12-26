@@ -290,6 +290,7 @@ export function installPart1(): void {
       var state = SHEETS.get(this);
       if (state === undefined) throw new TypeError('Illegal invocation');
       state.disabled = Boolean(value);
+      S.CSSOM_EPOCH += 1;
     },
     enumerable: true,
     configurable: true,

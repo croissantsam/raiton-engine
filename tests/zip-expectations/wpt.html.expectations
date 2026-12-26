@@ -5449,12 +5449,8 @@ fail html/semantics/document-metadata/the-style-element/style-error-01.html @wpt
 fail html/semantics/document-metadata/the-style-element/style-hash-collision.html @wpt.html 3 tests, 1 passed, 2 failed, 0 timed out, 0.5s
 fail html/semantics/document-metadata/the-style-element/style-load-mutate-while-parsing.xhtml @wpt.html 1 tests, 0 passed, 0 failed, 1 timed out, 1.1s
 skip html/semantics/document-metadata/the-style-element/style-multibyte-text.html @wpt.html 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
-fail html/semantics/document-metadata/the-style-element/style_disabled.html @wpt.html 1 tests, 0 passed, 1 failed, 0 timed out, 0.4s
 fail html/semantics/document-metadata/the-style-element/style_events.html @wpt.html 2 tests, 1 passed, 0 failed, 1 timed out, 0.9s
 fail html/semantics/document-metadata/the-style-element/style_load_event.html @wpt.html 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
-fail html/semantics/document-metadata/the-style-element/style_media.html @wpt.html 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
-fail html/semantics/document-metadata/the-style-element/style_media_change.html @wpt.html 2 tests, 1 passed, 1 failed, 0 timed out, 0.3s
-fail html/semantics/document-metadata/the-style-element/style_type_html.html @wpt.html 5 tests, 4 passed, 1 failed, 0 timed out, 0.8s
 fail html/semantics/document-metadata/the-style-element/style_type_svg.svg @wpt.html 5 tests, 4 passed, 1 failed, 0 timed out, 0.6s
 skip html/semantics/document-metadata/the-style-element/tentative/style-element-basic-import.html @wpt.html 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
 skip html/semantics/document-metadata/the-style-element/tentative/style-element-csp-allowed.html @wpt.html 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
@@ -6373,8 +6369,6 @@ fail html/semantics/forms/the-input-element/show-picker-cross-origin-iframe.html
 skip html/semantics/forms/the-input-element/type-change-to-password-when-parent-has-spellcheck-attr-crash.html @wpt.html 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
 skip html/semantics/forms/the-input-element/type-change-to-password.html @wpt.html 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
 skip html/semantics/forms/the-input-element/type-change-to-same-type.html @wpt.html 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
-fail html/semantics/forms/the-label-element/clicking-interactive-content.html @wpt.html 36 tests, 21 passed, 15 failed, 0 timed out, 1.3s
-fail html/semantics/forms/the-label-element/clicking-noninteractive-unlabelable-content.html @wpt.html 51 tests, 33 passed, 18 failed, 0 timed out, 1.8s
 fail html/semantics/forms/the-label-element/forward-focus-to-associated-element.html @wpt.html timed out after 20s, 1 tests, 0 passed, 0 failed, 1 timed out
 skip html/semantics/forms/the-label-element/iframe-label-attributes.html @wpt.html 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
 fail html/semantics/forms/the-label-element/label-forwarded-click-pointer-properties.html @wpt.html 2 tests, 1 passed, 1 failed, 0 timed out, 1.5s
