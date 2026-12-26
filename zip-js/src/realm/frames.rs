@@ -230,7 +230,7 @@ fn pop_frame_script(scope: &mut PinScope<'_, '_>) {
 pub(crate) fn eval_module_in_frame_realm(
     scope: &mut PinScope<'_, '_>,
     root: NodeId,
-    _script: NodeId,
+    script: NodeId,
     source: &str,
     base: &str,
     page: &str,
@@ -243,12 +243,18 @@ pub(crate) fn eval_module_in_frame_realm(
     };
     let context = FRAME_REALMS.with(|cell| Local::new(scope, &cell.borrow()[index].1));
     let scope = &mut v8::ContextScope::new(scope, context);
+    push_frame_script(scope, script);
+    CURRENT_FRAME_SCRIPTS.with(|cell| cell.borrow_mut().push(script));
     if let Err(error) =
         crate::es_modules::evaluate_module(scope, source, base, page, policy, "same-origin")
         && std::env::var_os("ZIP_HARNESS_DEBUG").is_some()
     {
         eprintln!("frame module error: {error}");
     }
+    CURRENT_FRAME_SCRIPTS.with(|cell| {
+        cell.borrow_mut().pop();
+    });
+    pop_frame_script(scope);
 }
 /// Releases the frame realms, wrappers and host bridges of the closing realm.
 ///

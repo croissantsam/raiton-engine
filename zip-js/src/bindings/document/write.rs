@@ -231,6 +231,36 @@ pub(crate) fn document_write_text(
             .and_then(|(object, key)| object.get(scope, key.into()))
             .is_some_and(|value| value.boolean_value(scope));
     let frame_script = crate::realm::current_frame_script();
+    let frame_loaded = if is_page {
+        false
+    } else {
+        receiver
+            .to_object(scope)
+            .zip(string(scope, "__zipFrameLoaded"))
+            .and_then(|(object, key)| object.get(scope, key.into()))
+            .is_some_and(|value| value.boolean_value(scope))
+    };
+    let module_loading = !is_page
+        && parsing_scripts
+        && !frame_loaded
+        && frame_script.is_some_and(|node| {
+            with_session(|session| {
+                session
+                    .document
+                    .node(node)
+                    .and_then(|node| node.data().as_element())
+                    .is_some_and(|element| {
+                        element.attributes().iter().any(|attribute| {
+                            attribute.name() == "type"
+                                && attribute.value().trim().eq_ignore_ascii_case("module")
+                        })
+                    })
+            })
+            .unwrap_or(false)
+        });
+    if module_loading {
+        return;
+    }
     let result = with_session_mut(|session| {
         session.writes += 1;
         session.bytes += bytes;

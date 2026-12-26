@@ -290,6 +290,20 @@ export function runScripts(frame: FrameElement, deferExternal = false): void {
         continue;
       }
       SCRIPTED_SCRIPTS.add(moduleScript);
+      if (/\bimport\s*\(/.test(moduleText)) {
+        // A dynamic import resolves after the frame load event.
+        (function (root_, script_, text_, base_, page_, policy_) {
+          var runModule = function () {
+            zipHost.__zipEvalModuleInFrame(root_, script_, text_, base_, page_, policy_);
+          };
+          var moduleMicrotask = (
+            globalThis as unknown as { queueMicrotask?: (callback: () => void) => void }
+          ).queueMicrotask;
+          if (typeof moduleMicrotask === 'function') moduleMicrotask(runModule);
+          else setTimeout(runModule, 0);
+        })(root, moduleScript, moduleText, moduleBase, modulePage, modulePolicy);
+        continue;
+      }
       zipHost.__zipEvalModuleInFrame(
         root,
         moduleScript,
@@ -380,6 +394,7 @@ export function fire(frame: FrameElement, source: string): void {
       window_ !== undefined &&
       window_ !== null
     ) {
+      (frameDocument as unknown as { __zipFrameLoaded?: boolean }).__zipFrameLoaded = true;
       frameDocument.__zipReadyState = 'interactive';
       frameDocument.dispatchEvent(new window_.Event('readystatechange'));
       frameDocument.dispatchEvent(new window_.Event('DOMContentLoaded'));
