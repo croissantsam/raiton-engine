@@ -3,6 +3,25 @@
 use super::{EXPANSION_LIMIT, Parser, Reference};
 use crate::NodeId;
 
+/// Decodes one HTML named reference, with its trailing semicolon implied.
+///
+/// Returns `None` when the name is not an HTML reference.
+fn decode_html_entity(name: &str) -> Option<String> {
+    if name.is_empty() {
+        return None;
+    }
+    let literal = format!("&{name};");
+    let options = html5lib_parser::TokenizerOptions::default();
+    let tokens = html5lib_parser::tokenize(&literal, &options);
+    if tokens.len() != 1 {
+        return None;
+    }
+    match &tokens[0] {
+        html5lib_parser::Token::Character(decoded) if decoded != &literal => Some(decoded.clone()),
+        _ => None,
+    }
+}
+
 impl Parser<'_, '_, '_> {
     /// Reads a text run and decodes its references.
     ///
@@ -23,6 +42,7 @@ impl Parser<'_, '_, '_> {
                         // The replacement text goes back into the input, so the
                         // markup it may hold is read as markup.
                         Reference::Entity(value) => self.expand(&value)?,
+                        Reference::Decoded(value) => text.push_str(&value),
                     }
                 }
                 '\r' => {
@@ -65,11 +85,13 @@ impl Parser<'_, '_, '_> {
             let character = char::from_u32(code).filter(|character| *character != '\0')?;
             return Some(Reference::Character(character));
         }
-        let (_, value) = self
-            .entities
-            .iter()
-            .find(|(declared, _)| *declared == name)?;
-        Some(Reference::Entity(value.clone()))
+        if let Some((_, value)) = self.entities.iter().find(|(declared, _)| *declared == name) {
+            return Some(Reference::Entity(value.clone()));
+        }
+        if self.html_entities {
+            return decode_html_entity(&name).map(Reference::Decoded);
+        }
+        None
     }
 
     /// Puts `value` back into the input at the read position.

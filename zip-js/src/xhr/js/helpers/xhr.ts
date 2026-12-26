@@ -67,11 +67,22 @@ XMLHttpRequest.prototype.open = function open(
   state.generation += 1;
   state.method = String(method).toUpperCase();
   state.url = String(url);
-  if (typeof document === 'undefined' && state.url !== '' && typeof globalThis.URL === 'function') {
-    var workerBase = pageUrl();
-    if (workerBase !== '') {
+  // The API base URL is the document base in a page and the worker base
+  // otherwise, so a relative URL in a frame resolves against that frame.
+  if (state.url !== '' && typeof globalThis.URL === 'function') {
+    var base = '';
+    if (typeof document !== 'undefined' && document) {
+      if (typeof document.baseURI === 'string' && document.baseURI !== '') {
+        base = document.baseURI;
+      } else if (typeof document.URL === 'string' && document.URL !== '') {
+        base = document.URL;
+      }
+    } else {
+      base = pageUrl();
+    }
+    if (base !== '') {
       try {
-        state.url = new globalThis.URL(state.url, workerBase).href;
+        state.url = new globalThis.URL(state.url, base).href;
       } catch (error) {}
     }
   }

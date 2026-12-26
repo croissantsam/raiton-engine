@@ -7,9 +7,9 @@ rust-version.workspace = true
 
 [dependencies]
 dom-tree = { path = "../third-party/dom-tree" }
+html5lib-parser = { path = "../third-party/html5lib-parser" }
 
 [dev-dependencies]
-html5lib-parser = { path = "../third-party/html5lib-parser" }
 zip-net = { path = "../zip-net" }
 
 [lints]

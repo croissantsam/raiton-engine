@@ -81,6 +81,7 @@ pub fn parse_xml_fragment(input: &str, bindings: &[(String, String)]) -> Option<
         scope: bindings.to_vec(),
         entities: Vec::new(),
         expanded: 0,
+        html_entities: false,
         hooks: None,
     };
     parser.fragment()?;
@@ -98,6 +99,9 @@ pub trait XmlParseHooks {
 
     /// Runs the script element `element` against `document`.
     fn run_script(&mut self, document: &mut Document, element: NodeId, source: &str);
+
+    /// Notes a processing instruction that the parser appended.
+    fn processing_instruction(&mut self, _node: NodeId) {}
 }
 
 /// Parses `input` as the children of `root`.
@@ -117,6 +121,27 @@ pub fn parse_xml_into(document: &mut Document, root: NodeId, input: &str) -> Opt
         scope: Vec::new(),
         entities: Vec::new(),
         expanded: 0,
+        html_entities: false,
+        hooks: None,
+    };
+    parser.document()
+}
+
+/// Parses `input` as the children of `root` with the HTML named character
+/// references, as an `application/xhtml+xml` document allows.
+pub fn parse_xml_into_xhtml(document: &mut Document, root: NodeId, input: &str) -> Option<()> {
+    if !document.is_document_root(root) {
+        return None;
+    }
+    let mut parser = Parser {
+        source: Cow::Borrowed(input),
+        position: 0,
+        document,
+        root,
+        scope: Vec::new(),
+        entities: Vec::new(),
+        expanded: 0,
+        html_entities: true,
         hooks: None,
     };
     parser.document()
@@ -144,6 +169,7 @@ pub fn parse_xml_into_with_hooks(
         scope: Vec::new(),
         entities: Vec::new(),
         expanded: 0,
+        html_entities: false,
         hooks: Some(hooks),
     };
     parser.document()
@@ -158,6 +184,8 @@ enum Reference {
     Character(char),
     /// The replacement text of a general entity of the internal subset.
     Entity(String),
+    /// The characters of an HTML named reference.
+    Decoded(String),
 }
 
 /// The state of one parse.
@@ -171,6 +199,8 @@ struct Parser<'a, 'd, 'h> {
     entities: Vec<(String, String)>,
     /// How many entity references the parse expanded so far.
     expanded: usize,
+    /// Whether HTML named references are accepted, as XHTML allows.
+    html_entities: bool,
     /// The optional hooks of a live parse.
     hooks: Option<&'h mut dyn XmlParseHooks>,
 }
@@ -189,9 +219,16 @@ impl Parser<'_, '_, '_> {
             .node(parent)
             .and_then(|node| node.children().last().copied());
         self.document.append_child(parent, child).ok()?;
+        let is_instruction = self
+            .document
+            .node(child)
+            .is_some_and(|node| matches!(node.data(), crate::NodeData::ProcessingInstruction(_)));
         let hooks = self.hooks.take();
         if let Some(hook) = hooks {
             hook.child_inserted(parent, child, previous);
+            if is_instruction {
+                hook.processing_instruction(child);
+            }
             self.hooks = Some(hook);
         }
         Some(())

@@ -172,6 +172,7 @@ impl Parser<'_, '_, '_> {
                         // A replacement text inside an attribute value is
                         // literal: its markup is not read as markup here.
                         Reference::Entity(entity) => value.push_str(&entity),
+                        Reference::Decoded(decoded) => value.push_str(&decoded),
                     }
                 }
                 '\r' | '\n' | '\t' => {

@@ -9,7 +9,7 @@ import { host as zipHost } from 'zip:host';
       target: unknown,
     ) => { DOMParser?: { prototype: unknown } } | null | undefined;
     __zipParseHTML: (text: string) => unknown;
-    __zipParseXML: (text: string) => unknown;
+    __zipParseXML: (text: string, xhtml: boolean) => unknown;
     __zipParseXMLError: () => unknown;
     __zipDocumentObject: (parsed: unknown) => Record<string, unknown>;
     __zipDetailsParse?: (document: unknown) => void;
@@ -58,7 +58,7 @@ import { host as zipHost } from 'zip:host';
       if (HTML_TYPES.indexOf(kind) !== -1) {
         parsed = host.__zipParseHTML(String(text));
       } else if (XML_TYPES.indexOf(kind) !== -1) {
-        var xml = host.__zipParseXML(String(text));
+        var xml = host.__zipParseXML(String(text), kind === 'application/xhtml+xml');
         parsed = xml === null ? host.__zipParseXMLError() : xml;
       } else {
         throw new TypeError("'" + kind + "' is not a valid content type");

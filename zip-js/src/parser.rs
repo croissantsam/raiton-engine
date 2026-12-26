@@ -65,9 +65,15 @@ fn parse_xml(
     mut return_value: ReturnValue<'_, Value>,
 ) {
     let text = arguments.get(0).to_rust_string_lossy(scope);
+    let xhtml = arguments.get(1).is_true();
     let root = with_session_mut(|session| {
         let root = session.document.create_document(false);
-        zip_dom::xml::parse_xml_into(&mut session.document, root, &text).map(|()| root)
+        let parsed = if xhtml {
+            zip_dom::xml::parse_xml_into_xhtml(&mut session.document, root, &text)
+        } else {
+            zip_dom::xml::parse_xml_into(&mut session.document, root, &text)
+        };
+        parsed.map(|()| root)
     })
     .flatten();
     if let Some(root) = root {

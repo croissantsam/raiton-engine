@@ -2,7 +2,7 @@
 
 [Back to the conformance index](README.md)
 
-8,949 test files: 3,936 pass, 3,051 fail, 1,962 skip, 0 not run. Remaining: 5,013 (15.7 % of all remaining).
+8,949 test files: 3,949 pass, 3,038 fail, 1,962 skip, 0 not run. Remaining: 5,000 (15.7 % of all remaining).
 
 Run of 2026-12-26 at WPT `3d7a5a5`. The scope and rules are in the [conformance index](README.md).
 
@@ -33,10 +33,10 @@ From the recorded area results. Each scope runs alone with `tests/tools/run-subd
 | `html/rendering` | 553 | 46 | 114 | 393 |
 | `html/semantics` | 3165 | 908 | 1381 | 876 |
 | `html/syntax` | 280 | 58 | 177 | 45 |
-| `html/the-xhtml-syntax` | 16 | 0 | 13 | 3 |
+| `html/the-xhtml-syntax` | 16 | 13 | 0 | 3 |
 | `html/user-activation` | 55 | 3 | 52 | 0 |
 | `html/webappapis` | 311 | 98 | 185 | 28 |
-| **Total** | **10340** | **3687** | **3390** | **3263** |
+| **Total** | **10340** | **3700** | **3377** | **3263** |
 
 </details>
 

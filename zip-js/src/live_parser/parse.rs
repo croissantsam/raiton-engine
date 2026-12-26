@@ -70,6 +70,7 @@ pub(crate) fn parse_html_live(scope: &mut PinScope<'_, '_>, input: &str) {
 struct LiveXmlHooks<'a, 's, 'i> {
     scope: &'a mut PinScope<'s, 'i>,
     pending: Vec<PendingMutation>,
+    instructions: Vec<NodeId>,
     record: bool,
 }
 
@@ -87,16 +88,22 @@ impl XmlParseHooks for LiveXmlHooks<'_, '_, '_> {
         });
     }
 
+    fn processing_instruction(&mut self, node: NodeId) {
+        self.instructions.push(node);
+    }
+
     fn run_script(&mut self, document: &mut Document, element: NodeId, source: &str) {
         let Some(previous) = enter_parser_document(document, Document::new_xml()) else {
             return;
         };
         flush_pending(self.scope, &mut self.pending);
+        flush_stylesheet_instructions(self.scope, &mut self.instructions);
         self.scope.perform_microtask_checkpoint();
-        if script_started(element) {
+        let script_info = parser_script_text(self.scope, element, source);
+        if script_info.is_some() && script_started(element) {
             crate::connection::mark_script_started(element);
         }
-        if let Some(info) = parser_script_text(self.scope, element, source)
+        if let Some(info) = script_info
             && !info.text.is_empty()
         {
             call_global_node(self.scope, "__zipPushCurrentScript", element);
@@ -160,6 +167,37 @@ impl XmlParseHooks for LiveXmlHooks<'_, '_, '_> {
     }
 }
 
+/// Processes the `xml-stylesheet` processing instructions the parser saw, in
+/// document order, so their sheets apply before the next script runs.
+fn flush_stylesheet_instructions(scope: &mut PinScope<'_, '_>, instructions: &mut Vec<NodeId>) {
+    for node in std::mem::take(instructions) {
+        let is_stylesheet = crate::with_session(|session| {
+            let Some(node) = session.document.node(node) else {
+                return false;
+            };
+            matches!(
+                node.data(),
+                zip_dom::NodeData::ProcessingInstruction(instruction)
+                    if instruction.target() == "xml-stylesheet"
+            )
+        })
+        .unwrap_or(false);
+        if !is_stylesheet {
+            continue;
+        }
+        let global = scope.get_current_context().global(scope);
+        let Some(hook) = crate::js_modules::lookup(scope, "__zipProcessStylesheetPI")
+            .and_then(|value| v8::Local::<v8::Function>::try_from(value).ok())
+        else {
+            continue;
+        };
+        let object = crate::bindings::node_object(scope, node);
+        let try_catch = std::pin::pin!(v8::TryCatch::new(scope));
+        let try_catch = try_catch.init();
+        let _ = hook.call(&try_catch, global.into(), &[object.into()]);
+    }
+}
+
 /// Parses `input` as XML and runs its XHTML scripts in the open realm.
 ///
 /// Returns whether the XML was well formed.
@@ -172,6 +210,7 @@ pub(crate) fn parse_xml_live(scope: &mut PinScope<'_, '_>, input: &str) -> bool 
     let mut hooks = LiveXmlHooks {
         scope,
         pending: Vec::new(),
+        instructions: Vec::new(),
         record: false,
     };
     let parsed =
