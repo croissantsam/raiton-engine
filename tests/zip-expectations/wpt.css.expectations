@@ -4213,9 +4213,6 @@ fail css/css-sizing/aspect-ratio/flex-aspect-ratio-row-percentage-height-child.h
 fail css/css-sizing/aspect-ratio/fractional-aspect-ratio.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.1s
 fail css/css-sizing/aspect-ratio/inheritance.html @wpt.css 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
 fail css/css-sizing/aspect-ratio/intrinsic-contribution-transferred-min-width-001.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
-fail css/css-sizing/aspect-ratio/parsing/aspect-ratio-computed.html @wpt.css 13 tests, 0 passed, 13 failed, 0 timed out, 0.1s
-fail css/css-sizing/aspect-ratio/parsing/aspect-ratio-valid.html @wpt.css 14 tests, 0 passed, 14 failed, 0 timed out, 0.1s
-fail css/css-sizing/aspect-ratio/parsing/aspect-ratio.html @wpt.css 11 tests, 5 passed, 6 failed, 0 timed out, 0.1s
 fail css/css-sizing/aspect-ratio/quirks-mode-001.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
 fail css/css-sizing/aspect-ratio/quirks-mode-002.html @wpt.css not triaged
 fail css/css-sizing/aspect-ratio/quirks-mode-003.html @wpt.css not triaged

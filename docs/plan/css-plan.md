@@ -1034,3 +1034,10 @@ down as a gap and the next cluster starts.
   `css/css-text-decor/text-shadow/parsing` files pass. The `css/` count moves
   to 17,126 pass and 15,943 fail; the global count moves to 33,133 pass and
   26,322 fail.
+
+- Aspect-ratio parsing (2026-12-26): `aspect-ratio` accepts `auto` and
+  `<number> [ / <number> ]?` values, supports `auto` with a ratio, adds the
+  default `1` denominator and rejects invalid values. All recorded
+  `css/css-sizing/aspect-ratio/parsing` files pass. The `css/` count moves to
+  17,129 pass and 15,940 fail; the global count moves to 33,136 pass and 26,319
+  fail.
