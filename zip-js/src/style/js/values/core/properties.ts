@@ -199,6 +199,10 @@ function splitDeclarations(source: string): string[] {
       index = close === -1 ? source.length : close + 2;
       continue;
     }
+    if (ch === '\\') {
+      index += 2;
+      continue;
+    }
     if (ch === ' ' || ch === '\t' || ch === '\n' || ch === '\r' || ch === '\f') {
       index++;
       continue;
@@ -285,6 +289,10 @@ function validValueSyntax(value: string): boolean {
     if (quote !== '') {
       if (ch === '\\') index++;
       else if (ch === quote) quote = '';
+      continue;
+    }
+    if (ch === '\\') {
+      index++;
       continue;
     }
     if (ch === '"' || ch === "'") quote = ch;

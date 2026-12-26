@@ -10,11 +10,15 @@ import { applyAnimatedPropertyValues, applySvgValues } from './computed-items-sv
 import { finalizeComputedItems } from './computed-items-final';
 import { applyTimelineComputedValues } from './timeline-props';
 import { computedFontSizeFor } from './computed-values';
+import { finalizeContentValues } from './content-values';
 
 export function computedItemsInner(element: Element, pseudo: string): StyleItem[] {
   if (pseudo !== '') {
     if (pseudo === '::backdrop') {
       return [{ name: 'overlay', value: 'none', important: false }];
+    }
+    if (pseudo === '::before' || pseudo === '::after') {
+      return [{ name: 'content', value: 'none', important: false }];
     }
     return [];
   }
@@ -47,6 +51,7 @@ export function computedItemsInner(element: Element, pseudo: string): StyleItem[
     appearance.computedColor,
   );
   finalizeComputedItems(element, items, appearance.flexCtx);
+  finalizeContentValues(items, appearance.flexCtx);
   if (S.SNAPSHOT_SHEETS !== null) S.SNAPSHOT_SHEETS.set(element, items);
   return items;
 }

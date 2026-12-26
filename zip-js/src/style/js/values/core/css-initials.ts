@@ -53,6 +53,8 @@ export var INITIAL_VALUES: Record<string, string> = {
   'background-position': '0% 0%',
   'background-repeat': 'repeat',
   'background-size': 'auto',
+  'bookmark-level': 'none',
+  'bookmark-state': 'open',
   'border-bottom-color': 'currentcolor',
   'border-bottom-left-radius': '0px',
   'border-bottom-right-radius': '0px',

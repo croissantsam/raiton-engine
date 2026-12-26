@@ -1102,3 +1102,18 @@ For the current full-run numbers, see [`conformance/README.md`](conformance/READ
   color scheme support and animation interpolation. The `css/` count moves to
   16,835 pass and 16,231 fail; the global count moves to 32,787 pass and
   26,665 fail.
+
+- Content, quotes and bookmark properties (2026-12-25): `content` parses the
+  content list with strings, quote keywords, `url()`, gradients, `counter()` and
+  `counters()` with `decimal` omission and `symbols()` counter styles, escaped
+  identifiers and an optional `/` alt-text list; computed values resolve
+  lengths in gradients and canonicalize direction, colors, shapes and angles.
+  `quotes` accepts `none`, `auto`, `match-parent` or an even list of strings,
+  and `bookmark-level` and `bookmark-state` accept their keywords with initial
+  values `none` and `open`. Pseudo-elements `::before` and `::after` compute
+  `content: none`. The parsing files, `computed-value.html`, `inheritance.html`
+  and `element-replacement-dynamic-002.html` pass (9 files, 234 tests); nine
+  recorded lines are removed from `wpt.css.expectations`, and the animation and
+  no-interpolation files stay recorded failures. The `css/` count moves to
+  16,844 pass and 16,222 fail; the global count moves to 32,807 pass and
+  26,645 fail.

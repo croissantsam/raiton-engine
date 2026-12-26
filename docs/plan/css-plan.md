@@ -43,7 +43,8 @@ Rules that do not change ([`07-testing.md`](../07-testing.md), §16):
   (`css/css-will-change` passes whole), overscroll-behavior parsing, inheritance
   and logical mapping (five files of `css/css-overscroll-behavior`), color-scheme
   parsing and the print-color-adjust keyword with its color-adjust alias (five
-  files of `css/css-color-adjust`), line clamp across block children, zoom and
+  files of `css/css-color-adjust`), content, quotes and bookmark parsing with
+  computed content gradients and `::before`/`::after` content `none`, line clamp across block children, zoom and
   `sign()` lengths, viewport-segment media queries and `env()`, fallback boxes
   for form widgets and the generated-widget paint gap (all
   `css-ui/compute-kind-widget-generated` skips are gone), the split of

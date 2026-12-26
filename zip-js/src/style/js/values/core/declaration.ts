@@ -44,6 +44,12 @@ import {
 } from './declaration-checks';
 import { isTimelineProperty, prepareTimelineDeclaration } from './timeline-props';
 import { envSyntaxValid } from './env';
+import {
+  checkBookmarkLevel,
+  checkBookmarkState,
+  checkContent,
+  checkQuotes,
+} from './content-values';
 
 // Parses a CSS <urange> descriptor value. Comments may separate tokens, but
 // other CSS whitespace is not allowed. Returns the canonical uppercase form.
@@ -113,6 +119,10 @@ export function prepareDeclaration(
   // value grammar accepts it inside a numeric or keyword value.
   if (text.indexOf('\u000b') !== -1) return null;
   if (hasOutsideBlock(text)) return null;
+  if (name === 'content') return checkContent(text);
+  if (name === 'quotes') return checkQuotes(text);
+  if (name === 'bookmark-level') return checkBookmarkLevel(text);
+  if (name === 'bookmark-state') return checkBookmarkState(text);
   if (/var\(|env\(|attr\(/i.test(text)) {
     if (/env\(/i.test(text) && !envSyntaxValid(text)) return null;
     return text;
