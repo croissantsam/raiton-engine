@@ -374,6 +374,13 @@ export function loadExternalScript(
   }
 }
 
+function adjustPendingResourceLoads(delta: number): void {
+  var state = windowState(globalThis);
+  var count = state['pendingResourceLoads'];
+  var current = typeof count === 'number' ? count : 0;
+  state['pendingResourceLoads'] = Math.max(0, current + delta);
+}
+
 // Returns the task that loads and runs the external source of `node`.
 export function externalTask(node: ConnNode): () => void {
   return function () {
@@ -404,47 +411,58 @@ export function externalTask(node: ConnNode): () => void {
     ) {
       return;
     }
+    adjustPendingResourceLoads(1);
+    var pendingReleased = false;
+    var releasePending = function (): void {
+      if (pendingReleased) return;
+      pendingReleased = true;
+      adjustPendingResourceLoads(-1);
+    };
     loadExternalScript(
       external,
       function (text: string | null, contentType: unknown, nosniff: unknown, finalUrl?: string) {
-        if (externalSource(node) === null) {
-          return;
+        try {
+          if (externalSource(node) === null) {
+            return;
+          }
+          if (text === null || text === undefined) {
+            fireScriptEvent(node, 'error');
+            return;
+          }
+          if (typeof text !== 'string' || blockedByMime(contentType, nosniff === true)) {
+            fireScriptEvent(node, 'error');
+            return;
+          }
+          if (
+            typeof finalUrl === 'string' &&
+            finalUrl !== '' &&
+            typeof zipHost.__zipCSPAllowScript === 'function' &&
+            zipHost.__zipCSPAllowScript(node, finalUrl, null) === false
+          ) {
+            fireScriptEvent(node, 'error');
+            return;
+          }
+          if (scriptDocument !== null && scriptDocument !== undefined) {
+            scriptDocument.__zipCurrentScriptURL = external as string;
+            var externalSourceFile = external as string;
+            if (externalSourceFile.slice(0, 5) === 'data:') externalSourceFile = 'data';
+            else if (externalSourceFile.slice(0, 5) === 'blob:') externalSourceFile = 'blob';
+            scriptDocument.__zipCurrentScriptPosition = {
+              lineNumber: 1,
+              columnNumber: 1,
+              sourceFile: externalSourceFile,
+              sourceText: text,
+            };
+          }
+          run(node, text);
+          if (scriptDocument !== null && scriptDocument !== undefined) {
+            scriptDocument.__zipCurrentScriptURL = '';
+            delete scriptDocument.__zipCurrentScriptPosition;
+          }
+          fireScriptEvent(node, 'load');
+        } finally {
+          releasePending();
         }
-        if (text === null || text === undefined) {
-          fireScriptEvent(node, 'error');
-          return;
-        }
-        if (typeof text !== 'string' || blockedByMime(contentType, nosniff === true)) {
-          fireScriptEvent(node, 'error');
-          return;
-        }
-        if (
-          typeof finalUrl === 'string' &&
-          finalUrl !== '' &&
-          typeof zipHost.__zipCSPAllowScript === 'function' &&
-          zipHost.__zipCSPAllowScript(node, finalUrl, null) === false
-        ) {
-          fireScriptEvent(node, 'error');
-          return;
-        }
-        if (scriptDocument !== null && scriptDocument !== undefined) {
-          scriptDocument.__zipCurrentScriptURL = external as string;
-          var externalSourceFile = external as string;
-          if (externalSourceFile.slice(0, 5) === 'data:') externalSourceFile = 'data';
-          else if (externalSourceFile.slice(0, 5) === 'blob:') externalSourceFile = 'blob';
-          scriptDocument.__zipCurrentScriptPosition = {
-            lineNumber: 1,
-            columnNumber: 1,
-            sourceFile: externalSourceFile,
-            sourceText: text,
-          };
-        }
-        run(node, text);
-        if (scriptDocument !== null && scriptDocument !== undefined) {
-          scriptDocument.__zipCurrentScriptURL = '';
-          delete scriptDocument.__zipCurrentScriptPosition;
-        }
-        fireScriptEvent(node, 'load');
       },
       moduleRequestInit(node, corsRequestInit(node)),
       node,

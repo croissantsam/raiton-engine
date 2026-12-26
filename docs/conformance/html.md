@@ -2,7 +2,7 @@
 
 [Back to the conformance index](README.md)
 
-8,949 test files: 3,949 pass, 3,038 fail, 1,962 skip, 0 not run. Remaining: 5,000 (15.7 % of all remaining).
+8,949 test files: 3,956 pass, 3,031 fail, 1,962 skip, 0 not run. Remaining: 4,993 (15.7 % of all remaining).
 
 Run of 2026-12-26 at WPT `3d7a5a5`. The scope and rules are in the [conformance index](README.md).
 
@@ -23,7 +23,7 @@ From the recorded area results. Each scope runs alone with `tests/tools/run-subd
 | `html/cross-origin-embedder-policy` | 52 | 4 | 46 | 2 |
 | `html/cross-origin-opener-policy` | 118 | 6 | 112 | 0 |
 | `html/document-isolation-policy` | 33 | 1 | 32 | 0 |
-| `html/dom` | 376 | 143 | 93 | 140 |
+| `html/dom` | 376 | 150 | 86 | 140 |
 | `html/editing` | 1015 | 54 | 136 | 825 |
 | `html/infrastructure` | 51 | 8 | 40 | 3 |
 | `html/interaction` | 216 | 53 | 153 | 10 |
@@ -36,7 +36,7 @@ From the recorded area results. Each scope runs alone with `tests/tools/run-subd
 | `html/the-xhtml-syntax` | 16 | 13 | 0 | 3 |
 | `html/user-activation` | 55 | 3 | 52 | 0 |
 | `html/webappapis` | 311 | 98 | 185 | 28 |
-| **Total** | **10340** | **3700** | **3377** | **3263** |
+| **Total** | **10340** | **3707** | **3370** | **3263** |
 
 </details>
 

@@ -332,6 +332,9 @@ interface TokenState {
     ) {
       return value === 'noreferrer' || value === 'noopener' || value === 'opener';
     }
+    if (state.attribute === 'blocking') {
+      return value === 'render';
+    }
     if (state.attribute === 'focusgroup') {
       return FOCUSGROUP_TOKENS.indexOf(value) !== -1;
     }
@@ -606,6 +609,15 @@ interface TokenState {
   defineTokenList('sizes', 'sizes', function (element: TokenElement) {
     return element.namespaceURI === HTML && isOneOf(element, ['link']);
   });
+  defineTokenList(
+    'blocking',
+    'blocking',
+    function (element: TokenElement) {
+      return element.namespaceURI === HTML && isOneOf(element, ['link', 'script', 'style']);
+    },
+    true,
+    ['HTMLLinkElement', 'HTMLScriptElement', 'HTMLStyleElement'],
+  );
   // `focusGroup` is on the HTMLOrSVGOrMathMLElement mixin, so every element.
   defineTokenList(
     'focusGroup',

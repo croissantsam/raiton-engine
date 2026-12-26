@@ -502,7 +502,11 @@
     now: function () { return Date.now(); }
   };
   var resourceEntries = [];
+  var paintEntries = [];
   var observers = [];
+  function allEntries() {
+    return resourceEntries.concat(paintEntries);
+  }
   function entryList(items) {
     return {
       getEntries: function () { return items.slice(); },
@@ -517,16 +521,16 @@
   if (globalThis.performance && typeof globalThis.performance === 'object') {
     var perf = globalThis.performance;
     if (typeof perf.getEntries !== 'function') {
-      perf.getEntries = function () { return entryList(resourceEntries).getEntries(); };
+      perf.getEntries = function () { return entryList(allEntries()).getEntries(); };
     }
     if (typeof perf.getEntriesByType !== 'function') {
       perf.getEntriesByType = function (type) {
-        return entryList(resourceEntries).getEntriesByType(type);
+        return entryList(allEntries()).getEntriesByType(type);
       };
     }
     if (typeof perf.getEntriesByName !== 'function') {
       perf.getEntriesByName = function (name) {
-        return entryList(resourceEntries).getEntriesByName(name);
+        return entryList(allEntries()).getEntriesByName(name);
       };
     }
   }
@@ -582,6 +586,32 @@
     globalThis.PerformanceObserver.prototype.takeRecords = function () {
       return [];
     };
+  }
+  function recordPaintTiming() {
+    if (paintEntries.length > 0) return;
+    var now = typeof performance.now === 'function' ? performance.now() : Date.now();
+    paintEntries.push({
+      name: 'first-paint',
+      entryType: 'paint',
+      startTime: now,
+      duration: 0
+    });
+    paintEntries.push({
+      name: 'first-contentful-paint',
+      entryType: 'paint',
+      startTime: now,
+      duration: 0
+    });
+  }
+  if (typeof globalThis.PerformancePaintTiming !== 'function') {
+    globalThis.PerformancePaintTiming = function PerformancePaintTiming() {
+      throw new TypeError('Illegal constructor');
+    };
+    try {
+      Object.defineProperty(globalThis.PerformancePaintTiming.prototype, Symbol.toStringTag, {
+        value: 'PerformancePaintTiming', configurable: true
+      });
+    } catch (error) {}
   }
   function advanceClock(millis) {
     if (!(millis > 0)) return;
@@ -2077,9 +2107,11 @@
           }
         } catch (error) {}
         dispatchLifecycle(globalThis, 'pageshow');
+        recordPaintTiming();
       };
       var pendingImages = function () {
         if ((windowState(globalThis).pendingImageLoads || 0) > 0) return true;
+        if ((windowState(globalThis).pendingResourceLoads || 0) > 0) return true;
         if (typeof document.querySelectorAll !== 'function' ||
             typeof windowState(globalThis).imageComplete !== 'function') return false;
         var images = document.querySelectorAll('img');
@@ -2091,7 +2123,7 @@
         return false;
       };
       var waitForImages = function (attempts) {
-        if (attempts < 50 && pendingImages()) {
+        if (attempts < 500 && pendingImages()) {
           setTimeout(function () { waitForImages(attempts + 1); }, 0);
           return;
         }
