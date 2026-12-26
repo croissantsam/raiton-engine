@@ -870,8 +870,6 @@ fail css/css-break/out-of-flow-in-multicolumn-108.html @wpt.css 1 tests, 0 passe
 fail css/css-break/overflow-clip-007.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
 fail css/css-break/page-break-important.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
 fail css/css-break/page-break-legacy-shorthands.html @wpt.css 7 tests, 2 passed, 5 failed, 0 timed out, 0.2s
-fail css/css-break/parsing/orphans-computed.html @wpt.css 3 tests, 0 passed, 3 failed, 0 timed out, 0.2s
-fail css/css-break/parsing/widows-computed.html @wpt.css 3 tests, 0 passed, 3 failed, 0 timed out, 0.2s
 fail css/css-break/relpos-inline-hit-testing.html @wpt.css 7 tests, 3 passed, 4 failed, 0 timed out, 0.2s
 fail css/css-break/table/border-spacing.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
 fail css/css-break/table/repeated-section/hit-test-relative-in-transform.tentative.html @wpt.css 6 tests, 0 passed, 6 failed, 0 timed out, 0.2s

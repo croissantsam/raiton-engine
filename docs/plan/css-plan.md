@@ -923,6 +923,11 @@ down as a gap and the next cluster starts.
   moves to 16,947 pass and 16,122 fail; the global count moves to 32,954 pass
   and 26,501 fail.
 
+- Break parsing (2026-12-26): the `css/css-break/parsing` files now pass,
+  including computed `orphans` and `widows` math. The `css/` count moves to
+  17,021 pass and 16,048 fail; the global count moves to 33,028 pass and 26,427
+  fail.
+
 - Paint API parsing (2026-12-26): `background-image` accepts `paint()`
   functions with canonical name whitespace and closes a missing parenthesis. All
   recorded `css/css-paint-api/parsing` files pass. The `css/` count moves to
