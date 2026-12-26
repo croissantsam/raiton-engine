@@ -270,6 +270,9 @@ pub(crate) fn subtree_needs_connection(
                     | "video"
                     | "source"
                     | "track"
+                    | "option"
+                    | "selectedcontent"
+                    | "select"
             ) {
                 return true;
             }

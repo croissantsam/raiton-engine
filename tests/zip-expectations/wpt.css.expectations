@@ -3856,8 +3856,6 @@ fail css/css-scroll-anchoring/opt-out-dynamic.html @wpt.css 1 tests, 0 passed, 1
 fail css/css-scroll-anchoring/opt-out-inner-table.html @wpt.css not triaged
 fail css/css-scroll-anchoring/opt-out-table.html @wpt.css not triaged
 fail css/css-scroll-anchoring/opt-out.html @wpt.css 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
-fail css/css-scroll-anchoring/parsing/overflow-anchor-computed.html @wpt.css 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
-fail css/css-scroll-anchoring/parsing/overflow-anchor-valid.html @wpt.css 2 tests, 0 passed, 2 failed, 0 timed out, 0.1s
 fail css/css-scroll-anchoring/position-change-heuristic-in-nested-scroll-box.html @wpt.css 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
 fail css/css-scroll-anchoring/position-change-heuristic.html @wpt.css 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
 fail css/css-scroll-anchoring/reading-scroll-forces-anchoring.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s

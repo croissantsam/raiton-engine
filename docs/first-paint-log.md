@@ -1210,3 +1210,5 @@ For the current full-run numbers, see [`conformance/README.md`](conformance/READ
 - 2026-12-26: finished the `css/css-paint-api/parsing` files.
 
 - 2026-12-26: finished the `css/css-break/parsing` files.
+
+- 2026-12-26: finished the `css/css-scroll-anchoring/parsing` files.

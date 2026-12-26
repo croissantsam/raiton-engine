@@ -67,8 +67,24 @@ export function installConnectionBridges(): void {
     if (nodes === null || nodes === undefined) {
       return;
     }
+    var selectedContentInserted = (
+      zipHost as unknown as {
+        __zipSelectedContentInserted?: (nodes: ZipConnectionNodeList) => void;
+      }
+    ).__zipSelectedContentInserted;
+    if (typeof selectedContentInserted === 'function') {
+      selectedContentInserted(nodes);
+    }
+    var selectedContentPostConnection = (
+      zipHost as unknown as {
+        __zipSelectedContentPostConnection?: (node: ZipConnectionNode) => void;
+      }
+    ).__zipSelectedContentPostConnection;
     for (var index = 0; index < nodes.length; index++) {
       walk(nodes[index], function (child) {
+        if (typeof selectedContentPostConnection === 'function') {
+          selectedContentPostConnection(child);
+        }
         if (child.nodeType === 1) {
           var styleValue =
             typeof child.getAttribute === 'function' ? child.getAttribute('style') : null;

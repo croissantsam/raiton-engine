@@ -49,7 +49,7 @@ export var PROPERTIES = (
   'list-style-type margin margin-bottom margin-left margin-right margin-top margin-trim ' +
   'marker marker-end marker-mid marker-start max-height max-width min-height min-width size min-size max-size ' +
   'mask mask-type object-fit opacity order outline ' +
-  'orphans overflow overflow-x overflow-y overscroll-behavior padding padding-bottom padding-left page ' +
+  'orphans overflow-anchor overflow overflow-x overflow-y overscroll-behavior padding padding-bottom padding-left page ' +
   'padding-right padding-top paint-order path-length perspective pointer-events position ' +
   'quotes r resize scale ' +
   'right row-gap ruby-align ruby-merge ruby-overhang ruby-position rx ry shape-image-threshold shape-margin shape-rendering ' +

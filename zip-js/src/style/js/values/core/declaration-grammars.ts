@@ -33,6 +33,7 @@ var KEYWORD_PROPERTIES: Record<string, string> = {
     'normal multiply screen overlay darken lighten color-dodge color-burn hard-light soft-light difference exclusion hue saturation color luminosity plus-darker plus-lighter',
   'object-fit': 'fill contain cover none scale-down',
   'reading-flow': 'normal source-order flex-visual flex-flow grid-rows grid-columns grid-order',
+  'overflow-anchor': 'auto none',
   'overflow-wrap': 'normal break-word anywhere',
   'overflow-x': 'visible hidden clip scroll auto overlay',
   'overflow-y': 'visible hidden clip scroll auto overlay',

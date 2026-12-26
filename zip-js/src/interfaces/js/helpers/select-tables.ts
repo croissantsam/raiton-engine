@@ -279,6 +279,7 @@ var SELECTEDCONTENT_HIDDEN: Record<string, boolean> = {
 
 interface SelectedContentDocument {
   createTextNode(text: string): Node;
+  createDocumentFragment(): Node;
 }
 
 function cloneIntoSelectedContent(source: El, target: El, document_: SelectedContentDocument) {
@@ -445,10 +446,12 @@ export function syncSelectedContent(select: El, force?: boolean) {
   var chosen = selectedOptionsFor(select);
   var option = chosen.length === 0 ? null : (chosen[0] as unknown as El);
   var document_ = select.ownerDocument;
+  PENDING_SELECTEDCONTENT.delete(select);
   var optionHTML = option === null ? '' : String(option.innerHTML ?? '');
   for (var at = 0; at < contents.length; at++) {
     var content = contents[at]!;
     var previous = SELECTED_CONTENT_SOURCE.get(content);
+    PENDING_SELECTEDCONTENT.delete(select);
     if (force !== true && previous !== undefined && previous === option) continue;
     var currentHTML = String(content.innerHTML ?? '');
     if (force !== true && previous === undefined && currentHTML === optionHTML) {
@@ -456,6 +459,26 @@ export function syncSelectedContent(select: El, force?: boolean) {
       continue;
     }
     SELECTED_CONTENT_SOURCE.set(content, option);
+    var replaceAll = (
+      zipHost as unknown as { __zipReplaceAll?: (parent: Node, node: Node | null) => void }
+    ).__zipReplaceAll;
+    if (
+      document_ !== null &&
+      document_ !== undefined &&
+      typeof replaceAll === 'function' &&
+      typeof (document_ as unknown as SelectedContentDocument).createDocumentFragment === 'function'
+    ) {
+      var documentSource = document_ as unknown as SelectedContentDocument;
+      if (option === null) {
+        replaceAll(content as unknown as Node, null);
+        continue;
+      }
+      var fragment = documentSource.createDocumentFragment();
+      cloneIntoSelectedContent(option, fragment as unknown as El, documentSource);
+      replaceAll(content as unknown as Node, fragment);
+      CONTENT_VERSION.set(content, (CONTENT_VERSION.get(content) ?? 0) + 1);
+      continue;
+    }
     while (content.firstChild !== null && content.firstChild !== undefined) {
       content.removeChild(content.firstChild);
     }
@@ -463,6 +486,150 @@ export function syncSelectedContent(select: El, force?: boolean) {
     cloneIntoSelectedContent(option, content, document_ as unknown as SelectedContentDocument);
   }
 }
+
+var PENDING_SELECTEDCONTENT = new WeakSet<El>();
+var CONTENT_VERSION = new WeakMap<El, number>();
+var MOVED_CONTENTS: El[] = [];
+var MOVED_VERSION = new WeakMap<El, number>();
+var MOVED_SCHEDULED = false;
+
+function runMovedContentUpdates(): void {
+  MOVED_SCHEDULED = false;
+  var list = MOVED_CONTENTS;
+  MOVED_CONTENTS = [];
+  var selects: El[] = [];
+  for (var index = 0; index < list.length; index++) {
+    var content = list[index]!;
+    if ((CONTENT_VERSION.get(content) ?? 0) !== (MOVED_VERSION.get(content) ?? 0)) continue;
+    var select = selectOfNode(content);
+    if (select === null || select.isConnected !== true) continue;
+    if (plainHas(select, 'multiple')) continue;
+    if (selects.indexOf(select) < 0) selects.push(select);
+  }
+  for (var selectIndex = 0; selectIndex < selects.length; selectIndex++) {
+    syncSelectedContent(selects[selectIndex]!, true);
+  }
+}
+
+function queueMovedSelectedContent(content: El): void {
+  if (MOVED_CONTENTS.indexOf(content) < 0) {
+    MOVED_CONTENTS.push(content);
+    MOVED_VERSION.set(content, CONTENT_VERSION.get(content) ?? 0);
+  }
+  if (MOVED_SCHEDULED) return;
+  MOVED_SCHEDULED = true;
+  if (typeof globalThis.queueMicrotask === 'function')
+    globalThis.queueMicrotask(runMovedContentUpdates);
+  else void Promise.resolve().then(runMovedContentUpdates);
+}
+
+export function selectBeforeRemove(node: El): void {
+  if (node === null || node === undefined || node.nodeType !== 1) return;
+  var name = String(node.localName || '').toLowerCase();
+  if (name === 'select') return;
+  if (name === 'selectedcontent') {
+    queueMovedSelectedContent(node);
+    return;
+  }
+  var parent = node.parentNode as unknown as El | null;
+  while (parent !== null && parent !== undefined && parent.nodeType === 1) {
+    if (String(parent.localName || '').toLowerCase() === 'select') {
+      var select = parent;
+      var options = subtreeHas(node, 'option')
+        ? node.localName && String(node.localName).toLowerCase() === 'option'
+          ? [node]
+          : []
+        : [];
+      var found =
+        typeof node.querySelectorAll === 'function' ? node.querySelectorAll('option') : [];
+      for (var index = 0; index < found.length; index++)
+        options.push(found[index] as unknown as El);
+      var changed = false;
+      for (var optionIndex = 0; optionIndex < options.length; optionIndex++) {
+        if (selectednessOf(options[optionIndex]!)) changed = true;
+      }
+      if (!changed && selectDisplaySize(select) === 1 && options.length > 0) changed = true;
+      if (changed) {
+        PENDING_SELECTEDCONTENT.add(select);
+        var run = function () {
+          syncSelectedContent(select, false);
+        };
+        if (typeof globalThis.queueMicrotask === 'function') globalThis.queueMicrotask(run);
+        else void Promise.resolve().then(run);
+      }
+      return;
+    }
+    parent = parent.parentNode as unknown as El | null;
+  }
+}
+
+function insideSelectedContent(node: El): boolean {
+  var owner = node.parentNode as unknown as El | null;
+  while (owner !== null && owner !== undefined && owner.nodeType === 1) {
+    if (String(owner.localName || '').toLowerCase() === 'selectedcontent') return true;
+    owner = owner.parentNode as unknown as El | null;
+  }
+  return false;
+}
+
+function selectedContentInserted(nodes: unknown): void {
+  if (nodes === null || nodes === undefined || typeof nodes !== 'object') return;
+  var list = nodes as ArrayLike<El>;
+  for (var index = 0; index < list.length; index++) {
+    var node = list[index]!;
+    if (node === null || node === undefined || node.nodeType !== 1) continue;
+    var options: El[] = [];
+    if (String(node.localName || '').toLowerCase() === 'option') options.push(node);
+    if (typeof node.querySelectorAll === 'function') {
+      var found = node.querySelectorAll('option');
+      for (var at = 0; at < found.length; at++) options.push(found[at] as unknown as El);
+    }
+    for (var optionIndex = 0; optionIndex < options.length; optionIndex++) {
+      var option = options[optionIndex]!;
+      if (insideSelectedContent(option)) continue;
+      var select = selectOfNode(option);
+      if (select === null || select.isConnected !== true) continue;
+      if (plainHas(select, 'multiple')) continue;
+      PENDING_SELECTEDCONTENT.add(select);
+    }
+  }
+}
+
+function selectedContentPostConnection(node: unknown): void {
+  if (node === null || node === undefined || typeof node !== 'object') return;
+  var element = node as El;
+  if (element.nodeType !== 1) return;
+  var name = String(element.localName || '').toLowerCase();
+  if (name === 'selectedcontent') {
+    var owner = selectOfNode(element);
+    if (owner === null || owner.isConnected !== true) return;
+    if (plainHas(owner, 'multiple')) return;
+    if (PENDING_SELECTEDCONTENT.has(owner)) return;
+    syncSelectedContent(owner, false);
+    return;
+  }
+  if (name === 'option') {
+    if (insideSelectedContent(element)) return;
+    var select = selectOfNode(element);
+    if (select === null || select.isConnected !== true) return;
+    if (plainHas(select, 'multiple')) return;
+    if (!PENDING_SELECTEDCONTENT.has(select)) return;
+    PENDING_SELECTEDCONTENT.delete(select);
+    syncSelectedContent(select, false);
+  }
+}
+
+(
+  zipHost as unknown as {
+    __zipSelectedContentInserted?: (nodes: unknown) => void;
+    __zipSelectedContentPostConnection?: (node: unknown) => void;
+  }
+).__zipSelectedContentInserted = selectedContentInserted;
+(
+  zipHost as unknown as {
+    __zipSelectedContentPostConnection?: (node: unknown) => void;
+  }
+).__zipSelectedContentPostConnection = selectedContentPostConnection;
 
 export function selectednessOf(option: El) {
   if (OPTION_SELECTED.has(option)) return OPTION_SELECTED.get(option) === true;

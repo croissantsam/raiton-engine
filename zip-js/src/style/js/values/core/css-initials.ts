@@ -211,6 +211,7 @@ export var INITIAL_VALUES: Record<string, string> = {
   order: '0',
   'reading-flow': 'normal',
   orphans: '2',
+  'overflow-anchor': 'auto',
   'outline-color': 'auto',
   'outline-offset': '0px',
   'outline-style': 'none',
