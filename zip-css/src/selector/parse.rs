@@ -13,7 +13,7 @@ use crate::tokenize;
 
 use arguments::{
     decode_ident, parse_an_plus_b, parse_arguments, parse_dir, parse_has, parse_has_slotted,
-    parse_heading, parse_language, parse_nth, parse_part, parse_slotted, parse_state,
+    parse_heading, parse_language, parse_nth, parse_part, parse_picker, parse_slotted, parse_state,
     validate_host,
 };
 
@@ -225,7 +225,9 @@ impl<'t, 'a> Parser<'t, 'a> {
                         }
                     } else if is_pseudo_element {
                         pseudo_element = true;
-                        after_part = is_part_pseudo(&pseudo) || is_slotted_pseudo(&pseudo);
+                        after_part = is_part_pseudo(&pseudo)
+                            || is_slotted_pseudo(&pseudo)
+                            || is_picker_pseudo(&pseudo);
                     }
                     simples.push(SimpleSelector::Pseudo(pseudo));
                     index = next;
@@ -339,6 +341,7 @@ impl<'t, 'a> Parser<'t, 'a> {
                     let canonical = match function.as_str() {
                         "part" => parse_part(arguments)?,
                         "slotted" => parse_slotted(arguments, self.in_has, self.strict)?,
+                        "picker" => parse_picker(arguments)?,
                         "cue" | "cue-region" => {
                             parse_arguments(arguments, false, self.in_has, self.strict)?;
                             raw_text(arguments)
@@ -682,5 +685,13 @@ fn is_slotted_pseudo(pseudo: &PseudoClass) -> bool {
     matches!(
         pseudo,
         PseudoClass::PseudoElementNamed { name, .. } if name == "slotted"
+    )
+}
+
+/// Reports whether a pseudo-class is `::picker(select)`.
+fn is_picker_pseudo(pseudo: &PseudoClass) -> bool {
+    matches!(
+        pseudo,
+        PseudoClass::PseudoElementNamed { name, arguments } if name == "picker" && arguments.is_some()
     )
 }

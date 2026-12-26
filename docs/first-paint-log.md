@@ -1256,3 +1256,5 @@ For the current full-run numbers, see [`conformance/README.md`](conformance/READ
   files. `contain-intrinsic-size` and its width, height, inline-size and
   block-size longhands now parse `none`, lengths and `auto` prefixes and
   compute absolute lengths.
+
+- 2026-12-26: finished the `css/css-forms/parsing` files. `::picker(select)` now accepts only the lowercase-canonical `select` argument and allows a following pseudo-element. The `css/` count moves to 17,184 pass and 15,885 fail; the global count moves to 33,191 pass and 26,264 fail.

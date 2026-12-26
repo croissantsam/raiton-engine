@@ -157,6 +157,28 @@ pub(super) fn parse_part(items: &[Token<'_>]) -> Result<String, SelectorError> {
     }
 }
 
+/// Parses the argument of `::picker()`: the single identifier `select`,
+/// returned in lowercase. Any other argument is invalid.
+pub(super) fn parse_picker(items: &[Token<'_>]) -> Result<String, SelectorError> {
+    let mut name: Option<String> = None;
+    for token in items {
+        match token.kind {
+            TokenKind::Whitespace | TokenKind::Comment => {}
+            TokenKind::Ident => {
+                if name.is_some() {
+                    return Err(SelectorError::UnexpectedToken);
+                }
+                name = Some(decode_ident(token.text).to_ascii_lowercase());
+            }
+            _ => return Err(SelectorError::UnexpectedToken),
+        }
+    }
+    match name.as_deref() {
+        Some("select") => Ok("select".to_owned()),
+        _ => Err(SelectorError::UnsupportedPseudo),
+    }
+}
+
 /// Parses the argument of `::slotted()`: one compound selector.
 pub(super) fn parse_slotted(
     items: &[Token<'_>],
