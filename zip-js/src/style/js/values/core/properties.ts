@@ -36,7 +36,7 @@ export var PROPERTIES = (
   'color-interpolation color-scheme column-count ' +
   'content-visibility ' +
   'baseline-source baseline-shift column-gap content cursor cx cy d direction display ' +
-  'dominant-baseline empty-cells ' +
+  'dominant-baseline dynamic-range-limit empty-cells ' +
   'fill fill-opacity fill-rule filter flex flex-basis flex-flow ' +
   'flex-direction flex-grow flex-shrink flex-wrap float flood-color flood-opacity ' +
   'font font-family font-feature-settings font-kerning font-size font-size-adjust ' +

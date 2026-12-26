@@ -1152,3 +1152,13 @@ For the current full-run numbers, see [`conformance/README.md`](conformance/READ
   recorded. The `css/` count moves to 16,889 pass and 16,180 fail; the global
   count moves to 32,896 pass and 26,559 fail.
 
+- Dynamic range limit (2026-12-26): `dynamic-range-limit` parses the
+  `standard`, `constrained` and `no-limit` keywords and nested
+  `dynamic-range-limit-mix()` lists with validated percentages, inherits, and
+  computes normalized weights in `standard`, `constrained`, `no-limit` order
+  with duplicate keywords merged and single-surviving keywords simplified. The
+  `computed.html`, `inheritance.html` and `parsing.html` files of
+  `css/css-color-hdr` pass; the `color()` files stay recorded. The `css/` count
+  moves to 16,892 pass and 16,177 fail; the global count moves to 32,899 pass
+  and 26,556 fail.
+

@@ -87,9 +87,13 @@ Rules that do not change ([`07-testing.md`](../07-testing.md), §16):
   `speak-as-manual.html` stays skipped), and the CSS Rhythm `block-step-size`,
   `block-step-insert`, `block-step-align`, `block-step-round` and
   `block-step` properties parse, serialize their shorthand and compute lengths
-  (all 10 recording files of `css/css-rhythm/parsing` pass), and the stale
-  records of `css/css-env`, `css/css-parser-api` and `css/css-device-adapt`
-  are cleaned up. Start the next step from the queue,
+  (all 10 recording files of `css/css-rhythm/parsing` pass), and the Color HDR
+  `dynamic-range-limit` property parses keywords and nested
+  `dynamic-range-limit-mix()` lists, inherits, and normalizes mixed weights in
+  computed values (the `computed.html`, `inheritance.html` and `parsing.html`
+  files of `css/css-color-hdr` pass), and the stale records of
+  `css/css-env`, `css/css-parser-api` and `css/css-device-adapt` are cleaned
+  up. Start the next step from the queue,
   not from those done.
 
 - The computed-style harness work (writing modes, logical sizes, initials,

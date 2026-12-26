@@ -16,6 +16,7 @@ import {
 } from './zoom-value';
 import { WIDE_COMPUTED_LOWER } from './computed-items-helpers';
 import type { StyleItem } from './computed-values-types';
+import { computeDynamicRangeLimit } from './dynamic-range';
 
 var CQ_LENGTH_PROPERTIES: Record<string, boolean> = {
   'padding-top': true,
@@ -135,6 +136,21 @@ export function finalizeComputedItems(
         if (textSizeAdjustMatch !== null) {
           items[textSizeAdjustPosition]!.value = fmtNum(Number(textSizeAdjustMatch[1])) + '%';
         }
+      }
+    }
+  }
+  var dynamicRangePosition = find(items, 'dynamic-range-limit');
+  if (dynamicRangePosition !== -1) {
+    var dynamicRangeRaw = String(items[dynamicRangePosition]!.value).trim();
+    var dynamicRangeLower = dynamicRangeRaw.toLowerCase();
+    if (
+      dynamicRangeLower !== 'standard' &&
+      dynamicRangeLower !== 'constrained' &&
+      dynamicRangeLower !== 'no-limit'
+    ) {
+      var dynamicRangeComputed = computeDynamicRangeLimit(dynamicRangeRaw, flexCtx, element);
+      if (dynamicRangeComputed !== null) {
+        items[dynamicRangePosition]!.value = dynamicRangeComputed;
       }
     }
   }

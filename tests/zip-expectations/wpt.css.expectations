@@ -974,10 +974,7 @@ fail css/css-color-adjust/rendering/dark-color-scheme/color-scheme-iframe-prefer
 skip css/css-color-adjust/rendering/dark-color-scheme/color-scheme-iframe-preferred-page-dark-cross-origin.sub.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
 skip css/css-color-adjust/rendering/dark-color-scheme/color-scheme-iframe-preferred-page-light-cross-origin.sub.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
 fail css/css-color-adjust/rendering/dark-color-scheme/prefers-color-scheme-meta-dynamic.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.1s
-fail css/css-color-hdr/computed.html @wpt.css 21 tests, 0 passed, 21 failed, 0 timed out, 0.1s
-fail css/css-color-hdr/inheritance.html @wpt.css 2 tests, 0 passed, 2 failed, 0 timed out, 0.1s
 fail css/css-color-hdr/interpolation.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.1s
-fail css/css-color-hdr/parsing.html @wpt.css 29 tests, 17 passed, 12 failed, 0 timed out, 0.1s
 fail css/css-color-hdr/parsing/color-computed-color-function.html @wpt.css 144 tests, 0 passed, 144 failed, 0 timed out, 0.5s
 fail css/css-color-hdr/parsing/color-invalid-color-function.html @wpt.css 44 tests, 0 passed, 44 failed, 0 timed out, 0.2s
 fail css/css-color-hdr/parsing/color-valid-color-function.html @wpt.css 102 tests, 27 passed, 75 failed, 0 timed out, 0.4s

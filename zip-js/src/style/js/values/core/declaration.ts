@@ -15,6 +15,7 @@ import { WIDE_KEYWORDS } from './declaration-grammars';
 import type { StyleItem } from './computed-values-types';
 import { textCombineUprightValue, textOrientationValue, writingModeValue } from './writing-modes';
 import { prepareBlockStepDeclaration } from './block-step';
+import { prepareDynamicRangeLimit } from './dynamic-range';
 import { isGridLonghand, prepareGridValue } from './grid';
 import { CSSStyleDeclaration, handler } from './declaration-proxy';
 import {
@@ -176,6 +177,7 @@ export function prepareDeclaration(
   if (name === 'writing-mode') return writingModeValue(text);
   var blockStepValue = prepareBlockStepDeclaration(name, text);
   if (blockStepValue !== undefined) return blockStepValue;
+  if (name === 'dynamic-range-limit') return prepareDynamicRangeLimit(text);
   if (name === 'text-orientation') return textOrientationValue(text);
   if (name === 'text-combine-upright') return textCombineUprightValue(text);
   if (
