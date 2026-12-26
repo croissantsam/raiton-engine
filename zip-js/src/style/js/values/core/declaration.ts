@@ -22,11 +22,13 @@ import { prepareDisplayValue } from './display-values';
 import { expandMaskShorthand, prepareMaskDeclaration } from './mask-values';
 import { prepareScrollSnapDeclaration } from './scroll-snap-values';
 import {
+  prepareBorderShapeValue,
   prepareClipPathValue,
   prepareClipValue,
   prepareShapeImageThresholdValue,
   prepareShapeOutsideValue,
 } from './shapes-values';
+import { prepareBorderValue } from './border-values';
 import { prepareBaselineShiftValue, prepareVerticalAlignValue } from './inline-values';
 import { isGridLonghand, prepareGridValue } from './grid';
 import { CSSStyleDeclaration, handler } from './declaration-proxy';
@@ -482,6 +484,9 @@ export function prepareDeclaration(
   var scrollSnapPrepared = prepareScrollSnapDeclaration(name, text);
   if (scrollSnapPrepared !== undefined) return scrollSnapPrepared;
   if (name === 'shape-outside') return prepareShapeOutsideValue(text);
+  if (name === 'border-shape') return prepareBorderShapeValue(text);
+  var borderValue = prepareBorderValue(name, text);
+  if (borderValue !== undefined) return borderValue;
   if (name === 'clip') return prepareClipValue(text);
   if (name === 'clip-path') return prepareClipPathValue(text);
   if (name === 'shape-image-threshold') return prepareShapeImageThresholdValue(text);

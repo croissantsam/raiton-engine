@@ -1219,3 +1219,8 @@ For the current full-run numbers, see [`conformance/README.md`](conformance/READ
   `css/css-transitions/parsing` files. Animation and transition longhands,
   shorthands, keyframe names and selectors, easing functions, range offsets
   and `@starting-style` parsing now pass.
+
+- 2026-12-26: finished the `css/css-borders/tentative/parsing` files.
+  `border-clip`, the side radius shorthands, `border-shape`, `box-shadow-blur`,
+  `box-shadow-color`, `box-shadow-offset`, `box-shadow-position` and
+  `box-shadow-spread` now parse and compute.

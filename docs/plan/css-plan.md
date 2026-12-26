@@ -870,6 +870,12 @@ down as a gap and the next cluster starts.
   and the expectation diff.
 - **Counts move.** Take every number in this plan from a run before you use it.
 
+- Border values parsing (2026-12-26): `border-clip`, the side radius
+  shorthands, `border-shape` and the `box-shadow-*` longhands parse, validate
+  and compute. All recorded `css/css-borders/tentative/parsing` files pass; the
+  `css/` count moves to 17,102 pass and 15,967 fail; the global count moves to
+  33,109 pass and 26,346 fail.
+
 - Animation and transition parsing (2026-12-26): `animation` and
   `transition` shorthands expand and serialize their longhands. Animation
   longhands validate, canonicalize and compute times, names, iteration counts,

@@ -73,9 +73,9 @@ function splitCommas(text: string): string[] | null {
 var NUMBER_PATTERN = /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?$/;
 var LENGTH_UNIT_PATTERN =
   /^([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?)(%|px|em|rem|ex|ch|cap|ic|lh|rlh|vw|vh|vmin|vmax|vi|vb|svw|svh|svi|svb|lvw|lvh|lvi|lvb|dvw|dvh|dvi|dvb|cqw|cqh|cqi|cqb|cm|mm|q|in|pt|pc)$/i;
-var ANGLE_PATTERN =
-  /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?(?:deg|rad|grad|turn)$/i;
-var MATH_FUNCTION = /^(?:calc|min|max|clamp|abs|sign|round|mod|rem|sin|cos|tan|asin|acos|atan|atan2|pow|sqrt|hypot|exp|log|progress)\(/i;
+var ANGLE_PATTERN = /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?(?:deg|rad|grad|turn)$/i;
+var MATH_FUNCTION =
+  /^(?:calc|min|max|clamp|abs|sign|round|mod|rem|sin|cos|tan|asin|acos|atan|atan2|pow|sqrt|hypot|exp|log|progress)\(/i;
 
 function balancedToken(token: string): boolean {
   var depth = 0;
@@ -119,7 +119,12 @@ function canonicalLengthToken(token: string): string | null {
 
 function isRadiusKeyword(token: string): boolean {
   var lower = token.toLowerCase();
-  return lower === 'closest-side' || lower === 'farthest-side';
+  return (
+    lower === 'closest-side' ||
+    lower === 'farthest-side' ||
+    lower === 'closest-corner' ||
+    lower === 'farthest-corner'
+  );
 }
 
 function isBox(token: string): boolean {
@@ -129,7 +134,8 @@ function isBox(token: string): boolean {
     lower === 'padding-box' ||
     lower === 'border-box' ||
     lower === 'margin-box' ||
-    lower === 'half-border-box'
+    lower === 'half-border-box' ||
+    lower === 'view-box'
   );
 }
 
@@ -237,11 +243,7 @@ function percentNumber(token: string, ctx: StyleCtx, element: Element | null): n
   return value * 100;
 }
 
-function resolveLengthToken(
-  token: string,
-  ctx: StyleCtx,
-  element: Element | null,
-): string | null {
+function resolveLengthToken(token: string, ctx: StyleCtx, element: Element | null): string | null {
   var text = token.trim();
   if (/%$/.test(text)) {
     var percent = Number(text.slice(0, -1));
@@ -339,10 +341,7 @@ function escapePathString(text: string): string {
   return text.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
 }
 
-function parsePathFunction(
-  inner: string,
-  mode: 'specified' | 'computed',
-): string | null {
+function parsePathFunction(inner: string, mode: 'specified' | 'computed'): string | null {
   var args = splitCommas(inner.trim());
   if (args === null) return null;
   var fillRule = 'nonzero';
@@ -926,7 +925,15 @@ function parseShapeCommand(
         var arcAngle = resolvedRest[ari + 1] || '';
         var angleMatch = /^([+-]?(?:\d+(?:\.\d+)?|\.\d+))(deg|rad|grad|turn)$/i.exec(arcAngle);
         if (angleMatch !== null) {
-          var degValue = Number(angleMatch[1]) * (angleMatch[2]!.toLowerCase() === 'rad' ? 180 / Math.PI : angleMatch[2]!.toLowerCase() === 'grad' ? 0.9 : angleMatch[2]!.toLowerCase() === 'turn' ? 360 : 1);
+          var degValue =
+            Number(angleMatch[1]) *
+            (angleMatch[2]!.toLowerCase() === 'rad'
+              ? 180 / Math.PI
+              : angleMatch[2]!.toLowerCase() === 'grad'
+                ? 0.9
+                : angleMatch[2]!.toLowerCase() === 'turn'
+                  ? 360
+                  : 1);
           if (degValue === 0) {
             ari++;
             continue;
@@ -961,7 +968,12 @@ function parseShapeFunction(
   }
   if (fromTokens.length - fromStart !== 3) return null;
   if (fromTokens[fromStart]!.toLowerCase() !== 'from') return null;
-  var fromPos = formatPositionForMode(fromTokens.slice(fromStart + 1).join(' '), mode, ctx, element);
+  var fromPos = formatPositionForMode(
+    fromTokens.slice(fromStart + 1).join(' '),
+    mode,
+    ctx,
+    element,
+  );
   if (fromPos === null) return null;
   var out = ['shape(' + fillRule + 'from ' + fromPos];
   for (var i = 1; i < parts.length; i++) {
@@ -1027,7 +1039,10 @@ function parseXywhParts(inner: string): { values: string[]; round: string[] | nu
   return { values: values, round: round };
 }
 
-function decomposeOffsetTerm(term: string): { percent: number; lengths: Array<{ value: number; unit: string }> } {
+function decomposeOffsetTerm(term: string): {
+  percent: number;
+  lengths: Array<{ value: number; unit: string }>;
+} {
   var out = { percent: 0, lengths: [] as Array<{ value: number; unit: string }> };
   var text = term.trim();
   if (/%$/.test(text) && !MATH_FUNCTION.test(text)) {
@@ -1296,6 +1311,77 @@ export function prepareShapeOutsideValue(text: string): string | null {
   var trimmed = text.trim();
   if (WIDE_KEYWORDS[trimmed.toLowerCase()] === true) return trimmed.toLowerCase();
   return parseShapeOutside(trimmed, 'specified', SPECIFIED_CTX, null);
+}
+
+interface BorderShapePair {
+  shape: string;
+  box: string | undefined;
+}
+
+function parseBorderShape(
+  text: string,
+  mode: 'specified' | 'computed',
+  ctx: StyleCtx,
+  element: Element | null,
+): string | null {
+  var trimmed = text.trim();
+  if (trimmed === '') return null;
+  if (trimmed.toLowerCase() === 'none') return 'none';
+  var tokens = splitWhitespace(trimmed);
+  if (tokens === null || tokens.length === 0) return null;
+  var pairs: BorderShapePair[] = [];
+  var index = 0;
+  while (index < tokens.length && pairs.length < 2) {
+    var shape = parseShapeToken(tokens[index]!, mode, ctx, element);
+    if (shape === null) return null;
+    index++;
+    var box: string | undefined = undefined;
+    if (index < tokens.length && isBox(tokens[index]!)) {
+      box = tokens[index]!.toLowerCase();
+      index++;
+    }
+    pairs.push({ shape: shape, box: box });
+  }
+  if (index !== tokens.length || pairs.length === 0) return null;
+  if (
+    pairs.length === 2 &&
+    pairs[0]!.shape === pairs[1]!.shape &&
+    pairs[0]!.box !== undefined &&
+    pairs[0]!.box === pairs[1]!.box
+  ) {
+    pairs = [pairs[0]!];
+  }
+  if (pairs.length === 1) {
+    var single = pairs[0]!;
+    if (single.box !== undefined && single.box !== 'half-border-box') {
+      return single.shape + ' ' + single.box;
+    }
+    return single.shape;
+  }
+  var first = pairs[0]!;
+  var second = pairs[1]!;
+  var firstText = first.shape;
+  if (first.box !== undefined && first.box !== 'border-box') firstText += ' ' + first.box;
+  var secondText = second.shape;
+  if (second.box !== undefined && second.box !== 'padding-box') secondText += ' ' + second.box;
+  return firstText + ' ' + secondText;
+}
+
+export function prepareBorderShapeValue(text: string): string | null {
+  var trimmed = text.trim();
+  if (WIDE_KEYWORDS[trimmed.toLowerCase()] === true) return trimmed.toLowerCase();
+  return parseBorderShape(trimmed, 'specified', SPECIFIED_CTX, null);
+}
+
+export function computeBorderShapeValue(
+  specified: string,
+  ctx: StyleCtx,
+  element: Element | null,
+): string {
+  var trimmed = specified.trim();
+  if (WIDE_KEYWORDS[trimmed.toLowerCase()] === true) return trimmed;
+  var computed = parseBorderShape(trimmed, 'computed', ctx, element);
+  return computed === null ? specified : computed;
 }
 
 export function prepareShapeImageThresholdValue(text: string): string | null {

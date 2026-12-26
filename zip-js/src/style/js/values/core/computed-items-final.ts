@@ -6,11 +6,13 @@ import { containingBlockWidthForElement } from './trees';
 import { computeContainValue } from './contain-values';
 import { computeDisplayValue } from './display-values';
 import {
+  computeBorderShapeValue,
   computeClipPathValue,
   computeClipValue,
   computeShapeImageThresholdValue,
   computeShapeOutsideValue,
 } from './shapes-values';
+import { computeBorderValue } from './border-values';
 import { computeVerticalAlignValue } from './inline-values';
 import { computeSizeValue, isSizingComputedProperty } from './sizing-values';
 import { calcExpression } from './normalize-length';
@@ -203,6 +205,37 @@ export function finalizeComputedItems(
       flexCtx,
       element,
     );
+  }
+  var borderShapePosition = find(items, 'border-shape');
+  if (borderShapePosition !== -1) {
+    items[borderShapePosition]!.value = computeBorderShapeValue(
+      String(items[borderShapePosition]!.value),
+      flexCtx,
+      element,
+    );
+  }
+  var borderValueNames = [
+    'border-clip',
+    'border-top-radius',
+    'border-right-radius',
+    'border-bottom-radius',
+    'border-left-radius',
+    'border-block-start-radius',
+    'border-block-end-radius',
+    'border-inline-start-radius',
+    'border-inline-end-radius',
+    'box-shadow-blur',
+    'box-shadow-color',
+    'box-shadow-offset',
+    'box-shadow-position',
+    'box-shadow-spread',
+  ];
+  for (var bvIndex = 0; bvIndex < borderValueNames.length; bvIndex++) {
+    var bvName = borderValueNames[bvIndex]!;
+    var bvPosition = find(items, bvName);
+    if (bvPosition === -1) continue;
+    var bvComputed = computeBorderValue(bvName, String(items[bvPosition]!.value), flexCtx, element);
+    if (bvComputed !== null) items[bvPosition]!.value = bvComputed;
   }
   var verticalAlignPosition = find(items, 'vertical-align');
   if (verticalAlignPosition !== -1) {
