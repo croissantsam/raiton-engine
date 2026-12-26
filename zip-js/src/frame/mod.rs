@@ -189,8 +189,15 @@ fn eval_in_frame(
     else {
         return;
     };
-    let source = arguments.get(1).to_rust_string_lossy(scope);
-    super::realm::eval_in_frame_realm(scope, root, &source);
+    let Some(script) = arguments
+        .get(1)
+        .to_object(scope)
+        .and_then(|object| crate::bindings::node_from_object(scope, object))
+    else {
+        return;
+    };
+    let source = arguments.get(2).to_rust_string_lossy(scope);
+    super::realm::eval_in_frame_realm(scope, root, script, &source);
 }
 
 /// Runs `__zipEvalModuleInFrame`: one module script of a frame document.
@@ -206,11 +213,18 @@ fn eval_module_in_frame(
     else {
         return;
     };
-    let source = arguments.get(1).to_rust_string_lossy(scope);
-    let base = arguments.get(2).to_rust_string_lossy(scope);
-    let page = arguments.get(3).to_rust_string_lossy(scope);
-    let policy = arguments.get(4).to_rust_string_lossy(scope);
-    super::realm::eval_module_in_frame_realm(scope, root, &source, &base, &page, &policy);
+    let Some(script) = arguments
+        .get(1)
+        .to_object(scope)
+        .and_then(|object| crate::bindings::node_from_object(scope, object))
+    else {
+        return;
+    };
+    let source = arguments.get(2).to_rust_string_lossy(scope);
+    let base = arguments.get(3).to_rust_string_lossy(scope);
+    let page = arguments.get(4).to_rust_string_lossy(scope);
+    let policy = arguments.get(5).to_rust_string_lossy(scope);
+    super::realm::eval_module_in_frame_realm(scope, root, script, &source, &base, &page, &policy);
 }
 
 /// Runs `__zipReferrerFor`: the referrer a request from `page_url` to

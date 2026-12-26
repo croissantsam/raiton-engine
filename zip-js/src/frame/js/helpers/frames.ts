@@ -209,7 +209,7 @@ export function runScripts(frame: FrameElement): void {
         }
       }
       SCRIPTED_SCRIPTS.add(script);
-      zipHost.__zipEvalInFrame(root, text);
+      zipHost.__zipEvalInFrame(root, script, text);
     }
     for (var moduleIndex = 0; moduleIndex < modules.length; moduleIndex++) {
       var moduleScript = modules[moduleIndex]!;
@@ -264,7 +264,14 @@ export function runScripts(frame: FrameElement): void {
         continue;
       }
       SCRIPTED_SCRIPTS.add(moduleScript);
-      zipHost.__zipEvalModuleInFrame(root, moduleText, moduleBase, modulePage, modulePolicy);
+      zipHost.__zipEvalModuleInFrame(
+        root,
+        moduleScript,
+        moduleText,
+        moduleBase,
+        modulePage,
+        modulePolicy,
+      );
     }
   } finally {
     var depth = Number(parsingDocument.__zipParsingScripts || 0) - 1;
@@ -292,6 +299,7 @@ export function fire(frame: FrameElement, source: string): void {
     delete frame.__zipJavascriptBlocked;
     return;
   }
+  if (frame.isConnected === false) return;
   if (frame.__zipCspBlocked === true) {
     delete frame.__zipCspBlocked;
     // A frame blocked by CSP loads an empty document and still fires

@@ -158,7 +158,12 @@ fn prune_frame_realms(scope: &mut PinScope<'_, '_>) {
 ///
 /// A script of a frame that throws leaves no trace, as a browser reports the
 /// error and still loads the document.
-pub(crate) fn eval_in_frame_realm(scope: &mut PinScope<'_, '_>, root: NodeId, source: &str) {
+pub(crate) fn eval_in_frame_realm(
+    scope: &mut PinScope<'_, '_>,
+    root: NodeId,
+    script: NodeId,
+    source: &str,
+) {
     let index =
         FRAME_REALMS.with(|cell| cell.borrow().iter().position(|(id, _)| *id == root.get()));
     let Some(index) = index else {
@@ -166,17 +171,51 @@ pub(crate) fn eval_in_frame_realm(scope: &mut PinScope<'_, '_>, root: NodeId, so
     };
     let context = FRAME_REALMS.with(|cell| Local::new(scope, &cell.borrow()[index].1));
     let scope = &mut v8::ContextScope::new(scope, context);
+    push_frame_script(scope, script);
     if let Err(error) = crate::eval_in_scope(scope, source)
         && std::env::var_os("ZIP_HARNESS_DEBUG").is_some()
     {
         eprintln!("frame script error: {error}");
     }
+    pop_frame_script(scope);
+}
+
+/// Marks `script` as the current script of the frame realm while it runs.
+fn push_frame_script(scope: &mut PinScope<'_, '_>, script: NodeId) {
+    let global = scope.get_current_context().global(scope);
+    let Some(function) = crate::js_modules::lookup(scope, "__zipPushCurrentScript")
+        .filter(|value| value.is_function())
+    else {
+        return;
+    };
+    let wrapper = crate::bindings::node_object(scope, script);
+    let try_catch = std::pin::pin!(v8::TryCatch::new(scope));
+    let try_catch = try_catch.init();
+    let _ = function
+        .cast::<v8::Function>()
+        .call(&try_catch, global.into(), &[wrapper.into()]);
+}
+
+/// Clears the current script of the frame realm after it ran.
+fn pop_frame_script(scope: &mut PinScope<'_, '_>) {
+    let global = scope.get_current_context().global(scope);
+    let Some(function) = crate::js_modules::lookup(scope, "__zipPopCurrentScript")
+        .filter(|value| value.is_function())
+    else {
+        return;
+    };
+    let try_catch = std::pin::pin!(v8::TryCatch::new(scope));
+    let try_catch = try_catch.init();
+    let _ = function
+        .cast::<v8::Function>()
+        .call(&try_catch, global.into(), &[]);
 }
 
 /// Runs `source` as an ES module in the realm of the frame document `root`.
 pub(crate) fn eval_module_in_frame_realm(
     scope: &mut PinScope<'_, '_>,
     root: NodeId,
+    _script: NodeId,
     source: &str,
     base: &str,
     page: &str,

@@ -174,6 +174,9 @@ impl<'a> ScriptRealm<'a> {
         }
         count += crate::webrtc::pump(scope);
         count += crate::worker::pump(scope);
+        // Frame realms use the engine's own timers (the harness replaces the
+        // page timers), so their due timers run on every pump turn.
+        count += crate::timers::run_due(scope, 64);
         let picked = crate::eyedropper::pump(scope);
         count += picked;
         let keyboard = crate::virtual_keyboard::pump(scope);

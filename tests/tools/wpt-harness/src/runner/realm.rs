@@ -253,7 +253,10 @@ pub(super) fn run_realm(
         // A request on the wire, a timer that ran, or a change in the counts is
         // progress: the next test can start, so the stall budget resets.
         let ran_timer = stepped.as_deref() == Some("1");
-        let moved = (settled > 0 && delay < 0) || (ran_timer && delay > 0) || state != last;
+        // Network replies only count as progress when they move the test
+        // counts. A page that polls a remote endpoint forever must not keep a
+        // compressed delayed timer from running.
+        let moved = (ran_timer && delay > 0) || state != last;
         last = state;
         if network.pending() {
             // A delayed timer whose compressed delay has passed still runs,

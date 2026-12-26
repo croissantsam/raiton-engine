@@ -5424,12 +5424,12 @@
  "speculation-rules": [
   {
    "filename": "wpt.speculation-rules.results",
-   "label": "",
+   "label": "testharness",
    "rows": [
     [
      "speculation-rules/",
-     0,
-     6,
+     5,
+     1,
      0
     ],
     [
@@ -5440,14 +5440,14 @@
     ],
     [
      "speculation-rules/prefetch",
-     0,
-     55,
+     16,
+     39,
      0
     ],
     [
      "speculation-rules/prerender",
-     0,
-     126,
+     1,
+     125,
      0
     ],
     [

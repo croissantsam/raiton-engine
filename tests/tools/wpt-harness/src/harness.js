@@ -142,10 +142,26 @@
   function addTimer(callback, delay, repeat, network, doc, realm, args) {
     var isString = false;
     var targetRealm = realm || globalThis;
-    if (typeof callback === 'string') {
+    if (typeof callback !== 'function') {
       isString = true;
       var text = callback;
       var targetDocument = doc || globalThis.document;
+      var sinkPrefix = (() => {
+        try {
+          if (targetRealm && (targetRealm.window === targetRealm ||
+              Object.prototype.toString.call(targetRealm).indexOf('Window') !== -1)) {
+            return 'Window';
+          }
+        } catch (ignored) {}
+        return 'WorkerGlobalScope';
+      })();
+      var sinkName = sinkPrefix + (repeat ? ' setInterval' : ' setTimeout');
+      var resolveSink = windowState(targetRealm).ttSink || globalThis.__zipTTSink;
+      if (typeof resolveSink === 'function') {
+        text = resolveSink.call(targetRealm, targetRealm, 'TrustedScript', callback, sinkName);
+      } else if (typeof globalThis.__zipTTSink === 'function') {
+        text = globalThis.__zipTTSink(targetRealm, 'TrustedScript', callback, sinkName);
+      }
       var checker = windowState(targetRealm).cspAllowEval || windowState(globalThis).cspAllowEval;
       if (typeof checker === 'function' && targetDocument &&
           checker.call(targetRealm, targetDocument, text) === false) {
@@ -630,12 +646,12 @@
   var logBuffer = [];
   // Always replace console methods to capture logs, even if console already exists.
   globalThis.console = {
-    log: function () {},
-    warn: function () {},
-    error: function () {}
+    log: function () { logBuffer.push(Array.prototype.slice.call(arguments).join(' ')); },
+    warn: function () { logBuffer.push(Array.prototype.slice.call(arguments).join(' ')); },
+    error: function () { logBuffer.push(Array.prototype.slice.call(arguments).join(' ')); }
   };
   windowState(globalThis).getLog = function () {
-    return '';
+    return logBuffer.splice(0).join('\n');
   };
 
   var document = globalThis.document;
@@ -1323,6 +1339,17 @@
     dispatch(target, wheelEvent('wheel', x, y, deltaX, deltaY));
   }
 
+  function notifySpeculationPointer(target, doc, kind) {
+    if (target === null || target === undefined) return;
+    var view = null;
+    try { view = doc && doc.defaultView; } catch (error) {}
+    var hook = view && typeof view.__zipSpeculationPointer === 'function'
+      ? view.__zipSpeculationPointer : null;
+    if (hook !== null) {
+      try { hook.call(view, target, kind); } catch (error) {}
+    }
+  }
+
   function runAction(pointer, action, pointerType) {
     if (action.type === 'pointerMove') {
       var resolved = resolvePointerTarget(action.origin, action.x, action.y);
@@ -1351,6 +1378,7 @@
           pointer.drag.targetDocument = targetDocument;
         }
         dispatch(target, mouseEvent('pointermove', pointer.x, pointer.y, -1, pointer.buttons, targetRealm));
+        notifySpeculationPointer(target, targetDocument, 'hover');
         dispatch(target, mouseEvent('mousemove', pointer.x, pointer.y, -1, pointer.buttons, targetRealm));
         if ((pointer.buttons & 1) !== 0 && typeof windowState(globalThis).selectionPointerMove === 'function') {
           windowState(globalThis).selectionPointerMove(pointer.x, pointer.y, target);
@@ -1388,6 +1416,7 @@
         activateTransientlyIn(downRealm);
       }
       dispatch(downTarget, mouseEvent('pointerdown', pointer.x, pointer.y, button, pointer.buttons, downRealm));
+      notifySpeculationPointer(downTarget, downDocument, 'down');
       dispatch(downTarget, mouseEvent('mousedown', pointer.x, pointer.y, button, pointer.buttons, downRealm));
       if (button === 0 && typeof windowState(globalThis).selectionPointerDown === 'function') {
         windowState(globalThis).selectionPointerDown(pointer.x, pointer.y, downTarget);
@@ -1690,6 +1719,21 @@
       driver.action_sequence = function (actions) {
         return Promise.resolve().then(function () { return performActions(actions); });
       };
+      // The realm has no WebDriver BiDi session. A test that subscribes to a
+      // BiDi event falls back to its timer path when the command reports the
+      // standard "not implemented" error.
+      if (driver.bidi && typeof driver.bidi === 'object') {
+        driver.bidi.speculation = {
+          prefetch_status_updated: {
+            subscribe: function () {
+              return Promise.reject('error: Action bidi.session.subscribe not implemented');
+            },
+            on: function () {
+              return function () {};
+            }
+          }
+        };
+      }
       // The fallback waits for a click that nothing sends; send the trusted
       // press and release of a pointer, then run the activation behavior of
       // the element, as a browser does for a WebDriver click.
