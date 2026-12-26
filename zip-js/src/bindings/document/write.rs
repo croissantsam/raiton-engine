@@ -118,26 +118,27 @@ pub(crate) fn document_write_text(
     // A parser script writes into the input stream at its end tag. The parser
     // tokenizes the text after the script, so the tree gets it in its place.
     if is_page && crate::live_parser::capture_parser_write(&text) {
+        crate::live_parser::note_parser_write();
         // Show the written nodes in the tree while the script runs, so a
         // script that reads the DOM right after `document.write` sees them.
         // The parser builds the final tree from the text after the script.
         let Some((snapshot, script)) = crate::live_parser::parser_write_state() else {
             return;
         };
-        let added_scripts = with_session_mut(|session| {
+        let (run_scripts, added_scripts) = with_session_mut(|session| {
             let document = &mut session.document;
-            crate::live_parser::discard_parser_writes(document);
+            crate::live_parser::discard_parser_writes(document, false);
             let Some((target, context, created_body)) =
                 parser_write_location(document, root, script)
             else {
-                return Vec::new();
+                return (Vec::new(), Vec::new());
             };
             let before: Vec<NodeId> = document
                 .node(target)
                 .map(|node| node.children().to_vec())
                 .unwrap_or_default();
             let _ = dom::write_html_at(document, target, &context, &snapshot);
-            let added: Vec<NodeId> = document
+            let mut added: Vec<NodeId> = document
                 .node(target)
                 .map(|node| node.children().to_vec())
                 .unwrap_or_default()
@@ -146,16 +147,51 @@ pub(crate) fn document_write_text(
                 .collect();
             let mut scripts = Vec::new();
             for node in &added {
-                scripts.extend(script_nodes(document, *node));
+                collect_scripts(document, *node, &mut scripts);
+            }
+            let already = crate::live_parser::executed_written_scripts();
+            let mut run = Vec::new();
+            for (index, node) in scripts.iter().enumerate() {
+                if index < already {
+                    continue;
+                }
+                if is_external_script(document, *node) {
+                    // The parser blocks on an external script before it reads
+                    // the markup that follows it.
+                    if let Some(cut) = added
+                        .iter()
+                        .position(|top| contains_node(document, *top, *node))
+                    {
+                        for top in added.drain(cut..).collect::<Vec<_>>() {
+                            if let Some(parent) = document.node(top).and_then(|node| node.parent())
+                            {
+                                let _ = document.remove_child(parent, top);
+                            }
+                        }
+                        scripts.truncate(index);
+                    }
+                    break;
+                }
+                run.push(*node);
             }
             crate::live_parser::record_parser_write_nodes(added, created_body);
-            scripts
+            (run, scripts)
         })
         .unwrap_or_default();
+        let added_count = added_scripts.len();
         if let Some(key) = string(scope, "__zipParserWritePending") {
             for node in added_scripts {
                 let object = crate::bindings::node_object(scope, node);
                 object.set(scope, key.into(), v8::Boolean::new(scope, true).into());
+            }
+        }
+        let _ = added_count;
+        for node in run_scripts {
+            let generation = crate::live_parser::parser_write_generation();
+            crate::live_parser::note_written_script_executed();
+            crate::live_parser::run_written_inline_script(scope, node);
+            if crate::live_parser::parser_write_generation() != generation {
+                break;
             }
         }
         with_session_mut(|session| {
@@ -520,9 +556,17 @@ fn parser_write_location(
         return Some((target, context, None));
     }
     if !head_mode {
-        let target = script_parent?;
-        let context = dom::fragment_context(document, target);
-        return Some((target, context, None));
+        if let Some(target) = script_parent.filter(|node| {
+            document
+                .node(*node)
+                .is_some_and(|node| node.data().as_element().is_some())
+        }) {
+            let context = dom::fragment_context(document, target);
+            return Some((target, context, None));
+        }
+        if let Some(body) = document.find_element_of(root, "body") {
+            return Some((body, "body".to_owned(), None));
+        }
     }
     let html = match document.document_element_of(root) {
         Some(element) if name_of(document, element).as_deref() == Some("html") => element,
@@ -549,24 +593,44 @@ fn parser_write_location(
     Some((body, "body".to_owned(), created))
 }
 
-/// Returns the `script` elements in the subtree of `root`, in tree order.
-fn script_nodes(document: &zip_dom::Document, root: zip_dom::NodeId) -> Vec<zip_dom::NodeId> {
-    let mut found = Vec::new();
-    let mut stack = vec![root];
-    while let Some(node_id) = stack.pop() {
-        let Some(node) = document.node(node_id) else {
-            continue;
-        };
-        if node
-            .data()
-            .as_element()
-            .is_some_and(|element| element.name() == "script")
-        {
-            found.push(node_id);
-        }
-        for child in node.children().iter().rev() {
-            stack.push(*child);
-        }
+/// Collects the `script` elements in the subtree of `root`, in tree order.
+fn collect_scripts(document: &zip_dom::Document, root: NodeId, out: &mut Vec<NodeId>) {
+    let Some(node) = document.node(root) else {
+        return;
+    };
+    if node
+        .data()
+        .as_element()
+        .is_some_and(|element| element.name() == "script")
+    {
+        out.push(root);
     }
-    found
+    for child in node.children() {
+        collect_scripts(document, *child, out);
+    }
+}
+
+/// Reports whether a script element has a `src` attribute.
+fn is_external_script(document: &zip_dom::Document, node: NodeId) -> bool {
+    document
+        .node(node)
+        .and_then(|node| node.data().as_element())
+        .is_some_and(|element| {
+            element
+                .attributes()
+                .iter()
+                .any(|attribute| attribute.name() == "src" && !attribute.value().trim().is_empty())
+        })
+}
+
+/// Reports whether `target` is `root` or a descendant of it.
+fn contains_node(document: &zip_dom::Document, root: NodeId, target: NodeId) -> bool {
+    let mut current = Some(target);
+    while let Some(node) = current {
+        if node == root {
+            return true;
+        }
+        current = document.node(node).and_then(|node| node.parent());
+    }
+    false
 }

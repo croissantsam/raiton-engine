@@ -7,6 +7,8 @@ struct WriteState {
     script: Option<NodeId>,
     inserted: Vec<NodeId>,
     created_body: Option<NodeId>,
+    executed_scripts: usize,
+    generation: u64,
 }
 
 thread_local! {
@@ -23,6 +25,8 @@ pub(super) fn begin_parser_writes(script: Option<NodeId>) {
             script,
             inserted: Vec::new(),
             created_body: None,
+            executed_scripts: 0,
+            generation: 0,
         });
     });
 }
@@ -32,6 +36,61 @@ pub(crate) fn set_parser_write_script(node: NodeId) {
     PARSER_WRITES.with(|cell| {
         if let Some(state) = cell.borrow_mut().last_mut() {
             state.script = Some(node);
+        }
+    });
+}
+
+/// Returns the parser script of the current write buffer.
+pub(crate) fn parser_write_script() -> Option<NodeId> {
+    PARSER_WRITES.with(|cell| cell.borrow().last().and_then(|state| state.script))
+}
+
+/// Sets the parser script of the current write buffer.
+pub(crate) fn restore_parser_write_script(script: Option<NodeId>) {
+    PARSER_WRITES.with(|cell| {
+        if let Some(state) = cell.borrow_mut().last_mut() {
+            state.script = script;
+        }
+    });
+}
+
+/// Adds one write to the current buffer and advances its generation.
+pub(crate) fn note_parser_write() -> u64 {
+    PARSER_WRITES.with(|cell| {
+        let mut cell = cell.borrow_mut();
+        let Some(state) = cell.last_mut() else {
+            return 0;
+        };
+        state.generation += 1;
+        state.generation
+    })
+}
+
+/// Returns the current write generation.
+pub(crate) fn parser_write_generation() -> u64 {
+    PARSER_WRITES.with(|cell| {
+        cell.borrow()
+            .last()
+            .map(|state| state.generation)
+            .unwrap_or(0)
+    })
+}
+
+/// Returns how many written inline scripts ran synchronously.
+pub(crate) fn executed_written_scripts() -> usize {
+    PARSER_WRITES.with(|cell| {
+        cell.borrow()
+            .last()
+            .map(|state| state.executed_scripts)
+            .unwrap_or(0)
+    })
+}
+
+/// Notes that one written inline script ran synchronously.
+pub(crate) fn note_written_script_executed() {
+    PARSER_WRITES.with(|cell| {
+        if let Some(state) = cell.borrow_mut().last_mut() {
+            state.executed_scripts += 1;
         }
     });
 }
@@ -87,8 +146,9 @@ pub(crate) fn record_parser_write_nodes(nodes: Vec<NodeId>, created_body: Option
 }
 
 /// Removes the nodes inserted for the current write, so the parser can build
-/// the final tree from the written text after the script ends.
-pub(crate) fn discard_parser_writes(document: &mut Document) {
+/// the final tree from the written text after the script ends. A nested write
+/// keeps the speculative `body` element, so the write target stays in the tree.
+pub(crate) fn discard_parser_writes(document: &mut Document, remove_body: bool) {
     PARSER_WRITES.with(|cell| {
         let mut cell = cell.borrow_mut();
         let Some(state) = cell.last_mut() else {
@@ -99,7 +159,7 @@ pub(crate) fn discard_parser_writes(document: &mut Document) {
                 let _ = document.remove_child(parent, node);
             }
         }
-        if let Some(body) = state.created_body.take() {
+        if remove_body && let Some(body) = state.created_body.take() {
             if let Some(parent) = document.node(body).and_then(|node| node.parent()) {
                 let _ = document.remove_child(parent, body);
             }
@@ -107,10 +167,15 @@ pub(crate) fn discard_parser_writes(document: &mut Document) {
     });
 }
 
-/// Ends collection, removes the inserted nodes and returns the text the
-/// parser script wrote.
-pub(super) fn take_parser_writes() -> Option<String> {
-    PARSER_WRITES.with(|cell| cell.borrow_mut().pop().map(|state| state.buffer))
+/// Ends collection and returns the text the parser script wrote and how many
+/// written inline scripts ran synchronously.
+pub(super) fn take_parser_writes() -> (Option<String>, usize) {
+    PARSER_WRITES.with(|cell| {
+        cell.borrow_mut()
+            .pop()
+            .map(|state| (Some(state.buffer), state.executed_scripts))
+            .unwrap_or((None, 0))
+    })
 }
 
 /// One child list write of the parser, with the siblings at write time.

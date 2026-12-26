@@ -5,11 +5,26 @@ use super::helpers::{
 };
 use super::sink::LiveHtmlSink;
 use super::writes::{
-    PendingMutation, begin_parser_writes, set_parser_write_script, take_parser_writes,
+    PendingMutation, begin_parser_writes, parser_write_script, restore_parser_write_script,
+    set_parser_write_script, take_parser_writes,
 };
 use crate::ScriptError;
+use std::cell::Cell;
 use v8::PinScope;
 use zip_dom::{Document, NodeId};
+
+thread_local! {
+    /// Count of written inline parser scripts already run synchronously. The
+    /// parser sees their markup again and must not run them twice.
+    static SKIP_WRITTEN_SCRIPTS: Cell<usize> = const { Cell::new(0) };
+}
+
+/// Runs one inline script element that a parser write inserted.
+pub(crate) fn run_written_inline_script(scope: &mut PinScope<'_, '_>, node: NodeId) {
+    let previous = parser_write_script();
+    run_script_node(scope, node, "");
+    restore_parser_write_script(previous);
+}
 
 /// Runs one parser script node in the open realm.
 pub(super) fn run_script_node(scope: &mut PinScope<'_, '_>, node: NodeId, source: &str) {
@@ -169,11 +184,20 @@ pub(super) fn run_html_script(
             continue;
         }
         if let Some(node) = script {
-            let connected =
-                crate::with_session(|session| session.document.document_of(node).is_some())
-                    .unwrap_or(true);
-            if connected && !in_template_contents(&sink.document, node) {
-                run_script_node(scope, node, source);
+            let skip = SKIP_WRITTEN_SCRIPTS.with(|cell| {
+                let count = cell.get();
+                if count > 0 {
+                    cell.set(count - 1);
+                }
+                count > 0
+            });
+            if !skip {
+                let connected =
+                    crate::with_session(|session| session.document.document_of(node).is_some())
+                        .unwrap_or(true);
+                if connected && !in_template_contents(&sink.document, node) {
+                    run_script_node(scope, node, source);
+                }
             }
             scope.perform_microtask_checkpoint();
         }
@@ -182,9 +206,12 @@ pub(super) fn run_html_script(
         break;
     }
     crate::with_session_mut(|session| {
-        crate::live_parser::discard_parser_writes(&mut session.document);
+        crate::live_parser::discard_parser_writes(&mut session.document, true);
     });
-    let written = take_parser_writes();
+    let (written, executed) = take_parser_writes();
+    if executed > 0 {
+        SKIP_WRITTEN_SCRIPTS.with(|cell| cell.set(cell.get() + executed));
+    }
     leave_parser_document(&mut sink.document, previous);
     written
 }
