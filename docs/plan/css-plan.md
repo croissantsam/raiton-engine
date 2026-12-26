@@ -923,6 +923,14 @@ down as a gap and the next cluster starts.
   moves to 16,947 pass and 16,122 fail; the global count moves to 32,954 pass
   and 26,501 fail.
 
+- Scroll snap parsing (2026-12-26): `scroll-margin` and `scroll-padding`
+  longhands, logical longhands and shorthands accept the CSS Scroll Snap
+  grammar with computed math and clamping. `scroll-snap-type`,
+  `scroll-snap-align` and `scroll-snap-stop` parse and serialize their
+  canonical forms. All recorded `css/css-scroll-snap/parsing` files pass. The
+  `css/` count moves to 17,017 pass and 16,052 fail; the global count moves to
+  33,024 pass and 26,431 fail.
+
 - Inline parsing (2026-12-26): `alignment-baseline`, `baseline-shift` and
   `dominant-baseline` use the CSS inline grammar. `vertical-align` parses the
   CSS Inline 3 shorthand with canonical subproperty ordering. `line-height`

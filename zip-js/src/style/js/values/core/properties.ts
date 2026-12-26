@@ -71,7 +71,7 @@ export var PROPERTIES = (
   'column-rule-inset column-rule-inset-start column-rule-inset-end ' +
   'row-rule-inset-cap-start row-rule-inset-cap-end row-rule-inset-junction-start row-rule-inset-junction-end ' +
   'column-rule-inset-cap-start column-rule-inset-cap-end column-rule-inset-junction-start column-rule-inset-junction-end ' +
-  'inset scroll-padding scroll-margin tab-size caret-color accent-color text-decoration-thickness text-underline-offset text-emphasis ' +
+  'inset scroll-padding scroll-padding-block scroll-padding-inline scroll-margin scroll-margin-block scroll-margin-inline scroll-snap-align scroll-snap-stop scroll-snap-type tab-size caret-color accent-color text-decoration-thickness text-underline-offset text-emphasis ' +
   'text-emphasis-color text-emphasis-position text-emphasis-style ' +
   '-webkit-text-fill-color -webkit-text-stroke-color -webkit-text-stroke-width ' +
   'background-clip background-origin background-repeat background-size background-position background-attachment ' +

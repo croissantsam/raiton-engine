@@ -34,6 +34,10 @@ import {
   expandMaskShorthand,
   maskShorthandValue,
 } from './mask-values';
+import {
+  expandScrollSnapShorthand,
+  scrollSnapShorthandValue,
+} from './scroll-snap-values';
 import { containerShorthandValue, expandContainerShorthand } from './container-values';
 import { blockStepShorthandValue, expandBlockStepShorthand } from './block-step';
 import { SIZE_PROPERTIES, checkSizeToken } from './declaration-grammars';
@@ -77,6 +81,12 @@ export function isShorthand(name: string): boolean {
     name === 'container' ||
     name === 'list-style' ||
     name === 'mask' ||
+    name === 'scroll-margin' ||
+    name === 'scroll-margin-block' ||
+    name === 'scroll-margin-inline' ||
+    name === 'scroll-padding' ||
+    name === 'scroll-padding-block' ||
+    name === 'scroll-padding-inline' ||
     name === 'block-step' ||
     name === 'size' ||
     name === 'min-size' ||
@@ -103,6 +113,16 @@ export function shorthandLonghands(name: string): string[] | null {
   if (name === 'container') return ['container-name', 'container-type'];
   if (name === 'list-style') return ['list-style-position', 'list-style-image', 'list-style-type'];
   if (name === 'mask') return MASK_SHORTHAND_LONGHANDS.slice();
+  if (name === 'scroll-margin') {
+    return ['scroll-margin-top', 'scroll-margin-right', 'scroll-margin-bottom', 'scroll-margin-left'];
+  }
+  if (name === 'scroll-padding') {
+    return ['scroll-padding-top', 'scroll-padding-right', 'scroll-padding-bottom', 'scroll-padding-left'];
+  }
+  if (name === 'scroll-margin-block') return ['scroll-margin-block-start', 'scroll-margin-block-end'];
+  if (name === 'scroll-margin-inline') return ['scroll-margin-inline-start', 'scroll-margin-inline-end'];
+  if (name === 'scroll-padding-block') return ['scroll-padding-block-start', 'scroll-padding-block-end'];
+  if (name === 'scroll-padding-inline') return ['scroll-padding-inline-start', 'scroll-padding-inline-end'];
   if (name === 'block-step') {
     return ['block-step-size', 'block-step-insert', 'block-step-align', 'block-step-round'];
   }
@@ -152,6 +172,11 @@ export function shorthandFromValues(name: string, get: (longhand: string) => str
   if (name === 'view-timeline') return viewTimelineShorthand(get);
   if (name === 'list-style') return listStyleShorthandValue(get);
   if (name === 'mask') return maskShorthandValue(get);
+  if (name === 'scroll-margin' || name === 'scroll-padding' ||
+      name === 'scroll-margin-block' || name === 'scroll-margin-inline' ||
+      name === 'scroll-padding-block' || name === 'scroll-padding-inline') {
+    return scrollSnapShorthandValue(name, get);
+  }
   if (name === 'block-step') return blockStepShorthandValue(get);
   if (name === 'size' || name === 'min-size' || name === 'max-size') {
     var sizeNames = shorthandLonghands(name)!;
@@ -723,6 +748,11 @@ export function expandShorthand(name: string, text: string): Array<[string, stri
   }
   if (name === 'list-style') return expandListStyleShorthand(trimmed);
   if (name === 'mask') return expandMaskShorthand(trimmed);
+  if (name === 'scroll-margin' || name === 'scroll-padding' ||
+      name === 'scroll-margin-block' || name === 'scroll-margin-inline' ||
+      name === 'scroll-padding-block' || name === 'scroll-padding-inline') {
+    return expandScrollSnapShorthand(name, trimmed);
+  }
   if (name === 'block-step') return expandBlockStepShorthand(trimmed);
   if (isGridShorthand(name)) return expandGridShorthand(name, trimmed);
   if (name === 'container') return expandContainerShorthand(trimmed);

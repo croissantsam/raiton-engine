@@ -30,6 +30,7 @@ import { WIDE_COMPUTED_LOWER } from './computed-items-helpers';
 import type { StyleItem } from './computed-values-types';
 import { computeDynamicRangeLimit } from './dynamic-range';
 import { finalizeMaskValues } from './mask-values';
+import { finalizeScrollSnapValues } from './scroll-snap-values';
 
 var CQ_LENGTH_PROPERTIES: Record<string, boolean> = {
   'padding-top': true,
@@ -149,6 +150,7 @@ export function finalizeComputedItems(
     if (sizeComputed !== null) sizeItem.value = sizeComputed;
   }
   finalizeMaskValues(items, flexCtx, element);
+  finalizeScrollSnapValues(items, flexCtx, element);
   var displayPosition = find(items, 'display');
   if (displayPosition !== -1) {
     var blockified = false;

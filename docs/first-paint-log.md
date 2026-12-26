@@ -1200,3 +1200,7 @@ For the current full-run numbers, see [`conformance/README.md`](conformance/READ
 
 - 2026-12-26: finished the `css/css-masking/parsing` files, including clip
   basic shapes, the `mask` shorthand and mask computed gradients.
+
+- 2026-12-26: finished the `css/css-scroll-snap/parsing` files, including
+  scroll margin and padding shorthands, logical properties and computed values,
+  plus scroll snap type, align and stop parsing.

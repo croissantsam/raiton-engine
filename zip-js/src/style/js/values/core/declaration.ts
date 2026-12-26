@@ -20,6 +20,7 @@ import { preparePageProperty } from './page';
 import { prepareContainValue } from './contain-values';
 import { prepareDisplayValue } from './display-values';
 import { expandMaskShorthand, prepareMaskDeclaration } from './mask-values';
+import { prepareScrollSnapDeclaration } from './scroll-snap-values';
 import {
   prepareClipPathValue,
   prepareClipValue,
@@ -211,6 +212,8 @@ export function prepareDeclaration(
   if (name === 'mask') return expandMaskShorthand(text) === null ? null : text.trim();
   var maskPrepared = prepareMaskDeclaration(name, text);
   if (maskPrepared !== undefined) return maskPrepared;
+  var scrollSnapPrepared = prepareScrollSnapDeclaration(name, text);
+  if (scrollSnapPrepared !== undefined) return scrollSnapPrepared;
   if (name === 'shape-outside') return prepareShapeOutsideValue(text);
   if (name === 'clip') return prepareClipValue(text);
   if (name === 'clip-path') return prepareClipPathValue(text);
