@@ -271,9 +271,6 @@ pub(crate) fn document_write_text(
                 })
                 .unwrap_or_default();
                 crate::custom_elements::upgrade_nodes(scope, &nodes);
-                // A document with no browsing context never runs the scripts
-                // its parser made, even after a tree moves one into a page.
-                crate::connection::mark_subtree(root);
                 if let Some(key) = string(scope, "__zipDocumentConnected")
                     && let Some(hook) = global
                         .get(scope, key.into())
@@ -288,10 +285,14 @@ pub(crate) fn document_write_text(
                         .get(scope, key.into())
                         .and_then(|value| Local::<v8::Function>::try_from(value).ok())
                 {
+                    let defer = v8::Boolean::new(scope, true);
                     let try_catch = std::pin::pin!(v8::TryCatch::new(scope));
                     let try_catch = try_catch.init();
-                    hook.call(&try_catch, global.into(), &[receiver.into()]);
+                    hook.call(&try_catch, global.into(), &[receiver.into(), defer.into()]);
                 }
+                // A document with no browsing context never runs the scripts
+                // its parser made, even after a tree moves one into a page.
+                crate::connection::mark_subtree(root);
             }
             if allow_shadow && let Some(object) = receiver.to_object(scope) {
                 crate::shadow::attach_initial_roots(scope, object);

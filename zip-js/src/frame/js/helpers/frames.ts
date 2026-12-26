@@ -127,7 +127,7 @@ export function documentOf(frame: FrameElement): FrameDocument | null {
 // Runs the scripts of a frame document once, in tree order, in the realm of
 // its frame, as the parser of a browser does. A script that throws leaves no
 // trace here: a browser reports the error and loads the document.
-export function runScripts(frame: FrameElement): void {
+export function runScripts(frame: FrameElement, deferExternal = false): void {
   var document_ = DOCUMENTS.get(frame) as FrameDocument | undefined;
   var root = ROOTS.get(frame);
   if (document_ === undefined || root === undefined) {
@@ -141,6 +141,12 @@ export function runScripts(frame: FrameElement): void {
   // detach the scripts that follow. The document carries a counter because a
   // written script can run the scripts of the document again.
   var parsingDocument = document_ as FrameDocument & { __zipParsingScripts?: number };
+  var deferredScripts: Array<{
+    root: typeof root;
+    script: ScriptElement;
+    text: string;
+    document: FrameDocument;
+  }> = [];
   parsingDocument.__zipParsingScripts = Number(parsingDocument.__zipParsingScripts || 0) + 1;
   try {
     var scripts = document_.querySelectorAll('script');
@@ -149,6 +155,13 @@ export function runScripts(frame: FrameElement): void {
       var script = scripts[index] as ScriptElement;
       if (script.isConnected !== true) continue;
       if (SCRIPTED_SCRIPTS.has(script)) continue;
+      if (
+        deferExternal &&
+        typeof zipHost.__zipScriptHasStarted === 'function' &&
+        zipHost.__zipScriptHasStarted(script) === true
+      ) {
+        continue;
+      }
       var type = plainGet(script, 'type');
       var isModule = type !== null && String(type).trim().toLowerCase() === 'module';
       if (type !== null && type !== '' && !isModule && !/java|ecma/i.test(type)) {
@@ -209,12 +222,25 @@ export function runScripts(frame: FrameElement): void {
         }
       }
       SCRIPTED_SCRIPTS.add(script);
+      if (deferExternal && source !== null) {
+        // An external script from `document.write` runs after the script
+        // that wrote it, not during the write.
+        deferredScripts.push({ root: root, script: script, text: text, document: document_ });
+        continue;
+      }
       zipHost.__zipEvalInFrame(root, script, text);
     }
     for (var moduleIndex = 0; moduleIndex < modules.length; moduleIndex++) {
       var moduleScript = modules[moduleIndex]!;
       if (moduleScript.isConnected !== true) continue;
       if (SCRIPTED_SCRIPTS.has(moduleScript)) continue;
+      if (
+        deferExternal &&
+        typeof zipHost.__zipScriptHasStarted === 'function' &&
+        zipHost.__zipScriptHasStarted(moduleScript) === true
+      ) {
+        continue;
+      }
       var moduleSource = plainGet(moduleScript, 'src');
       var moduleText;
       var moduleWindow = WINDOWS.get(frame) as FrameWindow | undefined;
@@ -272,6 +298,27 @@ export function runScripts(frame: FrameElement): void {
         modulePage,
         modulePolicy,
       );
+    }
+    if (deferredScripts.length > 0) {
+      var runDeferred = function () {
+        for (var index = 0; index < deferredScripts.length; index++) {
+          var entry = deferredScripts[index]!;
+          var entryDocument = entry.document as FrameDocument & { __zipParsingScripts?: number };
+          entryDocument.__zipParsingScripts = Number(entryDocument.__zipParsingScripts || 0) + 1;
+          try {
+            zipHost.__zipEvalInFrame(entry.root, entry.script, entry.text);
+          } catch (error) {
+          } finally {
+            var depth = Number(entryDocument.__zipParsingScripts || 0) - 1;
+            if (depth > 0) entryDocument.__zipParsingScripts = depth;
+            else delete entryDocument.__zipParsingScripts;
+          }
+        }
+      };
+      var microtask = (globalThis as unknown as { queueMicrotask?: (callback: () => void) => void })
+        .queueMicrotask;
+      if (typeof microtask === 'function') microtask(runDeferred);
+      else setTimeout(runDeferred, 0);
     }
   } finally {
     var depth = Number(parsingDocument.__zipParsingScripts || 0) - 1;
@@ -426,6 +473,7 @@ export function installFrames(): void {
   // the request to its parent.
   (globalThis as unknown as Record<string, unknown>)['__zipRunDocumentScripts'] = function (
     document_: unknown,
+    deferExternal?: unknown,
   ): unknown {
     var frame = FRAMES_OF.get(document_ as object) as FrameElement | undefined;
     if (
@@ -436,10 +484,12 @@ export function installFrames(): void {
         .__zipRunDocumentScripts === 'function'
     ) {
       return (
-        globalThis.parent as unknown as { __zipRunDocumentScripts: (document_: unknown) => unknown }
-      ).__zipRunDocumentScripts(document_);
+        globalThis.parent as unknown as {
+          __zipRunDocumentScripts: (document_: unknown, deferExternal?: unknown) => unknown;
+        }
+      ).__zipRunDocumentScripts(document_, deferExternal);
     }
-    if (frame !== undefined) runScripts(frame);
+    if (frame !== undefined) runScripts(frame, deferExternal === true);
     return undefined;
   };
 }
