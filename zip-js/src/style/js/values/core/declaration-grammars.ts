@@ -30,6 +30,8 @@ var KEYWORD_PROPERTIES: Record<string, string> = {
   'object-fit': 'fill contain cover none scale-down',
   'reading-flow': 'normal source-order flex-visual flex-flow grid-rows grid-columns grid-order',
   'overflow-wrap': 'normal break-word anywhere',
+  'overflow-x': 'visible hidden clip scroll auto overlay',
+  'overflow-y': 'visible hidden clip scroll auto overlay',
   'overscroll-behavior-block': 'contain none auto chain',
   'overscroll-behavior-inline': 'contain none auto chain',
   'overscroll-behavior-x': 'contain none auto chain',

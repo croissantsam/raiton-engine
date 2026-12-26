@@ -881,3 +881,13 @@ down as a gap and the next cluster starts.
   `page-rule-declarations-003.html` and `page-rule-declarations-004.html`. The
   `css/` count moves to 16,912 pass and 16,157 fail; the global count moves to
   32,919 pass and 26,536 fail.
+
+- Box parsing (2026-12-26): `margin` and `padding` are shorthands that expand
+  and collapse their four longhands, validate lengths, percentages and `auto`,
+  and serialize through styles and computed values. Margin and padding
+  percentages and `calc()` resolve against the containing block width. The
+  `margin-trim` property parses, computes and serializes `none`, `block`,
+  `block-start` and `block-end`. `overflow-x` and `overflow-y` validate their
+  keyword grammar. All 12 recorded `css/css-box/parsing` files pass. The
+  `css/` count moves to 16,924 pass and 16,145 fail; the global count moves to
+  32,931 pass and 26,524 fail.

@@ -46,7 +46,7 @@ export var PROPERTIES = (
   'glyph-orientation-vertical grid grid-area grid-column grid-row grid-template ' +
   'height image-rendering inline-size isolation justify-content left letter-spacing ' +
   'lighting-color line-height link-parameters list-style ' +
-  'list-style-type margin margin-bottom margin-left margin-right margin-top ' +
+  'list-style-type margin margin-bottom margin-left margin-right margin-top margin-trim ' +
   'marker marker-end marker-mid marker-start max-height max-width min-height min-width ' +
   'mask object-fit opacity order outline ' +
   'orphans overflow overflow-x overflow-y overscroll-behavior padding padding-bottom padding-left page ' +
@@ -583,16 +583,30 @@ export function serialize(items: StyleItem[]): string {
   }
   var flexGroup = shorthandGroup(['flex-grow', 'flex-shrink', 'flex-basis'], 'flex');
   var flowGroup = shorthandGroup(['flex-direction', 'flex-wrap'], 'flex-flow');
+  var marginGroup = shorthandGroup(
+    ['margin-top', 'margin-right', 'margin-bottom', 'margin-left'],
+    'margin',
+  );
+  var paddingGroup = shorthandGroup(
+    ['padding-top', 'padding-right', 'padding-bottom', 'padding-left'],
+    'padding',
+  );
   var flexSkip: number[] = flexGroup === null ? [] : flexGroup.positions;
   var flowSkip: number[] = flowGroup === null ? [] : flowGroup.positions;
   var flexEmit = flexSkip.length > 0 ? Math.min(...flexSkip) : -1;
   var flowEmit = flowSkip.length > 0 ? Math.min(...flowSkip) : -1;
+  var marginSkip: number[] = marginGroup === null ? [] : marginGroup.positions;
+  var paddingSkip: number[] = paddingGroup === null ? [] : paddingGroup.positions;
+  var marginEmit = marginSkip.length > 0 ? Math.min(...marginSkip) : -1;
+  var paddingEmit = paddingSkip.length > 0 ? Math.min(...paddingSkip) : -1;
   var parts: string[] = [];
   var emitted = false;
   var emittedGrid = false;
   var emittedTemplate = false;
   var emittedFlex = false;
   var emittedFlow = false;
+  var emittedMargin = false;
+  var emittedPadding = false;
   for (var index = 0; index < items.length; index++) {
     if (gap !== '' && (index === rowPosition || index === columnPosition)) {
       if (!emitted) {
@@ -646,6 +660,32 @@ export function serialize(items: StyleItem[]): string {
           }),
         );
         emittedFlow = true;
+      }
+      continue;
+    }
+    if (marginSkip.indexOf(index) !== -1) {
+      if (!emittedMargin && index === marginEmit) {
+        parts.push(
+          serializeOne({
+            name: 'margin',
+            value: marginGroup!.value,
+            important: items[index]!.important,
+          }),
+        );
+        emittedMargin = true;
+      }
+      continue;
+    }
+    if (paddingSkip.indexOf(index) !== -1) {
+      if (!emittedPadding && index === paddingEmit) {
+        parts.push(
+          serializeOne({
+            name: 'padding',
+            value: paddingGroup!.value,
+            important: items[index]!.important,
+          }),
+        );
+        emittedPadding = true;
       }
       continue;
     }

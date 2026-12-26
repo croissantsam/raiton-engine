@@ -180,6 +180,7 @@ export var INITIAL_VALUES: Record<string, string> = {
   'margin-left': '0px',
   'margin-right': '0px',
   'margin-top': '0px',
+  'margin-trim': 'none',
   'mask-clip': 'border-box',
   'mask-composite': 'add',
   'mask-image': 'none',

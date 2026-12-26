@@ -181,6 +181,27 @@ export function prepareDeclaration(
   if (name === 'dynamic-range-limit') return prepareDynamicRangeLimit(text);
   if (name === 'page') return preparePageProperty(text);
   if (name === 'page-orientation') return null;
+  if (name === 'margin-trim') {
+    var trimLower = text.toLowerCase();
+    if (trimLower === 'none' || trimLower === 'block' || trimLower === 'block-start' || trimLower === 'block-end') {
+      return trimLower;
+    }
+    var trimTokens = text.trim().split(/\s+/);
+    if (trimTokens.length === 2) {
+      var trimFirst = trimTokens[0]!.toLowerCase();
+      var trimSecond = trimTokens[1]!.toLowerCase();
+      if (
+        (trimFirst === 'block-start' && trimSecond === 'block-end') ||
+        (trimFirst === 'block-end' && trimSecond === 'block-start')
+      ) {
+        return 'block';
+      }
+    }
+    return null;
+  }
+  if (/^(?:margin|padding)-(?:top|right|bottom|left)-(?:top|right|bottom|left)$/.test(name)) {
+    return null;
+  }
   if (name === 'text-orientation') return textOrientationValue(text);
   if (name === 'text-combine-upright') return textCombineUprightValue(text);
   if (

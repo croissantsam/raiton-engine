@@ -901,6 +901,50 @@ export function containerMetricsForUnits(element: Element | null | undefined): {
   };
 }
 
+export function containingBlockWidthForElement(element: Element | null | undefined): number {
+  var target = element as Element | null | undefined;
+  var ownerDocument = target?.ownerDocument;
+  var view = ownerDocument?.defaultView ?? globalThis;
+  var viewportWidth = 0;
+  try {
+    viewportWidth = Number((view as any).innerWidth) || 0;
+  } catch (error) {}
+  if (!viewportWidth) viewportWidth = globalThis.innerWidth || 1024;
+  if (target === null || target === undefined) return viewportWidth;
+  var position = specifiedRuleValue(target, 'position').trim().toLowerCase();
+  var node: Element | null = flatTreeParent(target);
+  if (position === 'absolute' || position === 'fixed') {
+    while (node !== null && node !== undefined) {
+      var nodePosition = specifiedRuleValue(node, 'position').trim().toLowerCase();
+      var transform = specifiedRuleValue(node, 'transform').trim().toLowerCase();
+      var willChange = specifiedRuleValue(node, 'will-change').trim().toLowerCase();
+      var filter = specifiedRuleValue(node, 'filter').trim().toLowerCase();
+      var perspective = specifiedRuleValue(node, 'perspective').trim().toLowerCase();
+      var contain = specifiedRuleValue(node, 'contain').trim().toLowerCase();
+      var backdrop = specifiedRuleValue(node, 'backdrop-filter').trim().toLowerCase();
+      var isContaining =
+        (nodePosition !== '' && nodePosition !== 'static') ||
+        (transform !== '' && transform !== 'none') ||
+        /(?:^|\s)transform(?:\s|$)/.test(willChange) ||
+        (filter !== '' && filter !== 'none') ||
+        (perspective !== '' && perspective !== 'none') ||
+        /(?:paint|layout|content|strict)/.test(contain) ||
+        (backdrop !== '' && backdrop !== 'none');
+      if (isContaining) break;
+      node = flatTreeParent(node);
+    }
+  }
+  if (node === null || node === undefined) return viewportWidth;
+  var rawWidth = specifiedRuleValue(node, 'width').trim().toLowerCase();
+  if (rawWidth === '' || rawWidth === 'auto' || rawWidth === 'min-content' || rawWidth === 'max-content' || rawWidth === 'fit-content') {
+    return viewportWidth;
+  }
+  var width = specifiedBoxSize(node, 'width');
+  if (width > 0) return width;
+  if (/^0(?:px)?$/.test(rawWidth)) return 0;
+  return viewportWidth;
+}
+
 function flatTreeParent(node: Element | null | undefined): Element | null {
   if (node === null || node === undefined) return null;
   var slot = (node as Element & { assignedSlot?: Element | null }).assignedSlot;

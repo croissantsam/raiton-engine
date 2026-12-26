@@ -1175,3 +1175,7 @@ For the current full-run numbers, see [`conformance/README.md`](conformance/READ
 
 - 2026-12-26: finished the `css/css-page` CSSOM and descriptor gaps. All
   recorded `css/css-page` testharness files now pass.
+
+- 2026-12-26: finished the `css/css-box/parsing` cluster. Margin and padding
+  shorthands, percentage resolution, `margin-trim` and overflow validation now
+  pass every recorded file in the directory.

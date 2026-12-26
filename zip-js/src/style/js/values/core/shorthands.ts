@@ -66,6 +66,8 @@ export function isShorthand(name: string): boolean {
     name === 'place-self' ||
     name === 'flex' ||
     name === 'flex-flow' ||
+    name === 'margin' ||
+    name === 'padding' ||
     name === 'container' ||
     name === 'list-style' ||
     name === 'block-step' ||
@@ -85,6 +87,9 @@ export function shorthandLonghands(name: string): string[] | null {
   if (name === 'place-self') return ['align-self', 'justify-self'];
   if (name === 'flex') return ['flex-grow', 'flex-shrink', 'flex-basis'];
   if (name === 'flex-flow') return ['flex-direction', 'flex-wrap'];
+  if (name === 'margin' || name === 'padding') {
+    return [name + '-top', name + '-right', name + '-bottom', name + '-left'];
+  }
   if (name === 'container') return ['container-name', 'container-type'];
   if (name === 'list-style') return ['list-style-position', 'list-style-image', 'list-style-type'];
   if (name === 'block-step') {
@@ -153,6 +158,17 @@ export function shorthandFromValues(name: string, get: (longhand: string) => str
     if (directionLower !== 'row') flowParts.push(direction);
     if (wrapLower !== 'nowrap') flowParts.push(wrap);
     return flowParts.length === 0 ? 'row' : flowParts.join(' ');
+  }
+  if (name === 'margin' || name === 'padding') {
+    var boxTop = get(name + '-top');
+    var boxRight = get(name + '-right');
+    var boxBottom = get(name + '-bottom');
+    var boxLeft = get(name + '-left');
+    if (boxTop === '' || boxRight === '' || boxBottom === '' || boxLeft === '') return '';
+    if (boxTop === boxRight && boxRight === boxBottom && boxBottom === boxLeft) return boxTop;
+    if (boxTop === boxBottom && boxRight === boxLeft) return boxTop + ' ' + boxRight;
+    if (boxRight === boxLeft) return boxTop + ' ' + boxRight + ' ' + boxBottom;
+    return boxTop + ' ' + boxRight + ' ' + boxBottom + ' ' + boxLeft;
   }
   var names = shorthandLonghands(name);
   if (names === null) return '';
@@ -658,6 +674,42 @@ export function expandShorthand(name: string, text: string): Array<[string, stri
   }
   if (name === 'animation-range') {
     return expandAnimationRangeShorthand(trimmed);
+  }
+  if (name === 'margin' || name === 'padding') {
+    if (WIDE.test(lower)) {
+      return [
+        [name + '-top', lower],
+        [name + '-right', lower],
+        [name + '-bottom', lower],
+        [name + '-left', lower],
+      ];
+    }
+    var boxTokens = splitValueTokens(trimmed);
+    if (boxTokens.length === 0 || boxTokens.length > 4) return null;
+    var boxDef = {
+      kind: 'length',
+      allowUnitlessZero: true,
+      allowPercent: true,
+      allowAuto: name === 'margin',
+      nonneg: name === 'padding',
+      initial: '0px',
+    } as unknown as SvgDef;
+    var boxValues: string[] = [];
+    for (var boxIndex = 0; boxIndex < boxTokens.length; boxIndex++) {
+      var boxValue = normalizeLength(boxDef, boxTokens[boxIndex]!, 'specified');
+      if (boxValue === null) return null;
+      boxValues.push(boxValue);
+    }
+    var boxTopValue = boxValues[0]!;
+    var boxRightValue = boxValues.length > 1 ? boxValues[1]! : boxTopValue;
+    var boxBottomValue = boxValues.length > 2 ? boxValues[2]! : boxTopValue;
+    var boxLeftValue = boxValues.length > 3 ? boxValues[3]! : boxRightValue;
+    return [
+      [name + '-top', boxTopValue],
+      [name + '-right', boxRightValue],
+      [name + '-bottom', boxBottomValue],
+      [name + '-left', boxLeftValue],
+    ];
   }
   if (name === 'overscroll-behavior') {
     var overscrollTokens = splitValueTokens(trimmed);

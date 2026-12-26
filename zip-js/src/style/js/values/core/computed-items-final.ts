@@ -2,6 +2,8 @@ import { S, SVG_NS } from './state';
 import { host as zipHost } from 'zip:host';
 import { absolutizeCssUrls } from './computed-values';
 import { find } from './properties';
+import { containingBlockWidthForElement } from './trees';
+import { calcExpression } from './normalize-length';
 import { splitValueTokens } from './env';
 import { parseTransformList } from './normalize-svg';
 import { fmtComputedNumber, fmtNum, numericToken } from './normalize-length';
@@ -100,16 +102,34 @@ export function finalizeComputedItems(
     var cqPx = evaluateLengthText(cqItem.value, flexCtx, element);
     if (cqPx !== null) cqItem.value = fmtComputedNumber(cqPx) + 'px';
   }
-  var marginLeftPosition = find(items, 'margin-left');
-  if (marginLeftPosition !== -1) {
-    var marginLeftRaw = String(items[marginLeftPosition]!.value).trim();
-    var marginLeftLower = marginLeftRaw.toLowerCase();
-    if (marginLeftLower !== 'auto' && WIDE_COMPUTED_LOWER[marginLeftLower] !== true) {
-      var marginLeftValue = evaluateLengthText(marginLeftRaw, flexCtx, element);
-      if (marginLeftValue !== null) {
-        items[marginLeftPosition]!.value = fmtComputedNumber(marginLeftValue) + 'px';
-      }
-    }
+  var boxWidth = containingBlockWidthForElement(element);
+  var boxNames = [
+    'margin-top',
+    'margin-right',
+    'margin-bottom',
+    'margin-left',
+    'padding-top',
+    'padding-right',
+    'padding-bottom',
+    'padding-left',
+  ];
+  for (var boxIndex = 0; boxIndex < boxNames.length; boxIndex++) {
+    var boxName = boxNames[boxIndex]!;
+    var boxPosition = find(items, boxName);
+    if (boxPosition === -1) continue;
+    var boxRaw = String(items[boxPosition]!.value).trim();
+    var boxLower = boxRaw.toLowerCase();
+    if (boxLower === 'auto' || WIDE_COMPUTED_LOWER[boxLower] === true) continue;
+    if (/var\(|env\(|attr\(/i.test(boxLower)) continue;
+    var boxInner =
+      boxLower.slice(0, 5) === 'calc(' && boxRaw.charAt(boxRaw.length - 1) === ')'
+        ? boxRaw.slice(5, -1)
+        : boxRaw;
+    var boxCalc = calcExpression(boxInner, true, flexCtx);
+    if (boxCalc === null || !boxCalc.length) continue;
+    var boxPx = boxCalc.px! + (boxCalc.pct! * boxWidth) / 100;
+    if (boxName.indexOf('padding-') === 0 && boxPx < 0) boxPx = 0;
+    items[boxPosition]!.value = fmtComputedNumber(boxPx) + 'px';
   }
   var textSizeAdjustPosition = find(items, 'text-size-adjust');
   if (textSizeAdjustPosition !== -1) {
