@@ -939,3 +939,11 @@ down as a gap and the next cluster starts.
   clamp negative results to zero. All recorded `css/css-sizing/parsing` files
   pass. The `css/` count moves to 16,973 pass and 16,096 fail; the global
   count moves to 32,980 pass and 26,475 fail.
+
+- Masking parsing (2026-12-26): `clip` and `clip-path` accept basic shapes,
+  `shape()`, `path()`, `xywh()`, `rect()`, geometry boxes, computed math and
+  canonical rounding. The mask longhands, gradient computed values, the `mask`
+  shorthand and its resets, and `mask-type` use the CSS Masking grammar. All
+  recorded `css/css-masking/parsing` files pass. The `css/` count moves to
+  16,995 pass and 16,074 fail; the global count moves to 33,002 pass and 26,453
+  fail.

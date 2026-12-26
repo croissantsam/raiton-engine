@@ -5,6 +5,7 @@ import { host as zipHost } from 'zip:host';
 import { fmtNum } from './normalize-length';
 import { evaluateLengthText, evaluateMathNumberText } from './zoom-value';
 import { WIDE_KEYWORDS } from './declaration-grammars';
+import { computedMathValue } from './math-canonical';
 import type { StyleCtx } from './state';
 
 function splitTopLevel(text: string, separator: (ch: string) => boolean): string[] | null {
@@ -102,6 +103,7 @@ function balancedToken(token: string): boolean {
 function canonicalLengthToken(token: string): string | null {
   var text = token.trim();
   if (text === '') return null;
+  if (/^(?:var|env)\(/i.test(text)) return balancedToken(text) ? text : null;
   if (MATH_FUNCTION.test(text)) return balancedToken(text) ? text : null;
   if (NUMBER_PATTERN.test(text)) {
     var number = Number(text);
@@ -187,7 +189,7 @@ function parsePositionTokens(text: string): string[] | null {
       return null;
     }
     if (aEdgeV) {
-      if (bCenter || bEdgeH || bLength) return [b, a];
+      if (bCenter || bEdgeH) return [b, a];
       return null;
     }
     if (aCenter) {
@@ -256,6 +258,8 @@ function resolveLengthToken(
     return fmtNum(value) + 'px';
   }
   if (!MATH_FUNCTION.test(text)) return null;
+  var computedMath = computedMathValue(text, ctx);
+  if (computedMath !== null) return computedMath;
   if (text.indexOf('%') !== -1) {
     var pct = percentNumber(text, ctx, element);
     if (pct === null) return null;
@@ -372,20 +376,25 @@ function parseRoundedPart(tokens: string[]): string[] | null {
   var slashSeen = false;
   var beforeSlash = 0;
   var afterSlash = 0;
+  var normalized: string[] = [];
   for (var i = 0; i < tokens.length; i++) {
     var token = tokens[i]!;
     if (token === '/') {
       if (slashSeen || beforeSlash === 0) return null;
       slashSeen = true;
+      normalized.push(token);
       continue;
     }
-    if (canonicalLengthToken(token) === null) return null;
+    var canonical = canonicalLengthToken(token);
+    if (canonical === null) return null;
+    if (/^-/.test(canonical) && !MATH_FUNCTION.test(canonical)) return null;
+    normalized.push(canonical);
     if (slashSeen) afterSlash++;
     else beforeSlash++;
   }
   if (slashSeen && (afterSlash === 0 || beforeSlash > 4 || afterSlash > 4)) return null;
   if (beforeSlash > 4) return null;
-  return tokens;
+  return normalized;
 }
 
 function parseInsetParts(inner: string): { values: string[]; round: string[] | null } | null {
@@ -430,6 +439,10 @@ function parseRectParts(inner: string): { values: string[]; round: string[] | nu
   if (valueTokens.length !== 4) return null;
   var values: string[] = [];
   for (var valueIndex = 0; valueIndex < valueTokens.length; valueIndex++) {
+    if (valueTokens[valueIndex]!.toLowerCase() === 'auto') {
+      values.push('auto');
+      continue;
+    }
     var canonical = canonicalLengthToken(valueTokens[valueIndex]!);
     if (canonical === null) return null;
     values.push(canonical);
@@ -444,6 +457,20 @@ function parseRectParts(inner: string): { values: string[]; round: string[] | nu
 
 function formatRound(round: string[] | null): string {
   if (round === null) return '';
+  var allZero = true;
+  for (var i = 0; i < round.length; i++) {
+    var token = round[i]!;
+    if (token === '/') {
+      allZero = false;
+      break;
+    }
+    var numeric = /^([+-]?(?:\d+(?:\.\d+)?|\.\d+))(%|px|em|rem|cm|mm|in|pt|pc)$/i.exec(token);
+    if (numeric === null || Number(numeric[1]) !== 0) {
+      allZero = false;
+      break;
+    }
+  }
+  if (allZero) return '';
   return ' round ' + round.join(' ');
 }
 
@@ -505,54 +532,45 @@ function rectComputedValue(
   element: Element | null,
 ): string | null {
   if (parts.values.length !== 4) return null;
-  var topResolved = resolveLengthToken(parts.values[0]!, ctx, element);
-  if (topResolved === null) return null;
-  var rightRaw = parts.values[1]!;
-  var rightComputed: string | null = null;
-  var rightCalc = /^calc\(\s*100%\s*-\s*([\s\S]+)\)$/i.exec(rightRaw.trim());
-  if (rightCalc !== null) {
-    var innerResolved = resolveLengthToken(rightCalc[1]!.trim(), ctx, element);
-    if (innerResolved === null) return null;
-    rightComputed = 'calc(0% + ' + innerResolved + ')';
-  } else if (/%$/.test(rightRaw) && !MATH_FUNCTION.test(rightRaw)) {
-    var rightPct = percentNumber(rightRaw, ctx, element);
-    if (rightPct === null) return null;
-    rightComputed = fmtNum(100 - rightPct) + '%';
-  } else {
-    var rightResolved = resolveLengthToken(rightRaw, ctx, element);
+  var raws = parts.values;
+  var top: string;
+  var right: string;
+  var bottom: string;
+  var left: string;
+  if (raws[0]!.toLowerCase() === 'auto') top = '0%';
+  else {
+    var topResolved = resolveLengthToken(raws[0]!, ctx, element);
+    if (topResolved === null) return null;
+    top = topResolved;
+  }
+  if (raws[1]!.toLowerCase() === 'auto') right = '0%';
+  else {
+    var rightResolved = resolveLengthToken(raws[1]!, ctx, element);
     if (rightResolved === null) return null;
-    rightComputed = 'calc(100% - ' + rightResolved + ')';
+    right = combineInsetOffset(100, [rightResolved]);
   }
-  var bottomRaw = parts.values[2]!;
-  var bottomComputed: string | null = null;
-  if (/%$/.test(bottomRaw) && !MATH_FUNCTION.test(bottomRaw)) {
-    var bottomPct = percentNumber(bottomRaw, ctx, element);
-    if (bottomPct === null) return null;
-    bottomComputed = fmtNum(100 - bottomPct) + '%';
-  } else {
-    var bottomResolved = resolveLengthToken(bottomRaw, ctx, element);
+  if (raws[2]!.toLowerCase() === 'auto') bottom = '0%';
+  else {
+    var bottomResolved = resolveLengthToken(raws[2]!, ctx, element);
     if (bottomResolved === null) return null;
-    bottomComputed = 'calc(100% - ' + bottomResolved + ')';
+    bottom = combineInsetOffset(100, [bottomResolved]);
   }
-  var leftResolved = resolveLengthToken(parts.values[3]!, ctx, element);
-  if (leftResolved === null) return null;
+  if (raws[3]!.toLowerCase() === 'auto') left = '0%';
+  else {
+    var leftResolved = resolveLengthToken(raws[3]!, ctx, element);
+    if (leftResolved === null) return null;
+    left = leftResolved;
+  }
   var round = parts.round;
   if (round !== null) {
     round = resolveRoundTokens(round, ctx, element);
     if (round === null) return null;
   }
-  return (
-    'inset(' +
-    topResolved +
-    ' ' +
-    rightComputed +
-    ' ' +
-    bottomComputed +
-    ' ' +
-    leftResolved +
-    formatRound(round) +
-    ')'
-  );
+  var roundText = formatRound(round);
+  if (top === '0%' && right === '0%' && bottom === '0%' && left === '0%') {
+    return 'inset(0%' + roundText + ')';
+  }
+  return 'inset(' + top + ' ' + right + ' ' + bottom + ' ' + left + roundText + ')';
 }
 
 function resolveRadiusToken(
@@ -562,7 +580,12 @@ function resolveRadiusToken(
   element: Element | null,
 ): string | null {
   if (isRadiusKeyword(raw)) return raw.toLowerCase();
-  if (mode !== 'computed') return canonicalLengthToken(raw);
+  if (mode !== 'computed') {
+    var canonical = canonicalLengthToken(raw);
+    if (canonical === null) return null;
+    if (/^-/.test(canonical) && !MATH_FUNCTION.test(canonical)) return null;
+    return canonical;
+  }
   var resolved = resolveLengthToken(raw, ctx, element);
   if (resolved === null) return null;
   if (/^-/.test(resolved)) return '0px';
@@ -590,6 +613,7 @@ function parseCircle(
   if (radiusTokens.length === 1) {
     radius = resolveRadiusToken(radiusTokens[0]!, mode, ctx, element);
     if (radius === null) return null;
+    if (radius === 'closest-side') radius = null;
   }
   var position: string | null = null;
   if (atIndex !== -1) {
@@ -622,12 +646,18 @@ function parseEllipse(
     }
   }
   var radiusTokens = atIndex === -1 ? tokens : tokens.slice(0, atIndex);
-  if (radiusTokens.length !== 0 && radiusTokens.length !== 2) return null;
+  if (radiusTokens.length > 2) return null;
   var radii: string[] = [];
   for (var r = 0; r < radiusTokens.length; r++) {
     var radius = resolveRadiusToken(radiusTokens[r]!, mode, ctx, element);
     if (radius === null) return null;
     radii.push(radius);
+  }
+  if (
+    (radii.length === 1 && radii[0] === 'closest-side') ||
+    (radii.length === 2 && radii[0] === 'closest-side' && radii[1] === 'closest-side')
+  ) {
+    radii = [];
   }
   var position: string | null = null;
   if (atIndex !== -1) {
@@ -672,14 +702,32 @@ function parsePolygon(
   if (args === null || args.length === 0) return null;
   var fillRule = '';
   var start = 0;
+  var roundToken: string | null = null;
   var firstTokens = splitWhitespace(args[0]!);
-  if (firstTokens === null) return null;
-  if (firstTokens.length === 1) {
-    var firstLower = firstTokens[0]!.toLowerCase();
+  if (firstTokens === null || firstTokens.length === 0) return null;
+  var headIndex = 0;
+  if (headIndex < firstTokens.length) {
+    var firstLower = firstTokens[headIndex]!.toLowerCase();
     if (firstLower === 'evenodd' || firstLower === 'nonzero') {
       fillRule = firstLower === 'evenodd' ? 'evenodd' : '';
-      start = 1;
+      headIndex++;
     }
+  }
+  if (headIndex < firstTokens.length && firstTokens[headIndex]!.toLowerCase() === 'round') {
+    headIndex++;
+    if (headIndex !== firstTokens.length - 1) return null;
+    var rawRound = firstTokens[headIndex]!;
+    if (/%$/.test(rawRound)) return null;
+    var parsedRound = toLengthForMode(rawRound, mode, ctx, element);
+    if (parsedRound === null) return null;
+    if (/^-/.test(parsedRound) && !MATH_FUNCTION.test(parsedRound)) return null;
+    if (parsedRound === '0px' || parsedRound === '0') roundToken = null;
+    else roundToken = parsedRound;
+    start = 1;
+  } else if (headIndex > 0 && firstTokens.length === 1) {
+    start = 1;
+  } else if (headIndex > 0) {
+    return null;
   }
   if (start >= args.length) return null;
   var points: string[] = [];
@@ -689,7 +737,10 @@ function parsePolygon(
     if (point === null) return null;
     points.push(point);
   }
-  var prefix = fillRule === 'evenodd' ? 'evenodd, ' : '';
+  var headParts: string[] = [];
+  if (fillRule === 'evenodd') headParts.push('evenodd');
+  if (roundToken !== null) headParts.push('round ' + roundToken);
+  var prefix = headParts.length === 0 ? '' : headParts.join(' ') + ', ';
   return 'polygon(' + prefix + points.join(', ') + ')';
 }
 
@@ -719,10 +770,12 @@ function parseShapeCommand(
   var first = tokens[0]!.toLowerCase();
   if (first === 'close') return tokens.length === 1 ? 'close' : null;
   if (first === 'move') {
-    if (tokens.length < 3 || tokens[1]!.toLowerCase() !== 'to') return null;
+    if (tokens.length < 3) return null;
+    var moveDir = tokens[1]!.toLowerCase();
+    if (moveDir !== 'to' && moveDir !== 'by') return null;
     var movePos = formatPositionForMode(tokens.slice(2).join(' '), mode, ctx, element);
     if (movePos === null) return null;
-    return 'move to ' + movePos;
+    return 'move ' + moveDir + ' ' + movePos;
   }
   if (first === 'line') {
     if (tokens.length < 3) return null;
@@ -734,18 +787,42 @@ function parseShapeCommand(
   }
   if (first === 'smooth') {
     if (tokens.length < 3 || tokens[1]!.toLowerCase() !== 'to') return null;
-    var smoothPos = formatPositionForMode(tokens.slice(2).join(' '), mode, ctx, element);
+    var smoothWith = -1;
+    for (var swi = 2; swi < tokens.length; swi++) {
+      if (tokens[swi]!.toLowerCase() === 'with') {
+        smoothWith = swi;
+        break;
+      }
+    }
+    var smoothEnd = smoothWith === -1 ? tokens.length : smoothWith;
+    var smoothPos = formatPositionForMode(tokens.slice(2, smoothEnd).join(' '), mode, ctx, element);
     if (smoothPos === null) return null;
-    return 'smooth to ' + smoothPos;
+    var smoothOut = 'smooth to ' + smoothPos;
+    if (smoothWith !== -1) {
+      var smoothControls = tokens.slice(smoothWith + 1);
+      if (smoothControls.length < 1 || smoothControls.length > 2) return null;
+      var smoothParts: string[] = [];
+      for (var sci = 0; sci < smoothControls.length; sci++) {
+        var smoothControl = toLengthForMode(smoothControls[sci]!, mode, ctx, element);
+        if (smoothControl === null) return null;
+        smoothParts.push(smoothControl);
+      }
+      smoothOut += ' with ' + smoothParts.join(' ');
+    }
+    return smoothOut;
   }
   if (first === 'hline' || first === 'vline') {
-    if (tokens.length !== 3 || tokens[1]!.toLowerCase() !== 'to') return null;
+    if (tokens.length !== 3) return null;
+    var lineDirWord = tokens[1]!.toLowerCase();
+    if (lineDirWord !== 'to' && lineDirWord !== 'by') return null;
     var lineLength = toLengthForMode(tokens[2]!, mode, ctx, element);
     if (lineLength === null) return null;
-    return first + ' to ' + lineLength;
+    return first + ' ' + lineDirWord + ' ' + lineLength;
   }
   if (first === 'curve') {
-    if (tokens.length < 5 || tokens[1]!.toLowerCase() !== 'to') return null;
+    if (tokens.length < 5) return null;
+    var curveDir = tokens[1]!.toLowerCase();
+    if (curveDir !== 'to' && curveDir !== 'by') return null;
     var withIndex = -1;
     for (var wi = 2; wi < tokens.length; wi++) {
       if (tokens[wi]!.toLowerCase() === 'with') {
@@ -780,7 +857,7 @@ function parseShapeCommand(
       if (secondControl === null) return null;
       secondParts.push(secondControl);
     }
-    var curveOut = 'curve to ' + curvePos + ' with ' + controlParts.join(' ');
+    var curveOut = 'curve ' + curveDir + ' ' + curvePos + ' with ' + controlParts.join(' ');
     if (slashIndex !== -1) curveOut += ' / ' + secondParts.join(' ');
     return curveOut;
   }
@@ -841,7 +918,24 @@ function parseShapeCommand(
       }
       return null;
     }
-    return 'arc ' + arcDir + ' ' + arcPos + ' of ' + resolvedRest.join(' ');
+    var canonicalRest: string[] = [];
+    for (var ari = 0; ari < resolvedRest.length; ari++) {
+      var arcWord = resolvedRest[ari]!;
+      if (arcWord === 'small') continue;
+      if (arcWord === 'rotate') {
+        var arcAngle = resolvedRest[ari + 1] || '';
+        var angleMatch = /^([+-]?(?:\d+(?:\.\d+)?|\.\d+))(deg|rad|grad|turn)$/i.exec(arcAngle);
+        if (angleMatch !== null) {
+          var degValue = Number(angleMatch[1]) * (angleMatch[2]!.toLowerCase() === 'rad' ? 180 / Math.PI : angleMatch[2]!.toLowerCase() === 'grad' ? 0.9 : angleMatch[2]!.toLowerCase() === 'turn' ? 360 : 1);
+          if (degValue === 0) {
+            ari++;
+            continue;
+          }
+        }
+      }
+      canonicalRest.push(arcWord);
+    }
+    return 'arc ' + arcDir + ' ' + arcPos + ' of ' + canonicalRest.join(' ');
   }
   return null;
 }
@@ -853,13 +947,23 @@ function parseShapeFunction(
   element: Element | null,
 ): string | null {
   var parts = splitCommas(inner);
-  if (parts === null || parts.length === 0) return null;
+  if (parts === null || parts.length < 2) return null;
   var fromTokens = splitWhitespace(parts[0]!);
-  if (fromTokens === null || fromTokens.length < 2) return null;
-  if (fromTokens[0]!.toLowerCase() !== 'from') return null;
-  var fromPos = formatPositionForMode(fromTokens.slice(1).join(' '), mode, ctx, element);
+  if (fromTokens === null) return null;
+  var fillRule = '';
+  var fromStart = 0;
+  if (fromTokens.length > 0) {
+    var ruleWord = fromTokens[0]!.toLowerCase();
+    if (ruleWord === 'evenodd' || ruleWord === 'nonzero') {
+      fillRule = ruleWord === 'evenodd' ? 'evenodd ' : '';
+      fromStart = 1;
+    }
+  }
+  if (fromTokens.length - fromStart !== 3) return null;
+  if (fromTokens[fromStart]!.toLowerCase() !== 'from') return null;
+  var fromPos = formatPositionForMode(fromTokens.slice(fromStart + 1).join(' '), mode, ctx, element);
   if (fromPos === null) return null;
-  var out = ['shape(from ' + fromPos];
+  var out = ['shape(' + fillRule + 'from ' + fromPos];
   for (var i = 1; i < parts.length; i++) {
     if (parts[i] === '') return null;
     var command = parseShapeCommand(parts[i]!, mode, ctx, element);
@@ -896,6 +1000,107 @@ function functionTokenParts(token: string): { name: string; inner: string } | nu
   return { name: token.slice(0, open).toLowerCase(), inner: token.slice(open + 1, -1) };
 }
 
+function parseXywhParts(inner: string): { values: string[]; round: string[] | null } | null {
+  var tokens = splitWhitespace(inner);
+  if (tokens === null || tokens.length === 0) return null;
+  var roundIndex = -1;
+  for (var i = 0; i < tokens.length; i++) {
+    if (tokens[i]!.toLowerCase() === 'round') {
+      roundIndex = i;
+      break;
+    }
+  }
+  var valueTokens = roundIndex === -1 ? tokens : tokens.slice(0, roundIndex);
+  var roundTokens = roundIndex === -1 ? null : tokens.slice(roundIndex + 1);
+  if (valueTokens.length !== 4) return null;
+  var values: string[] = [];
+  for (var valueIndex = 0; valueIndex < valueTokens.length; valueIndex++) {
+    var canonical = canonicalLengthToken(valueTokens[valueIndex]!);
+    if (canonical === null) return null;
+    values.push(canonical);
+  }
+  var round: string[] | null = null;
+  if (roundTokens !== null) {
+    round = parseRoundedPart(roundTokens);
+    if (round === null) return null;
+  }
+  return { values: values, round: round };
+}
+
+function decomposeOffsetTerm(term: string): { percent: number; lengths: Array<{ value: number; unit: string }> } {
+  var out = { percent: 0, lengths: [] as Array<{ value: number; unit: string }> };
+  var text = term.trim();
+  if (/%$/.test(text) && !MATH_FUNCTION.test(text)) {
+    out.percent = Number(text.slice(0, -1));
+    return out;
+  }
+  var pxMatch = /^([+-]?(?:\d+(?:\.\d+)?|\.\d+))px$/i.exec(text);
+  if (pxMatch !== null) {
+    var pxValue = Number(pxMatch[1]);
+    if (pxValue !== 0) out.lengths.push({ value: pxValue, unit: 'px' });
+    return out;
+  }
+  if (MATH_FUNCTION.test(text)) {
+    var inner = text.replace(/^calc\(/i, '').replace(/\)$/i, '');
+    var re = /([+-]?)\s*(\d+(?:\.\d+)?|\.\d+)(px|%)?/gi;
+    var match: RegExpExecArray | null;
+    while ((match = re.exec(inner)) !== null) {
+      var sign = match[1] === '-' ? -1 : 1;
+      var num = Number(match[2]) * sign;
+      var unit = (match[3] || '').toLowerCase();
+      if (unit === '%') out.percent += num;
+      else if (unit === 'px' && num !== 0) out.lengths.push({ value: num, unit: 'px' });
+    }
+  }
+  return out;
+}
+
+function combineInsetOffset(percentBase: number, terms: string[]): string {
+  var totalPercent = percentBase;
+  var lengthTotal = 0;
+  for (var i = 0; i < terms.length; i++) {
+    var part = decomposeOffsetTerm(terms[i]!);
+    totalPercent -= part.percent;
+    for (var j = 0; j < part.lengths.length; j++) {
+      lengthTotal -= part.lengths[j]!.value;
+    }
+  }
+  if (lengthTotal === 0 || Math.abs(lengthTotal) < 1e-9) return fmtNum(totalPercent) + '%';
+  var lengthText = fmtNum(Math.abs(lengthTotal)) + 'px';
+  if (totalPercent === 0) {
+    return lengthTotal < 0 ? 'calc(-' + lengthText + ')' : lengthText;
+  }
+  var percentText = fmtNum(totalPercent) + '%';
+  return 'calc(' + percentText + (lengthTotal < 0 ? ' - ' : ' + ') + lengthText + ')';
+}
+
+function xywhComputedValue(
+  parts: { values: string[]; round: string[] | null },
+  ctx: StyleCtx,
+  element: Element | null,
+): string | null {
+  var resolved: string[] = [];
+  for (var i = 0; i < parts.values.length; i++) {
+    var value = resolveLengthToken(parts.values[i]!, ctx, element);
+    if (value === null) return null;
+    resolved.push(value);
+  }
+  var x = resolved[0]!;
+  var y = resolved[1]!;
+  var w = resolved[2]!;
+  var h = resolved[3]!;
+  var right = combineInsetOffset(100, [x, w]);
+  var bottom = combineInsetOffset(100, [y, h]);
+  var top = y === '0px' ? '0px' : y;
+  var left = x === '0px' ? '0px' : x;
+  var round = parts.round;
+  if (round !== null) {
+    round = resolveRoundTokens(round, ctx, element);
+    if (round === null) return null;
+  }
+  return 'inset(' + top + ' ' + right + ' ' + bottom + ' ' + left + formatRound(round) + ')';
+}
+
 function parseShapeToken(
   token: string,
   mode: 'specified' | 'computed',
@@ -919,6 +1124,12 @@ function parseShapeToken(
     if (rectParts === null) return null;
     if (mode === 'computed') return rectComputedValue(rectParts, ctx, element);
     return 'rect(' + rectParts.values.join(' ') + formatRound(rectParts.round) + ')';
+  }
+  if (parts.name === 'xywh') {
+    var xywhParts = parseXywhParts(parts.inner);
+    if (xywhParts === null) return null;
+    if (mode === 'computed') return xywhComputedValue(xywhParts, ctx, element);
+    return 'xywh(' + xywhParts.values.join(' ') + formatRound(xywhParts.round) + ')';
   }
   return null;
 }
@@ -950,6 +1161,135 @@ function parseShapeOutside(
   var box = boxToken.toLowerCase();
   if (box === 'margin-box') return shape;
   return shape + ' ' + box;
+}
+
+function isClipGeometryBox(token: string): boolean {
+  var lower = token.toLowerCase();
+  return (
+    lower === 'border-box' ||
+    lower === 'padding-box' ||
+    lower === 'content-box' ||
+    lower === 'margin-box' ||
+    lower === 'fill-box' ||
+    lower === 'stroke-box' ||
+    lower === 'view-box' ||
+    lower === 'half-border-box'
+  );
+}
+
+function parseClipPath(
+  text: string,
+  mode: 'specified' | 'computed',
+  ctx: StyleCtx,
+  element: Element | null,
+): string | null {
+  var trimmed = text.trim();
+  if (trimmed === '') return null;
+  var lower = trimmed.toLowerCase();
+  if (lower === 'none') return 'none';
+  if (lower.slice(0, 4) === 'url(' && balancedToken(trimmed)) return trimmed;
+  var tokens = splitWhitespace(trimmed);
+  if (tokens === null || tokens.length === 0 || tokens.length > 2) return null;
+  if (tokens.length === 1) {
+    if (isClipGeometryBox(tokens[0]!)) return tokens[0]!.toLowerCase();
+    return parseShapeToken(tokens[0]!, mode, ctx, element);
+  }
+  var firstIsBox = isClipGeometryBox(tokens[0]!);
+  var secondIsBox = isClipGeometryBox(tokens[1]!);
+  if (firstIsBox === secondIsBox) return null;
+  var boxToken = firstIsBox ? tokens[0]! : tokens[1]!;
+  var shapeToken = firstIsBox ? tokens[1]! : tokens[0]!;
+  var shape = parseShapeToken(shapeToken, mode, ctx, element);
+  if (shape === null) return null;
+  var box = boxToken.toLowerCase();
+  if (box === 'border-box') return shape;
+  return shape + ' ' + box;
+}
+
+export function normalizeMaskPositionLayer(
+  text: string,
+  mode: 'specified' | 'computed',
+  ctx: StyleCtx,
+  element: Element | null,
+): string | null {
+  return formatPositionForMode(text, mode, ctx, element);
+}
+
+export function canonicalMaskLength(token: string): string | null {
+  return canonicalLengthToken(token);
+}
+
+export function resolveMaskLength(
+  token: string,
+  ctx: StyleCtx,
+  element: Element | null,
+): string | null {
+  return resolveLengthToken(token, ctx, element);
+}
+
+export function prepareClipPathValue(text: string): string | null {
+  var trimmed = text.trim();
+  if (WIDE_KEYWORDS[trimmed.toLowerCase()] === true) return trimmed.toLowerCase();
+  return parseClipPath(trimmed, 'specified', SPECIFIED_CTX, null);
+}
+
+export function computeClipPathValue(
+  specified: string,
+  ctx: StyleCtx,
+  element: Element | null,
+): string {
+  var computed = parseClipPath(specified, 'computed', ctx, element);
+  return computed === null ? specified : computed;
+}
+
+function parseClipFunction(
+  text: string,
+  mode: 'specified' | 'computed',
+  ctx: StyleCtx,
+  element: Element | null,
+): string | null {
+  var trimmed = text.trim();
+  if (trimmed === '') return null;
+  if (trimmed.toLowerCase() === 'auto') return 'auto';
+  var parts = functionTokenParts(trimmed);
+  if (parts === null || parts.name !== 'rect') return null;
+  var args = splitCommas(parts.inner);
+  if (args === null || args.length !== 4) return null;
+  var out: string[] = [];
+  for (var i = 0; i < args.length; i++) {
+    var token = args[i]!.trim();
+    if (token === '') return null;
+    if (token.toLowerCase() === 'auto') {
+      out.push('auto');
+      continue;
+    }
+    if (/%$/.test(token) || token.indexOf('%') !== -1) return null;
+    if (mode === 'computed') {
+      var resolved = resolveLengthToken(token, ctx, element);
+      if (resolved === null) return null;
+      out.push(resolved);
+    } else {
+      var canonical = canonicalLengthToken(token);
+      if (canonical === null) return null;
+      out.push(canonical);
+    }
+  }
+  return 'rect(' + out.join(', ') + ')';
+}
+
+export function prepareClipValue(text: string): string | null {
+  var trimmed = text.trim();
+  if (WIDE_KEYWORDS[trimmed.toLowerCase()] === true) return trimmed.toLowerCase();
+  return parseClipFunction(trimmed, 'specified', SPECIFIED_CTX, null);
+}
+
+export function computeClipValue(
+  specified: string,
+  ctx: StyleCtx,
+  element: Element | null,
+): string {
+  var computed = parseClipFunction(specified, 'computed', ctx, element);
+  return computed === null ? specified : computed;
 }
 
 export function prepareShapeOutsideValue(text: string): string | null {

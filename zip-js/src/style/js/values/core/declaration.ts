@@ -19,7 +19,10 @@ import { prepareDynamicRangeLimit } from './dynamic-range';
 import { preparePageProperty } from './page';
 import { prepareContainValue } from './contain-values';
 import { prepareDisplayValue } from './display-values';
+import { expandMaskShorthand, prepareMaskDeclaration } from './mask-values';
 import {
+  prepareClipPathValue,
+  prepareClipValue,
   prepareShapeImageThresholdValue,
   prepareShapeOutsideValue,
 } from './shapes-values';
@@ -205,7 +208,12 @@ export function prepareDeclaration(
   if (name === 'page-orientation') return null;
   if (name === 'contain') return prepareContainValue(text);
   if (name === 'display') return prepareDisplayValue(text);
+  if (name === 'mask') return expandMaskShorthand(text) === null ? null : text.trim();
+  var maskPrepared = prepareMaskDeclaration(name, text);
+  if (maskPrepared !== undefined) return maskPrepared;
   if (name === 'shape-outside') return prepareShapeOutsideValue(text);
+  if (name === 'clip') return prepareClipValue(text);
+  if (name === 'clip-path') return prepareClipPathValue(text);
   if (name === 'shape-image-threshold') return prepareShapeImageThresholdValue(text);
   if (name === 'baseline-shift') return prepareBaselineShiftValue(text);
   if (name === 'vertical-align') return prepareVerticalAlignValue(text);
@@ -349,21 +357,6 @@ export function prepareDeclaration(
   if (size !== undefined) return size;
   // CSS filter functions on an SVG element are not the SVG marker keywords.
   if (name === 'filter' && /^[a-z-]+\(/i.test(text) && balanced(text)) return text;
-  // On an HTML element, `clip-path` takes a URL or a basic shape; on an SVG
-  // element it is the SVG paint form.
-  if (
-    name === 'clip-path' &&
-    (element === null || element === undefined || element.namespaceURI !== SVG_NS)
-  ) {
-    var clip = text.trim();
-    if (
-      clip.toLowerCase() === 'none' ||
-      /^(?:url|inset|circle|ellipse|polygon|path|rect|xywh)\(/i.test(clip)
-    ) {
-      return clip;
-    }
-    return null;
-  }
   var def = SVG_DEFS[name];
   if (def === undefined) return text;
   var isSvg = element !== null && element !== undefined && element.namespaceURI === SVG_NS;

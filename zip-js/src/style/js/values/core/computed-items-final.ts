@@ -6,6 +6,8 @@ import { containingBlockWidthForElement } from './trees';
 import { computeContainValue } from './contain-values';
 import { computeDisplayValue } from './display-values';
 import {
+  computeClipPathValue,
+  computeClipValue,
   computeShapeImageThresholdValue,
   computeShapeOutsideValue,
 } from './shapes-values';
@@ -27,6 +29,7 @@ import {
 import { WIDE_COMPUTED_LOWER } from './computed-items-helpers';
 import type { StyleItem } from './computed-values-types';
 import { computeDynamicRangeLimit } from './dynamic-range';
+import { finalizeMaskValues } from './mask-values';
 
 var CQ_LENGTH_PROPERTIES: Record<string, boolean> = {
   'padding-top': true,
@@ -145,6 +148,7 @@ export function finalizeComputedItems(
     var sizeComputed = computeSizeValue(String(sizeItem.value), flexCtx);
     if (sizeComputed !== null) sizeItem.value = sizeComputed;
   }
+  finalizeMaskValues(items, flexCtx, element);
   var displayPosition = find(items, 'display');
   if (displayPosition !== -1) {
     var blockified = false;
@@ -171,6 +175,18 @@ export function finalizeComputedItems(
   if (shapeImageThresholdPosition !== -1) {
     items[shapeImageThresholdPosition]!.value = computeShapeImageThresholdValue(
       String(items[shapeImageThresholdPosition]!.value),
+    );
+  }
+  var clipPosition = find(items, 'clip');
+  if (clipPosition !== -1) {
+    items[clipPosition]!.value = computeClipValue(String(items[clipPosition]!.value), flexCtx, element);
+  }
+  var clipPathPosition = find(items, 'clip-path');
+  if (clipPathPosition !== -1) {
+    items[clipPathPosition]!.value = computeClipPathValue(
+      String(items[clipPathPosition]!.value),
+      flexCtx,
+      element,
     );
   }
   var shapeOutsidePosition = find(items, 'shape-outside');

@@ -142,6 +142,7 @@ export function installPart3(): void {
               var computedElement = declarationElement(this);
               if (computedElement !== null) return computedFallbackValue(computedElement, key);
             }
+            if (key === 'mask-border-mode') return 'alpha';
             if (key === 'marker') return markerFromItems(items);
             return '';
           }
@@ -419,6 +420,7 @@ export function installPart3(): void {
     ) {
       return true;
     }
+    if (name === 'mask') return prepareDeclaration('mask', text, null) !== null;
     if (SVG_DEFS[name] === undefined) {
       return PROPERTIES.indexOf(name) !== -1 && prepareDeclaration(name, text, null) !== null;
     }

@@ -117,7 +117,11 @@ export function scanTokens(text: string): CvToken[] | null {
       index++;
       continue;
     }
-    if (isIdentStart(ch)) {
+    var startsIdent = isIdentStart(ch);
+    if (startsIdent && ch === '-' && /[0-9.]/.test(text.charAt(index + 1))) {
+      startsIdent = false;
+    }
+    if (startsIdent) {
       var identStart = index;
       if (ch === '\\') index = skipEscape(text, index);
       else index++;

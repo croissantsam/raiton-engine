@@ -29,6 +29,11 @@ import {
   viewTimelineShorthand,
 } from './timeline-props';
 import { expandListStyleShorthand, listStyleShorthandValue } from './list-values';
+import {
+  MASK_SHORTHAND_LONGHANDS,
+  expandMaskShorthand,
+  maskShorthandValue,
+} from './mask-values';
 import { containerShorthandValue, expandContainerShorthand } from './container-values';
 import { blockStepShorthandValue, expandBlockStepShorthand } from './block-step';
 import { SIZE_PROPERTIES, checkSizeToken } from './declaration-grammars';
@@ -71,6 +76,7 @@ export function isShorthand(name: string): boolean {
     name === 'padding' ||
     name === 'container' ||
     name === 'list-style' ||
+    name === 'mask' ||
     name === 'block-step' ||
     name === 'size' ||
     name === 'min-size' ||
@@ -96,6 +102,7 @@ export function shorthandLonghands(name: string): string[] | null {
   }
   if (name === 'container') return ['container-name', 'container-type'];
   if (name === 'list-style') return ['list-style-position', 'list-style-image', 'list-style-type'];
+  if (name === 'mask') return MASK_SHORTHAND_LONGHANDS.slice();
   if (name === 'block-step') {
     return ['block-step-size', 'block-step-insert', 'block-step-align', 'block-step-round'];
   }
@@ -144,6 +151,7 @@ export function shorthandFromValues(name: string, get: (longhand: string) => str
   if (name === 'scroll-timeline') return scrollTimelineShorthand(get);
   if (name === 'view-timeline') return viewTimelineShorthand(get);
   if (name === 'list-style') return listStyleShorthandValue(get);
+  if (name === 'mask') return maskShorthandValue(get);
   if (name === 'block-step') return blockStepShorthandValue(get);
   if (name === 'size' || name === 'min-size' || name === 'max-size') {
     var sizeNames = shorthandLonghands(name)!;
@@ -714,6 +722,7 @@ export function expandShorthand(name: string, text: string): Array<[string, stri
     return expandSizeShorthand(name, trimmed, lower);
   }
   if (name === 'list-style') return expandListStyleShorthand(trimmed);
+  if (name === 'mask') return expandMaskShorthand(trimmed);
   if (name === 'block-step') return expandBlockStepShorthand(trimmed);
   if (isGridShorthand(name)) return expandGridShorthand(name, trimmed);
   if (name === 'container') return expandContainerShorthand(trimmed);

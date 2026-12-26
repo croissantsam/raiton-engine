@@ -708,6 +708,7 @@ export function installPart2(): void {
         var computedElement = declarationElement(this);
         if (computedElement !== null) return computedFallbackValue(computedElement, key);
       }
+      if (key === 'mask-border-mode') return 'alpha';
       if (key === 'marker') return markerFromItems(items);
       return '';
     }
