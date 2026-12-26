@@ -899,3 +899,13 @@ down as a gap and the next cluster starts.
   `strict`, and is no longer inherited. All four `css/css-contain/parsing`
   files pass. The `css/` count moves to 16,928 pass and 16,141 fail; the global
   count moves to 32,935 pass and 26,520 fail.
+
+- Display parsing (2026-12-26): `display` validates the multi-keyword grammar
+  with `block`, `inline`, `run-in`, `flow`, `flow-root`, `table`, `flex`,
+  `grid`, `grid-lanes`, `ruby`, `list-item`, internal table and ruby values,
+  legacy values and box values. It serializes canonical single and pair forms,
+  computes `content` and `strict` style equivalences, and blockifies values
+  under absolute or fixed position and left or right float. `CSS.supports`
+  delegates display checks to the style parser. All five
+  `css/css-display/parsing` files pass. The `css/` count moves to 16,933 pass and
+  16,136 fail; the global count moves to 32,940 pass and 26,515 fail.

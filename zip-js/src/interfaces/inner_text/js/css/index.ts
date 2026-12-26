@@ -38,31 +38,8 @@ import {
   // The one CSS interface question the suite asks: whether `display` takes a
   // value of this engine. The values the collection steps handle are listed.
   if (globalThis.CSS === undefined || globalThis.CSS === null) {
-    var DISPLAY_VALUES: Record<string, boolean> = {
-      none: true,
-      block: true,
-      inline: true,
-      'inline-block': true,
-      flex: true,
-      'inline-flex': true,
-      grid: true,
-      'inline-grid': true,
-      contents: true,
-      table: true,
-      'inline-table': true,
-      'table-row': true,
-      'table-row-group': true,
-      'table-cell': true,
-      'table-caption': true,
-      'flow-root': true,
-      'list-item': true,
-    };
     function declarationSupported(name: string, value: unknown): boolean {
-      var lower = name.toLowerCase();
-      if (lower === 'display') {
-        return DISPLAY_VALUES[String(value).trim().toLowerCase()] === true;
-      }
-      return cssSupports(lower, value);
+      return cssSupports(name.toLowerCase(), value);
     }
     globalThis.CSS = {
       supports: function (property: unknown, value?: unknown) {
