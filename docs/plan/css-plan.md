@@ -915,3 +915,10 @@ down as a gap and the next cluster starts.
   values. `ruby-overhang: none` canonicalizes to `spaces`. All four listed
   `css/css-ruby/parsing` files pass. The `css/` count moves to 16,937 pass and
   16,132 fail; the global count moves to 32,944 pass and 26,511 fail.
+
+- Shapes parsing (2026-12-26): `shape-outside` accepts boxes, basic shapes,
+  `path()` and `shape()` with validation and canonical serialization.
+  `shape-image-threshold` accepts numbers and percentages with computed
+  clamping. All recorded `css/css-shapes/parsing` files pass. The `css/` count
+  moves to 16,947 pass and 16,122 fail; the global count moves to 32,954 pass
+  and 26,501 fail.

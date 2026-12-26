@@ -5,6 +5,10 @@ import { find } from './properties';
 import { containingBlockWidthForElement } from './trees';
 import { computeContainValue } from './contain-values';
 import { computeDisplayValue } from './display-values';
+import {
+  computeShapeImageThresholdValue,
+  computeShapeOutsideValue,
+} from './shapes-values';
 import { calcExpression } from './normalize-length';
 import { splitValueTokens } from './env';
 import { parseTransformList } from './normalize-svg';
@@ -154,6 +158,20 @@ export function finalizeComputedItems(
   var containPosition = find(items, 'contain');
   if (containPosition !== -1) {
     items[containPosition]!.value = computeContainValue(String(items[containPosition]!.value));
+  }
+  var shapeImageThresholdPosition = find(items, 'shape-image-threshold');
+  if (shapeImageThresholdPosition !== -1) {
+    items[shapeImageThresholdPosition]!.value = computeShapeImageThresholdValue(
+      String(items[shapeImageThresholdPosition]!.value),
+    );
+  }
+  var shapeOutsidePosition = find(items, 'shape-outside');
+  if (shapeOutsidePosition !== -1) {
+    items[shapeOutsidePosition]!.value = computeShapeOutsideValue(
+      String(items[shapeOutsidePosition]!.value),
+      flexCtx,
+      element,
+    );
   }
   var textSizeAdjustPosition = find(items, 'text-size-adjust');
   if (textSizeAdjustPosition !== -1) {

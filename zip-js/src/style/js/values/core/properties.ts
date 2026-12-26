@@ -52,7 +52,7 @@ export var PROPERTIES = (
   'orphans overflow overflow-x overflow-y overscroll-behavior padding padding-bottom padding-left page ' +
   'padding-right padding-top paint-order path-length perspective pointer-events position ' +
   'quotes r resize scale ' +
-  'right row-gap ruby-align ruby-merge ruby-overhang ruby-position rx ry shape-margin shape-rendering ' +
+  'right row-gap ruby-align ruby-merge ruby-overhang ruby-position rx ry shape-image-threshold shape-margin shape-rendering ' +
   'stop-color stop-opacity stroke stroke-dasharray stroke-dashoffset ' +
   'stroke-linecap stroke-linejoin stroke-miterlimit stroke-opacity stroke-width ' +
   'table-layout text-align text-align-all text-align-last text-anchor text-decoration ' +

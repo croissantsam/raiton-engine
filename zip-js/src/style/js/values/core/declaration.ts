@@ -19,6 +19,10 @@ import { prepareDynamicRangeLimit } from './dynamic-range';
 import { preparePageProperty } from './page';
 import { prepareContainValue } from './contain-values';
 import { prepareDisplayValue } from './display-values';
+import {
+  prepareShapeImageThresholdValue,
+  prepareShapeOutsideValue,
+} from './shapes-values';
 import { isGridLonghand, prepareGridValue } from './grid';
 import { CSSStyleDeclaration, handler } from './declaration-proxy';
 import {
@@ -185,6 +189,8 @@ export function prepareDeclaration(
   if (name === 'page-orientation') return null;
   if (name === 'contain') return prepareContainValue(text);
   if (name === 'display') return prepareDisplayValue(text);
+  if (name === 'shape-outside') return prepareShapeOutsideValue(text);
+  if (name === 'shape-image-threshold') return prepareShapeImageThresholdValue(text);
   if (name === 'ruby-overhang') {
     var rubyOverhang = text.toLowerCase();
     if (rubyOverhang === 'none') return 'spaces';

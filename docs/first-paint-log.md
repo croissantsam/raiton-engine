@@ -1187,3 +1187,6 @@ For the current full-run numbers, see [`conformance/README.md`](conformance/READ
   tentative `grid-lanes` values.
 
 - 2026-12-26: finished the `css/css-ruby/parsing` valid and invalid files.
+
+- 2026-12-26: finished the `css/css-shapes/parsing` files, including computed
+  shape serialization.
