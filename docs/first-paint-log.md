@@ -1239,3 +1239,7 @@ For the current full-run numbers, see [`conformance/README.md`](conformance/READ
 
 - 2026-12-26: finished the `css/cssom-view/parsing` files. `scroll-behavior`
   now accepts `auto` and `smooth` and computes as specified.
+
+- 2026-12-26: finished the `css/css-text-decor/text-shadow/parsing` files.
+  `text-shadow` now parses color and length lists, rejects invalid values and
+  computes colors and lengths.

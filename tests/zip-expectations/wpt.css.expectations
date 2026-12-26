@@ -4560,9 +4560,6 @@ fail css/css-text-decor/text-decoration-thickness-computed.html @wpt.css 16 test
 fail css/css-text-decor/text-decoration-thickness-initial.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
 fail css/css-text-decor/text-decoration-thickness-invalid.html @wpt.css not triaged
 skip css/css-text-decor/text-decoration-thickness-nesting-manual.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
-fail css/css-text-decor/text-shadow/parsing/text-shadow-computed.html @wpt.css 7 tests, 0 passed, 7 failed, 0 timed out, 0.2s
-fail css/css-text-decor/text-shadow/parsing/text-shadow-invalid.html @wpt.css not triaged
-fail css/css-text-decor/text-shadow/parsing/text-shadow-valid.html @wpt.css 10 tests, 0 passed, 10 failed, 0 timed out, 0.2s
 fail css/css-text-decor/text-underline-offset-computed.html @wpt.css 15 tests, 0 passed, 15 failed, 0 timed out, 0.2s
 fail css/css-text-decor/text-underline-offset-initial.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
 fail css/css-text-decor/text-underline-offset-invalid.html @wpt.css not triaged

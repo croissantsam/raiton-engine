@@ -1026,3 +1026,11 @@ down as a gap and the next cluster starts.
   `smooth`, rejects other values and computes as specified. All recorded
   `css/cssom-view/parsing` files pass. The `css/` count moves to 17,123 pass
   and 15,946 fail; the global count moves to 33,130 pass and 26,325 fail.
+
+- Text-shadow parsing (2026-12-26): `text-shadow` accepts `none` and comma
+  lists of optional colors with two or three lengths. Blur lengths reject
+  negatives and percentages. Computed values resolve colors and lengths and
+  include the default zero blur. All recorded
+  `css/css-text-decor/text-shadow/parsing` files pass. The `css/` count moves
+  to 17,126 pass and 15,943 fail; the global count moves to 33,133 pass and
+  26,322 fail.
