@@ -13,7 +13,7 @@ export function parseFrameDocument(
   if (responseType === 'text/plain') {
     var escaped = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     parsed = zipHost.__zipParseHTML(
-      '<!doctype html><meta charset=utf-8><body>' + escaped + '</body>',
+      '<!doctype html><meta charset=utf-8><body><pre>' + escaped + '</pre></body>',
     ) as ParsedDocument | null;
   }
   // An XML, SVG or XHTML resource is parsed as XML, like a browser does; a

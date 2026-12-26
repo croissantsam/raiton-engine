@@ -26,6 +26,34 @@ import {
 } from './track-load';
 import type { TreeNodeLike } from './track-load';
 
+// Resolves a `src` attribute as an absolute URL against the document base.
+function resolveTrackUrl(element: unknown, raw: string): string {
+  if (raw === '') return '';
+  const node = element as { ownerDocument?: Document | null } | null;
+  let doc = node !== null && node !== undefined ? node.ownerDocument : null;
+  if (doc === null || doc === undefined) doc = globalThis.document;
+  let base = '';
+  try {
+    if (doc && typeof doc.baseURI === 'string' && doc.baseURI !== '') base = doc.baseURI;
+  } catch (error) {}
+  if (base === '') {
+    try {
+      if (doc && typeof doc.URL === 'string' && doc.URL !== '') base = doc.URL;
+    } catch (error) {}
+  }
+  if (base === '') {
+    try {
+      if (typeof globalThis.location.href === 'string') base = globalThis.location.href;
+    } catch (error) {}
+  }
+  if (base === '') return raw;
+  try {
+    return new globalThis.URL(raw, base).href;
+  } catch (error) {
+    return raw;
+  }
+}
+
 function defineOnMedia(name: string, descriptor: PropertyDescriptor): void {
   const targets: object[] = [];
   if (
@@ -187,7 +215,7 @@ function installTrackElement(): void {
       if (element === null) {
         return undefined;
       }
-      return attr(element, 'src') ?? '';
+      return resolveTrackUrl(element, attr(element, 'src') ?? '');
     },
     function (this: unknown, value: unknown) {
       const element = trackElement.call(this);

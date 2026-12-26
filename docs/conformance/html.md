@@ -2,9 +2,9 @@
 
 [Back to the conformance index](README.md)
 
-8,949 test files: 3,934 pass, 3,053 fail, 1,962 skip, 0 not run. Remaining: 5,015 (15.7 % of all remaining).
+8,949 test files: 3,936 pass, 3,051 fail, 1,962 skip, 0 not run. Remaining: 5,013 (15.7 % of all remaining).
 
-Run of 2026-12-25 at WPT `3d7a5a5`. The scope and rules are in the [conformance index](README.md).
+Run of 2026-12-26 at WPT `3d7a5a5`. The scope and rules are in the [conformance index](README.md).
 
 The html5lib parser cases (`html/syntax/parsing/resources/*.dat`) run through `zip-wpt-html-parser`, not the harness; they are outside the test-file score. See [parser.md](parser.md). The work plan to 100 % is [`html-plan.md`](../plan/html-plan.md).
 
@@ -25,7 +25,7 @@ From the recorded area results. Each scope runs alone with `tests/tools/run-subd
 | `html/document-isolation-policy` | 33 | 1 | 32 | 0 |
 | `html/dom` | 376 | 143 | 93 | 140 |
 | `html/editing` | 1015 | 54 | 136 | 825 |
-| `html/infrastructure` | 51 | 6 | 42 | 3 |
+| `html/infrastructure` | 51 | 8 | 40 | 3 |
 | `html/interaction` | 216 | 53 | 153 | 10 |
 | `html/links` | 16 | 6 | 0 | 10 |
 | `html/meta` | 1 | 1 | 0 | 0 |
@@ -36,7 +36,7 @@ From the recorded area results. Each scope runs alone with `tests/tools/run-subd
 | `html/the-xhtml-syntax` | 16 | 0 | 13 | 3 |
 | `html/user-activation` | 55 | 3 | 52 | 0 |
 | `html/webappapis` | 311 | 98 | 185 | 28 |
-| **Total** | **10340** | **3685** | **3392** | **3263** |
+| **Total** | **10340** | **3687** | **3390** | **3263** |
 
 </details>
 

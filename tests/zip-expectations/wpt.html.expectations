@@ -4746,14 +4746,12 @@ fail html/infrastructure/safe-passing-of-structured-data/transfer-errors.window.
 fail html/infrastructure/safe-passing-of-structured-data/transfer-mediasourcehandle.html @wpt.html 1 tests, 0 passed, 0 failed, 1 timed out, 1.0s
 fail html/infrastructure/safe-passing-of-structured-data/transfer-videoframe.html @wpt.html 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
 fail html/infrastructure/safe-passing-of-structured-data/window-postmessage.window.js @wpt.html 152 tests, 30 passed, 109 failed, 13 timed out, 1.4s
-fail html/infrastructure/terminology/plugins/text-plain.html @wpt.html 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
 fail html/infrastructure/urls/base-url/document-base-url-changes-about-srcdoc-2.https.html @wpt.html 1 tests, 0 passed, 0 failed, 1 timed out, 1.1s
 fail html/infrastructure/urls/base-url/document-base-url-changes-after-nav-about-srcdoc.https.window.js @wpt.html 2 tests, 0 passed, 0 failed, 2 timed out, 1.0s
 fail html/infrastructure/urls/base-url/document-base-url-initiated-grand-parent.https.window.js @wpt.html needs cross-origin framing and document encoding; stopped at 5s limit
 fail html/infrastructure/urls/base-url/document-base-url-window-initiator-is-not-opener.https.window.js @wpt.html 1 tests, 0 passed, 0 failed, 1 timed out, 1.0s
 fail html/infrastructure/urls/base-url/initial-about-blank-baseURI.window.js @wpt.html 6 tests, 2 passed, 2 failed, 2 timed out, 1.5s
 fail html/infrastructure/urls/base-url/matches-about-blank-base-url.window.js @wpt.html 1 tests, 0 passed, 1 failed, 0 timed out, 0.3s
-fail html/infrastructure/urls/dynamic-changes-to-base-urls/dynamic-urls.sub.html @wpt.html 19 tests, 17 passed, 2 failed, 0 timed out, 2.3s
 fail html/infrastructure/urls/dynamic-changes-to-base-urls/historical.sub.xhtml @wpt.html 20 tests, 18 passed, 2 failed, 0 timed out, 1.7s
 fail html/infrastructure/urls/resolving-urls/query-encoding/attributes.sub.html @wpt.html 78 tests, 48 passed, 30 failed, 0 timed out, 4.3s
 fail html/infrastructure/urls/resolving-urls/query-encoding/lone-surrogates.sub.html @wpt.html 2 tests, 0 passed, 2 failed, 0 timed out, 1.8s

@@ -24,6 +24,7 @@ import { host as zipHost } from 'zip:host';
     __zipDatasetGet?: (map: unknown, key: string) => unknown;
     __zipDatasetHas?: (map: unknown, key: string) => boolean;
     __zipDatasetKeys?: (map: unknown) => string[];
+    __zipDatasetIndexKeys?: (map: unknown) => number[];
     __zipDatasetDescriptor?: (map: unknown, key: string) => unknown;
     __zipDatasetSet?: (map: unknown, key: string, value: unknown) => boolean;
     __zipDatasetDefine?: (map: unknown, key: string, value: unknown) => boolean;
@@ -154,6 +155,29 @@ import { host as zipHost } from 'zip:host';
       names.push(pairs[index]![0]);
     }
     return names;
+  };
+  host.__zipDatasetIndexKeys = function (map: unknown) {
+    var pairs = pairsOf(elementOf(map));
+    var indices: number[] = [];
+    for (var index = 0; index < pairs.length; index++) {
+      var name = pairs[index]![0];
+      if (name.length === 0 || name.length > 10) continue;
+      if (name.length > 1 && name[0] === '0') continue;
+      var number = 0;
+      var digits = true;
+      for (var offset = 0; offset < name.length; offset++) {
+        var digit = name.charCodeAt(offset) - 48;
+        if (digit < 0 || digit > 9) {
+          digits = false;
+          break;
+        }
+        number = number * 10 + digit;
+      }
+      if (digits && number <= 4294967294) {
+        indices.push(number);
+      }
+    }
+    return indices;
   };
   host.__zipDatasetDescriptor = function (map: unknown, key: string) {
     var found = valueOfName(elementOf(map), key);

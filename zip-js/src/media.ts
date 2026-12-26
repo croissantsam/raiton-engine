@@ -94,7 +94,31 @@ import { host as zipHost } from 'zip:host';
   defineOnMedia('src', {
     get: function (this: MediaElementLike & { getAttribute?: (name: string) => string | null }) {
       var raw = typeof this.getAttribute === 'function' ? this.getAttribute('src') : null;
-      return raw === null || raw === undefined ? '' : String(raw);
+      if (raw === null || raw === undefined) return '';
+      var text = String(raw);
+      // `src` returns an absolute URL resolved against the document base.
+      var doc = (this as unknown as { ownerDocument?: Document }).ownerDocument;
+      if (doc === null || doc === undefined) doc = globalThis.document;
+      var base = '';
+      try {
+        if (doc && typeof doc.baseURI === 'string' && doc.baseURI !== '') base = doc.baseURI;
+      } catch (error) {}
+      if (base === '') {
+        try {
+          if (doc && typeof doc.URL === 'string' && doc.URL !== '') base = doc.URL;
+        } catch (error) {}
+      }
+      if (base === '') {
+        try {
+          if (typeof globalThis.location.href === 'string') base = globalThis.location.href;
+        } catch (error) {}
+      }
+      if (base === '') return text;
+      try {
+        return new globalThis.URL(text, base).href;
+      } catch (error) {
+        return text;
+      }
     },
     set: function (
       this: MediaElementLike & { setAttribute(name: string, value: string): void },

@@ -335,7 +335,31 @@ if (typeof globalThis.HTMLMediaElement === 'function' && globalThis.HTMLMediaEle
   mediaDefineAccessor(
     'src',
     function () {
-      return mediaElementEnsure(this).src || '';
+      var raw = mediaElementEnsure(this).src || '';
+      if (raw === '') return '';
+      // `src` returns an absolute URL resolved against the document base.
+      var doc = (this as unknown as { ownerDocument?: Document }).ownerDocument;
+      if (doc === null || doc === undefined) doc = globalThis.document;
+      var base = '';
+      try {
+        if (doc && typeof doc.baseURI === 'string' && doc.baseURI !== '') base = doc.baseURI;
+      } catch (error) {}
+      if (base === '') {
+        try {
+          if (doc && typeof doc.URL === 'string' && doc.URL !== '') base = doc.URL;
+        } catch (error) {}
+      }
+      if (base === '') {
+        try {
+          if (typeof globalThis.location.href === 'string') base = globalThis.location.href;
+        } catch (error) {}
+      }
+      if (base === '') return raw;
+      try {
+        return new globalThis.URL(raw, base).href;
+      } catch (error) {
+        return raw;
+      }
     },
     function (value) {
       mediaElementSetSrc(this, value);

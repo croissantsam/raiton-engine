@@ -16,9 +16,9 @@ use crate::ScriptError;
 use crate::realm_local::RealmLocal;
 use std::cell::RefCell;
 use v8::{
-    Array, Function, FunctionCallbackArguments, Global, Intercepted, Local, Name,
-    NamedPropertyHandlerConfiguration, Object, ObjectTemplate, PinScope, PropertyCallbackArguments,
-    PropertyDescriptor, ReturnValue, Value,
+    Array, Function, FunctionCallbackArguments, Global, IndexedPropertyHandlerConfiguration,
+    Intercepted, Local, Name, NamedPropertyHandlerConfiguration, Object, ObjectTemplate, PinScope,
+    PropertyCallbackArguments, PropertyDescriptor, ReturnValue, Value,
 };
 
 /// The template of a `DOMStringMap` in the open realm.
@@ -81,6 +81,15 @@ fn dataset_template<'s>(scope: &mut PinScope<'s, '_>) -> Local<'s, ObjectTemplat
         .definer(dataset_define)
         .descriptor(dataset_descriptor);
     template.set_named_property_handler(configuration);
+    let indexed = IndexedPropertyHandlerConfiguration::new()
+        .getter(dataset_indexed_get)
+        .setter(dataset_indexed_set)
+        .query(dataset_indexed_query)
+        .deleter(dataset_indexed_delete)
+        .enumerator(dataset_indexed_keys)
+        .definer(dataset_indexed_define)
+        .descriptor(dataset_indexed_descriptor);
+    template.set_indexed_property_handler(indexed);
     DATASET_TEMPLATE.with(|cell| *cell.borrow_mut() = Some(Global::new(scope, template)));
     template
 }
@@ -150,14 +159,14 @@ fn helper_bool(
     }
     let try_catch = std::pin::pin!(v8::TryCatch::new(scope));
     let mut try_catch = try_catch.init();
-    let result = function.call(&try_catch, global.into(), &call_arguments)?;
+    let result = function.call(&try_catch, global.into(), &call_arguments);
     if try_catch.has_caught() {
         if rethrow {
             try_catch.rethrow();
         }
         return None;
     }
-    Some(result.is_true())
+    Some(result?.is_true())
 }
 
 /// Answers one named property of a map.
@@ -202,6 +211,122 @@ fn dataset_set(
         }
         None => Intercepted::kNo,
     }
+}
+
+/// Answers one indexed property of a map.
+fn dataset_indexed_get(
+    scope: &mut PinScope<'_, '_>,
+    index: u32,
+    arguments: PropertyCallbackArguments<'_>,
+    return_value: ReturnValue<'_, Value>,
+) -> Intercepted {
+    let key = index.to_string();
+    let Some(name) = crate::bindings::string(scope, &key) else {
+        return Intercepted::kNo;
+    };
+    dataset_get(scope, name.into(), arguments, return_value)
+}
+
+/// Writes one indexed property of a map through its setter.
+fn dataset_indexed_set(
+    scope: &mut PinScope<'_, '_>,
+    index: u32,
+    value: Local<'_, Value>,
+    arguments: PropertyCallbackArguments<'_>,
+    return_value: ReturnValue<'_, v8::Boolean>,
+) -> Intercepted {
+    let key = index.to_string();
+    let Some(name) = crate::bindings::string(scope, &key) else {
+        return Intercepted::kNo;
+    };
+    dataset_set(scope, name.into(), value, arguments, return_value)
+}
+
+/// Reports whether one indexed property of a map exists.
+fn dataset_indexed_query(
+    scope: &mut PinScope<'_, '_>,
+    index: u32,
+    arguments: PropertyCallbackArguments<'_>,
+    return_value: ReturnValue<'_, v8::Integer>,
+) -> Intercepted {
+    let key = index.to_string();
+    let Some(name) = crate::bindings::string(scope, &key) else {
+        return Intercepted::kNo;
+    };
+    dataset_query(scope, name.into(), arguments, return_value)
+}
+
+/// Deletes one indexed property of a map.
+fn dataset_indexed_delete(
+    scope: &mut PinScope<'_, '_>,
+    index: u32,
+    arguments: PropertyCallbackArguments<'_>,
+    return_value: ReturnValue<'_, v8::Boolean>,
+) -> Intercepted {
+    let key = index.to_string();
+    let Some(name) = crate::bindings::string(scope, &key) else {
+        return Intercepted::kNo;
+    };
+    dataset_delete(scope, name.into(), arguments, return_value)
+}
+
+/// Lists the indexed properties of a map.
+fn dataset_indexed_keys(
+    scope: &mut PinScope<'_, '_>,
+    arguments: PropertyCallbackArguments<'_>,
+    mut return_value: ReturnValue<'_, Array>,
+) {
+    let holder = arguments.holder();
+    let context = holder
+        .get_creation_context(scope)
+        .unwrap_or_else(|| scope.get_current_context());
+    let global = context.global(scope);
+    let Some(helper) = crate::js_modules::lookup(scope, "__zipDatasetIndexKeys") else {
+        return_value.set(Array::new(scope, 0));
+        return;
+    };
+    if !helper.is_function() {
+        return_value.set(Array::new(scope, 0));
+        return;
+    }
+    let function = helper.cast::<Function>();
+    let result = function.call(scope, global.into(), &[holder.into()]);
+    if let Some(value) = result
+        && let Some(object) = value.to_object(scope)
+    {
+        return_value.set(object.cast::<Array>());
+        return;
+    }
+    return_value.set(Array::new(scope, 0));
+}
+
+/// Returns the descriptor of one indexed property of a map.
+fn dataset_indexed_descriptor(
+    scope: &mut PinScope<'_, '_>,
+    index: u32,
+    arguments: PropertyCallbackArguments<'_>,
+    return_value: ReturnValue<'_, Value>,
+) -> Intercepted {
+    let key = index.to_string();
+    let Some(name) = crate::bindings::string(scope, &key) else {
+        return Intercepted::kNo;
+    };
+    dataset_descriptor(scope, name.into(), arguments, return_value)
+}
+
+/// Defines one indexed property of a map.
+fn dataset_indexed_define(
+    scope: &mut PinScope<'_, '_>,
+    index: u32,
+    descriptor: &PropertyDescriptor,
+    arguments: PropertyCallbackArguments<'_>,
+    return_value: ReturnValue<'_, v8::Boolean>,
+) -> Intercepted {
+    let key = index.to_string();
+    let Some(name) = crate::bindings::string(scope, &key) else {
+        return Intercepted::kNo;
+    };
+    dataset_define(scope, name.into(), descriptor, arguments, return_value)
 }
 
 /// Reports whether one named property of a map exists.
