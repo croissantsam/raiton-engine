@@ -28,6 +28,29 @@ export function computedSvgValue(
   colorValue: string,
 ): string {
   var styleCtx: StyleCtx = { fontSize: ctx.fontSize ?? 16 };
+  if (name === 'baseline-shift') {
+    var baselineShiftLower = specified.trim().toLowerCase();
+    if (
+      baselineShiftLower === 'sub' ||
+      baselineShiftLower === 'super' ||
+      baselineShiftLower === 'bottom' ||
+      baselineShiftLower === 'center' ||
+      baselineShiftLower === 'top'
+    ) {
+      return baselineShiftLower;
+    }
+    var baselineShiftLength = normalizeLength(
+      { kind: 'length', initial: '0px', allowPercent: true, allowUnitlessZero: true },
+      specified,
+      'computed',
+      {
+        fontSize: styleCtx.fontSize,
+        rootFontSize: styleCtx.rootFontSize,
+        viewport: styleCtx.viewport,
+      },
+    );
+    return baselineShiftLength === null ? specified : baselineShiftLength;
+  }
   if (ctx.rootFontSize !== undefined) styleCtx.rootFontSize = ctx.rootFontSize;
   if (ctx.viewport !== undefined) styleCtx.viewport = ctx.viewport;
   if (ctx.resolvePercent !== undefined) styleCtx.resolvePercent = ctx.resolvePercent;

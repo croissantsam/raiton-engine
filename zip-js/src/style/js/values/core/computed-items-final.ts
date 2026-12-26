@@ -9,6 +9,7 @@ import {
   computeShapeImageThresholdValue,
   computeShapeOutsideValue,
 } from './shapes-values';
+import { computeVerticalAlignValue } from './inline-values';
 import { calcExpression } from './normalize-length';
 import { splitValueTokens } from './env';
 import { parseTransformList } from './normalize-svg';
@@ -169,6 +170,14 @@ export function finalizeComputedItems(
   if (shapeOutsidePosition !== -1) {
     items[shapeOutsidePosition]!.value = computeShapeOutsideValue(
       String(items[shapeOutsidePosition]!.value),
+      flexCtx,
+      element,
+    );
+  }
+  var verticalAlignPosition = find(items, 'vertical-align');
+  if (verticalAlignPosition !== -1) {
+    items[verticalAlignPosition]!.value = computeVerticalAlignValue(
+      String(items[verticalAlignPosition]!.value),
       flexCtx,
       element,
     );

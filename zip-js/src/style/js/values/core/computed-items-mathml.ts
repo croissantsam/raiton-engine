@@ -204,6 +204,7 @@ export function applyMathmlTextValues(
         return parentComputedValue(element, name);
       },
       rootLineHeightOf(element, preRootFontSize),
+      element,
     );
   }
   if (find(items, 'font-family') === -1) {

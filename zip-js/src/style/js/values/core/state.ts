@@ -227,6 +227,8 @@ export var SVG_DEFS: Record<string, SvgDef> = {
     kind: 'enum',
     values: [
       'auto',
+      'text-bottom',
+      'text-top',
       'text-before-edge',
       'text-after-edge',
       'middle',

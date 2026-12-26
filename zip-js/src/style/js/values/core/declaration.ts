@@ -23,6 +23,10 @@ import {
   prepareShapeImageThresholdValue,
   prepareShapeOutsideValue,
 } from './shapes-values';
+import {
+  prepareBaselineShiftValue,
+  prepareVerticalAlignValue,
+} from './inline-values';
 import { isGridLonghand, prepareGridValue } from './grid';
 import { CSSStyleDeclaration, handler } from './declaration-proxy';
 import {
@@ -115,6 +119,18 @@ function checkLineHeight(text: string): string | null {
     if (!isFinite(number) || number < 0) return null;
     return fmtNum(number);
   }
+  if (/^(?:calc|min|max|clamp|progress|round|mod|rem|abs|sign|pow|sqrt|hypot|log|exp|sin|cos|tan|asin|acos|atan|atan2)\(/i.test(lower)) {
+    var mathKind = mathValueKind(text);
+    if (
+      mathKind === 'number' ||
+      mathKind === 'length' ||
+      mathKind === 'percentage' ||
+      mathKind === 'mixed'
+    ) {
+      return text;
+    }
+    return null;
+  }
   return normalizeLength(
     { kind: 'length', initial: 'normal', allowPercent: true, nonneg: true },
     text,
@@ -191,6 +207,8 @@ export function prepareDeclaration(
   if (name === 'display') return prepareDisplayValue(text);
   if (name === 'shape-outside') return prepareShapeOutsideValue(text);
   if (name === 'shape-image-threshold') return prepareShapeImageThresholdValue(text);
+  if (name === 'baseline-shift') return prepareBaselineShiftValue(text);
+  if (name === 'vertical-align') return prepareVerticalAlignValue(text);
   if (name === 'ruby-overhang') {
     var rubyOverhang = text.toLowerCase();
     if (rubyOverhang === 'none') return 'spaces';

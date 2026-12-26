@@ -2,6 +2,7 @@ import { host as zipHost } from 'zip:host';
 import { LENGTH_FACTORS, SVG_DEFS } from './state';
 import type { SvgDef } from './state';
 import { fmtNum, normalizeLength } from './normalize-length';
+import { prepareBaselineShiftValue } from './inline-values';
 import { evaluateAngleDegrees, evaluateMathNumberText, formatMathNumber } from './zoom-value';
 import { canonicalMathValue } from './math-canonical';
 import { textCombineUprightValue, textOrientationValue, writingModeValue } from './writing-modes';
@@ -250,6 +251,7 @@ export function parseTransformList(text: unknown, mode: string): string | null {
 export function normalizeSvgSpecified(name: string, raw: unknown, mode: string): string | null {
   var def = SVG_DEFS[name];
   if (def === undefined) return String(raw).trim();
+  if (name === 'baseline-shift' && mode !== 'attribute') return prepareBaselineShiftValue(String(raw));
   if (name === 'writing-mode') return writingModeValue(raw);
   if (name === 'text-orientation') return textOrientationValue(raw);
   if (name === 'text-combine-upright') return textCombineUprightValue(raw);

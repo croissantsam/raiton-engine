@@ -3,6 +3,8 @@ import { normalizeLength } from './normalize-length';
 import { canonicalMathValue, mathValueKind } from './math-canonical';
 
 var KEYWORD_PROPERTIES: Record<string, string> = {
+  'alignment-baseline':
+    'baseline text-bottom alphabetic ideographic middle central mathematical hanging text-top',
   'animation-composition': 'replace add accumulate',
   'animation-fill-mode': 'none forwards backwards both',
   'animation-play-state': 'running paused',
@@ -18,6 +20,8 @@ var KEYWORD_PROPERTIES: Record<string, string> = {
   clear: 'none left right both inline-start inline-end',
   'column-span': 'none all auto',
   direction: 'ltr rtl',
+  'dominant-baseline':
+    'auto text-bottom alphabetic ideographic middle central mathematical hanging text-top',
   'empty-cells': 'show hide',
   'flex-direction': 'row row-reverse column column-reverse',
   'flex-wrap': 'nowrap wrap wrap-reverse',

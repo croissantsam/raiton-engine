@@ -2765,17 +2765,6 @@ fail css/css-inline/inheritance.html @wpt.css 18 tests, 0 passed, 18 failed, 0 t
 fail css/css-inline/initial-letter/initial-letter-computed.html @wpt.css 8 tests, 0 passed, 8 failed, 0 timed out, 0.2s
 fail css/css-inline/initial-letter/initial-letter-sign-function.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
 fail css/css-inline/initial-letter/initial-letter-valid.html @wpt.css 8 tests, 0 passed, 8 failed, 0 timed out, 0.2s
-fail css/css-inline/parsing/alignment-baseline-invalid.html @wpt.css not triaged
-fail css/css-inline/parsing/baseline-shift-computed.html @wpt.css 8 tests, 0 passed, 8 failed, 0 timed out, 0.2s
-fail css/css-inline/parsing/baseline-shift-invalid.html @wpt.css not triaged
-fail css/css-inline/parsing/baseline-shift-valid.html @wpt.css 9 tests, 0 passed, 9 failed, 0 timed out, 0.2s
-fail css/css-inline/parsing/dominant-baseline-computed.html @wpt.css 9 tests, 0 passed, 9 failed, 0 timed out, 0.2s
-fail css/css-inline/parsing/dominant-baseline-valid.html @wpt.css 9 tests, 0 passed, 9 failed, 0 timed out, 0.1s
-fail css/css-inline/parsing/line-height-computed.html @wpt.css 15 tests, 0 passed, 15 failed, 0 timed out, 0.2s
-fail css/css-inline/parsing/line-height-invalid.html @wpt.css not triaged
-fail css/css-inline/parsing/vertical-align-computed.html @wpt.css 23 tests, 0 passed, 23 failed, 0 timed out, 0.2s
-fail css/css-inline/parsing/vertical-align-invalid.html @wpt.css not triaged
-fail css/css-inline/parsing/vertical-align-valid.html @wpt.css 30 tests, 0 passed, 30 failed, 0 timed out, 0.3s
 fail css/css-inline/text-box-trim/parsing/inheritance.html @wpt.css 4 tests, 0 passed, 4 failed, 0 timed out, 0.2s
 fail css/css-inline/text-box-trim/parsing/text-box-computed.html @wpt.css 38 tests, 0 passed, 38 failed, 0 timed out, 0.3s
 fail css/css-inline/text-box-trim/parsing/text-box-edge-computed.html @wpt.css 27 tests, 0 passed, 27 failed, 0 timed out, 0.2s

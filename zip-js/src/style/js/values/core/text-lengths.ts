@@ -4,6 +4,8 @@
 // line heights; `inherit` and `initial` resolve through `parentValue`.
 
 import { calcExpression, fmtNum, normalizeLength } from './normalize-length';
+import { evaluateLengthText } from './zoom-value';
+import { mathValueKind } from './math-canonical';
 import { find, put } from './properties';
 import type { SvgDef } from './state';
 import { lineHeightPx } from './computed-values';
@@ -15,12 +17,41 @@ export function pxValue(value: string | null): number | null {
   return match === null ? null : Number(match[1]);
 }
 
+function lineHeightCalcPx(
+  raw: string,
+  fontSize: number,
+  ctx: {
+    fontSize: number;
+    rootFontSize: number;
+    lineHeight: number;
+    rootLineHeight: number;
+    viewport: { width: number; height: number };
+    resolvePercent: boolean;
+  },
+  element: Element | null,
+): number | null {
+  var kind = mathValueKind(raw);
+  if (kind === 'number' && /^calc\(/i.test(raw)) {
+    var body = raw.slice(5, -1);
+    var scaled = evaluateLengthText('calc((' + body + ') * 1px)', ctx, element);
+    return scaled === null ? null : scaled * fontSize;
+  }
+  var transformed = raw.replace(
+    /([+-]?(?:\d+(?:\.\d+)?|\.\d+))%/g,
+    function (_match, numberText: string) {
+      return fmtNum((Number(numberText) * fontSize) / 100) + 'px';
+    },
+  );
+  return evaluateLengthText(transformed, ctx, element);
+}
+
 export function computedTextLengths(
   items: StyleItem[],
   fontSize: number,
   rootFontSize: number,
   parentValue: (name: string) => string | null,
   rootLineHeight: number,
+  element: Element | null = null,
 ): void {
   var textCtx = {
     fontSize: fontSize,
@@ -58,7 +89,13 @@ export function computedTextLengths(
     } else {
       var linePx = lineHeightPx(lineRaw, fontSize, textCtx.lineHeight, textCtx.rootLineHeight);
       if (linePx !== null) put(items, 'line-height', fmtNum(linePx) + 'px', false);
-      else if (/^[+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(lowerLine)) {
+      else if (/^(?:calc|min|max|clamp)\(/i.test(lowerLine)) {
+        var lineCalc = lineHeightCalcPx(lowerLine, fontSize, textCtx, element);
+        if (lineCalc !== null) {
+          if (lineCalc < 0) lineCalc = 0;
+          put(items, 'line-height', fmtNum(lineCalc) + 'px', false);
+        }
+      } else if (/^[+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(lowerLine)) {
         put(items, 'line-height', fmtNum(Number(lowerLine)), false);
       }
     }

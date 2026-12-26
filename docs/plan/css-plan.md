@@ -922,3 +922,11 @@ down as a gap and the next cluster starts.
   clamping. All recorded `css/css-shapes/parsing` files pass. The `css/` count
   moves to 16,947 pass and 16,122 fail; the global count moves to 32,954 pass
   and 26,501 fail.
+
+- Inline parsing (2026-12-26): `alignment-baseline`, `baseline-shift` and
+  `dominant-baseline` use the CSS inline grammar. `vertical-align` parses the
+  CSS Inline 3 shorthand with canonical subproperty ordering. `line-height`
+  computes math functions with font-size and container-query units. All
+  recorded `css/css-inline/parsing` files pass. The `css/` count moves to
+  16,958 pass and 16,111 fail; the global count moves to 32,965 pass and 26,490
+  fail.

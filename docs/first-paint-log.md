@@ -1190,3 +1190,6 @@ For the current full-run numbers, see [`conformance/README.md`](conformance/READ
 
 - 2026-12-26: finished the `css/css-shapes/parsing` files, including computed
   shape serialization.
+
+- 2026-12-26: finished the `css/css-inline/parsing` files, including computed
+  `line-height` math and the `vertical-align` shorthand.
