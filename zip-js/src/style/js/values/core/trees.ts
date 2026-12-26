@@ -2352,6 +2352,10 @@ export function documentStylesheetsOfRoot(document_: Document | ShadowRoot): Doc
       if (mediaQueryMatches(condition)) emitChildren(state, parents, layer, container, scopeZero);
       return;
     }
+    if (kind === 'navigation') {
+      emitChildren(state, parents, layer, container, scopeZero);
+      return;
+    }
     if (kind === 'supports') {
       var supportCondition = (state.extra && state.extra.condition) || '';
       if (

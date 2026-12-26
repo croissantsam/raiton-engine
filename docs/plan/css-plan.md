@@ -1006,3 +1006,11 @@ down as a gap and the next cluster starts.
   recorded `css/css-masking/parsing` files pass. The `css/` count moves to
   16,995 pass and 16,074 fail; the global count moves to 33,002 pass and 26,453
   fail.
+
+- Navigation parsing (2026-12-26): `@location` accepts dashed-ident names and
+  canonical descriptors, `@navigation` accepts `at`, `from`, `between` and
+  `or` location conditions, and `:link-to()` accepts location arguments.
+  Invalid rules and selectors are dropped or rejected. All recorded
+  `css/css-navigation/tentative/parsing` files pass. The `css/` count moves to
+  17,118 pass and 15,951 fail; the global count moves to 33,125 pass and 26,330
+  fail.

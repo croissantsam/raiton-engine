@@ -14,6 +14,7 @@ import {
   splitPageBody,
 } from './page';
 import { atPropertyDefinition, syntaxStringForRule } from './registered-properties';
+import { canonicalLocationRule, canonicalNavigationRule } from './navigation-rules';
 import { parse } from './properties';
 import type { StyleItem } from './computed-values';
 import { CSSImportRule, CSSStyleSheet } from './stylesheets';
@@ -479,6 +480,43 @@ export function makeRule(
       var kfRuleState = ruleState(keyframes);
       kfRuleState.children = parseKeyframesBody(body, keyframes, parentSheet);
       return keyframes;
+    }
+    if (name === 'location') {
+      var locationRule = Object.create(CSSRule.prototype);
+      var canonicalLocation = canonicalLocationRule(prelude, body);
+      RULE_STATE.set(locationRule, {
+        kind: 'location',
+        type: 0,
+        rawCss:
+          canonicalLocation === null
+            ? raw.cssText || prelude + ' {' + body + '}'
+            : canonicalLocation.cssText,
+        prelude: canonicalLocation === null ? prelude : canonicalLocation.prelude,
+        body: body,
+        parentRule: parentRule,
+        parentStyleSheet: parentSheet,
+        children: [],
+      });
+      return locationRule;
+    }
+    if (name === 'navigation') {
+      var navigationRule = Object.create(CSSRule.prototype);
+      var canonicalNavigation = canonicalNavigationRule(prelude, body);
+      RULE_STATE.set(navigationRule, {
+        kind: 'navigation',
+        type: 0,
+        rawCss:
+          canonicalNavigation === null
+            ? raw.cssText || prelude + ' {' + body + '}'
+            : canonicalNavigation.cssText,
+        prelude: canonicalNavigation === null ? prelude : canonicalNavigation.prelude,
+        body: body,
+        parentRule: parentRule,
+        parentStyleSheet: parentSheet,
+        children: [],
+      });
+      fillGroupingChildren(navigationRule, raw, body, parseRules(body), parentSheet);
+      return navigationRule;
     }
     if (name === 'starting-style') {
       var startingStyle = Object.create(CSSRule.prototype);

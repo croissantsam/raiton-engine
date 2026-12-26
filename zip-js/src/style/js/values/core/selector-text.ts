@@ -5,6 +5,7 @@
 // unchanged, so a host without the parser still works.
 
 import { host as zipHost } from 'zip:host';
+import { canonicalLocationValue } from './navigation-rules';
 
 function hostParser(): ((selector: string) => unknown) | null {
   var parse = (zipHost as unknown as { __zipParseSelector?: (selector: string) => unknown })
@@ -198,8 +199,37 @@ function canonicalNestedPart(text: string, implicit: boolean): string | null {
 
 // Canonical text of a top-level selector list. A `&` is kept as written;
 // a plain selector without `&` is unchanged.
+function canonicalLinkToSelector(text: string): string | null {
+  var trimmed = text.trim();
+  var match = /^:link-to\s*\(([\s\S]*)\)$/i.exec(trimmed);
+  if (match === null) return null;
+  var arg = canonicalLocationValue(match[1]!);
+  if (arg === null) return null;
+  return ':link-to(' + arg + ')';
+}
+
 export function canonicalSelector(text: string) {
   var parts = splitSelectorText(String(text));
+  var hasLinkTo = false;
+  for (var linkIndex = 0; linkIndex < parts.length; linkIndex++) {
+    if (/:link-to\s*\(/i.test(parts[linkIndex]!)) hasLinkTo = true;
+  }
+  if (hasLinkTo) {
+    var linkOut: string[] = [];
+    for (var partIndex = 0; partIndex < parts.length; partIndex++) {
+      var linkPart = parts[partIndex]!;
+      if (/:link-to\s*\(/i.test(linkPart)) {
+        var linkCanonical = canonicalLinkToSelector(linkPart);
+        if (linkCanonical === null) return null;
+        linkOut.push(linkCanonical);
+      } else {
+        var plainCanonical = canonicalRaw(linkPart);
+        if (plainCanonical === null) return null;
+        linkOut.push(plainCanonical);
+      }
+    }
+    return linkOut.join(', ');
+  }
   var anyAmp = false;
   for (var index = 0; index < parts.length; index++) {
     var found = false;

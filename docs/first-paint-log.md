@@ -1228,3 +1228,7 @@ For the current full-run numbers, see [`conformance/README.md`](conformance/READ
 - 2026-12-26: finished the `css/css-inline/text-box-trim/parsing` files.
   `text-box`, `text-box-trim` and `text-box-edge` now parse, expand, inherit
   and compute.
+
+- 2026-12-26: finished the `css/css-navigation/tentative/parsing` files.
+  `@location` descriptors, `@navigation` location conditions and the
+  `:link-to()` argument now parse and serialize canonically.

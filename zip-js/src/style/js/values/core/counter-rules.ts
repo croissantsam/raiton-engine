@@ -2,6 +2,7 @@ import { S, SHEETS } from './state';
 import { parse, toUnsignedLong } from './properties';
 import type { StyleItem } from './computed-values';
 import { canonicalNestedSelector, canonicalSelector } from './selector-text';
+import { validLocationPrelude, validNavigationPrelude } from './navigation-rules';
 import { parseContainerAtPrelude } from './container-query';
 import { atPropertyDefinition, syntaxStringForRule } from './registered-properties';
 import { isMarginAtName, validPagePrelude } from './page';
@@ -218,6 +219,8 @@ export function validAtRulePrelude(prelude: string): boolean {
   if (name === 'scope') return parseScopePrelude(trimmed) !== null;
   if (name === 'container') return parseContainerAtPrelude(trimmed) !== null;
   if (name === 'page') return validPagePrelude(trimmed);
+  if (name === 'location') return validLocationPrelude(trimmed);
+  if (name === 'navigation') return validNavigationPrelude(trimmed);
   if (name === 'starting-style') {
     return trimmed.replace(/^@starting-style\b/i, '').trim() === '';
   }
@@ -1276,7 +1279,7 @@ export function parseRules(text: unknown, validateSelectors = true): ParsedRule[
         var styleBlock = parseStyleBlock(body);
         rules.push({
           selectorText: canonical,
-          cssText: canonical + ' {' + body + '}',
+          cssText: canonical + ' {' + (body === '' ? ' ' : body) + '}',
           declarations: styleBlock.items,
           children: styleBlock.children,
         });
