@@ -95,10 +95,10 @@ export function cssTrim(text: string): string {
 
 export function toUnsignedLong(value: unknown): number {
   var number = Number(value);
-  if (!isFinite(number) || number <= 0) {
+  if (!isFinite(number) || number === 0) {
     return 0;
   }
-  return Math.floor(number);
+  return number >>> 0;
 }
 
 export function elementOf(target: CSSStyleDeclaration): Element {

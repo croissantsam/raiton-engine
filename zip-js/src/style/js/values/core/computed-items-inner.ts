@@ -12,6 +12,8 @@ import { applyTimelineComputedValues } from './timeline-props';
 import { computedFontSizeFor } from './computed-values';
 import { finalizeContentValues } from './content-values';
 import { finalizeListValues } from './list-values';
+import { stylesheetItems } from './trees';
+import { cascadePut } from './properties';
 
 export function computedItemsInner(element: Element, pseudo: string): StyleItem[] {
   if (pseudo !== '') {
@@ -19,7 +21,13 @@ export function computedItemsInner(element: Element, pseudo: string): StyleItem[
       return [{ name: 'overlay', value: 'none', important: false }];
     }
     if (pseudo === '::before' || pseudo === '::after') {
-      return [{ name: 'content', value: 'none', important: false }];
+      var pseudoItems = stylesheetItems(element, pseudo).slice();
+      var hasContent = false;
+      for (var pseudoIndex = 0; pseudoIndex < pseudoItems.length; pseudoIndex++) {
+        if (pseudoItems[pseudoIndex]!.name === 'content') hasContent = true;
+      }
+      if (!hasContent) cascadePut(pseudoItems, 'content', 'none', false);
+      return pseudoItems;
     }
     return [];
   }

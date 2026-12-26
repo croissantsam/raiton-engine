@@ -1,7 +1,7 @@
 import { S, SHEETS } from './state';
 import { parse, toUnsignedLong } from './properties';
 import type { StyleItem } from './computed-values';
-import { canonicalSelector } from './selector-text';
+import { canonicalNestedSelector, canonicalSelector } from './selector-text';
 
 export interface MediaListLike {
   length: number;
@@ -351,7 +351,7 @@ interface StyleBlockResult {
 // Parses a style rule body into its own declarations and its nested rules and
 // nested declaration groups. Declarations after a nested rule live in a
 // CSSNestedDeclarations child.
-function parseStyleBlock(source: string): StyleBlockResult {
+export function parseStyleBlock(source: string, implicit = true): StyleBlockResult {
   var items: StyleItem[] = [];
   var children: ParsedRule[] = [];
   var declarationTexts: string[] = [];
@@ -575,7 +575,7 @@ function parseStyleBlock(source: string): StyleBlockResult {
         var innerEnd = atCursor - 1;
         var nestedAtBody = source.slice(atBrace + 1, innerEnd);
         var nestedAtPrelude = source.slice(start, atBrace).trim();
-        var nestedAtParsed = parseStyleBlock(nestedAtBody);
+        var nestedAtParsed = parseStyleBlock(nestedAtBody, atName !== 'scope');
         children.push({
           atPrelude: nestedAtPrelude,
           atBody: nestedAtBody,
@@ -666,13 +666,7 @@ function parseStyleBlock(source: string): StyleBlockResult {
     var afterBlock = blockCursor < source.length ? blockCursor + 1 : source.length;
     var nestedPrelude = source.slice(start, preludeCursor).trim();
     var nestedBody = source.slice(preludeCursor + 1, blockCursor);
-    var canonicalNested = canonicalSelector(nestedPrelude);
-    if (canonicalNested === null && nestedPrelude.charAt(0) === '&') {
-      var placeholderCanonical = canonicalSelector('x' + nestedPrelude.slice(1));
-      if (placeholderCanonical !== null && placeholderCanonical.charAt(0) === 'x') {
-        canonicalNested = '&' + placeholderCanonical.slice(1);
-      }
-    }
+    var canonicalNested = canonicalNestedSelector(nestedPrelude, implicit);
     if (canonicalNested === null) {
       index = afterBlock;
       continue;
@@ -682,7 +676,6 @@ function parseStyleBlock(source: string): StyleBlockResult {
       index = afterBlock;
       continue;
     }
-    if (canonicalNested.charAt(0) !== '&') canonicalNested = '& ' + canonicalNested;
     flushDeclarations();
     var innerParsed = parseStyleBlock(nestedBody);
     children.push({

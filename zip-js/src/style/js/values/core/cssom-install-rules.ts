@@ -1,9 +1,9 @@
-import { CSSOM_NAMES, makeRule } from './cssom-rules';
+import { CSSOM_NAMES, makeNestedDeclarationsRule, makeRule } from './cssom-rules';
 import { parseRules } from './counter-rules';
 import { CSSCounterStyleRule } from './counter-rules';
-import { canonicalSelector } from './selector-text';
-import { parse, toUnsignedLong } from './properties';
-import { S } from './state';
+import { canonicalNestedSelector, canonicalSelector } from './selector-text';
+import { PROPERTIES, parse, toUnsignedLong } from './properties';
+import { S, SVG_DEFS } from './state';
 import { RULE_STATE, ruleState } from './cssom-state';
 import { CSSImportRule, mediaQueryMatches } from './stylesheets';
 import { cssSupports } from '../../../../shared/css-supports';
@@ -64,11 +64,40 @@ export function installRulePrototypesAndAccessors(): void {
   Object.setPrototypeOf(CSSKeyframeRule.prototype, CSSRule.prototype);
   Object.setPrototypeOf(CSSLayerBlockRule.prototype, CSSGroupingRule.prototype);
   Object.setPrototypeOf(CSSLayerStatementRule.prototype, CSSRule.prototype);
-  Object.setPrototypeOf(CSSScopeRule.prototype, CSSRule.prototype);
+  Object.setPrototypeOf(CSSScopeRule.prototype, CSSGroupingRule.prototype);
   Object.setPrototypeOf(CSSPropertyRule.prototype, CSSRule.prototype);
   Object.setPrototypeOf(CSSCounterStyleRule.prototype, CSSRule.prototype);
   Object.setPrototypeOf(CSSImportRule.prototype, CSSRule.prototype);
   Object.setPrototypeOf(CSSRule.prototype, Object.prototype);
+  var constructorParents: [object, object][] = [
+    [CSSStyleRule, CSSGroupingRule],
+    [CSSGroupingRule, CSSRule],
+    [CSSConditionRule, CSSGroupingRule],
+    [CSSMediaRule, CSSConditionRule],
+    [CSSSupportsRule, CSSConditionRule],
+    [CSSContainerRule, CSSConditionRule],
+    [CSSNestedDeclarations, CSSRule],
+    [CSSNamespaceRule, CSSRule],
+    [CSSFontFaceRule, CSSRule],
+    [CSSPageRule, CSSRule],
+    [CSSMarginRule, CSSRule],
+    [CSSKeyframesRule, CSSRule],
+    [CSSKeyframeRule, CSSRule],
+    [CSSLayerBlockRule, CSSGroupingRule],
+    [CSSLayerStatementRule, CSSRule],
+    [CSSScopeRule, CSSGroupingRule],
+    [CSSPropertyRule, CSSRule],
+    [CSSCounterStyleRule, CSSRule],
+    [CSSImportRule, CSSRule],
+  ];
+  for (var parentIndex = 0; parentIndex < constructorParents.length; parentIndex++) {
+    try {
+      Object.setPrototypeOf(
+        constructorParents[parentIndex]![0],
+        constructorParents[parentIndex]![1],
+      );
+    } catch (error) {}
+  }
 
   for (var nameIndex = 0; nameIndex < CSSOM_NAMES.length; nameIndex++) {
     var entry = CSSOM_NAMES[nameIndex]!;
@@ -146,10 +175,16 @@ export function installRulePrototypesAndAccessors(): void {
       return ruleState(this).selectorText || '';
     },
     function (value) {
-      var canonical = canonicalSelector(String(value));
+      var state = ruleState(this);
+      var nestedContext =
+        state.parentRule !== null &&
+        state.parentRule !== undefined &&
+        inNestingContext(state.parentRule as object);
+      var canonical = nestedContext
+        ? canonicalNestedSelector(String(value), true)
+        : canonicalSelector(String(value));
       // An invalid selector leaves the rule unchanged.
       if (canonical === null) return;
-      var state = ruleState(this);
       state.selectorText = canonical;
       state.dirty = true;
       S.CSSOM_EPOCH += 1;
@@ -174,9 +209,16 @@ export function installRulePrototypesAndAccessors(): void {
     if (state.childList === undefined) state.childList = makeRuleList(childRules(this));
     return state.childList;
   });
-  defineAccessor(CSSNestedDeclarations.prototype, 'style', function () {
-    return ownDeclaration(this).decl;
-  });
+  defineAccessor(
+    CSSNestedDeclarations.prototype,
+    'style',
+    function () {
+      return ownDeclaration(this).decl;
+    },
+    function (value) {
+      ownDeclaration(this).decl.cssText = value as string;
+    },
+  );
 
   defineAccessor(CSSGroupingRule.prototype, 'cssRules', function () {
     var state = ruleState(this);
@@ -189,11 +231,29 @@ export function installRulePrototypesAndAccessors(): void {
       var position = index === undefined ? 0 : toUnsignedLong(index);
       if (position > rules.length) throw new DOMException('Index size error', 'IndexSizeError');
       var parsed = parseRules(String(ruleText));
-      if (parsed.length === 0) throw new DOMException('Invalid rule', 'SyntaxError');
       var state = ruleState(this);
       var inserted: object[] = [];
-      for (var ri = 0; ri < parsed.length; ri++) {
-        inserted.push(makeRule(parsed[ri]!, this, state.parentStyleSheet));
+      if (parsed.length === 0) {
+        var declarationItems = parse(String(ruleText)).filter(function (item) {
+          return (
+            item.name.slice(0, 2) === '--' ||
+            PROPERTIES.indexOf(item.name) !== -1 ||
+            SVG_DEFS[item.name] !== undefined
+          );
+        });
+        if (declarationItems.length === 0) throw new DOMException('Invalid rule', 'SyntaxError');
+        if (!inNestingContext(this)) throw new DOMException('Invalid rule', 'SyntaxError');
+        inserted.push(makeNestedDeclarationsRule(declarationItems, this, state.parentStyleSheet));
+      } else {
+        var nesting = inNestingContext(this);
+        for (var ri = 0; ri < parsed.length; ri++) {
+          var created = makeRule(parsed[ri]!, this, state.parentStyleSheet);
+          var createdState = RULE_STATE.get(created);
+          if (nesting && createdState !== undefined && !nestedAllowedKind(createdState.kind)) {
+            throw new DOMException('Invalid nested rule', 'HierarchyRequestError');
+          }
+          inserted.push(created);
+        }
       }
       Array.prototype.splice.apply(
         rules,
@@ -423,4 +483,30 @@ export function installRulePrototypesAndAccessors(): void {
     var value = ruleState(this).extra!.initialValue;
     return value === undefined ? null : value;
   });
+}
+
+function inNestingContext(rule: object): boolean {
+  var state = RULE_STATE.get(rule);
+  while (state !== undefined) {
+    if (state.kind === 'style') return true;
+    if (state.parentRule === null || state.parentRule === undefined) return false;
+    state = RULE_STATE.get(state.parentRule);
+  }
+  return false;
+}
+
+var NESTED_ALLOWED: Record<string, boolean> = {
+  style: true,
+  media: true,
+  supports: true,
+  container: true,
+  'layer-block': true,
+  'layer-statement': true,
+  scope: true,
+  'nested-declarations': true,
+  'at-rule': true,
+};
+
+function nestedAllowedKind(kind: string): boolean {
+  return NESTED_ALLOWED[kind] === true;
 }

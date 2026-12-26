@@ -131,12 +131,53 @@ function singleMediaQueryMatches(query: string): boolean {
         if (devicePosture() !== posture[1]) matches = false;
       } else if (part === 'screen' || part === 'all') {
         continue;
-      } else {
+      } else if (!sizeFeatureMatches(part)) {
         matches = false;
       }
     }
   }
   return negate ? !matches : matches;
+}
+
+function viewportSize(): { width: number; height: number } {
+  var window_ = globalThis as unknown as { innerWidth?: number; innerHeight?: number };
+  return {
+    width: typeof window_.innerWidth === 'number' ? window_.innerWidth : 1024,
+    height: typeof window_.innerHeight === 'number' ? window_.innerHeight : 768,
+  };
+}
+
+function sizeFeatureMatches(part: string): boolean {
+  var viewport = viewportSize();
+  var booleanFeature = /^\(\s*(width|height)\s*\)$/i.exec(part);
+  if (booleanFeature !== null) {
+    var size = booleanFeature[1]!.toLowerCase() === 'width' ? viewport.width : viewport.height;
+    return size > 0;
+  }
+  var range = /^\(\s*(width|height)\s*(<=|>=|<|>)\s*([+-]?[0-9.]+)(px)?\s*\)$/i.exec(part);
+  if (range !== null) {
+    var actual = range[1]!.toLowerCase() === 'width' ? viewport.width : viewport.height;
+    var wanted = Number(range[3]);
+    var operator = range[2]!;
+    if (operator === '<') return actual < wanted;
+    if (operator === '<=') return actual <= wanted;
+    if (operator === '>') return actual > wanted;
+    return actual >= wanted;
+  }
+  var colon = /^\(\s*(min-|max-)?(width|height)\s*:\s*([+-]?[0-9.]+)(px)?\s*\)$/i.exec(part);
+  if (colon !== null) {
+    var value = colon[2]!.toLowerCase() === 'width' ? viewport.width : viewport.height;
+    var bound = Number(colon[3]);
+    if (colon[1] === 'min-') return value >= bound;
+    if (colon[1] === 'max-') return value <= bound;
+    return value === bound;
+  }
+  var orientation = /^\(\s*orientation\s*:\s*(portrait|landscape)\s*\)$/i.exec(part);
+  if (orientation !== null) {
+    var landscape = viewport.width > viewport.height;
+    return orientation[1]!.toLowerCase() === 'landscape' ? landscape : !landscape;
+  }
+  return false;
 }
 
 export function mediaQueryMatches(query: string): boolean {
@@ -168,15 +209,21 @@ export function styleSheetFor(element: Element): CSSStyleSheet | null {
   if (!styleElementTypeIsCss(element)) return null;
   var text = typeof element.textContent === 'string' ? element.textContent : '';
   var media = typeof element.getAttribute === 'function' ? element.getAttribute('media') || '' : '';
+  var textNode = element.firstChild;
   var cached = STYLE_SHEETS.get(element);
-  if (cached !== undefined && cached.text === text && cached.media === media) {
+  if (
+    cached !== undefined &&
+    cached.text === text &&
+    cached.media === media &&
+    cached.textNode === textNode
+  ) {
     return cached.sheet;
   }
   var sheet = makeSheet(text);
   SHEETS.get(sheet).ownerNode = element;
   SHEETS.get(sheet).title = element.getAttribute('title') || '';
   SHEETS.get(sheet).mediaValue = media === '' ? 'all' : media;
-  STYLE_SHEETS.set(element, { text: text, media: media, sheet: sheet });
+  STYLE_SHEETS.set(element, { text: text, media: media, textNode: textNode, sheet: sheet });
   return sheet;
 }
 

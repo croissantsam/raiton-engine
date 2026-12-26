@@ -8,7 +8,7 @@
 //! `:not(svg)` that has no element part.
 
 use crate::selector::DomFacts;
-use zip_css::{SelectorError, parse_selector_list};
+use zip_css::{SelectorError, SelectorList, parse_selector_list};
 use zip_dom::{Document, NodeId};
 
 /// Returns the first element under `start` that matches `selector`.
@@ -56,7 +56,7 @@ pub fn query_selector_with_shadow_and_owner(
     shadow: Option<(NodeId, NodeId)>,
     owner: Option<NodeId>,
 ) -> Result<Option<NodeId>, SelectorError> {
-    let selectors = parse_selector_list(selector)?;
+    let selectors = parse_query_selector_list(selector)?;
     let facts = DomFacts::with_target_and_shadow_owner(
         document,
         target_node(document, start, target),
@@ -102,7 +102,7 @@ pub fn query_selector_all_with_target_and_owner(
     target: Option<&str>,
     owner: Option<NodeId>,
 ) -> Result<Vec<NodeId>, SelectorError> {
-    let selectors = parse_selector_list(selector)?;
+    let selectors = parse_query_selector_list(selector)?;
     let facts = DomFacts::with_target_and_shadow_owner(
         document,
         target_node(document, start, target),
@@ -144,7 +144,7 @@ pub fn matches_with_target_and_owner(
     target: Option<&str>,
     owner: Option<NodeId>,
 ) -> Result<bool, SelectorError> {
-    let selectors = parse_selector_list(selector)?;
+    let selectors = parse_query_selector_list(selector)?;
     let facts = DomFacts::with_target_and_shadow_owner(
         document,
         target_node(document, node, target),
@@ -187,7 +187,7 @@ pub fn closest_with_target_and_owner(
     target: Option<&str>,
     owner: Option<NodeId>,
 ) -> Result<Option<NodeId>, SelectorError> {
-    let selectors = parse_selector_list(selector)?;
+    let selectors = parse_query_selector_list(selector)?;
     let facts = DomFacts::with_target_and_shadow_owner(
         document,
         target_node(document, node, target),
@@ -251,6 +251,74 @@ fn target_node(document: &Document, node: NodeId, target: Option<&str>) -> Optio
         }
     }
     document.find_by_id_of(root, id)
+}
+
+/// Parses a query selector list. A top-level nesting selector `&` stands for
+/// `:scope`, as CSS Nesting defines for a selector query.
+fn parse_query_selector_list(selector: &str) -> Result<SelectorList, SelectorError> {
+    let mut rewritten = String::with_capacity(selector.len());
+    let mut chars = selector.chars().peekable();
+    let mut quote: Option<char> = None;
+    let mut brackets = 0_i32;
+    while let Some(ch) = chars.next() {
+        if let Some(active) = quote {
+            rewritten.push(ch);
+            if ch == '\\' {
+                if let Some(next) = chars.next() {
+                    rewritten.push(next);
+                }
+            } else if ch == active {
+                quote = None;
+            }
+            continue;
+        }
+        if ch == '/' && chars.peek() == Some(&'*') {
+            rewritten.push(ch);
+            rewritten.push(chars.next().unwrap_or('*'));
+            while let Some(comment) = chars.next() {
+                rewritten.push(comment);
+                if comment == '*' && chars.peek() == Some(&'/') {
+                    rewritten.push(chars.next().unwrap_or('/'));
+                    break;
+                }
+            }
+            continue;
+        }
+        if ch == '"' || ch == '\'' {
+            quote = Some(ch);
+            rewritten.push(ch);
+            continue;
+        }
+        if ch == '[' {
+            brackets += 1;
+            rewritten.push(ch);
+            continue;
+        }
+        if ch == ']' {
+            brackets = std::cmp::max(0, brackets - 1);
+            rewritten.push(ch);
+            continue;
+        }
+        if ch == '&' && brackets == 0 {
+            let next = chars.peek().copied();
+            let invalid = next.is_some_and(|value| {
+                value.is_ascii_alphanumeric()
+                    || value == '_'
+                    || value == '-'
+                    || value == '*'
+                    || value == '|'
+                    || value == '\\'
+            });
+            if invalid {
+                rewritten.push(ch);
+            } else {
+                rewritten.push_str(":scope");
+            }
+            continue;
+        }
+        rewritten.push(ch);
+    }
+    parse_selector_list(&rewritten)
 }
 
 /// Returns the element that `:scope` stands for in a query from `start`.

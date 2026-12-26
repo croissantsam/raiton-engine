@@ -12,6 +12,9 @@ import {
 } from './state';
 import { cascadePut, parse, put, textOf } from './properties';
 import { parseRules } from './counter-rules';
+import { RULE_STATE } from './cssom-state';
+import type { RuleState } from './cssom-state';
+import { replaceNesting, selectorHasNesting, splitSelectorText } from './selector-text';
 import { resolveEnvFunctions } from './env';
 import { cssSupports } from '../../../../shared/css-supports';
 import { supportsCondition } from '../../../../shared/supports-condition';
@@ -188,6 +191,255 @@ export interface DocumentRules {
   matchable: unknown[];
 }
 
+type Specificity = [number, number, number];
+
+function skipBalanced(selector: string, start: number): number {
+  var depth = 0;
+  var quote = '';
+  var index = start;
+  while (index < selector.length) {
+    var ch = selector.charAt(index);
+    if (quote !== '') {
+      if (ch === '\\') index++;
+      else if (ch === quote) quote = '';
+      index++;
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+      index++;
+      continue;
+    }
+    if (ch === '\\') {
+      index += 2;
+      continue;
+    }
+    if (ch === '(') depth++;
+    else if (ch === ')') {
+      depth--;
+      if (depth === 0) return index + 1;
+    }
+    index++;
+  }
+  return selector.length;
+}
+
+function readSelectorIdent(selector: string, start: number): number {
+  var index = start;
+  while (index < selector.length) {
+    var ch = selector.charAt(index);
+    if (ch === '\\') {
+      index += 2;
+      continue;
+    }
+    if (/[A-Za-z0-9_-]/.test(ch) || ch.charCodeAt(0) >= 128) {
+      index++;
+      continue;
+    }
+    break;
+  }
+  return index;
+}
+
+function compareSpecificity(left: Specificity, right: Specificity): number {
+  if (left[0] !== right[0]) return left[0] - right[0];
+  if (left[1] !== right[1]) return left[1] - right[1];
+  return left[2] - right[2];
+}
+
+function addSpecificity(target: Specificity, value: Specificity): void {
+  target[0] += value[0];
+  target[1] += value[1];
+  target[2] += value[2];
+}
+
+function specificityOfSelector(selectorText: string): Specificity {
+  var parts = splitSelectorText(selectorText);
+  var best: Specificity = [0, 0, 0];
+  for (var index = 0; index < parts.length; index++) {
+    var part = parts[index]!.trim();
+    if (part === '') continue;
+    var spec = specificityOfComplex(part);
+    if (compareSpecificity(spec, best) > 0) best = spec;
+  }
+  return best;
+}
+
+function specificityOfComplex(selector: string): Specificity {
+  var result: Specificity = [0, 0, 0];
+  var index = 0;
+  var length = selector.length;
+  while (index < length) {
+    var ch = selector.charAt(index);
+    if (/[ \t\n\r\f>+~,*]/.test(ch)) {
+      index++;
+      continue;
+    }
+    if (ch === '#') {
+      result[0]++;
+      index = readSelectorIdent(selector, index + 1);
+      continue;
+    }
+    if (ch === '.') {
+      result[1]++;
+      index = readSelectorIdent(selector, index + 1);
+      continue;
+    }
+    if (ch === '[') {
+      result[1]++;
+      var bracketDepth = 0;
+      var bracketQuote = '';
+      while (index < length) {
+        var bracketCh = selector.charAt(index);
+        if (bracketQuote !== '') {
+          if (bracketCh === '\\') index++;
+          else if (bracketCh === bracketQuote) bracketQuote = '';
+          index++;
+          continue;
+        }
+        if (bracketCh === '"' || bracketCh === "'") {
+          bracketQuote = bracketCh;
+          index++;
+          continue;
+        }
+        if (bracketCh === '\\') {
+          index += 2;
+          continue;
+        }
+        if (bracketCh === '[') bracketDepth++;
+        else if (bracketCh === ']') {
+          bracketDepth--;
+          index++;
+          if (bracketDepth === 0) break;
+          continue;
+        }
+        index++;
+      }
+      continue;
+    }
+    if (ch === ':') {
+      var isDouble = selector.charAt(index + 1) === ':';
+      index += isDouble ? 2 : 1;
+      var nameEnd = readSelectorIdent(selector, index);
+      var pseudoName = selector.slice(index, nameEnd).toLowerCase();
+      index = nameEnd;
+      if (isDouble) {
+        result[2]++;
+        if (selector.charAt(index) === '(') index = skipBalanced(selector, index);
+        continue;
+      }
+      if (selector.charAt(index) === '(') {
+        var close = skipBalanced(selector, index);
+        var inner = selector.slice(index + 1, close - 1);
+        index = close;
+        if (pseudoName === 'where') continue;
+        if (pseudoName === 'is' || pseudoName === 'not' || pseudoName === 'has') {
+          addSpecificity(result, specificityOfSelector(inner));
+          continue;
+        }
+        if (pseudoName === 'nth-child' || pseudoName === 'nth-last-child') {
+          result[1]++;
+          var ofMatch = /\bof\s+([\s\S]+)$/i.exec(inner);
+          if (ofMatch !== null) addSpecificity(result, specificityOfSelector(ofMatch[1]!));
+          continue;
+        }
+        result[1]++;
+        continue;
+      }
+      result[1]++;
+      continue;
+    }
+    if (ch === '&') {
+      index++;
+      continue;
+    }
+    if (/[A-Za-z_-]/.test(ch) || ch === '\\' || ch.charCodeAt(0) >= 128) {
+      var typeEnd = readSelectorIdent(selector, index);
+      if (typeEnd === index) {
+        index++;
+        continue;
+      }
+      if (selector.charAt(typeEnd) === '|') {
+        index = typeEnd + 1;
+        if (selector.charAt(index) === '*') {
+          index++;
+        } else {
+          index = readSelectorIdent(selector, index);
+          result[2]++;
+        }
+        continue;
+      }
+      result[2]++;
+      index = typeEnd;
+      continue;
+    }
+    index++;
+  }
+  return result;
+}
+
+function inlineStyleText(element: Element, name: string): string {
+  var text = typeof element.getAttribute === 'function' ? element.getAttribute('style') || '' : '';
+  var match = new RegExp('(?:^|;)\\s*' + name + '\\s*:\\s*([^;]+)', 'i').exec(text);
+  return match === null ? '' : match[1]!.trim();
+}
+
+function containerLengthPx(text: string): number {
+  var trimmed = text.trim();
+  if (/^[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)px$/i.test(trimmed)) {
+    return Number(trimmed.slice(0, -2));
+  }
+  if (/^[+-]?0+(?:\.0+)?$/.test(trimmed)) return 0;
+  return NaN;
+}
+
+function containerFeatureMatches(condition: string, axis: string, value: number): boolean {
+  var booleanFeature = new RegExp('^\\(\\s*' + axis + '\\s*\\)$', 'i');
+  if (booleanFeature.test(condition)) return value > 0;
+  var range = new RegExp(
+    '^\\(\\s*' + axis + '\\s*(<=|>=|<|>)\\s*([+-]?[0-9.]+)px\\s*\\)$',
+    'i',
+  ).exec(condition);
+  if (range !== null) {
+    var wanted = Number(range[2]);
+    if (range[1] === '<') return value < wanted;
+    if (range[1] === '<=') return value <= wanted;
+    if (range[1] === '>') return value > wanted;
+    return value >= wanted;
+  }
+  var colon = new RegExp(
+    '^\\(\\s*(min-|max-)?' + axis + '\\s*:\\s*([+-]?[0-9.]+)px\\s*\\)$',
+    'i',
+  ).exec(condition);
+  if (colon !== null) {
+    var bound = Number(colon[2]);
+    if (colon[1] === 'min-') return value >= bound;
+    if (colon[1] === 'max-') return value <= bound;
+    return value === bound;
+  }
+  return false;
+}
+
+function containerConditionMatches(element: Element, condition: string): boolean {
+  var text = condition.trim();
+  var feature = /(width|height)/i.exec(text);
+  if (feature === null) return true;
+  var axis = feature[1]!.toLowerCase();
+  var node: Element | null = element.parentElement;
+  while (node !== null && node !== undefined) {
+    var typeText = inlineStyleText(node, 'container-type');
+    if (typeText !== '' && !/^normal$/i.test(typeText)) {
+      var lengthText = inlineStyleText(node, axis);
+      var value = containerLengthPx(lengthText);
+      if (isNaN(value)) value = 0;
+      if (axis === 'height' && typeText.toLowerCase() === 'inline-size') return false;
+      return containerFeatureMatches(text, axis, value);
+    }
+    node = node.parentElement;
+  }
+  return false;
+}
+
 export function documentStylesheets(element: Element): DocumentRules {
   var document_ = element.ownerDocument || globalThis.document;
   if (
@@ -204,39 +456,247 @@ export function documentStylesheets(element: Element): DocumentRules {
   }
   var rules: unknown[] = [];
   var matchable: unknown[] = [];
-  // Flattens style rules, and the style rules of an `@media` block whose
-  // media query matches the window.
-  function collect(list: ArrayLike<unknown>): void {
-    for (var at = 0; at < list.length; at++) {
-      var rule = list[at] as {
+  interface FlatRule {
+    selectorText: string;
+    declarations: StyleItem[];
+    __zipLayer?: number;
+    __zipContainer?: string[];
+  }
+  function scopeParentSelector(text: string): string {
+    var trimmed = text.trim();
+    if (trimmed.charAt(0) === '(' && trimmed.charAt(trimmed.length - 1) === ')') {
+      var depth = 0;
+      var quote = '';
+      var wraps = true;
+      for (var index = 0; index < trimmed.length; index++) {
+        var ch = trimmed.charAt(index);
+        if (quote !== '') {
+          if (ch === '\\') index++;
+          else if (ch === quote) quote = '';
+          continue;
+        }
+        if (ch === '"' || ch === "'") {
+          quote = ch;
+          continue;
+        }
+        if (ch === '(') depth++;
+        else if (ch === ')') {
+          depth--;
+          if (depth === 0 && index < trimmed.length - 1) {
+            wraps = false;
+            break;
+          }
+        }
+      }
+      if (wraps) trimmed = trimmed.slice(1, -1).trim();
+    }
+    return trimmed;
+  }
+  var layerOrder: string[] = [];
+  var anonymousLayers = 0;
+  var UNLAYERED = 1000000000;
+  function layerRank(name: string): number {
+    var key = name.trim() === '' ? '\u0001anon' + anonymousLayers++ : name.trim();
+    var index = layerOrder.indexOf(key);
+    if (index === -1) {
+      layerOrder.push(key);
+      index = layerOrder.length - 1;
+    }
+    return index;
+  }
+  function registerLayer(name: string): void {
+    var key = name.trim();
+    if (key !== '' && layerOrder.indexOf(key) === -1) layerOrder.push(key);
+  }
+  function splitParents(text: string): string[] {
+    var parts = splitSelectorText(text);
+    var out: string[] = [];
+    for (var index = 0; index < parts.length; index++) {
+      var trimmed = parts[index]!.trim();
+      if (trimmed !== '') out.push(trimmed);
+    }
+    return out;
+  }
+  function resolveSelectorText(selector: string, parents: string[] | null): string {
+    if (parents === null) return replaceNesting(selector, ':where(:root)').trim();
+    var parts = splitParents(selector);
+    var out: string[] = [];
+    for (var index = 0; index < parts.length; index++) {
+      var part = parts[index]!;
+      var hasAmp = selectorHasNesting(part);
+      for (var parentIndex = 0; parentIndex < parents.length; parentIndex++) {
+        var parent = parents[parentIndex]!;
+        if (hasAmp) {
+          out.push(replaceNesting(part, parent));
+        } else {
+          out.push(parent + ' ' + part);
+        }
+      }
+    }
+    return out.join(', ');
+  }
+  function emitFlat(
+    selectorText: string,
+    declarations: StyleItem[],
+    layer: number,
+    container: string[] | null,
+  ): void {
+    if (selectorText === '' || declarations.length === 0) return;
+    var entry: FlatRule = {
+      selectorText: selectorText,
+      declarations: declarations,
+      __zipLayer: layer,
+    };
+    if (container !== null && container.length > 0) entry.__zipContainer = container;
+    rules.push(entry);
+    matchable.push(entry);
+  }
+  function emitChildren(
+    state: RuleState,
+    parents: string[] | null,
+    layer: number,
+    container: string[] | null,
+    scopeZero: boolean,
+  ): void {
+    var children = state.children || [];
+    for (var index = 0; index < children.length; index++) {
+      emitRule(children[index]!, parents, layer, container, scopeZero);
+    }
+  }
+  function emitRule(
+    rule: object,
+    parents: string[] | null,
+    layer: number,
+    container: string[] | null,
+    scopeZero: boolean,
+  ): void {
+    var state = RULE_STATE.get(rule);
+    if (state === undefined) {
+      var plain = rule as {
         selectorText?: unknown;
         cssText?: string;
         conditionText?: string;
         cssRules?: ArrayLike<unknown>;
       };
-      if (typeof rule.selectorText === 'string') {
-        rules.push(rule);
-        matchable.push(rule);
+      if (typeof plain.selectorText === 'string') {
+        var plainRule = rule as unknown as FlatRule;
+        plainRule.__zipLayer = layer;
+        rules.push(plainRule);
+        matchable.push(plainRule);
       } else {
-        var atName = /^@([a-z-]+)/i.exec((rule.cssText || '').trim());
-        if (atName !== null && rule.cssRules !== undefined) {
+        var atName = /^@([a-z-]+)/i.exec((plain.cssText || '').trim());
+        if (atName !== null && plain.cssRules !== undefined) {
           var atKind = atName[1]!.toLowerCase();
           if (atKind === 'media') {
-            if (mediaQueryMatches(rule.conditionText || '')) {
-              collect(rule.cssRules);
+            if (mediaQueryMatches(plain.conditionText || '')) {
+              var list = plain.cssRules;
+              for (var at = 0; at < list.length; at++)
+                emitRule(list[at] as object, null, layer, container, scopeZero);
             }
           } else if (atKind === 'supports') {
             if (
-              supportsCondition(rule.conditionText || '', function (name: string, value: string) {
+              supportsCondition(plain.conditionText || '', function (name: string, value: string) {
                 return cssSupports(name, value);
               })
             ) {
-              collect(rule.cssRules);
+              var list = plain.cssRules;
+              for (var at = 0; at < list.length; at++)
+                emitRule(list[at] as object, null, layer, container, scopeZero);
             }
           }
         }
       }
+      return;
     }
+    var kind = state.kind;
+    if (kind === 'style') {
+      var resolved = resolveSelectorText(state.selectorText || '', parents);
+      if (state.items !== undefined && state.items.length > 0) {
+        emitFlat(resolved, state.items, layer, container);
+      }
+      var childParents = splitParents(resolved);
+      emitChildren(state, childParents, layer, container, false);
+      return;
+    }
+    if (kind === 'nested-declarations') {
+      if (parents !== null && state.items !== undefined && state.items.length > 0) {
+        var nestedSelector = scopeZero
+          ? parents
+              .map(function (parent) {
+                return ':where(' + parent + ')';
+              })
+              .join(', ')
+          : parents.join(', ');
+        emitFlat(nestedSelector, state.items, layer, container);
+      }
+      return;
+    }
+    if (kind === 'media') {
+      var condition = (state.extra && state.extra.condition) || '';
+      if (mediaQueryMatches(condition)) emitChildren(state, parents, layer, container, scopeZero);
+      return;
+    }
+    if (kind === 'supports') {
+      var supportCondition = (state.extra && state.extra.condition) || '';
+      if (
+        supportsCondition(supportCondition, function (name: string, value: string) {
+          return cssSupports(name, value);
+        })
+      ) {
+        emitChildren(state, parents, layer, container, scopeZero);
+      }
+      return;
+    }
+    if (kind === 'container') {
+      var query = (state.extra && state.extra.containerQuery) || '';
+      var nextContainer = container === null ? [query] : container.concat([query]);
+      emitChildren(state, parents, layer, nextContainer, scopeZero);
+      return;
+    }
+    if (kind === 'layer-block') {
+      var name = (state.extra && state.extra.name) || '';
+      emitChildren(state, parents, layerRank(name), container, scopeZero);
+      return;
+    }
+    if (kind === 'scope') {
+      var scopeParents = parents;
+      if (scopeParents === null) {
+        var start = scopeParentSelector((state.extra && state.extra.start) || '');
+        scopeParents = start === '' ? null : splitParents(start);
+      }
+      emitChildren(state, scopeParents, layer, container, true);
+      return;
+    }
+  }
+  function collect(list: ArrayLike<unknown>): void {
+    for (var at = 0; at < list.length; at++) {
+      var rule = list[at] as object;
+      var state = RULE_STATE.get(rule);
+      if (state !== undefined && state.kind === 'layer-statement') {
+        var names = (state.extra && state.extra.names) || [];
+        for (var nameIndex = 0; nameIndex < names.length; nameIndex++) {
+          registerLayer(names[nameIndex]!);
+        }
+        continue;
+      }
+      emitRule(rule, null, UNLAYERED, null, false);
+    }
+  }
+  function sortRulesFlat(rulesList: unknown[]): unknown[] {
+    var indexed: { value: unknown; index: number; layer: number }[] = [];
+    for (var index = 0; index < rulesList.length; index++) {
+      var value = rulesList[index] as FlatRule;
+      indexed.push({ value: value, index: index, layer: value.__zipLayer ?? UNLAYERED });
+    }
+    indexed.sort(function (a, b) {
+      if (a.layer !== b.layer) return a.layer - b.layer;
+      return a.index - b.index;
+    });
+    var out: unknown[] = [];
+    for (var sortedIndex = 0; sortedIndex < indexed.length; sortedIndex++) {
+      out.push(indexed[sortedIndex]!.value);
+    }
+    return out;
   }
   var nodes = sheetNodes(document_);
   for (var index = 0; index < nodes.length; index++) {
@@ -257,6 +717,8 @@ export function documentStylesheets(element: Element): DocumentRules {
       if (piSheetState !== undefined) collect(piSheetState.rules);
     }
   }
+  rules = sortRulesFlat(rules);
+  matchable = sortRulesFlat(matchable);
   var value: DocumentRules = { rules: rules, matchable: matchable };
   DOC_RULES.set(document_, { key: key, value: value });
   return value;
@@ -310,16 +772,19 @@ export function elementHasAnimations(element: Element | null | undefined): boole
   return document_ ? documentHasAnimations(document_) : false;
 }
 
-export function stylesheetItems(element: Element): StyleItem[] {
-  if (S.SNAPSHOT_SHEETS !== null) {
-    var snapshotCached = S.SNAPSHOT_SHEETS.get(element);
-    if (snapshotCached !== undefined) return snapshotCached;
-  }
-  if (S.COMPUTED_SCOPE_SHEET_ITEMS !== null) {
-    var scopedItems = S.COMPUTED_SCOPE_SHEET_ITEMS.get(element);
-    if (scopedItems !== undefined) {
-      if (S.SNAPSHOT_SHEETS !== null) S.SNAPSHOT_SHEETS.set(element, scopedItems);
-      return scopedItems;
+export function stylesheetItems(element: Element, pseudo?: string): StyleItem[] {
+  var pseudoText = pseudo === undefined ? '' : pseudo;
+  if (pseudoText === '') {
+    if (S.SNAPSHOT_SHEETS !== null) {
+      var snapshotCached = S.SNAPSHOT_SHEETS.get(element);
+      if (snapshotCached !== undefined) return snapshotCached;
+    }
+    if (S.COMPUTED_SCOPE_SHEET_ITEMS !== null) {
+      var scopedItems = S.COMPUTED_SCOPE_SHEET_ITEMS.get(element);
+      if (scopedItems !== undefined) {
+        if (S.SNAPSHOT_SHEETS !== null) S.SNAPSHOT_SHEETS.set(element, scopedItems);
+        return scopedItems;
+      }
     }
   }
   var items: StyleItem[] = [];
@@ -328,19 +793,39 @@ export function stylesheetItems(element: Element): StyleItem[] {
     typeof zipHost.__zipSvgAnimatedValue === 'function' &&
     elementHasAnimations(element);
   var rules = documentStylesheets(element).matchable;
+  interface MatchedRule {
+    declarations: StyleItem[];
+    specificity: Specificity;
+    order: number;
+    layer: number;
+  }
+  var matchedRules: MatchedRule[] = [];
   for (var index = 0; index < rules.length; index++) {
-    var selectors = (rules[index] as { selectorText: string }).selectorText.split(',');
-    var matched = false;
+    var rule = rules[index] as {
+      selectorText: string;
+      declarations?: StyleItem[];
+      __zipContainer?: string[];
+      __zipLayer?: number;
+    };
+    var selectors = splitSelectorText(rule.selectorText);
+    var bestSpecificity: Specificity | null = null;
     for (var at = 0; at < selectors.length; at++) {
       var selector = selectors[at]!.trim();
       if (selector === '') continue;
+      var matchSelector = selector;
+      if (pseudoText !== '') {
+        if (!selector.endsWith(pseudoText)) continue;
+        matchSelector = selector.slice(0, selector.length - pseudoText.length).trim();
+        if (matchSelector === '') matchSelector = ':scope';
+        if (matchSelector.endsWith('::before') || matchSelector.endsWith('::after')) continue;
+      }
       try {
         var selectorMatched = false;
-        if (selector === ':root') {
+        if (matchSelector === ':root') {
           var ownerDoc = element.ownerDocument || globalThis.document;
           selectorMatched = !!(ownerDoc && ownerDoc.documentElement === element);
-        } else if (/^\[[A-Za-z_:][A-Za-z0-9_:.-]*\]$/.test(selector)) {
-          var attrSelectorName = selector.slice(1, -1);
+        } else if (/^\[[A-Za-z_:][A-Za-z0-9_:.-]*\]$/.test(matchSelector)) {
+          var attrSelectorName = matchSelector.slice(1, -1);
           if (element.namespaceURI === SVG_NS) {
             selectorMatched = element.hasAttribute(attrSelectorName);
           } else {
@@ -348,14 +833,14 @@ export function stylesheetItems(element: Element): StyleItem[] {
               element.hasAttribute(attrSelectorName) ||
               element.hasAttribute(attrSelectorName.toLowerCase());
           }
-        } else if (/^[A-Za-z][A-Za-z0-9-]*$/.test(selector)) {
+        } else if (/^[A-Za-z][A-Za-z0-9-]*$/.test(matchSelector)) {
           if (element.namespaceURI === SVG_NS) {
-            selectorMatched = String(element.localName || '') === selector;
+            selectorMatched = String(element.localName || '') === matchSelector;
           } else {
             selectorMatched =
-              String(element.localName || '').toLowerCase() === selector.toLowerCase();
+              String(element.localName || '').toLowerCase() === matchSelector.toLowerCase();
           }
-        } else if (/^\.[A-Za-z_][A-Za-z0-9_-]*$/.test(selector)) {
+        } else if (/^\.[A-Za-z_][A-Za-z0-9_-]*$/.test(matchSelector)) {
           var classText = element.getAttribute('class');
           if (animated) {
             try {
@@ -366,23 +851,54 @@ export function stylesheetItems(element: Element): StyleItem[] {
           }
           if (classText !== null && classText !== undefined) {
             var classTokens = String(classText).trim().split(/\s+/);
-            selectorMatched = classTokens.indexOf(selector.slice(1)) !== -1;
+            selectorMatched = classTokens.indexOf(matchSelector.slice(1)) !== -1;
           }
         } else {
           try {
-            selectorMatched = typeof element.matches === 'function' && element.matches(selector);
+            selectorMatched =
+              typeof element.matches === 'function' && element.matches(matchSelector);
           } catch (matchError) {
             selectorMatched = false;
           }
         }
         if (selectorMatched) {
-          matched = true;
-          break;
+          var selectorSpecificity = specificityOfComplex(selector);
+          if (
+            bestSpecificity === null ||
+            compareSpecificity(selectorSpecificity, bestSpecificity) > 0
+          ) {
+            bestSpecificity = selectorSpecificity;
+          }
         }
       } catch (error) {}
     }
-    if (!matched) continue;
-    var declarations = (rules[index] as { declarations?: StyleItem[] }).declarations!;
+    if (bestSpecificity === null) continue;
+    if (rule.__zipContainer !== undefined) {
+      var containersMatch = true;
+      for (var ci = 0; ci < rule.__zipContainer.length; ci++) {
+        if (!containerConditionMatches(element, rule.__zipContainer[ci]!)) {
+          containersMatch = false;
+          break;
+        }
+      }
+      if (!containersMatch) continue;
+    }
+    matchedRules.push({
+      declarations: rule.declarations!,
+      specificity: bestSpecificity,
+      order: index,
+      layer: rule.__zipLayer === undefined ? 1000000000 : rule.__zipLayer,
+    });
+  }
+  matchedRules.sort(function (left, right) {
+    if (left.layer !== right.layer) return left.layer - right.layer;
+    var specificityOrder = compareSpecificity(left.specificity, right.specificity);
+    if (specificityOrder !== 0) return specificityOrder;
+    return left.order - right.order;
+  });
+  for (var matchedIndex = 0; matchedIndex < matchedRules.length; matchedIndex++) {
+    var matchedRule = matchedRules[matchedIndex]!;
+    var declarations = matchedRule.declarations;
     // A rule whose winning declaration for a property is `revert-rule` rolls
     // that property back to the value of the previous rule. Mark those
     // properties so none of this rule's declarations apply to them.
@@ -409,10 +925,12 @@ export function stylesheetItems(element: Element): StyleItem[] {
       cascadePut(items, ruleDecl.name, ruleDecl.value, ruleDecl.important);
     }
   }
-  if (S.COMPUTED_SCOPE_SHEET_ITEMS !== null) {
-    S.COMPUTED_SCOPE_SHEET_ITEMS.set(element, items);
+  if (pseudoText === '') {
+    if (S.COMPUTED_SCOPE_SHEET_ITEMS !== null) {
+      S.COMPUTED_SCOPE_SHEET_ITEMS.set(element, items);
+    }
+    if (S.SNAPSHOT_SHEETS !== null) S.SNAPSHOT_SHEETS.set(element, items);
   }
-  if (S.SNAPSHOT_SHEETS !== null) S.SNAPSHOT_SHEETS.set(element, items);
   return items;
 }
 

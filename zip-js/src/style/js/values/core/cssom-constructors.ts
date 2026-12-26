@@ -126,6 +126,7 @@ export function makeRuleList(rules: object[]): object {
 export function refreshList(rule: object): void {
   var state = ruleState(rule);
   delete state.childList;
+  state.dirty = true;
   S.CSSOM_EPOCH += 1;
 }
 

@@ -21,13 +21,65 @@ function styleForRule(rule: object, state: RuleState, body: string): CSSStyleDec
   return state.decl;
 }
 
+function childCssTexts(rule: object): string[] {
+  var children = ruleState(rule).children || [];
+  var texts: string[] = [];
+  for (var index = 0; index < children.length; index++) {
+    var text = ruleCssText(children[index]!);
+    if (text !== '') texts.push(text);
+  }
+  return texts;
+}
+
+function isGroupingKind(kind: string): boolean {
+  return (
+    kind === 'media' ||
+    kind === 'supports' ||
+    kind === 'container' ||
+    kind === 'layer-block' ||
+    kind === 'scope'
+  );
+}
+
+function groupPrelude(rule: object, state: RuleState): string {
+  var prelude = (state.prelude || '').trim();
+  if (prelude !== '') return prelude;
+  var extra = state.extra || {};
+  if (state.kind === 'media') return '@media ' + (extra.condition || '');
+  if (state.kind === 'supports') return '@supports ' + (extra.condition || '');
+  if (state.kind === 'container') {
+    var name = extra.containerName ? extra.containerName + ' ' : '';
+    return '@container ' + name + (extra.containerQuery || '');
+  }
+  if (state.kind === 'layer-block') return '@layer ' + (extra.name || '');
+  if (state.kind === 'scope') {
+    var scopeText = '@scope';
+    if (extra.start) scopeText += ' ' + extra.start;
+    if (extra.end) scopeText += ' to ' + extra.end;
+    return scopeText;
+  }
+  return ruleState(rule).prelude || '';
+}
+
 export function ruleCssText(rule: object): string {
   var state = ruleState(rule);
   if (state.kind === 'style') {
     if (state.items === undefined) state.items = parse('');
     var bodyText = serialize(state.items);
-    if (bodyText === '') return (state.selectorText || '') + ' { }';
-    return (state.selectorText || '') + ' { ' + bodyText + ' }';
+    var children = childCssTexts(rule);
+    var nested = state.parentRule !== null || children.length > 0;
+    if (!nested && state.dirty !== true && state.rawCss !== '') return state.rawCss;
+    var selector = state.selectorText || '';
+    if (children.length === 0) {
+      if (bodyText === '') return selector + ' { }';
+      return selector + ' { ' + bodyText + ' }';
+    }
+    var lines: string[] = [];
+    if (bodyText !== '') lines.push('  ' + bodyText);
+    for (var childIndex = 0; childIndex < children.length; childIndex++) {
+      lines.push('  ' + children[childIndex]!);
+    }
+    return selector + ' {\n' + lines.join('\n') + '\n}';
   }
   if (state.kind === 'nested-declarations') {
     var nestedText = serialize(declItemsFor(rule, state, state.body));
@@ -40,6 +92,16 @@ export function ruleCssText(rule: object): string {
     var keyBody = serialize(items);
     if (keyBody === '') return (state.selectorText || '') + ' { }';
     return (state.selectorText || '') + ' { ' + keyBody + ' }';
+  }
+  if (isGroupingKind(state.kind) && (state.dirty === true || state.parentRule !== null)) {
+    var header = groupPrelude(rule, state);
+    var groupChildren = childCssTexts(rule);
+    if (groupChildren.length === 0) return header + ' {\n}';
+    var groupLines: string[] = [];
+    for (var groupIndex = 0; groupIndex < groupChildren.length; groupIndex++) {
+      groupLines.push('  ' + groupChildren[groupIndex]!);
+    }
+    return header + ' {\n' + groupLines.join('\n') + '\n}';
   }
   if (state.dirty === true) {
     if (state.kind === 'page') {
@@ -54,33 +116,8 @@ export function ruleCssText(rule: object): string {
     if (state.kind === 'font-face') {
       return '@font-face { ' + serialize(declItemsFor(rule, state, state.body)) + ' }';
     }
-    if (state.kind === 'media') {
-      return (
-        '@media ' +
-        (ruleState(rule).extra!.condition as string) +
-        ' { ' +
-        childrenCssText(rule) +
-        ' }'
-      );
-    }
-    if (state.kind === 'supports') {
-      return (
-        '@supports ' +
-        (ruleState(rule).extra!.condition as string) +
-        ' { ' +
-        childrenCssText(rule) +
-        ' }'
-      );
-    }
   }
   return state.rawCss;
-}
-
-function childrenCssText(rule: object): string {
-  var children = ruleState(rule).children || [];
-  var parts: string[] = [];
-  for (var index = 0; index < children.length; index++) parts.push(ruleCssText(children[index]!));
-  return parts.join('');
 }
 
 export function setRuleCssText(rule: object, value: unknown): void {
@@ -94,6 +131,7 @@ export function setRuleCssText(rule: object, value: unknown): void {
   state.body = incoming.body;
   state.selectorText = incoming.selectorText || '';
   state.items = incoming.items || parse('');
+  state.children = incoming.children;
   if (incoming.extra) state.extra = incoming.extra;
   if (state.decl !== undefined && state.items !== undefined) {
     var stored = RULE_DECLS.get(state.decl);

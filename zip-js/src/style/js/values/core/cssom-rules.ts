@@ -1,5 +1,5 @@
 import { SHEETS } from './state';
-import { parseRules } from './counter-rules';
+import { parseRules, parseStyleBlock } from './counter-rules';
 import type { ParsedRule } from './counter-rules';
 import { parse } from './properties';
 import type { StyleItem } from './computed-values';
@@ -105,6 +105,25 @@ function parseKeyframesBody(
   return result;
 }
 
+export function makeNestedDeclarationsRule(
+  items: StyleItem[],
+  parentRule: object | null,
+  parentSheet: object | null,
+): object {
+  var nestedDeclarations = Object.create(CSSNestedDeclarations.prototype);
+  RULE_STATE.set(nestedDeclarations, {
+    kind: 'nested-declarations',
+    type: 0,
+    rawCss: '',
+    prelude: '',
+    body: '',
+    items: items.slice(),
+    parentRule: parentRule,
+    parentStyleSheet: parentSheet,
+  });
+  return nestedDeclarations;
+}
+
 export function makeRule(
   raw: ParsedRule,
   parentRule: object | null,
@@ -162,18 +181,11 @@ export function makeRule(
     return importRule;
   }
   if (raw.__zipNestedDeclarations === true) {
-    var nestedDeclarations = Object.create(CSSNestedDeclarations.prototype);
-    RULE_STATE.set(nestedDeclarations, {
-      kind: 'nested-declarations',
-      type: 0,
-      rawCss: raw.cssText || '',
-      prelude: '',
-      body: '',
-      items: raw.declarations ? raw.declarations.slice() : parse(''),
-      parentRule: parentRule,
-      parentStyleSheet: parentSheet,
-    });
-    return nestedDeclarations;
+    return makeNestedDeclarationsRule(
+      raw.declarations ? raw.declarations : parse(''),
+      parentRule,
+      parentSheet,
+    );
   }
   if (raw.atPrelude !== undefined) {
     var prelude = raw.atPrelude;
@@ -193,7 +205,7 @@ export function makeRule(
         children: [],
         extra: { condition: mediaCondition, mediaList: mediaList(mediaCondition) },
       });
-      fillGroupingChildren(mediaRule, parseRules(body), parentSheet, 'normal');
+      fillGroupingChildren(mediaRule, raw, body, parseRules(body), parentSheet);
       return mediaRule;
     }
     if (name === 'supports') {
@@ -210,7 +222,7 @@ export function makeRule(
         children: [],
         extra: { condition: supportsCondition },
       });
-      fillGroupingChildren(supportsRule, parseRules(body), parentSheet, 'normal');
+      fillGroupingChildren(supportsRule, raw, body, parseRules(body), parentSheet);
       return supportsRule;
     }
     if (name === 'container') {
@@ -238,7 +250,7 @@ export function makeRule(
           containerQuery: containerQuery,
         },
       });
-      fillGroupingChildren(containerRule, parseRules(body), parentSheet, 'normal');
+      fillGroupingChildren(containerRule, raw, body, parseRules(body), parentSheet);
       return containerRule;
     }
     if (name === 'namespace') {
@@ -338,7 +350,7 @@ export function makeRule(
         children: [],
         extra: { name: prelude.replace(/^@layer\b/i, '').trim() },
       });
-      fillGroupingChildren(layerRule, parseRules(body), parentSheet, 'normal');
+      fillGroupingChildren(layerRule, raw, body, parseRules(body), parentSheet);
       return layerRule;
     }
     if (name === 'scope') {
@@ -364,7 +376,12 @@ export function makeRule(
         children: [],
         extra: { start: start, end: end },
       });
-      fillGroupingChildren(scopeRule, parseRules(body), parentSheet, 'normal');
+      if (raw.children === undefined && raw.declarations === undefined) {
+        var scopeBody = parseStyleBlock(body, false);
+        raw.declarations = scopeBody.items;
+        raw.children = scopeBody.children;
+      }
+      fillGroupingChildren(scopeRule, raw, body, parseRules(body), parentSheet);
       return scopeRule;
     }
     if (name === 'property') {
@@ -427,13 +444,24 @@ export function makeRule(
 
 function fillGroupingChildren(
   rule: object,
+  raw: ParsedRule,
+  body: string,
   rawRules: ParsedRule[],
   parentSheet: object | null,
-  mode: string,
 ): void {
-  void mode;
   var state = ruleState(rule);
   if (state.children === undefined) state.children = [];
+  if (raw.children !== undefined || raw.declarations !== undefined) {
+    if (raw.declarations !== undefined && raw.declarations.length > 0) {
+      state.children.push(makeNestedDeclarationsRule(raw.declarations, rule, parentSheet));
+    }
+    var nested = raw.children === undefined ? [] : raw.children;
+    for (var nestedIndex = 0; nestedIndex < nested.length; nestedIndex++) {
+      state.children.push(makeRule(nested[nestedIndex]!, rule, parentSheet));
+    }
+    return;
+  }
+  void body;
   for (var index = 0; index < rawRules.length; index++) {
     var child = makeRule(rawRules[index]!, rule, parentSheet);
     state.children.push(child);
