@@ -9,11 +9,12 @@ import { applyLogicalSizes } from './computed-items-sizes';
 import { applyAnimatedPropertyValues, applySvgValues } from './computed-items-svg';
 import { finalizeComputedItems } from './computed-items-final';
 import { applyTimelineComputedValues } from './timeline-props';
-import { computedFontSizeFor } from './computed-values';
+import { computedColorOf, computedFontSizeFor } from './computed-values';
+import { namedColorToRgb, normalizeColor } from './normalize-color';
 import { finalizeContentValues } from './content-values';
 import { finalizeListValues } from './list-values';
 import { stylesheetItems } from './trees';
-import { cascadePut } from './properties';
+import { cascadePut, find } from './properties';
 
 export function computedItemsInner(element: Element, pseudo: string): StyleItem[] {
   if (pseudo !== '') {
@@ -27,6 +28,28 @@ export function computedItemsInner(element: Element, pseudo: string): StyleItem[
         if (pseudoItems[pseudoIndex]!.name === 'content') hasContent = true;
       }
       if (!hasContent) cascadePut(pseudoItems, 'content', 'none', false);
+      var pseudoColor = find(pseudoItems, 'color');
+      if (pseudoColor !== -1) {
+        var rawColor = String(pseudoItems[pseudoColor]!.value).trim();
+        var lowerColor = rawColor.toLowerCase();
+        var colorValue = '';
+        if (lowerColor === 'initial') colorValue = 'rgb(0, 0, 0)';
+        else if (
+          lowerColor === 'inherit' ||
+          lowerColor === 'unset' ||
+          lowerColor === 'revert' ||
+          lowerColor === 'revert-layer' ||
+          lowerColor === 'currentcolor'
+        ) {
+          colorValue = computedColorOf(element, 0);
+        } else {
+          var normalizedColor = normalizeColor(rawColor);
+          if (normalizedColor !== null && normalizedColor !== 'currentcolor') {
+            colorValue = namedColorToRgb(normalizedColor) ?? normalizedColor;
+          }
+        }
+        if (colorValue !== '') pseudoItems[pseudoColor]!.value = colorValue;
+      }
       return pseudoItems;
     }
     return [];

@@ -38,6 +38,8 @@ import {
 } from './stylesheets';
 import type { StyleItem } from './computed-values';
 import { evaluateLengthText } from './zoom-value';
+import { hasShadowPseudo, shadowSelectorMatches } from './shadow-selector';
+import type { ShadowScopeKind } from './shadow-selector';
 
 export var previousAttributeSet = zipHost.__zipAttributeSet;
 
@@ -121,7 +123,7 @@ function sheetNodes(document_: Document | ShadowRoot): Element[] {
 
 export function stylesheetKey(document_: Document | ShadowRoot): string {
   if (S.COMPUTED_SCOPE_KEYS !== null) {
-    var scopedKey = S.COMPUTED_SCOPE_KEYS.get(document_);
+    var scopedKey = S.COMPUTED_SCOPE_KEYS.get(document_ as Document);
     if (scopedKey !== undefined) return scopedKey;
   }
   var revisionHook = (zipHost as unknown as { __zipDocumentRevision?: () => number })
@@ -189,7 +191,7 @@ export function stylesheetKey(document_: Document | ShadowRoot): string {
     }
   }
   var key = parts.join('\u0000');
-  if (S.COMPUTED_SCOPE_KEYS !== null) S.COMPUTED_SCOPE_KEYS.set(document_, key);
+  if (S.COMPUTED_SCOPE_KEYS !== null) S.COMPUTED_SCOPE_KEYS.set(document_ as Document, key);
   if (revision !== -1) {
     SHEET_KEY_CACHE.set(document_ as object, {
       revision: revision,
@@ -448,8 +450,101 @@ function containerFeatureMatches(condition: string, axis: string, value: number)
   return false;
 }
 
-function isShadowPseudoSelector(selector: string): boolean {
-  return /::slotted\s*\(|::part\s*\(|:host\s*\(|:host(?![A-Za-z0-9_-])/i.test(selector);
+export interface StyleRuleSource {
+  kind: ShadowScopeKind;
+  root: Document | ShadowRoot;
+  rules: unknown[];
+}
+
+function shadowRootForHost(element: Element): ShadowRoot | null {
+  if (typeof zipHost.__zipShadowRootOf === 'function') {
+    try {
+      var root = zipHost.__zipShadowRootOf(element);
+      if (root !== null && root !== undefined) return root as ShadowRoot;
+    } catch (error) {}
+  }
+  var open = (element as Element & { shadowRoot?: ShadowRoot | null }).shadowRoot;
+  return open === null || open === undefined ? null : open;
+}
+
+// Lists the stylesheet scopes that can match `element`: its own tree, the
+// shadow tree of the element as host, the shadow tree of its parent element
+// for `::slotted()`, and every outer tree for `::part()`.
+export function styleRuleSources(element: Element): StyleRuleSource[] {
+  var sources: StyleRuleSource[] = [];
+  function add(root: Document | ShadowRoot | null | undefined, kind: ShadowScopeKind): void {
+    if (root === null || root === undefined) return;
+    sources.push({ kind: kind, root: root, rules: documentStylesheetsOfRoot(root).matchable });
+  }
+  var ownRoot = styleRootFor(element);
+  add(ownRoot, 'own');
+  add(shadowRootForHost(element), 'host');
+  var parentNode = element.parentNode;
+  if (parentNode !== null && parentNode !== undefined && parentNode.nodeType === 1) {
+    add(shadowRootForHost(parentNode as Element), 'slotted');
+  }
+  var current: Document | ShadowRoot = ownRoot;
+  var guard = 0;
+  while (
+    guard < 64 &&
+    current.nodeType === 11 &&
+    (current as ShadowRoot).host !== null &&
+    (current as ShadowRoot).host !== undefined
+  ) {
+    var outer = styleRootFor((current as ShadowRoot).host);
+    add(outer, 'outer');
+    current = outer;
+    guard++;
+  }
+  return sources;
+}
+
+// Matches one complex selector against `element` for a rule of `source`.
+export function matchesStyleSelector(
+  element: Element,
+  selector: string,
+  source: StyleRuleSource,
+  animated: boolean,
+): boolean {
+  if (hasShadowPseudo(selector)) {
+    return shadowSelectorMatches(element, selector, source.kind, source.root) === true;
+  }
+  if (source.kind !== 'own') return false;
+  if (selector === ':root') {
+    var ownerDoc = element.ownerDocument || globalThis.document;
+    return !!(ownerDoc && ownerDoc.documentElement === element);
+  }
+  if (/^\[[A-Za-z_:][A-Za-z0-9_:.-]*\]$/.test(selector)) {
+    var attrSelectorName = selector.slice(1, -1);
+    if (element.namespaceURI === SVG_NS) return element.hasAttribute(attrSelectorName);
+    return (
+      element.hasAttribute(attrSelectorName) || element.hasAttribute(attrSelectorName.toLowerCase())
+    );
+  }
+  if (/^[A-Za-z][A-Za-z0-9-]*$/.test(selector)) {
+    if (element.namespaceURI === SVG_NS) {
+      return String(element.localName || '') === selector;
+    }
+    return String(element.localName || '').toLowerCase() === selector.toLowerCase();
+  }
+  if (/^\.[A-Za-z_][A-Za-z0-9_-]*$/.test(selector)) {
+    var classText = element.getAttribute('class');
+    if (animated) {
+      try {
+        var animatedClass = zipHost.__zipSvgAnimatedValue(element, 'class');
+        if (animatedClass !== null && animatedClass !== undefined)
+          classText = String(animatedClass);
+      } catch (error) {}
+    }
+    if (classText === null || classText === undefined) return false;
+    var classTokens = String(classText).trim().split(/\s+/);
+    return classTokens.indexOf(selector.slice(1)) !== -1;
+  }
+  try {
+    return typeof element.matches === 'function' && element.matches(selector) === true;
+  } catch (matchError) {
+    return false;
+  }
 }
 
 function specifiedRuleValue(element: Element, name: string): string {
@@ -457,32 +552,33 @@ function specifiedRuleValue(element: Element, name: string): string {
   if (inlineText !== '') return inlineText;
   var found = '';
   try {
-    var matchable = documentStylesheets(element).matchable;
-    for (var index = 0; index < matchable.length; index++) {
-      var rule = matchable[index] as { selectorText: string; declarations?: StyleItem[] };
-      if (rule.declarations === undefined) continue;
-      var hasName = false;
-      var value = '';
-      for (var di = 0; di < rule.declarations.length; di++) {
-        if (rule.declarations[di]!.name === name) {
-          hasName = true;
-          value = String(rule.declarations[di]!.value);
+    var sources = styleRuleSources(element);
+    for (var sourceIndex = 0; sourceIndex < sources.length; sourceIndex++) {
+      var source = sources[sourceIndex]!;
+      for (var index = 0; index < source.rules.length; index++) {
+        var rule = source.rules[index] as { selectorText: string; declarations?: StyleItem[] };
+        if (rule.declarations === undefined) continue;
+        var hasName = false;
+        var value = '';
+        for (var di = 0; di < rule.declarations.length; di++) {
+          if (rule.declarations[di]!.name === name) {
+            hasName = true;
+            value = String(rule.declarations[di]!.value);
+          }
         }
-      }
-      if (!hasName) continue;
-      var selectors = splitSelectorText(rule.selectorText);
-      var matched = false;
-      for (var si = 0; si < selectors.length; si++) {
-        var selector = selectors[si]!.trim();
-        if (selector === '' || isShadowPseudoSelector(selector)) continue;
-        try {
-          if (typeof element.matches === 'function' && element.matches(selector)) {
+        if (!hasName) continue;
+        var selectors = splitSelectorText(rule.selectorText);
+        var matched = false;
+        for (var si = 0; si < selectors.length; si++) {
+          var selector = selectors[si]!.trim();
+          if (selector === '') continue;
+          if (matchesStyleSelector(element, selector, source, false)) {
             matched = true;
             break;
           }
-        } catch (error) {}
+        }
+        if (matched) found = value;
       }
-      if (matched) found = value;
     }
   } catch (error) {}
   if (found === '' && name.slice(0, 2) === '--') {
@@ -1119,10 +1215,14 @@ function evaluateContainerOnNode(
   );
 }
 
-function containerConditionMatches(element: Element, condition: ContainerCondition): boolean {
+function containerConditionMatches(
+  element: Element,
+  condition: ContainerCondition,
+  includeSelf = false,
+): boolean {
   var query = condition.query;
   var styleOnly = query !== '' && containerQueryIsStyleOnly(query);
-  var node: Element | null = flatTreeParent(element);
+  var node: Element | null = includeSelf ? element : flatTreeParent(element);
   while (node !== null && node !== undefined) {
     var names = containerNamesOf(node);
     var nameMatches = condition.name === '' || names.indexOf(condition.name) !== -1;
@@ -1148,9 +1248,13 @@ function containerConditionMatches(element: Element, condition: ContainerConditi
   return false;
 }
 
-function containerConditionsMatch(element: Element, conditions: ContainerCondition[]): boolean {
+function containerConditionsMatch(
+  element: Element,
+  conditions: ContainerCondition[],
+  includeSelf = false,
+): boolean {
   for (var index = 0; index < conditions.length; index++) {
-    if (containerConditionMatches(element, conditions[index]!)) return true;
+    if (containerConditionMatches(element, conditions[index]!, includeSelf)) return true;
   }
   return false;
 }
@@ -1170,7 +1274,10 @@ function decodeDataCssUrl(href: string): string | null {
 }
 
 export function documentStylesheets(element: Element): DocumentRules {
-  var document_ = styleRootFor(element);
+  return documentStylesheetsOfRoot(styleRootFor(element));
+}
+
+export function documentStylesheetsOfRoot(document_: Document | ShadowRoot): DocumentRules {
   if (
     document_ === null ||
     document_ === undefined ||
@@ -1635,7 +1742,7 @@ export function stylesheetItems(element: Element, pseudo?: string): StyleItem[] 
     !S.SKIP_ANIMATED_LOOKUP &&
     typeof zipHost.__zipSvgAnimatedValue === 'function' &&
     elementHasAnimations(element);
-  var rules = documentStylesheets(element).matchable;
+  var sources = styleRuleSources(element);
   interface MatchedRule {
     declarations: StyleItem[];
     specificity: Specificity;
@@ -1643,68 +1750,31 @@ export function stylesheetItems(element: Element, pseudo?: string): StyleItem[] 
     layer: number;
   }
   var matchedRules: MatchedRule[] = [];
-  for (var index = 0; index < rules.length; index++) {
-    var rule = rules[index] as {
-      selectorText: string;
-      declarations?: StyleItem[];
-      __zipContainer?: ContainerCondition[][];
-      __zipLayer?: number;
-    };
-    var selectors = splitSelectorText(rule.selectorText);
-    var bestSpecificity: Specificity | null = null;
-    for (var at = 0; at < selectors.length; at++) {
-      var selector = selectors[at]!.trim();
-      if (selector === '' || isShadowPseudoSelector(selector)) continue;
-      var matchSelector = selector;
-      if (pseudoText !== '') {
-        if (!selector.endsWith(pseudoText)) continue;
-        matchSelector = selector.slice(0, selector.length - pseudoText.length).trim();
-        if (matchSelector === '') matchSelector = ':scope';
-        if (matchSelector.endsWith('::before') || matchSelector.endsWith('::after')) continue;
-      }
-      try {
-        var selectorMatched = false;
-        if (matchSelector === ':root') {
-          var ownerDoc = element.ownerDocument || globalThis.document;
-          selectorMatched = !!(ownerDoc && ownerDoc.documentElement === element);
-        } else if (/^\[[A-Za-z_:][A-Za-z0-9_:.-]*\]$/.test(matchSelector)) {
-          var attrSelectorName = matchSelector.slice(1, -1);
-          if (element.namespaceURI === SVG_NS) {
-            selectorMatched = element.hasAttribute(attrSelectorName);
-          } else {
-            selectorMatched =
-              element.hasAttribute(attrSelectorName) ||
-              element.hasAttribute(attrSelectorName.toLowerCase());
-          }
-        } else if (/^[A-Za-z][A-Za-z0-9-]*$/.test(matchSelector)) {
-          if (element.namespaceURI === SVG_NS) {
-            selectorMatched = String(element.localName || '') === matchSelector;
-          } else {
-            selectorMatched =
-              String(element.localName || '').toLowerCase() === matchSelector.toLowerCase();
-          }
-        } else if (/^\.[A-Za-z_][A-Za-z0-9_-]*$/.test(matchSelector)) {
-          var classText = element.getAttribute('class');
-          if (animated) {
-            try {
-              var animatedClass = zipHost.__zipSvgAnimatedValue(element, 'class');
-              if (animatedClass !== null && animatedClass !== undefined)
-                classText = String(animatedClass);
-            } catch (error) {}
-          }
-          if (classText !== null && classText !== undefined) {
-            var classTokens = String(classText).trim().split(/\s+/);
-            selectorMatched = classTokens.indexOf(matchSelector.slice(1)) !== -1;
-          }
-        } else {
-          try {
-            selectorMatched =
-              typeof element.matches === 'function' && element.matches(matchSelector);
-          } catch (matchError) {
-            selectorMatched = false;
-          }
+  var order = 0;
+  for (var sourceIndex = 0; sourceIndex < sources.length; sourceIndex++) {
+    var source = sources[sourceIndex]!;
+    var rules = source.rules;
+    for (var index = 0; index < rules.length; index++, order++) {
+      var rule = rules[index] as {
+        selectorText: string;
+        declarations?: StyleItem[];
+        __zipContainer?: ContainerCondition[][];
+        __zipLayer?: number;
+      };
+      var selectors = splitSelectorText(rule.selectorText);
+      var bestSpecificity: Specificity | null = null;
+      for (var at = 0; at < selectors.length; at++) {
+        var selector = selectors[at]!.trim();
+        if (selector === '') continue;
+        var matchSelector = selector;
+        if (pseudoText !== '') {
+          if (!selector.endsWith(pseudoText)) continue;
+          matchSelector = selector.slice(0, selector.length - pseudoText.length).trim();
+          if (matchSelector === '') matchSelector = ':scope';
+          if (matchSelector.endsWith('::before') || matchSelector.endsWith('::after')) continue;
         }
-        if (selectorMatched) {
+        try {
+          if (!matchesStyleSelector(element, matchSelector, source, animated)) continue;
           var selectorSpecificity = specificityOfComplex(selector);
           if (
             bestSpecificity === null ||
@@ -1712,26 +1782,26 @@ export function stylesheetItems(element: Element, pseudo?: string): StyleItem[] 
           ) {
             bestSpecificity = selectorSpecificity;
           }
-        }
-      } catch (error) {}
-    }
-    if (bestSpecificity === null) continue;
-    if (rule.__zipContainer !== undefined) {
-      var containersMatch = true;
-      for (var ci = 0; ci < rule.__zipContainer.length; ci++) {
-        if (!containerConditionsMatch(element, rule.__zipContainer[ci]!)) {
-          containersMatch = false;
-          break;
-        }
+        } catch (error) {}
       }
-      if (!containersMatch) continue;
+      if (bestSpecificity === null) continue;
+      if (rule.__zipContainer !== undefined) {
+        var containersMatch = true;
+        for (var ci = 0; ci < rule.__zipContainer.length; ci++) {
+          if (!containerConditionsMatch(element, rule.__zipContainer[ci]!, pseudoText !== '')) {
+            containersMatch = false;
+            break;
+          }
+        }
+        if (!containersMatch) continue;
+      }
+      matchedRules.push({
+        declarations: rule.declarations!,
+        specificity: bestSpecificity,
+        order: order,
+        layer: rule.__zipLayer === undefined ? 1000000000 : rule.__zipLayer,
+      });
     }
-    matchedRules.push({
-      declarations: rule.declarations!,
-      specificity: bestSpecificity,
-      order: index,
-      layer: rule.__zipLayer === undefined ? 1000000000 : rule.__zipLayer,
-    });
   }
   matchedRules.sort(function (left, right) {
     if (left.layer !== right.layer) return left.layer - right.layer;

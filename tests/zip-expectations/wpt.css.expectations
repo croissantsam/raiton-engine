@@ -1057,14 +1057,10 @@ fail css/css-conditional/container-queries/collapsed-text-minmax-abspos-relayout
 fail css/css-conditional/container-queries/column-spanner-in-container.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
 fail css/css-conditional/container-queries/conditional-container-status.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
 skip css/css-conditional/container-queries/container-for-cue.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
-fail css/css-conditional/container-queries/container-for-shadow-dom.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
 fail css/css-conditional/container-queries/container-for-slot-descendants.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
 fail css/css-conditional/container-queries/container-ident-function.html @wpt.css 4 tests, 0 passed, 4 failed, 0 timed out, 0.2s
 fail css/css-conditional/container-queries/container-inner-at-rules.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
 fail css/css-conditional/container-queries/container-longhand-animation-type.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
-fail css/css-conditional/container-queries/container-name-host-nested-tree-scoped.html @wpt.css 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
-fail css/css-conditional/container-queries/container-name-host-slotted-tree-scoped.html @wpt.css 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
-fail css/css-conditional/container-queries/container-name-tree-scoped.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
 fail css/css-conditional/container-queries/container-type-containment.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.1s
 fail css/css-conditional/container-queries/container-type-layout-invalidation.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.1s
 fail css/css-conditional/container-queries/container-units-computational-independence.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.1s
@@ -1188,7 +1184,6 @@ skip css/css-conditional/container-queries/pseudo-elements-002.html @wpt.css 0 t
 skip css/css-conditional/container-queries/pseudo-elements-002b.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
 fail css/css-conditional/container-queries/pseudo-elements-003.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.1s
 fail css/css-conditional/container-queries/pseudo-elements-004.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.1s
-fail css/css-conditional/container-queries/pseudo-elements-005.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.1s
 fail css/css-conditional/container-queries/pseudo-elements-006.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.1s
 fail css/css-conditional/container-queries/pseudo-elements-007.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
 fail css/css-conditional/container-queries/pseudo-elements-008.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
@@ -1262,7 +1257,6 @@ fail css/css-conditional/container-queries/sibling-layout-dependency.html @wpt.c
 skip css/css-conditional/container-queries/size-container-popover-change.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
 skip css/css-conditional/container-queries/size-container-with-quotes.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
 fail css/css-conditional/container-queries/size-query-with-var.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
-fail css/css-conditional/container-queries/style-container-for-shadow-dom.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
 fail css/css-conditional/container-queries/style-container-size-unit-invalidation.html @wpt.css 7 tests, 0 passed, 7 failed, 0 timed out, 0.2s
 fail css/css-conditional/container-queries/style-container-viewport-unit-invalidation.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
 skip css/css-conditional/container-queries/style-negation-with-container-name.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s

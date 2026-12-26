@@ -3,7 +3,7 @@
 // present when a matching rule gives it a content value other than none.
 
 import { windowState } from '../../../../shared/window-state';
-import { documentStylesheets } from './trees';
+import { matchesStyleSelector, styleRuleSources } from './trees';
 
 interface StyleDeclarationItem {
   name: string;
@@ -114,43 +114,46 @@ function pseudoFor(parent: Element | object, element: Element, type: string): ob
 function pseudoContent(element: Element, type: string): string | null {
   var result: string | null = null;
   try {
-    var rules = documentStylesheets(element).matchable as StyleRuleRecord[];
+    var sources = styleRuleSources(element);
     var suffix = type;
-    for (var index = 0; index < rules.length; index++) {
-      var rule = rules[index]!;
-      var selectorText = typeof rule.selectorText === 'string' ? rule.selectorText : '';
-      if (selectorText === '') continue;
-      var selectors = selectorText.split(',');
-      var matched = false;
-      for (var s = 0; s < selectors.length; s++) {
-        var selector = selectors[s]!.trim();
-        var lower = selector.toLowerCase();
-        var at = lower.lastIndexOf(suffix);
-        if (at === -1) continue;
-        var after = lower.slice(at + suffix.length);
-        if (after !== '') continue;
-        var base = selector.slice(0, at).trim();
-        if (/::slotted\s*\(|::part\s*\(|:host\s*\(|:host(?![A-Za-z0-9_-])/i.test(base)) continue;
-        if (base === '') {
-          matched = true;
-          break;
-        }
-        try {
-          if (typeof element.matches === 'function' && element.matches(base)) {
+    for (var sourceIndex = 0; sourceIndex < sources.length; sourceIndex++) {
+      var source = sources[sourceIndex]!;
+      var rules = source.rules as StyleRuleRecord[];
+      for (var index = 0; index < rules.length; index++) {
+        var rule = rules[index]!;
+        var selectorText = typeof rule.selectorText === 'string' ? rule.selectorText : '';
+        if (selectorText === '') continue;
+        var selectors = selectorText.split(',');
+        var matched = false;
+        for (var s = 0; s < selectors.length; s++) {
+          var selector = selectors[s]!.trim();
+          var lower = selector.toLowerCase();
+          var at = lower.lastIndexOf(suffix);
+          if (at === -1) continue;
+          var after = lower.slice(at + suffix.length);
+          if (after !== '') continue;
+          var base = selector.slice(0, at).trim();
+          if (base === '') {
             matched = true;
             break;
           }
-        } catch (error) {}
-      }
-      if (!matched) continue;
-      var declarations = rule.declarations;
-      if (declarations !== undefined) {
-        for (var d = 0; d < declarations.length; d++) {
-          if (declarations[d]!.name === 'content') result = String(declarations[d]!.value);
+          try {
+            if (matchesStyleSelector(element, base, source, false)) {
+              matched = true;
+              break;
+            }
+          } catch (error) {}
         }
-      } else if (rule.style !== undefined && typeof rule.style.getPropertyValue === 'function') {
-        var value = rule.style.getPropertyValue('content');
-        if (value !== '') result = String(value);
+        if (!matched) continue;
+        var declarations = rule.declarations;
+        if (declarations !== undefined) {
+          for (var d = 0; d < declarations.length; d++) {
+            if (declarations[d]!.name === 'content') result = String(declarations[d]!.value);
+          }
+        } else if (rule.style !== undefined && typeof rule.style.getPropertyValue === 'function') {
+          var value = rule.style.getPropertyValue('content');
+          if (value !== '') result = String(value);
+        }
       }
     }
   } catch (error) {}

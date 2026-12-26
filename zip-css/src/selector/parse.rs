@@ -144,7 +144,8 @@ impl<'t, 'a> Parser<'t, 'a> {
         let mut simples = Vec::new();
         let mut first = true;
         // True once the compound holds a pseudo-element. Only `::part(...)`
-        // lets pseudo-classes and one more pseudo-element follow.
+        // and `::slotted(...)` let pseudo-classes and one more pseudo-element
+        // follow.
         let mut pseudo_element = false;
         let mut after_part = false;
         let (mut index, _) = self.skip_trivia(start);
@@ -224,7 +225,7 @@ impl<'t, 'a> Parser<'t, 'a> {
                         }
                     } else if is_pseudo_element {
                         pseudo_element = true;
-                        after_part = is_part_pseudo(&pseudo);
+                        after_part = is_part_pseudo(&pseudo) || is_slotted_pseudo(&pseudo);
                     }
                     simples.push(SimpleSelector::Pseudo(pseudo));
                     index = next;
@@ -673,5 +674,13 @@ fn is_part_pseudo(pseudo: &PseudoClass) -> bool {
     matches!(
         pseudo,
         PseudoClass::PseudoElementNamed { name, .. } if name == "part"
+    )
+}
+
+/// Reports whether a pseudo-class is `::slotted(...)`.
+fn is_slotted_pseudo(pseudo: &PseudoClass) -> bool {
+    matches!(
+        pseudo,
+        PseudoClass::PseudoElementNamed { name, .. } if name == "slotted"
     )
 }
