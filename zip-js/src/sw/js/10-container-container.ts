@@ -36,8 +36,9 @@ export interface ServiceWorkerContainerResult {
   documentUrl: string;
   isDocumentRealm: boolean;
   currentDocumentUrl: () => string;
+  currentRealmHref: () => string;
   resolveInitialController: (force: boolean) => void;
-  settleReady: (record: RegistrationData | null) => void;
+  noteReadyActive: () => void;
   isReadySettled: () => boolean;
   getController: () => WorkerData | null;
   setController: (data: WorkerData | null) => void;
@@ -100,14 +101,12 @@ export function createServiceWorkerContainer(
   }
 
   var container = Object.create(ServiceWorkerContainer.prototype) as object;
-  var initialControllerResolved = false;
   function resolveInitialController(force: boolean): void {
-    if (controllerData !== null || initialControllerResolved) return;
+    if (controllerData !== null) return;
     if (!isDocumentRealm) return;
-    initialControllerResolved = true;
     void force;
     var url = withoutFragment(realmHref());
-    if (url === '') return;
+    if (url === '' || url === 'about:blank') return;
     documentUrl = url;
     var bestScope: string | null = null;
     var bestWorker: WorkerData | null = null;
@@ -122,18 +121,31 @@ export function createServiceWorkerContainer(
     }
     if (bestWorker !== null) {
       controllerData = bestWorker;
-      var foundRecord = registry!.records[bestScope!];
-      if (foundRecord !== undefined) settleReady(foundRecord);
     }
+  }
+  function realmConnected(): boolean {
+    if (!hasDocument) return false;
+    var frameElement = (globalThis as { frameElement?: { isConnected?: boolean } | null })
+      .frameElement;
+    if (frameElement !== undefined && frameElement !== null && frameElement.isConnected === false) {
+      return false;
+    }
+    var doc = (globalThis as { document?: { documentElement?: { isConnected?: boolean } } })
+      .document;
+    if (doc === undefined || doc === null) return false;
+    var root = doc.documentElement;
+    return root === undefined || root.isConnected !== false;
   }
   defineGetter(ServiceWorkerContainer.prototype, 'controller', function (this: object) {
     if (this !== container) throw new TypeError('Illegal invocation');
     resolveInitialController(true);
+    if (controllerData !== null && !realmConnected()) controllerData = null;
     return workerWrapperOf(controllerData);
   });
 
   var readyResolve: ((registration: object | null) => void) | null = null;
   var readySettled = false;
+  var readyAccessed = false;
   var readyPromise = new Promise(function (resolve) {
     readyResolve = resolve as (registration: object | null) => void;
   });
@@ -148,8 +160,26 @@ export function createServiceWorkerContainer(
     }
   }
 
+  function trySettleReady(): void {
+    if (readySettled || !hasDocument) return;
+    var href = currentDocumentUrl();
+    if (href === '' || href === 'about:blank') return;
+    var origin = originOf(href);
+    var best: RegistrationData | null = null;
+    for (var index = 0; index < registry!.scopes.length; index++) {
+      var candidate = registry!.records[registry!.scopes[index]!];
+      if (candidate === undefined || candidate.unregistered) continue;
+      if (originOf(candidate.scope) !== origin) continue;
+      if (!inScope(href, candidate.scope)) continue;
+      if (best === null || candidate.scope.length > best.scope.length) best = candidate;
+    }
+    if (best !== null && best.active !== null) settleReady(best);
+  }
+
   defineGetter(ServiceWorkerContainer.prototype, 'ready', function (this: object) {
     if (this !== container) return Promise.reject(new TypeError('Illegal invocation'));
+    readyAccessed = true;
+    trySettleReady();
     return readyPromise;
   });
   defineMethod(
@@ -466,8 +496,11 @@ export function createServiceWorkerContainer(
     documentUrl: documentUrl,
     isDocumentRealm: isDocumentRealm,
     currentDocumentUrl: currentDocumentUrl,
+    currentRealmHref: realmHref,
     resolveInitialController: resolveInitialController,
-    settleReady: settleReady,
+    noteReadyActive: function (): void {
+      if (readyAccessed) trySettleReady();
+    },
     isReadySettled: function () {
       return readySettled;
     },

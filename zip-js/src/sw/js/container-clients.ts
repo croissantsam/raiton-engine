@@ -96,7 +96,9 @@ export function installWorkerBridge(deps: WorkerBridgeDeps): void {
       clientControllerKey: () => number;
     };
     var client = Object.create(
-      (globalThis as unknown as { Client?: { prototype?: object } }).Client?.prototype ??
+      (globalThis as unknown as { WindowClient?: { prototype?: object } }).WindowClient
+        ?.prototype ??
+        (globalThis as unknown as { Client?: { prototype?: object } }).Client?.prototype ??
         Object.prototype,
     ) as Record<string, unknown>;
     var sender = currentWorkerData();
@@ -117,6 +119,17 @@ export function installWorkerBridge(deps: WorkerBridgeDeps): void {
     });
     Object.defineProperty(client, 'type', {
       value: 'window',
+      configurable: true,
+      enumerable: true,
+    });
+    Object.defineProperty(client, 'visibilityState', {
+      value: 'visible',
+      configurable: true,
+      enumerable: true,
+    });
+    var focusCast = hook as unknown as { clientFocused?: () => boolean };
+    Object.defineProperty(client, 'focused', {
+      value: typeof focusCast.clientFocused === 'function' ? focusCast.clientFocused() : false,
       configurable: true,
       enumerable: true,
     });

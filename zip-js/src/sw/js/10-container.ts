@@ -126,13 +126,18 @@ import { createServiceWorkerContainer } from './10-container-container';
       hook !== undefined && typeof cast.clientFrameType === 'function'
         ? cast.clientFrameType()
         : 'nested';
+    var focusCast = hook as unknown as { clientFocused?: () => boolean } | undefined;
+    var focused =
+      focusCast !== undefined && typeof focusCast.clientFocused === 'function'
+        ? focusCast.clientFocused()
+        : frameType === 'top-level';
     return {
       id: id,
       url: url,
       type: 'window',
       frameType: frameType,
       visibilityState: 'visible',
-      focused: frameType === 'top-level',
+      focused: focused,
       postMessage: function (message: unknown, transferOptions?: unknown) {
         var target = registry!.clientHooks[id];
         if (target === undefined || typeof target.clientMessage !== 'function') return;
@@ -284,8 +289,9 @@ import { createServiceWorkerContainer } from './10-container-container';
   var documentUrl = swContainer.documentUrl;
   var isDocumentRealm = swContainer.isDocumentRealm;
   var currentDocumentUrl = swContainer.currentDocumentUrl;
+  var currentRealmHref = swContainer.currentRealmHref;
   var resolveInitialController = swContainer.resolveInitialController;
-  var settleReady = swContainer.settleReady;
+  var noteReadyActive = swContainer.noteReadyActive;
   var isReadySettled = swContainer.isReadySettled;
   var getController = swContainer.getController;
   var setController = swContainer.setController;
@@ -354,13 +360,10 @@ import { createServiceWorkerContainer } from './10-container-container';
       void data;
     },
     readyActive: function (record: RegistrationData, data: WorkerData) {
+      void record;
       void data;
       if (isReadySettled()) return;
-      if (record.active === null) return;
-      var href = currentDocumentUrl();
-      if (href === '' || originOf(href) !== originOf(record.scope)) return;
-      if (!inScope(href, record.scope)) return;
-      settleReady(record);
+      noteReadyActive();
     },
     claim: function (data: WorkerData, record: RegistrationData) {
       if (!isDocumentRealm) return;
@@ -410,13 +413,28 @@ import { createServiceWorkerContainer } from './10-container-container';
   };
   (realmHook as unknown as Record<string, unknown>)['clientId'] = myClientId;
   (realmHook as unknown as Record<string, unknown>)['clientUrl'] = function (): string {
-    return currentDocumentUrl();
+    return currentRealmHref();
   };
   (realmHook as unknown as Record<string, unknown>)['clientFrameType'] = function (): string {
     var topObject = (globalThis as { top?: unknown }).top;
     return topObject === globalThis ? 'top-level' : 'nested';
   };
+  (realmHook as unknown as Record<string, unknown>)['clientFocused'] = function (): boolean {
+    if (!isDocumentRealm) return false;
+    var topObject = (globalThis as { top?: unknown }).top;
+    if (topObject === globalThis) return true;
+    var frameElement = (
+      globalThis as {
+        frameElement?: { ownerDocument?: { activeElement?: unknown } | null } | null;
+      }
+    ).frameElement;
+    if (frameElement === undefined || frameElement === null) return false;
+    var ownerDocument = frameElement.ownerDocument;
+    if (ownerDocument === undefined || ownerDocument === null) return false;
+    return ownerDocument.activeElement === frameElement;
+  };
   (realmHook as unknown as Record<string, unknown>)['clientControllerKey'] = function (): number {
+    if (isDocumentRealm && getController() === null) resolveInitialController(true);
     var controller = getController();
     return controller === null ? 0 : controller.key;
   };

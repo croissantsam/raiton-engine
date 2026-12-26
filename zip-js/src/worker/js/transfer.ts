@@ -75,7 +75,8 @@ function visit(value: unknown, seen: Map<object, unknown>, ports: unknown[]): un
     return copy;
   }
   var proto = Object.getPrototypeOf(value);
-  if (proto !== Object.prototype && proto !== null) return value;
+  // A plain object of any realm has a prototype whose own prototype is null.
+  if (proto !== null && Object.getPrototypeOf(proto) !== null) return value;
   var plain: Record<string, unknown> = {};
   seen.set(value as object, plain);
   var keys = Object.keys(value as object);
@@ -132,7 +133,8 @@ function restore(value: unknown, seen: Map<object, unknown>, ports: unknown[]): 
     return value;
   }
   var proto = Object.getPrototypeOf(value);
-  if (proto !== Object.prototype && proto !== null) return value;
+  // A plain object of any realm has a prototype whose own prototype is null.
+  if (proto !== null && Object.getPrototypeOf(proto) !== null) return value;
   seen.set(value as object, value);
   var keys = Object.keys(value as object);
   for (var index = 0; index < keys.length; index += 1) {
