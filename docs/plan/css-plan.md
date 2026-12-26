@@ -923,6 +923,12 @@ down as a gap and the next cluster starts.
   moves to 16,947 pass and 16,122 fail; the global count moves to 32,954 pass
   and 26,501 fail.
 
+- Scroll initial target parsing (2026-12-26): `scroll-initial-target`
+  accepts `none` and `nearest`, with computed support. All recorded
+  `css/css-scroll-snap/scroll-initial-target/parsing` files pass. The `css/`
+  count moves to 17,025 pass and 16,044 fail; the global count moves to 33,032
+  pass and 26,423 fail.
+
 - Scroll anchoring parsing (2026-12-26): `overflow-anchor` accepts `auto` and
   `none`, with computed support. All recorded
   `css/css-scroll-anchoring/parsing` files pass. The `css/` count moves to

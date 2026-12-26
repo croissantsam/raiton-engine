@@ -3894,8 +3894,6 @@ fail css/css-scroll-snap/resnap-on-snap-alignment-change-smooth-advanced.html @w
 fail css/css-scroll-snap/resnap-on-snap-alignment-change-smooth-root.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
 fail css/css-scroll-snap/resnap-on-snap-alignment-change-smooth.html @wpt.css 3 tests, 0 passed, 3 failed, 0 timed out, 0.2s
 fail css/css-scroll-snap/resnap-on-snap-alignment-change.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
-fail css/css-scroll-snap/scroll-initial-target/parsing/scroll-initial-target-computed.html @wpt.css 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
-fail css/css-scroll-snap/scroll-initial-target/parsing/scroll-initial-target-valid.html @wpt.css 2 tests, 0 passed, 2 failed, 0 timed out, 0.1s
 fail css/css-scroll-snap/scroll-initial-target/scroll-initial-target-aligns-with-snap-align.tentative.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
 fail css/css-scroll-snap/scroll-initial-target/scroll-initial-target-display-toggled.tentative.html @wpt.css 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
 fail css/css-scroll-snap/scroll-initial-target/scroll-initial-target-nested-container.tentative.html @wpt.css 4 tests, 0 passed, 4 failed, 0 timed out, 0.2s
