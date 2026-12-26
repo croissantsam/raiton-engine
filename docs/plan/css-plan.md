@@ -891,3 +891,11 @@ down as a gap and the next cluster starts.
   keyword grammar. All 12 recorded `css/css-box/parsing` files pass. The
   `css/` count moves to 16,924 pass and 16,145 fail; the global count moves to
   32,931 pass and 26,524 fail.
+
+- Contain parsing (2026-12-26): `contain` validates `none`, `strict`, `content`
+  and the `size` or `inline-size`, `layout`, `style`, `paint` keyword set,
+  rejects duplicates and mixed single keywords, serializes in canonical order,
+  computes `layout style paint` to `content` and `size layout style paint` to
+  `strict`, and is no longer inherited. All four `css/css-contain/parsing`
+  files pass. The `css/` count moves to 16,928 pass and 16,141 fail; the global
+  count moves to 32,935 pass and 26,520 fail.

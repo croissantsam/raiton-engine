@@ -303,7 +303,6 @@ export var INHERITED_PROPERTIES: Record<string, boolean> = {
   'caption-side': true,
   color: true,
   'color-scheme': true,
-  contain: true,
   'contain-intrinsic-block-size': true,
   'contain-intrinsic-inline-size': true,
   'contain-intrinsic-size': true,

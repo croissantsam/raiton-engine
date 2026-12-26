@@ -1362,10 +1362,6 @@ fail css/css-contain/content-visibility/media-events-deferred-while-skipped.html
 fail css/css-contain/content-visibility/media-events-not-deferred-for-auto.html @wpt.css 1 tests, 0 passed, 0 failed, 1 timed out, 0.1s
 fail css/css-contain/content-visibility/parsing/content-visibility-invalid.html @wpt.css not triaged
 fail css/css-contain/inheritance.html @wpt.css 2 tests, 0 passed, 2 failed, 0 timed out, 0.1s
-fail css/css-contain/parsing/contain-computed-children.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
-fail css/css-contain/parsing/contain-computed.html @wpt.css 15 tests, 0 passed, 15 failed, 0 timed out, 0.1s
-fail css/css-contain/parsing/contain-invalid.html @wpt.css not triaged
-fail css/css-contain/parsing/contain-valid.html @wpt.css 13 tests, 0 passed, 13 failed, 0 timed out, 0.1s
 fail css/css-content/content-animation.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
 fail css/css-content/content-no-interpolation.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
 skip css/css-counter-styles/counter-style-at-rule/speak-as-manual.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s

@@ -17,6 +17,7 @@ import { textCombineUprightValue, textOrientationValue, writingModeValue } from 
 import { prepareBlockStepDeclaration } from './block-step';
 import { prepareDynamicRangeLimit } from './dynamic-range';
 import { preparePageProperty } from './page';
+import { prepareContainValue } from './contain-values';
 import { isGridLonghand, prepareGridValue } from './grid';
 import { CSSStyleDeclaration, handler } from './declaration-proxy';
 import {
@@ -181,6 +182,7 @@ export function prepareDeclaration(
   if (name === 'dynamic-range-limit') return prepareDynamicRangeLimit(text);
   if (name === 'page') return preparePageProperty(text);
   if (name === 'page-orientation') return null;
+  if (name === 'contain') return prepareContainValue(text);
   if (name === 'margin-trim') {
     var trimLower = text.toLowerCase();
     if (trimLower === 'none' || trimLower === 'block' || trimLower === 'block-start' || trimLower === 'block-end') {

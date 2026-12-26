@@ -3,6 +3,7 @@ import { host as zipHost } from 'zip:host';
 import { absolutizeCssUrls } from './computed-values';
 import { find } from './properties';
 import { containingBlockWidthForElement } from './trees';
+import { computeContainValue } from './contain-values';
 import { calcExpression } from './normalize-length';
 import { splitValueTokens } from './env';
 import { parseTransformList } from './normalize-svg';
@@ -130,6 +131,10 @@ export function finalizeComputedItems(
     var boxPx = boxCalc.px! + (boxCalc.pct! * boxWidth) / 100;
     if (boxName.indexOf('padding-') === 0 && boxPx < 0) boxPx = 0;
     items[boxPosition]!.value = fmtComputedNumber(boxPx) + 'px';
+  }
+  var containPosition = find(items, 'contain');
+  if (containPosition !== -1) {
+    items[containPosition]!.value = computeContainValue(String(items[containPosition]!.value));
   }
   var textSizeAdjustPosition = find(items, 'text-size-adjust');
   if (textSizeAdjustPosition !== -1) {
