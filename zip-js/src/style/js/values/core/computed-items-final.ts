@@ -17,6 +17,7 @@ import { calcExpression } from './normalize-length';
 import { splitValueTokens } from './env';
 import { parseTransformList } from './normalize-svg';
 import { fmtComputedNumber, fmtNum, numericToken } from './normalize-length';
+import { normalizeEasing } from './easing';
 import { canonicalMathValue, mathValueKind } from './math-canonical';
 import {
   evaluateAngleDegrees,
@@ -181,7 +182,11 @@ export function finalizeComputedItems(
   }
   var clipPosition = find(items, 'clip');
   if (clipPosition !== -1) {
-    items[clipPosition]!.value = computeClipValue(String(items[clipPosition]!.value), flexCtx, element);
+    items[clipPosition]!.value = computeClipValue(
+      String(items[clipPosition]!.value),
+      flexCtx,
+      element,
+    );
   }
   var clipPathPosition = find(items, 'clip-path');
   if (clipPathPosition !== -1) {
@@ -213,6 +218,8 @@ export function finalizeComputedItems(
     var textSizeAdjustLower = textSizeAdjustRaw.toLowerCase();
     if (textSizeAdjustLower === 'none') {
       items[textSizeAdjustPosition]!.value = '100%';
+    } else if (textSizeAdjustLower === 'initial') {
+      items[textSizeAdjustPosition]!.value = 'auto';
     } else if (
       textSizeAdjustLower !== 'auto' &&
       WIDE_COMPUTED_LOWER[textSizeAdjustLower] !== true
@@ -284,13 +291,112 @@ export function finalizeComputedItems(
       }
     }
   }
-  var animationDurationNames = ['animation-duration', 'animation-delay', 'transition-duration'];
+  var timingNames = ['animation-timing-function', 'transition-timing-function'];
+  for (var tf = 0; tf < timingNames.length; tf++) {
+    var tfPos = find(items, timingNames[tf]!);
+    if (tfPos === -1) continue;
+    var tfRaw = String(items[tfPos]!.value).trim();
+    if (tfRaw.indexOf('(') === -1) continue;
+    var tfParts = tfRaw.split(/,(?![^(]*\))/);
+    var tfOut: string[] = [];
+    var tfChanged = false;
+    for (var tfi = 0; tfi < tfParts.length; tfi++) {
+      var tfPart = tfParts[tfi]!.trim();
+      if (tfPart.toLowerCase().indexOf('steps(') === 0) {
+        var open = tfPart.indexOf('(');
+        var inner = tfPart.slice(open + 1, -1);
+        var comma = inner.indexOf(',');
+        var countText = (comma === -1 ? inner : inner.slice(0, comma)).trim();
+        var rest = comma === -1 ? '' : inner.slice(comma);
+        if (countText.indexOf('(') !== -1) {
+          var evaluatedCount = evaluateMathNumberText(countText, flexCtx, element, true);
+          if (evaluatedCount !== null && isFinite(evaluatedCount)) {
+            var countValue = Math.max(1, Math.trunc(evaluatedCount));
+            if (rest.toLowerCase().indexOf('jump-none') !== -1 && countValue < 2) countValue = 2;
+            var rebuilt = normalizeEasing('steps(' + countValue + rest + ')');
+            if (rebuilt !== null) {
+              tfOut.push(rebuilt);
+              tfChanged = true;
+              continue;
+            }
+          }
+        }
+      }
+      tfOut.push(tfPart);
+    }
+    if (tfChanged) items[tfPos]!.value = tfOut.join(', ');
+  }
+  var iterationPosition = find(items, 'animation-iteration-count');
+  if (iterationPosition !== -1) {
+    var iterationRaw = String(items[iterationPosition]!.value).trim();
+    if (WIDE_COMPUTED_LOWER[iterationRaw.toLowerCase()] !== true) {
+      var iterationParts = iterationRaw.split(',');
+      var iterationOut: string[] = [];
+      var iterationChanged = false;
+      for (var ii = 0; ii < iterationParts.length; ii++) {
+        var iterationPart = iterationParts[ii]!.trim();
+        if (iterationPart.toLowerCase() === 'infinite') {
+          iterationOut.push('infinite');
+          continue;
+        }
+        if (iterationPart.indexOf('(') !== -1) {
+          var iterationValue = evaluateMathNumberText(iterationPart, flexCtx, element, true);
+          if (iterationValue !== null && isFinite(iterationValue)) {
+            iterationOut.push(fmtNum(iterationValue));
+            iterationChanged = true;
+            continue;
+          }
+        }
+        iterationOut.push(iterationPart);
+      }
+      var joinedIterations = iterationOut.join(', ');
+      if (iterationChanged || joinedIterations !== iterationRaw) {
+        items[iterationPosition]!.value = joinedIterations;
+      }
+    }
+  }
+  var timelinePosition = find(items, 'animation-timeline');
+  var timelineRaw =
+    timelinePosition === -1 ? 'auto' : String(items[timelinePosition]!.value).trim();
+  var timelineIsAuto = timelineRaw.toLowerCase() === 'auto';
+  var animationDurationNames = [
+    'animation-duration',
+    'animation-delay',
+    'transition-duration',
+    'transition-delay',
+  ];
   for (var adIndex = 0; adIndex < animationDurationNames.length; adIndex++) {
     var adName = animationDurationNames[adIndex]!;
     var adPosition = find(items, adName);
     if (adPosition === -1) continue;
     var adRaw = String(items[adPosition]!.value).trim();
     if (WIDE_COMPUTED_LOWER[adRaw.toLowerCase()] === true) continue;
+    if (adRaw.indexOf(',') !== -1) {
+      var adParts = adRaw.split(',');
+      var adOut: string[] = [];
+      var adValid = true;
+      for (var adPartIndex = 0; adPartIndex < adParts.length; adPartIndex++) {
+        var adPart = adParts[adPartIndex]!.trim();
+        if (adName === 'animation-duration' && adPart.toLowerCase() === 'auto') {
+          adOut.push(timelineIsAuto ? '0s' : 'auto');
+          continue;
+        }
+        var adPartSeconds = evaluateTimeSeconds(adPart, flexCtx, element);
+        if (adPartSeconds === null) {
+          adOut.push(adPart);
+          adValid = false;
+        } else {
+          adOut.push(fmtComputedNumber(adPartSeconds) + 's');
+        }
+      }
+      if (adOut.length > 0) items[adPosition]!.value = adOut.join(', ');
+      if (!adValid) continue;
+      continue;
+    }
+    if (adName === 'animation-duration' && adRaw.toLowerCase() === 'auto') {
+      items[adPosition]!.value = timelineIsAuto ? '0s' : 'auto';
+      continue;
+    }
     var adSeconds = evaluateTimeSeconds(adRaw, flexCtx, element);
     if (adSeconds !== null) {
       items[adPosition]!.value = fmtComputedNumber(adSeconds) + 's';

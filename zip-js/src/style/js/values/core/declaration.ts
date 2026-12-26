@@ -27,10 +27,7 @@ import {
   prepareShapeImageThresholdValue,
   prepareShapeOutsideValue,
 } from './shapes-values';
-import {
-  prepareBaselineShiftValue,
-  prepareVerticalAlignValue,
-} from './inline-values';
+import { prepareBaselineShiftValue, prepareVerticalAlignValue } from './inline-values';
 import { isGridLonghand, prepareGridValue } from './grid';
 import { CSSStyleDeclaration, handler } from './declaration-proxy';
 import {
@@ -62,6 +59,7 @@ import {
 import { isTimelineProperty, prepareTimelineDeclaration } from './timeline-props';
 import { envSyntaxValid } from './env';
 import { prepareContainerDeclaration } from './container-values';
+import { normalizeEasing } from './easing';
 import {
   checkBookmarkLevel,
   checkBookmarkState,
@@ -75,6 +73,210 @@ import {
   checkListStyleImage,
   checkListStyleType,
 } from './list-values';
+
+var ANIMATION_LIST_VALUES: Record<string, string[]> = {
+  'animation-fill-mode': ['none', 'forwards', 'backwards', 'both'],
+  'animation-play-state': ['running', 'paused'],
+  'animation-direction': ['normal', 'reverse', 'alternate', 'alternate-reverse'],
+  'transition-behavior': ['normal', 'allow-discrete'],
+};
+
+var KEYFRAMES_RESERVED: Record<string, boolean> = {
+  initial: true,
+  inherit: true,
+  unset: true,
+  revert: true,
+  'revert-layer': true,
+  default: true,
+};
+
+// Serializes a decoded string as a CSS identifier.
+function escapeIdentifier(text: string): string {
+  var out = '';
+  for (var i = 0; i < text.length; i++) {
+    var ch = text.charAt(i);
+    if (/[A-Za-z0-9_-]/.test(ch) && !(i === 0 && /[0-9]/.test(ch))) {
+      out += ch;
+    } else {
+      out += '\\' + ch;
+    }
+  }
+  return out;
+}
+
+// Decodes the escapes of one CSS string token, without the quotes.
+function decodeCssString(text: string): string {
+  var body = text.slice(1, -1);
+  var out = '';
+  for (var i = 0; i < body.length; i++) {
+    var ch = body.charAt(i);
+    if (ch !== '\\') {
+      out += ch;
+      continue;
+    }
+    i++;
+    if (i >= body.length) break;
+    var next = body.charAt(i);
+    if (/[0-9a-fA-F]/.test(next)) {
+      var hex = next;
+      while (hex.length < 6 && i + 1 < body.length && /[0-9a-fA-F]/.test(body.charAt(i + 1))) {
+        i++;
+        hex += body.charAt(i);
+      }
+      if (i + 1 < body.length && /[ \t\n\r\f]/.test(body.charAt(i + 1))) i++;
+      var code = parseInt(hex, 16);
+      out += code === 0 || code > 0x10ffff ? '\ufffd' : String.fromCodePoint(code);
+      continue;
+    }
+    out += next;
+  }
+  return out;
+}
+
+function prepareKeyframesNamePart(part: string): string | null {
+  if (part === '') return null;
+  var first = part.charAt(0);
+  if (first === '"' || first === "'") {
+    if (part.length < 2 || part.charAt(part.length - 1) !== first) return null;
+    var value = decodeCssString(part);
+    if (value === '') return null;
+    var valueLower = value.toLowerCase();
+    if (valueLower === 'none' || KEYFRAMES_RESERVED[valueLower] === true) return part;
+    return escapeIdentifier(value);
+  }
+  if (part.indexOf('\\') !== -1) {
+    var unescaped = decodeCssString('"' + part + '"');
+    if (unescaped === '') return null;
+    var unescapedLower = unescaped.toLowerCase();
+    if (unescapedLower === 'none') return 'none';
+    if (KEYFRAMES_RESERVED[unescapedLower] === true) return null;
+    return escapeIdentifier(unescaped);
+  }
+  if (!/^(?:--|-?[A-Za-z_])[A-Za-z0-9_-]*$/.test(part)) return null;
+  var lower = part.toLowerCase();
+  if (lower === 'none') return 'none';
+  if (KEYFRAMES_RESERVED[lower] === true) return null;
+  return part;
+}
+
+function prepareAnimationName(text: string): string | null {
+  var lower = text.toLowerCase();
+  if (WIDE_KEYWORDS[lower] === true) return lower;
+  var parts = text.split(',');
+  var out: string[] = [];
+  for (var i = 0; i < parts.length; i++) {
+    var token = parts[i]!.trim();
+    var parsed = prepareKeyframesNamePart(token);
+    if (parsed === null) return null;
+    out.push(parsed);
+  }
+  return out.join(', ');
+}
+
+// Parses a comma-separated list of times, with an optional `auto` entry.
+function prepareTimeList(
+  text: string,
+  allowNegative: boolean,
+  allowAuto: boolean,
+  allowWide: boolean,
+): string | null {
+  var lower = text.toLowerCase();
+  if (WIDE_KEYWORDS[lower] === true) return allowWide ? lower : null;
+  var parts = text.split(',');
+  var out: string[] = [];
+  for (var i = 0; i < parts.length; i++) {
+    var token = parts[i]!.trim();
+    if (token === '') return null;
+    var tokenLower = token.toLowerCase();
+    if (tokenLower === 'auto') {
+      if (!allowAuto) return null;
+      out.push('auto');
+      continue;
+    }
+    if (/(?:calc|min|max|clamp)\(/i.test(token)) {
+      if (!depthBalanced(token)) return null;
+      var math = checkTimeMath(token);
+      if (math === null) return null;
+      out.push(math);
+      continue;
+    }
+    if (!/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:ms|s)$/i.test(token)) return null;
+    var number = parseFloat(token);
+    if (!isFinite(number) || (!allowNegative && number < 0)) return null;
+    out.push(token);
+  }
+  return out.join(', ');
+}
+
+function prepareAnimationList(name: string, text: string): string | null {
+  var lower = text.toLowerCase();
+  if (WIDE_KEYWORDS[lower] === true) return lower;
+  var parts: string[] = [];
+  var current = '';
+  var depth = 0;
+  for (var i = 0; i < text.length; i++) {
+    var ch = text.charAt(i);
+    if (ch === '(') depth++;
+    else if (ch === ')' && depth > 0) depth--;
+    if (ch === ',' && depth === 0) {
+      parts.push(current.trim());
+      current = '';
+      continue;
+    }
+    current += ch;
+  }
+  parts.push(current.trim());
+  var out: string[] = [];
+  for (var p = 0; p < parts.length; p++) {
+    var token = parts[p]!;
+    if (token === '') return null;
+    var tokenLower = token.toLowerCase();
+    if (name === 'animation-iteration-count') {
+      if (tokenLower === 'infinite') {
+        out.push('infinite');
+        continue;
+      }
+      if (
+        /^(?:calc|min|max|clamp|progress|round|mod|rem|abs|sign|pow|sqrt|hypot|log|exp|sin|cos|tan|asin|acos|atan|atan2)\(/i.test(
+          token,
+        )
+      ) {
+        if (!depthBalanced(token)) return null;
+        if (mathValueKind(token) !== 'number') return null;
+        out.push(canonicalMathValue(token) || token);
+        continue;
+      }
+      if (!/^[+]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(token)) return null;
+      var count = Number(token);
+      if (!isFinite(count) || count < 0) return null;
+      out.push(token);
+      continue;
+    }
+    if (name === 'animation-timing-function' || name === 'transition-timing-function') {
+      var easing = normalizeEasing(token);
+      if (easing === null) return null;
+      out.push(easing);
+      continue;
+    }
+    var allowed = ANIMATION_LIST_VALUES[name];
+    if (allowed === undefined || allowed.indexOf(tokenLower) === -1) return null;
+    out.push(tokenLower);
+  }
+  return out.join(', ');
+}
+
+function depthBalanced(text: string): boolean {
+  var depth = 0;
+  for (var i = 0; i < text.length; i++) {
+    var ch = text.charAt(i);
+    if (ch === '(') depth++;
+    else if (ch === ')') {
+      depth--;
+      if (depth < 0) return false;
+    }
+  }
+  return depth === 0;
+}
 
 // Parses a CSS <urange> descriptor value. Comments may separate tokens, but
 // other CSS whitespace is not allowed. Returns the canonical uppercase form.
@@ -123,7 +325,11 @@ function checkLineHeight(text: string): string | null {
     if (!isFinite(number) || number < 0) return null;
     return fmtNum(number);
   }
-  if (/^(?:calc|min|max|clamp|progress|round|mod|rem|abs|sign|pow|sqrt|hypot|log|exp|sin|cos|tan|asin|acos|atan|atan2)\(/i.test(lower)) {
+  if (
+    /^(?:calc|min|max|clamp|progress|round|mod|rem|abs|sign|pow|sqrt|hypot|log|exp|sin|cos|tan|asin|acos|atan|atan2)\(/i.test(
+      lower,
+    )
+  ) {
     var mathKind = mathValueKind(text);
     if (
       mathKind === 'number' ||
@@ -197,6 +403,55 @@ export function prepareDeclaration(
   if (name === 'list-style-type') return checkListStyleType(text);
   if (name === 'list-style-image') return checkListStyleImage(text);
   if (name === 'line-height') return checkLineHeight(text);
+  if (
+    name === 'animation-fill-mode' ||
+    name === 'animation-play-state' ||
+    name === 'animation-direction' ||
+    name === 'animation-iteration-count' ||
+    name === 'animation-timing-function' ||
+    name === 'transition-timing-function' ||
+    name === 'transition-behavior'
+  ) {
+    return prepareAnimationList(name, text);
+  }
+  if (name === 'transition-property') {
+    var propertyLower = text.toLowerCase();
+    if (WIDE_KEYWORDS[propertyLower] === true) return propertyLower;
+    var propertyParts = text.split(',');
+    var propertyOut: string[] = [];
+    if (propertyParts.length === 1 && propertyParts[0]!.trim().toLowerCase() === 'none') {
+      return 'none';
+    }
+    for (var pi = 0; pi < propertyParts.length; pi++) {
+      var propertyToken = propertyParts[pi]!.trim();
+      if (!/^(?:--|-?[A-Za-z_])[A-Za-z0-9_-]*$/.test(propertyToken)) return null;
+      var propertyTokenLower = propertyToken.toLowerCase();
+      if (propertyTokenLower === 'none' || KEYFRAMES_RESERVED[propertyTokenLower] === true) {
+        return null;
+      }
+      propertyOut.push(propertyTokenLower === 'all' ? 'all' : propertyToken);
+    }
+    return propertyOut.join(', ');
+  }
+  if (name === 'animation-composition') {
+    var compositionLower = text.toLowerCase();
+    if (WIDE_KEYWORDS[compositionLower] === true) return compositionLower;
+    var compositionParts = text.split(',');
+    var compositionOut: string[] = [];
+    for (var ci = 0; ci < compositionParts.length; ci++) {
+      var compositionToken = compositionParts[ci]!.trim().toLowerCase();
+      if (
+        compositionToken !== 'replace' &&
+        compositionToken !== 'add' &&
+        compositionToken !== 'accumulate'
+      ) {
+        return null;
+      }
+      compositionOut.push(compositionToken);
+    }
+    return compositionOut.join(', ');
+  }
+  if (name === 'animation-name') return prepareAnimationName(text);
   if (isTimelineProperty(name)) return prepareTimelineDeclaration(name, text);
   if (name === 'row-gap' || name === 'column-gap') return prepareGapValue(text);
   if (name === 'flex-basis') return prepareFlexBasis(text);
@@ -207,7 +462,11 @@ export function prepareDeclaration(
   if (name === 'dynamic-range-limit') return prepareDynamicRangeLimit(text);
   if (name === 'content-visibility') {
     var contentVisibility = text.toLowerCase();
-    if (contentVisibility === 'visible' || contentVisibility === 'auto' || contentVisibility === 'hidden') {
+    if (
+      contentVisibility === 'visible' ||
+      contentVisibility === 'auto' ||
+      contentVisibility === 'hidden'
+    ) {
       return contentVisibility;
     }
     if (WIDE_KEYWORDS[contentVisibility] === true) return contentVisibility;
@@ -237,7 +496,12 @@ export function prepareDeclaration(
   }
   if (name === 'margin-trim') {
     var trimLower = text.toLowerCase();
-    if (trimLower === 'none' || trimLower === 'block' || trimLower === 'block-start' || trimLower === 'block-end') {
+    if (
+      trimLower === 'none' ||
+      trimLower === 'block' ||
+      trimLower === 'block-start' ||
+      trimLower === 'block-end'
+    ) {
       return trimLower;
     }
     var trimTokens = text.trim().split(/\s+/);
@@ -274,14 +538,10 @@ export function prepareDeclaration(
     var mathKeyword = text.toLowerCase();
     return mathKeyword === 'normal' || mathKeyword === 'compact' ? mathKeyword : null;
   }
-  if (
-    name === 'animation-duration' ||
-    name === 'animation-delay' ||
-    name === 'transition-duration' ||
-    name === 'transition-delay'
-  ) {
-    return checkTimeMath(text);
-  }
+  if (name === 'animation-duration') return prepareTimeList(text, false, true, true);
+  if (name === 'animation-delay') return prepareTimeList(text, true, false, true);
+  if (name === 'transition-duration') return prepareTimeList(text, false, false, true);
+  if (name === 'transition-delay') return prepareTimeList(text, true, false, true);
   if (name === 'transform' && /\d+\.(?![0-9])/.test(text)) return null;
   if (name === 'background-image') return prepareBackgroundImage(text);
   if (name === 'border') {

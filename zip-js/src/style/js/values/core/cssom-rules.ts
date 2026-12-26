@@ -119,6 +119,97 @@ function parseNamespace(prelude: string): { prefix: string; uri: string } {
   return { prefix: match[1] || '', uri: match[3] || '' };
 }
 
+var KEYFRAME_RANGE_NAMES = [
+  'cover',
+  'contain',
+  'entry',
+  'exit',
+  'entry-crossing',
+  'exit-crossing',
+  'scroll',
+];
+
+function validKeyframeOffsetToken(token: string): boolean {
+  var lower = token.toLowerCase();
+  if (
+    lower.indexOf('calc(') === 0 ||
+    lower.indexOf('min(') === 0 ||
+    lower.indexOf('max(') === 0 ||
+    lower.indexOf('clamp(') === 0
+  ) {
+    if (token.charAt(token.length - 1) !== ')') return false;
+    var depth = 0;
+    for (var i = 0; i < token.length; i++) {
+      var ch = token.charAt(i);
+      if (ch === '(') depth++;
+      else if (ch === ')') {
+        depth--;
+        if (depth < 0) return false;
+      }
+    }
+    return depth === 0 && token.indexOf('%') !== -1;
+  }
+  var match = /^([+-]?(?:\d+(?:\.\d+)?|\.\d+))%$/.exec(token);
+  if (match === null) return false;
+  var number = Number(match[1]);
+  return isFinite(number) && number >= 0 && number <= 100;
+}
+
+function validKeyframeSelector(selector: string): boolean {
+  var parts = selector.split(',');
+  for (var p = 0; p < parts.length; p++) {
+    var part = parts[p]!.trim();
+    if (part === '') return false;
+    var lower = part.toLowerCase();
+    if (lower === 'from' || lower === 'to') continue;
+    var tokens: string[] = [];
+    var token = '';
+    var parenDepth = 0;
+    for (var c = 0; c < part.length; c++) {
+      var ch = part.charAt(c);
+      if (ch === '(') parenDepth++;
+      else if (ch === ')' && parenDepth > 0) parenDepth--;
+      if (/\s/.test(ch) && parenDepth === 0) {
+        if (token !== '') {
+          tokens.push(token);
+          token = '';
+        }
+        continue;
+      }
+      token += ch;
+    }
+    if (token !== '') tokens.push(token);
+    if (tokens.length === 1) {
+      if (!validKeyframeOffsetToken(tokens[0]!)) return false;
+      continue;
+    }
+    if (tokens.length === 2) {
+      if (KEYFRAME_RANGE_NAMES.indexOf(tokens[0]!.toLowerCase()) === -1) return false;
+      if (!validKeyframeOffsetToken(tokens[1]!)) return false;
+      continue;
+    }
+    return false;
+  }
+  return true;
+}
+
+var KEYFRAME_FORBIDDEN_PREFIX = 'animation-';
+
+function keyframeDeclarations(declarations: unknown): unknown[] {
+  if (!Array.isArray(declarations)) return [];
+  var out: unknown[] = [];
+  for (var i = 0; i < declarations.length; i++) {
+    var item = declarations[i] as { name?: unknown };
+    var name = String(item && item.name !== undefined ? item.name : '');
+    if (name === 'animation') continue;
+    if (name.indexOf(KEYFRAME_FORBIDDEN_PREFIX) === 0 && name !== 'animation-timing-function') {
+      continue;
+    }
+    out.push(item);
+  }
+  return out;
+}
+
 function parseKeyframesBody(
   body: string,
   parentRule: object,
@@ -129,6 +220,7 @@ function parseKeyframesBody(
   for (var index = 0; index < raw.length; index++) {
     var entry = raw[index]!;
     if (entry.selectorText === undefined) continue;
+    if (!validKeyframeSelector(entry.selectorText)) continue;
     var rule = Object.create(CSSKeyframeRule.prototype);
     RULE_STATE.set(rule, {
       kind: 'keyframe',
@@ -137,6 +229,7 @@ function parseKeyframesBody(
       prelude: entry.selectorText,
       body: '',
       selectorText: entry.selectorText,
+      items: keyframeDeclarations(entry.declarations) as never,
       parentRule: parentRule,
       parentStyleSheet: parentSheet,
     });
@@ -386,6 +479,21 @@ export function makeRule(
       var kfRuleState = ruleState(keyframes);
       kfRuleState.children = parseKeyframesBody(body, keyframes, parentSheet);
       return keyframes;
+    }
+    if (name === 'starting-style') {
+      var startingStyle = Object.create(CSSRule.prototype);
+      RULE_STATE.set(startingStyle, {
+        kind: 'starting-style',
+        type: 0,
+        rawCss: raw.cssText || prelude + ' {' + body + '}',
+        prelude: '@starting-style',
+        body: body,
+        parentRule: parentRule,
+        parentStyleSheet: parentSheet,
+        children: [],
+      });
+      fillGroupingChildren(startingStyle, raw, body, parseRules(body), parentSheet);
+      return startingStyle;
     }
     if (name === 'layer') {
       if (raw.atBody === undefined) {

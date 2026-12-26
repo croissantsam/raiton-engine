@@ -870,6 +870,16 @@ down as a gap and the next cluster starts.
   and the expectation diff.
 - **Counts move.** Take every number in this plan from a run before you use it.
 
+- Animation and transition parsing (2026-12-26): `animation` and
+  `transition` shorthands expand and serialize their longhands. Animation
+  longhands validate, canonicalize and compute times, names, iteration counts,
+  range offsets and easing functions. Keyframes rule names, keyframe selectors
+  and allowed keyframe declarations validate. `transition-property`,
+  `transition-behavior` and `@starting-style` parse. All recorded
+  `css/css-animations/parsing` and `css/css-transitions/parsing` files pass;
+  the `css/` count moves to 17,071 pass and 15,998 fail; the global count moves
+  to 33,078 pass and 26,377 fail.
+
 - Page rules follow-up (2026-12-26): `CSSPageRule` exposes `insertRule` and
   `deleteRule` for margin rules, page selectors canonicalize and reject invalid
   names, `selectorText` ignores invalid assignments, and page/margin rule

@@ -218,6 +218,28 @@ export function validAtRulePrelude(prelude: string): boolean {
   if (name === 'scope') return parseScopePrelude(trimmed) !== null;
   if (name === 'container') return parseContainerAtPrelude(trimmed) !== null;
   if (name === 'page') return validPagePrelude(trimmed);
+  if (name === 'starting-style') {
+    return trimmed.replace(/^@starting-style\b/i, '').trim() === '';
+  }
+  if (name === 'keyframes' || name === '-webkit-keyframes') {
+    var keyRest = trimmed.replace(/^@[a-z-]*keyframes\b/i, '').trim();
+    if (keyRest === '') return false;
+    var keyFirst = keyRest.charAt(0);
+    if (keyFirst === '"' || keyFirst === "'") {
+      return keyRest.length >= 3 && keyRest.charAt(keyRest.length - 1) === keyFirst;
+    }
+    if (!/^(?:--|-?[A-Za-z_])[A-Za-z0-9_-]*$/.test(keyRest)) return false;
+    var keyLower = keyRest.toLowerCase();
+    return (
+      keyLower !== 'none' &&
+      keyLower !== 'initial' &&
+      keyLower !== 'inherit' &&
+      keyLower !== 'unset' &&
+      keyLower !== 'revert' &&
+      keyLower !== 'revert-layer' &&
+      keyLower !== 'default'
+    );
+  }
   if (isMarginAtName(name)) return false;
   if (name === 'layer') {
     var rest = trimmed.replace(/^@layer\b/i, '').trim();

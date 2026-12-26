@@ -23,24 +23,25 @@ import {
   prepareGridValue,
 } from './grid';
 import {
+  activationRangeShorthand,
+  activeRangeShorthand,
+  expandTimelineTrigger,
+  expandTimelineTriggerActivationRange,
+  expandTimelineTriggerActiveRange,
   parseAnimationRange,
   parseInsetList,
   scrollTimelineShorthand,
+  timelineTriggerShorthand,
   viewTimelineShorthand,
 } from './timeline-props';
+import { animationShorthandValue, expandAnimationShorthand } from './animation-shorthand';
+import { expandTransitionShorthand, transitionShorthandValue } from './transition-shorthand';
 import { expandListStyleShorthand, listStyleShorthandValue } from './list-values';
-import {
-  MASK_SHORTHAND_LONGHANDS,
-  expandMaskShorthand,
-  maskShorthandValue,
-} from './mask-values';
-import {
-  expandScrollSnapShorthand,
-  scrollSnapShorthandValue,
-} from './scroll-snap-values';
+import { MASK_SHORTHAND_LONGHANDS, expandMaskShorthand, maskShorthandValue } from './mask-values';
 import { containerShorthandValue, expandContainerShorthand } from './container-values';
 import { blockStepShorthandValue, expandBlockStepShorthand } from './block-step';
 import { SIZE_PROPERTIES, checkSizeToken } from './declaration-grammars';
+import { expandScrollSnapShorthand, scrollSnapShorthandValue } from './scroll-snap-values';
 
 var WIDE = /^(?:inherit|initial|unset|revert|revert-layer)$/;
 
@@ -79,6 +80,14 @@ export function isShorthand(name: string): boolean {
     name === 'margin' ||
     name === 'padding' ||
     name === 'container' ||
+    name === 'grid-template' ||
+    name === 'scroll-timeline' ||
+    name === 'view-timeline' ||
+    name === 'overflow' ||
+    name === 'overscroll-behavior' ||
+    name === 'animation-range' ||
+    name === 'animation' ||
+    name === 'transition' ||
     name === 'list-style' ||
     name === 'mask' ||
     name === 'scroll-margin' ||
@@ -91,11 +100,9 @@ export function isShorthand(name: string): boolean {
     name === 'size' ||
     name === 'min-size' ||
     name === 'max-size' ||
-    name === 'grid-template' ||
-    name === 'scroll-timeline' ||
-    name === 'view-timeline' ||
-    name === 'animation-range' ||
-    name === 'overscroll-behavior' ||
+    name === 'timeline-trigger' ||
+    name === 'timeline-trigger-activation-range' ||
+    name === 'timeline-trigger-active-range' ||
     isGridShorthand(name)
   );
 }
@@ -114,15 +121,29 @@ export function shorthandLonghands(name: string): string[] | null {
   if (name === 'list-style') return ['list-style-position', 'list-style-image', 'list-style-type'];
   if (name === 'mask') return MASK_SHORTHAND_LONGHANDS.slice();
   if (name === 'scroll-margin') {
-    return ['scroll-margin-top', 'scroll-margin-right', 'scroll-margin-bottom', 'scroll-margin-left'];
+    return [
+      'scroll-margin-top',
+      'scroll-margin-right',
+      'scroll-margin-bottom',
+      'scroll-margin-left',
+    ];
   }
   if (name === 'scroll-padding') {
-    return ['scroll-padding-top', 'scroll-padding-right', 'scroll-padding-bottom', 'scroll-padding-left'];
+    return [
+      'scroll-padding-top',
+      'scroll-padding-right',
+      'scroll-padding-bottom',
+      'scroll-padding-left',
+    ];
   }
-  if (name === 'scroll-margin-block') return ['scroll-margin-block-start', 'scroll-margin-block-end'];
-  if (name === 'scroll-margin-inline') return ['scroll-margin-inline-start', 'scroll-margin-inline-end'];
-  if (name === 'scroll-padding-block') return ['scroll-padding-block-start', 'scroll-padding-block-end'];
-  if (name === 'scroll-padding-inline') return ['scroll-padding-inline-start', 'scroll-padding-inline-end'];
+  if (name === 'scroll-margin-block')
+    return ['scroll-margin-block-start', 'scroll-margin-block-end'];
+  if (name === 'scroll-margin-inline')
+    return ['scroll-margin-inline-start', 'scroll-margin-inline-end'];
+  if (name === 'scroll-padding-block')
+    return ['scroll-padding-block-start', 'scroll-padding-block-end'];
+  if (name === 'scroll-padding-inline')
+    return ['scroll-padding-inline-start', 'scroll-padding-inline-end'];
   if (name === 'block-step') {
     return ['block-step-size', 'block-step-insert', 'block-step-align', 'block-step-round'];
   }
@@ -141,9 +162,50 @@ export function shorthandLonghands(name: string): string[] | null {
   if (name === 'view-timeline') {
     return ['view-timeline-name', 'view-timeline-axis', 'view-timeline-inset'];
   }
-  if (name === 'animation-range') return ['animation-range-start', 'animation-range-end'];
+  if (name === 'overflow') return ['overflow-x', 'overflow-y'];
   if (name === 'overscroll-behavior') {
     return ['overscroll-behavior-x', 'overscroll-behavior-y'];
+  }
+  if (name === 'animation-range') return ['animation-range-start', 'animation-range-end'];
+  if (name === 'transition') {
+    return [
+      'transition-property',
+      'transition-duration',
+      'transition-timing-function',
+      'transition-delay',
+      'transition-behavior',
+    ];
+  }
+  if (name === 'animation') {
+    return [
+      'animation-duration',
+      'animation-timing-function',
+      'animation-delay',
+      'animation-iteration-count',
+      'animation-direction',
+      'animation-fill-mode',
+      'animation-play-state',
+      'animation-name',
+      'animation-timeline',
+      'animation-range-start',
+      'animation-range-end',
+    ];
+  }
+  if (name === 'timeline-trigger') {
+    return [
+      'timeline-trigger-name',
+      'timeline-trigger-source',
+      'timeline-trigger-activation-range-start',
+      'timeline-trigger-activation-range-end',
+      'timeline-trigger-active-range-start',
+      'timeline-trigger-active-range-end',
+    ];
+  }
+  if (name === 'timeline-trigger-activation-range') {
+    return ['timeline-trigger-activation-range-start', 'timeline-trigger-activation-range-end'];
+  }
+  if (name === 'timeline-trigger-active-range') {
+    return ['timeline-trigger-active-range-start', 'timeline-trigger-active-range-end'];
   }
   if (name === 'grid') {
     return [
@@ -170,14 +232,25 @@ export function shorthandFromValues(name: string, get: (longhand: string) => str
   if (isGridShorthand(name)) return gridShorthandValue(name, get);
   if (name === 'scroll-timeline') return scrollTimelineShorthand(get);
   if (name === 'view-timeline') return viewTimelineShorthand(get);
+  if (name === 'animation') return animationShorthandValue(get);
+  if (name === 'transition') return transitionShorthandValue(get);
+  if (name === 'animation-range') return animationRangeShorthandValue(get);
   if (name === 'list-style') return listStyleShorthandValue(get);
   if (name === 'mask') return maskShorthandValue(get);
-  if (name === 'scroll-margin' || name === 'scroll-padding' ||
-      name === 'scroll-margin-block' || name === 'scroll-margin-inline' ||
-      name === 'scroll-padding-block' || name === 'scroll-padding-inline') {
+  if (
+    name === 'scroll-margin' ||
+    name === 'scroll-padding' ||
+    name === 'scroll-margin-block' ||
+    name === 'scroll-margin-inline' ||
+    name === 'scroll-padding-block' ||
+    name === 'scroll-padding-inline'
+  ) {
     return scrollSnapShorthandValue(name, get);
   }
   if (name === 'block-step') return blockStepShorthandValue(get);
+  if (name === 'timeline-trigger') return timelineTriggerShorthand(get);
+  if (name === 'timeline-trigger-activation-range') return activationRangeShorthand(get);
+  if (name === 'timeline-trigger-active-range') return activeRangeShorthand(get);
   if (name === 'size' || name === 'min-size' || name === 'max-size') {
     var sizeNames = shorthandLonghands(name)!;
     var sizeFirst = get(sizeNames[0]!);
@@ -746,14 +819,6 @@ export function expandShorthand(name: string, text: string): Array<[string, stri
   if (name === 'size' || name === 'min-size' || name === 'max-size') {
     return expandSizeShorthand(name, trimmed, lower);
   }
-  if (name === 'list-style') return expandListStyleShorthand(trimmed);
-  if (name === 'mask') return expandMaskShorthand(trimmed);
-  if (name === 'scroll-margin' || name === 'scroll-padding' ||
-      name === 'scroll-margin-block' || name === 'scroll-margin-inline' ||
-      name === 'scroll-padding-block' || name === 'scroll-padding-inline') {
-    return expandScrollSnapShorthand(name, trimmed);
-  }
-  if (name === 'block-step') return expandBlockStepShorthand(trimmed);
   if (isGridShorthand(name)) return expandGridShorthand(name, trimmed);
   if (name === 'container') return expandContainerShorthand(trimmed);
   if (name === 'flex') return expandFlexValue(trimmed, lower);
@@ -763,6 +828,28 @@ export function expandShorthand(name: string, text: string): Array<[string, stri
   }
   if (name === 'animation-range') {
     return expandAnimationRangeShorthand(trimmed);
+  }
+  if (name === 'animation') return expandAnimationShorthand(trimmed);
+  if (name === 'transition') return expandTransitionShorthand(trimmed);
+  if (name === 'list-style') return expandListStyleShorthand(trimmed);
+  if (name === 'mask') return expandMaskShorthand(trimmed);
+  if (
+    name === 'scroll-margin' ||
+    name === 'scroll-padding' ||
+    name === 'scroll-margin-block' ||
+    name === 'scroll-margin-inline' ||
+    name === 'scroll-padding-block' ||
+    name === 'scroll-padding-inline'
+  ) {
+    return expandScrollSnapShorthand(name, trimmed);
+  }
+  if (name === 'block-step') return expandBlockStepShorthand(trimmed);
+  if (name === 'timeline-trigger') return expandTimelineTrigger(trimmed);
+  if (name === 'timeline-trigger-activation-range') {
+    return expandTimelineTriggerActivationRange(trimmed);
+  }
+  if (name === 'timeline-trigger-active-range') {
+    return expandTimelineTriggerActiveRange(trimmed);
   }
   if (name === 'margin' || name === 'padding') {
     if (WIDE.test(lower)) {
@@ -798,6 +885,21 @@ export function expandShorthand(name: string, text: string): Array<[string, stri
       [name + '-right', boxRightValue],
       [name + '-bottom', boxBottomValue],
       [name + '-left', boxLeftValue],
+    ];
+  }
+  if (lower === 'overflow') return null;
+  if (name === 'overflow') {
+    var overflowTokens = splitValueTokens(trimmed);
+    if (overflowTokens.length === 0 || overflowTokens.length > 2) return null;
+    var allowedOverflow = ['visible', 'hidden', 'clip', 'scroll', 'auto', 'overlay'];
+    for (var ofIndex = 0; ofIndex < overflowTokens.length; ofIndex++) {
+      if (allowedOverflow.indexOf(overflowTokens[ofIndex]!.toLowerCase()) === -1) return null;
+    }
+    var ox = overflowTokens[0]!.toLowerCase();
+    var oy = overflowTokens.length > 1 ? overflowTokens[1]!.toLowerCase() : ox;
+    return [
+      ['overflow-x', ox],
+      ['overflow-y', oy],
     ];
   }
   if (name === 'overscroll-behavior') {
@@ -1072,6 +1174,16 @@ function splitTopLevelCommas(text: string): string[] {
   return parts;
 }
 
+var ANIMATION_RANGE_NAMES = [
+  'cover',
+  'contain',
+  'entry',
+  'exit',
+  'entry-crossing',
+  'exit-crossing',
+  'scroll',
+];
+
 function expandAnimationRangeShorthand(trimmed: string): Array<[string, string]> | null {
   var lower = trimmed.toLowerCase();
   if (WIDE.test(lower)) {
@@ -1084,14 +1196,36 @@ function expandAnimationRangeShorthand(trimmed: string): Array<[string, string]>
   var starts: string[] = [];
   var ends: string[] = [];
   for (var i = 0; i < parts.length; i++) {
+    if (parts[i] === '') return null;
     var tokens = splitValueTokens(parts[i]!);
     if (tokens.length === 0 || tokens.length > 4) return null;
-    var split = tokens.length === 1 ? 1 : tokens.length === 2 ? 1 : 2;
-    var startText = tokens.slice(0, split).join(' ');
-    var endText = split === tokens.length ? 'normal' : tokens.slice(split).join(' ');
-    var start = parseAnimationRange(startText, false, null);
-    var end = parseAnimationRange(endText, false, null);
-    if (start === null || end === null) return null;
+    var firstLower = tokens[0]!.toLowerCase();
+    var startLength = 1;
+    if (ANIMATION_RANGE_NAMES.indexOf(firstLower) !== -1 && tokens.length >= 2) {
+      var secondLower = tokens[1]!.toLowerCase();
+      if (
+        secondLower !== 'normal' &&
+        secondLower !== 'auto' &&
+        ANIMATION_RANGE_NAMES.indexOf(secondLower) === -1
+      ) {
+        startLength = 2;
+      }
+    }
+    var startText = tokens.slice(0, startLength).join(' ');
+    var endTokens = tokens.slice(startLength);
+    var start = parseAnimationRange(startText, false, null, false);
+    if (start === null) return null;
+    var end: string | null;
+    if (endTokens.length === 0) {
+      if (ANIMATION_RANGE_NAMES.indexOf(firstLower) !== -1) {
+        end = parseAnimationRange(firstLower, false, null, true);
+      } else {
+        end = 'normal';
+      }
+    } else {
+      end = parseAnimationRange(endTokens.join(' '), false, null, true);
+    }
+    if (end === null) return null;
     starts.push(start);
     ends.push(end);
   }
@@ -1099,4 +1233,52 @@ function expandAnimationRangeShorthand(trimmed: string): Array<[string, string]>
     ['animation-range-start', starts.join(', ')],
     ['animation-range-end', ends.join(', ')],
   ];
+}
+
+var ANIMATION_RANGE_NAME_SET = ANIMATION_RANGE_NAMES;
+
+function isPlainRangeOffset(value: string): boolean {
+  var lower = value.toLowerCase();
+  if (lower === 'normal') return false;
+  for (var i = 0; i < ANIMATION_RANGE_NAME_SET.length; i++) {
+    var name = ANIMATION_RANGE_NAME_SET[i]!;
+    if (lower === name || lower.indexOf(name + ' ') === 0) return false;
+  }
+  return true;
+}
+
+function animationRangeShorthandValue(get: (name: string) => string): string {
+  var start = get('animation-range-start');
+  var end = get('animation-range-end');
+  if (start === '' || end === '') return '';
+  var startLower = start.toLowerCase();
+  var endLower = end.toLowerCase();
+  if (WIDE.test(startLower) || WIDE.test(endLower)) {
+    return startLower === endLower ? startLower : '';
+  }
+  var startItems = splitTopLevelCommas(start);
+  var endItems = splitTopLevelCommas(end);
+  if (startItems.length !== endItems.length) return '';
+  var out: string[] = [];
+  for (var i = 0; i < startItems.length; i++) {
+    var s = startItems[i]!;
+    var e = endItems[i]!;
+    if (s === '') return '';
+    if (e === '' || s === e) {
+      out.push(s);
+      continue;
+    }
+    var eLower = e.toLowerCase();
+    if ((eLower === 'normal' || eLower === '100%') && isPlainRangeOffset(s)) {
+      out.push(s);
+      continue;
+    }
+    var sLower = s.toLowerCase();
+    if (eLower.indexOf(' ') === -1 && sLower.indexOf(eLower + ' ') === 0) {
+      out.push(s);
+      continue;
+    }
+    out.push(s + ' ' + e);
+  }
+  return out.join(', ');
 }

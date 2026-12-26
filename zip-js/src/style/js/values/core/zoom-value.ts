@@ -683,15 +683,20 @@ export function evaluateMathNumberText(
   element?: Element | null,
   allowPercent: boolean = false,
 ): number | null {
-  var container: number | null = null;
+  var metrics = containerMetricsOf(element);
+  var container = metrics.width;
   var result = evaluate(
     closeParensText(String(raw).trim()),
     ctx,
     function () {
-      if (container === null) container = containerWidthOf(element);
       return container;
     },
     siblingIndexFor(element),
+    'keep',
+    container,
+    function () {
+      return metrics;
+    },
   );
   if (result === null) return null;
   if (result.kind === 'number') return result.value;

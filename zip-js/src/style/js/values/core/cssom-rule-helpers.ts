@@ -100,12 +100,14 @@ function isGroupingKind(kind: string): boolean {
     kind === 'supports' ||
     kind === 'container' ||
     kind === 'layer-block' ||
-    kind === 'scope'
+    kind === 'scope' ||
+    kind === 'starting-style'
   );
 }
 
 function groupPrelude(rule: object, state: RuleState): string {
   var extra = state.extra || {};
+  if (state.kind === 'starting-style') return '@starting-style';
   if (state.kind === 'scope') {
     var scopeText = '@scope';
     if (extra.start) scopeText += ' ' + extra.start;
@@ -204,7 +206,8 @@ export function ruleCssText(rule: object): string {
     (state.dirty === true ||
       state.parentRule !== null ||
       state.kind === 'scope' ||
-      state.kind === 'container')
+      state.kind === 'container' ||
+      state.kind === 'starting-style')
   ) {
     var header = groupPrelude(rule, state);
     var groupChildren = childCssTexts(rule);

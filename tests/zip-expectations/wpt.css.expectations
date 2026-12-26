@@ -598,36 +598,6 @@ fail css/css-animations/keyframes-unrelated-custom-property.html @wpt.css 1 test
 fail css/css-animations/missing-values-first-keyframe.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
 fail css/css-animations/missing-values-last-keyframe.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
 fail css/css-animations/missing-values-middle-keyframe.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
-fail css/css-animations/parsing/animation-composition-computed.tentative.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
-fail css/css-animations/parsing/animation-composition-valid.tentative.html @wpt.css 4 tests, 3 passed, 1 failed, 0 timed out, 0.1s
-fail css/css-animations/parsing/animation-computed.html @wpt.css 15 tests, 0 passed, 15 failed, 0 timed out, 0.2s
-fail css/css-animations/parsing/animation-delay-computed.html @wpt.css 4 tests, 0 passed, 4 failed, 0 timed out, 0.2s
-fail css/css-animations/parsing/animation-delay-invalid.html @wpt.css not triaged
-fail css/css-animations/parsing/animation-direction-invalid.html @wpt.css not triaged
-fail css/css-animations/parsing/animation-duration-computed.html @wpt.css 15 tests, 0 passed, 15 failed, 0 timed out, 0.2s
-fail css/css-animations/parsing/animation-duration-invalid.html @wpt.css not triaged
-fail css/css-animations/parsing/animation-fill-mode-computed.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
-fail css/css-animations/parsing/animation-fill-mode-valid.html @wpt.css 5 tests, 4 passed, 1 failed, 0 timed out, 0.1s
-fail css/css-animations/parsing/animation-invalid.html @wpt.css 8 tests, 0 passed, 8 failed, 0 timed out, 0.2s
-fail css/css-animations/parsing/animation-iteration-count-computed.html @wpt.css 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
-fail css/css-animations/parsing/animation-iteration-count-invalid.html @wpt.css not triaged
-fail css/css-animations/parsing/animation-name-computed.html @wpt.css 27 tests, 0 passed, 27 failed, 0 timed out, 0.3s
-fail css/css-animations/parsing/animation-name-invalid.html @wpt.css not triaged
-fail css/css-animations/parsing/animation-name-valid.html @wpt.css 27 tests, 0 passed, 27 failed, 0 timed out, 0.3s
-fail css/css-animations/parsing/animation-play-state-computed.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
-fail css/css-animations/parsing/animation-play-state-valid.html @wpt.css 3 tests, 2 passed, 1 failed, 0 timed out, 0.1s
-fail css/css-animations/parsing/animation-range-end-computed.html @wpt.css 29 tests, 0 passed, 29 failed, 0 timed out, 0.2s
-fail css/css-animations/parsing/animation-range-end-valid.html @wpt.css 24 tests, 0 passed, 24 failed, 0 timed out, 0.2s
-fail css/css-animations/parsing/animation-range-shorthand-end-zero-offset.html @wpt.css 6 tests, 0 passed, 6 failed, 0 timed out, 0.2s
-fail css/css-animations/parsing/animation-range-shorthand.html @wpt.css 133 tests, 23 passed, 110 failed, 0 timed out, 0.5s
-fail css/css-animations/parsing/animation-range-start-computed.html @wpt.css 30 tests, 0 passed, 30 failed, 0 timed out, 0.2s
-fail css/css-animations/parsing/animation-range-start-valid.html @wpt.css 26 tests, 0 passed, 26 failed, 0 timed out, 0.2s
-fail css/css-animations/parsing/animation-shorthand.html @wpt.css 36 tests, 0 passed, 36 failed, 0 timed out, 0.3s
-fail css/css-animations/parsing/animation-timing-function-invalid.html @wpt.css not triaged
-fail css/css-animations/parsing/animation-valid.html @wpt.css 12 tests, 9 passed, 3 failed, 0 timed out, 0.2s
-fail css/css-animations/parsing/keyframe-selectors.html @wpt.css 14 tests, 0 passed, 14 failed, 0 timed out, 0.2s
-fail css/css-animations/parsing/keyframes-allowed-properties.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
-fail css/css-animations/parsing/keyframes-name-invalid.html @wpt.css not triaged
 fail css/css-animations/pending-style-changes-001.html @wpt.css 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
 fail css/css-animations/position-relative-to-static-z-index.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
 fail css/css-animations/responsive/column-rule-color-001.html @wpt.css 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
@@ -5039,22 +5009,6 @@ fail css/css-transitions/inheritance.html @wpt.css 8 tests, 0 passed, 8 failed, 
 fail css/css-transitions/non-rendered-element-001.html @wpt.css 4 tests, 2 passed, 1 failed, 1 timed out, 0.2s
 fail css/css-transitions/non-rendered-element-002.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
 fail css/css-transitions/non-rendered-element-004.tentative.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
-fail css/css-transitions/parsing/starting-style-parsing.html @wpt.css 5 tests, 0 passed, 5 failed, 0 timed out, 0.2s
-fail css/css-transitions/parsing/transition-behavior.html @wpt.css 28 tests, 1 passed, 27 failed, 0 timed out, 0.3s
-fail css/css-transitions/parsing/transition-computed.html @wpt.css 10 tests, 0 passed, 10 failed, 0 timed out, 0.2s
-fail css/css-transitions/parsing/transition-delay-computed.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
-fail css/css-transitions/parsing/transition-delay-invalid.html @wpt.css not triaged
-fail css/css-transitions/parsing/transition-duration-computed.html @wpt.css 3 tests, 0 passed, 3 failed, 0 timed out, 0.2s
-fail css/css-transitions/parsing/transition-duration-invalid.html @wpt.css not triaged
-fail css/css-transitions/parsing/transition-invalid.html @wpt.css 5 tests, 0 passed, 5 failed, 0 timed out, 0.2s
-fail css/css-transitions/parsing/transition-property-computed.html @wpt.css 10 tests, 0 passed, 10 failed, 0 timed out, 0.2s
-fail css/css-transitions/parsing/transition-property-invalid.html @wpt.css not triaged
-fail css/css-transitions/parsing/transition-property-valid.html @wpt.css 10 tests, 0 passed, 10 failed, 0 timed out, 0.2s
-fail css/css-transitions/parsing/transition-shorthand.html @wpt.css 18 tests, 0 passed, 18 failed, 0 timed out, 0.2s
-fail css/css-transitions/parsing/transition-timing-function-computed.html @wpt.css 22 tests, 0 passed, 22 failed, 0 timed out, 0.2s
-fail css/css-transitions/parsing/transition-timing-function-invalid.html @wpt.css not triaged
-fail css/css-transitions/parsing/transition-timing-function-valid.html @wpt.css 22 tests, 0 passed, 22 failed, 0 timed out, 0.3s
-fail css/css-transitions/parsing/transition-valid.html @wpt.css 10 tests, 7 passed, 3 failed, 0 timed out, 0.2s
 fail css/css-transitions/properties-value-001.html @wpt.css 580 tests, 0 passed, 50 failed, 530 timed out, 56.8s
 fail css/css-transitions/properties-value-002.html @wpt.css 18 tests, 0 passed, 9 failed, 9 timed out, 1.0s
 fail css/css-transitions/properties-value-003.html @wpt.css 122 tests, 0 passed, 50 failed, 72 timed out, 59.1s

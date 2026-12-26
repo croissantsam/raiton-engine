@@ -1214,3 +1214,8 @@ For the current full-run numbers, see [`conformance/README.md`](conformance/READ
 - 2026-12-26: finished the `css/css-scroll-anchoring/parsing` files.
 
 - 2026-12-26: finished the `css/css-scroll-snap/scroll-initial-target/parsing` files.
+
+- 2026-12-26: finished the `css/css-animations/parsing` and
+  `css/css-transitions/parsing` files. Animation and transition longhands,
+  shorthands, keyframe names and selectors, easing functions, range offsets
+  and `@starting-style` parsing now pass.
