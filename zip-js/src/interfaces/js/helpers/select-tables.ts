@@ -488,6 +488,7 @@ export function syncSelectedContent(select: El, force?: boolean) {
 }
 
 var PENDING_SELECTEDCONTENT = new WeakSet<El>();
+var MOVED_OPTIONS = new WeakSet<El>();
 var CONTENT_VERSION = new WeakMap<El, number>();
 var MOVED_CONTENTS: El[] = [];
 var MOVED_VERSION = new WeakMap<El, number>();
@@ -544,6 +545,9 @@ export function selectBeforeRemove(node: El): void {
         typeof node.querySelectorAll === 'function' ? node.querySelectorAll('option') : [];
       for (var index = 0; index < found.length; index++)
         options.push(found[index] as unknown as El);
+      for (var markIndex = 0; markIndex < options.length; markIndex++) {
+        MOVED_OPTIONS.add(options[markIndex]!);
+      }
       var changed = false;
       for (var optionIndex = 0; optionIndex < options.length; optionIndex++) {
         if (selectednessOf(options[optionIndex]!)) changed = true;
@@ -601,6 +605,7 @@ function selectedContentPostConnection(node: unknown): void {
   if (element.nodeType !== 1) return;
   var name = String(element.localName || '').toLowerCase();
   if (name === 'selectedcontent') {
+    if (MOVED_CONTENTS.indexOf(element) >= 0) return;
     var owner = selectOfNode(element);
     if (owner === null || owner.isConnected !== true) return;
     if (plainHas(owner, 'multiple')) return;
@@ -613,6 +618,16 @@ function selectedContentPostConnection(node: unknown): void {
     var select = selectOfNode(element);
     if (select === null || select.isConnected !== true) return;
     if (plainHas(select, 'multiple')) return;
+    if (MOVED_OPTIONS.has(element)) {
+      var movedSelect = select;
+      PENDING_SELECTEDCONTENT.delete(movedSelect);
+      var movedUpdate = function () {
+        syncSelectedContent(movedSelect, false);
+      };
+      if (typeof globalThis.queueMicrotask === 'function') globalThis.queueMicrotask(movedUpdate);
+      else void Promise.resolve().then(movedUpdate);
+      return;
+    }
     if (!PENDING_SELECTEDCONTENT.has(select)) return;
     PENDING_SELECTEDCONTENT.delete(select);
     syncSelectedContent(select, false);
@@ -858,7 +873,23 @@ export function selectOptionsInserted(nodes: El[] | El | null | undefined) {
         selectedContentChild.firstChild === undefined ||
         SELECT_NONE_STATE.has(target))
     ) {
-      syncSelectedContent(target, false);
+      var moved = false;
+      for (var movedIndex = 0; movedIndex < insertedOptions.length; movedIndex++) {
+        if (MOVED_OPTIONS.has(insertedOptions[movedIndex]!)) {
+          moved = true;
+          MOVED_OPTIONS.delete(insertedOptions[movedIndex]!);
+        }
+      }
+      if (moved) {
+        var movedTarget = target;
+        var runMoved = function () {
+          syncSelectedContent(movedTarget, false);
+        };
+        if (typeof globalThis.queueMicrotask === 'function') globalThis.queueMicrotask(runMoved);
+        else void Promise.resolve().then(runMoved);
+      } else {
+        syncSelectedContent(target, false);
+      }
     }
   }
   if (
@@ -872,7 +903,11 @@ export function selectOptionsInserted(nodes: El[] | El | null | undefined) {
     var name = String(insertedNode.localName || '').toLowerCase();
     if (name === 'selectedcontent') {
       var ownerSelect = selectOfNode(insertedNode);
-      if (ownerSelect !== null && ownerSelect.isConnected === true)
+      if (
+        ownerSelect !== null &&
+        ownerSelect.isConnected === true &&
+        MOVED_CONTENTS.indexOf(insertedNode) < 0
+      )
         syncSelectedContent(ownerSelect, plainHas(ownerSelect, 'multiple'));
     } else if (name === 'select') {
       if (insertedNode.isConnected === true) syncSelectedContent(insertedNode, false);
