@@ -6,6 +6,7 @@ import {
   parseStyleBlock,
 } from './counter-rules';
 import type { ParsedRule } from './counter-rules';
+import { parseContainerAtPrelude } from './container-query';
 import { parse } from './properties';
 import type { StyleItem } from './computed-values';
 import { CSSImportRule, CSSStyleSheet } from './stylesheets';
@@ -264,27 +265,27 @@ export function makeRule(
     }
     if (name === 'container') {
       var containerRule = Object.create(CSSContainerRule.prototype);
-      var containerRest = prelude.replace(/^@container\b/i, '').trim();
-      var containerName = '';
-      var containerQuery = containerRest;
-      var nameMatch = /^([A-Za-z_][A-Za-z0-9_-]*)\s+([\s\S]+)$/.exec(containerRest);
-      if (nameMatch !== null && !/^\(/.test(nameMatch[2]!)) {
-        containerName = nameMatch[1]!;
-        containerQuery = nameMatch[2]!.trim();
-      }
+      var parsedContainer = parseContainerAtPrelude(prelude);
+      var containerName = parsedContainer === null ? '' : parsedContainer.name;
+      var containerQuery = parsedContainer === null ? '' : parsedContainer.query;
+      var containerCondition = parsedContainer === null ? '' : parsedContainer.condition;
+      var containerConditions =
+        parsedContainer === null ? [] : parsedContainer.conditions;
+      var containerPrelude = '@container' + (containerCondition === '' ? '' : ' ' + containerCondition);
       RULE_STATE.set(containerRule, {
         kind: 'container',
         type: 0,
         rawCss: raw.cssText || prelude + ' { ' + body + ' }',
-        prelude: prelude,
+        prelude: containerPrelude,
         body: body,
         parentRule: parentRule,
         parentStyleSheet: parentSheet,
         children: [],
         extra: {
-          condition: containerQuery,
+          condition: containerCondition,
           containerName: containerName,
           containerQuery: containerQuery,
+          conditions: containerConditions,
         },
       });
       fillGroupingChildren(containerRule, raw, body, parseRules(body), parentSheet);

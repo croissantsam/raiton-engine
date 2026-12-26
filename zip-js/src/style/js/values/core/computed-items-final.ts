@@ -17,6 +17,70 @@ import {
 import { WIDE_COMPUTED_LOWER } from './computed-items-helpers';
 import type { StyleItem } from './computed-values-types';
 
+var CQ_LENGTH_PROPERTIES: Record<string, boolean> = {
+  'padding-top': true,
+  'padding-right': true,
+  'padding-bottom': true,
+  'padding-left': true,
+  'padding-inline-start': true,
+  'padding-inline-end': true,
+  'padding-block-start': true,
+  'padding-block-end': true,
+  'margin-top': true,
+  'margin-right': true,
+  'margin-bottom': true,
+  'margin-left': true,
+  'margin-inline-start': true,
+  'margin-inline-end': true,
+  'margin-block-start': true,
+  'margin-block-end': true,
+  top: true,
+  right: true,
+  bottom: true,
+  left: true,
+  'inset-block-start': true,
+  'inset-block-end': true,
+  'inset-inline-start': true,
+  'inset-inline-end': true,
+  width: true,
+  height: true,
+  'min-width': true,
+  'min-height': true,
+  'max-width': true,
+  'max-height': true,
+  'inline-size': true,
+  'block-size': true,
+  'min-inline-size': true,
+  'min-block-size': true,
+  'max-inline-size': true,
+  'max-block-size': true,
+  'border-top-width': true,
+  'border-right-width': true,
+  'border-bottom-width': true,
+  'border-left-width': true,
+  'border-inline-start-width': true,
+  'border-inline-end-width': true,
+  'border-block-start-width': true,
+  'border-block-end-width': true,
+  'border-top-left-radius': true,
+  'border-top-right-radius': true,
+  'border-bottom-left-radius': true,
+  'border-bottom-right-radius': true,
+  'outline-width': true,
+  'outline-offset': true,
+  'column-width': true,
+  'column-rule-width': true,
+  'row-gap': true,
+  'column-gap': true,
+  gap: true,
+  'flex-basis': true,
+  'text-indent': true,
+  'letter-spacing': true,
+  'word-spacing': true,
+  'text-underline-offset': true,
+  'text-decoration-thickness': true,
+};
+
 export function finalizeComputedItems(
   element: Element,
   items: StyleItem[],
@@ -28,6 +92,13 @@ export function finalizeComputedItems(
     viewport: { width: number; height: number };
   },
 ): void {
+  for (var cqIndex = 0; cqIndex < items.length; cqIndex++) {
+    var cqItem = items[cqIndex]!;
+    if (CQ_LENGTH_PROPERTIES[cqItem.name] !== true) continue;
+    if (!/cq(?:w|h|i|b|min|max)(?![a-z-])/i.test(cqItem.value)) continue;
+    var cqPx = evaluateLengthText(cqItem.value, flexCtx, element);
+    if (cqPx !== null) cqItem.value = fmtComputedNumber(cqPx) + 'px';
+  }
   var marginLeftPosition = find(items, 'margin-left');
   if (marginLeftPosition !== -1) {
     var marginLeftRaw = String(items[marginLeftPosition]!.value).trim();

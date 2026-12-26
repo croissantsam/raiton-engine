@@ -28,6 +28,7 @@ export var PROPERTIES = (
   'padding-block-start padding-block-end padding-inline-start padding-inline-end ' +
   'margin-block-start margin-block-end margin-inline-start margin-inline-end ' +
   'contain contain-intrinsic-inline-size contain-intrinsic-block-size ' +
+  'container container-name container-type ' +
   'border-radius border-right border-spacing border-style border-top border-width ' +
   'bottom box-shadow box-sizing break-after break-before break-inside box-decoration-break ' +
   'caption-side clear clip clip-path clip-rule color color-adjust ' +

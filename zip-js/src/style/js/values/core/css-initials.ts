@@ -113,6 +113,8 @@ export var INITIAL_VALUES: Record<string, string> = {
   'contain-intrinsic-block-size': 'none',
   'contain-intrinsic-inline-size': 'none',
   'contain-intrinsic-size': 'none',
+  'container-name': 'none',
+  'container-type': 'normal',
   content: 'normal',
   'corner-bottom-left-shape': 'round',
   'corner-bottom-right-shape': 'round',

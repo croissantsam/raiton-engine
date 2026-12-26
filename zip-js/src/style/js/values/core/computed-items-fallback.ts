@@ -31,6 +31,25 @@ export function computedFallbackValue(element: Element, name: string): string {
       return computedFallbackValue(element, longhand);
     });
   }
+  if (name.slice(0, 2) === '--') {
+    var customParent: Node | null =
+      element.assignedSlot !== null && element.assignedSlot !== undefined
+        ? element.assignedSlot
+        : element.parentNode;
+    if (customParent !== null && customParent !== undefined && customParent.nodeType === 11) {
+      var customHost = (customParent as ShadowRoot).host;
+      if (customHost !== null && customHost !== undefined) customParent = customHost;
+    }
+    if (customParent !== null && customParent !== undefined && customParent.nodeType === 1) {
+      var parentCustomItems = computedItems(customParent as Element, '');
+      var parentCustomPosition = find(parentCustomItems, name);
+      if (parentCustomPosition !== -1) {
+        return String(parentCustomItems[parentCustomPosition]!.value);
+      }
+      return computedFallbackValue(customParent as Element, name);
+    }
+    return '';
+  }
   var known =
     FALLBACK_NAMES[name] === true ||
     INITIAL_VALUES[name] !== undefined ||

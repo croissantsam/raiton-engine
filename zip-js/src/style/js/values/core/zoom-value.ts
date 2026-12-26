@@ -8,6 +8,7 @@
 
 import { fmtNum } from './normalize-length';
 import type { StyleCtx } from './state';
+import { containerMetricsForUnits } from './trees';
 
 type Quantity = {
   kind: 'number' | 'percentage' | 'length' | 'angle' | 'time' | 'resolution' | 'flex' | 'none';
@@ -36,24 +37,19 @@ var ANGLE_UNITS: Record<string, number> = {
   turn: Math.PI * 2,
 };
 
+type ContainerMetrics = {
+  width: number;
+  height: number;
+  inline: number;
+  block: number;
+};
+
+function containerMetricsOf(element: Element | null | undefined): ContainerMetrics {
+  return containerMetricsForUnits(element);
+}
+
 function containerWidthOf(element: Element | null | undefined): number {
-  var node: Node | null = element === null || element === undefined ? null : element.parentNode;
-  var depth = 0;
-  while (node !== null && node !== undefined && node.nodeType === 1 && depth < 64) {
-    try {
-      var target = node as Element & { ownerDocument?: Document | null };
-      var view = target.ownerDocument?.defaultView ?? globalThis;
-      var style =
-        typeof view.getComputedStyle === 'function' ? view.getComputedStyle(target) : null;
-      var width =
-        style === null || style === undefined ? '' : String(style.getPropertyValue('width'));
-      var match = /^(\d+(?:\.\d+)?)px$/.exec(width.trim());
-      if (match !== null) return Number(match[1]);
-    } catch (error) {}
-    node = node.parentNode;
-    depth++;
-  }
-  return (globalThis.innerWidth || 1024) / 1;
+  return containerMetricsOf(element).width;
 }
 
 function unitQuantity(
@@ -63,6 +59,7 @@ function unitQuantity(
   container: number,
   percentMode: PercentMode,
   percentBasis: number,
+  metrics?: ContainerMetrics | null,
 ): Quantity | null {
   if (unit === '') return { kind: 'number', value: number };
   if (unit === '%') {
@@ -99,8 +96,26 @@ function unitQuantity(
   if (unit === 'vh') return { kind: 'length', value: (number * height) / 100 };
   if (unit === 'vmin') return { kind: 'length', value: (number * Math.min(width, height)) / 100 };
   if (unit === 'vmax') return { kind: 'length', value: (number * Math.max(width, height)) / 100 };
-  if (unit === 'cqw') return { kind: 'length', value: (number * container) / 100 };
-  if (unit === 'cqh') return { kind: 'length', value: (number * height) / 100 };
+  if (unit === 'cqw') {
+    return { kind: 'length', value: (number * (metrics ? metrics.width : width)) / 100 };
+  }
+  if (unit === 'cqh') {
+    return { kind: 'length', value: (number * (metrics ? metrics.height : height)) / 100 };
+  }
+  if (unit === 'cqi') {
+    return { kind: 'length', value: (number * (metrics ? metrics.inline : width)) / 100 };
+  }
+  if (unit === 'cqb') {
+    return { kind: 'length', value: (number * (metrics ? metrics.block : height)) / 100 };
+  }
+  if (unit === 'cqmin') {
+    var minBase = metrics ? Math.min(metrics.inline, metrics.block) : Math.min(width, height);
+    return { kind: 'length', value: (number * minBase) / 100 };
+  }
+  if (unit === 'cqmax') {
+    var maxBase = metrics ? Math.max(metrics.inline, metrics.block) : Math.max(width, height);
+    return { kind: 'length', value: (number * maxBase) / 100 };
+  }
   if (unit === 'ex') return { kind: 'length', value: number * font * 0.52 };
   if (unit === 'ch') return { kind: 'length', value: number * font * 0.5 };
   if (unit === 'cap') return { kind: 'length', value: number * font * 0.7 };
@@ -181,6 +196,7 @@ function evaluate(
   siblingIndex: number = 1,
   percentMode: PercentMode = 'keep',
   percentBasis: number = 0,
+  metrics?: () => ContainerMetrics | null,
 ): Quantity | null {
   var tokens = tokenize(source);
   if (tokens === null || tokens.length === 0) return null;
@@ -196,7 +212,15 @@ function evaluate(
     if (token === undefined) return null;
     if (token.type === 'number') {
       position++;
-      return unitQuantity(token.unit, token.number, ctx, container(), percentMode, percentBasis);
+      return unitQuantity(
+        token.unit,
+        token.number,
+        ctx,
+        container(),
+        percentMode,
+        percentBasis,
+        metrics ? metrics() : null,
+      );
     }
     if (token.type === 'op' && (token.op === '(' || token.op === '-' || token.op === '+')) {
       if (token.op !== '(') {
@@ -516,7 +540,8 @@ function evaluateWithMode(
   element: Element | null | undefined,
   percentMode: PercentMode,
 ): Quantity | null {
-  var container = containerWidthOf(element);
+  var metrics = containerMetricsOf(element);
+  var container = metrics.width;
   return evaluate(
     closeParensText(String(raw).trim()),
     ctx,
@@ -526,6 +551,9 @@ function evaluateWithMode(
     siblingIndexFor(element),
     percentMode,
     container,
+    function () {
+      return metrics;
+    },
   );
 }
 

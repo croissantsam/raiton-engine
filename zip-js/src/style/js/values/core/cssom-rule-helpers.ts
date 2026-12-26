@@ -54,8 +54,7 @@ function groupPrelude(rule: object, state: RuleState): string {
   if (state.kind === 'media') return '@media ' + (extra.condition || '');
   if (state.kind === 'supports') return '@supports ' + (extra.condition || '');
   if (state.kind === 'container') {
-    var name = extra.containerName ? extra.containerName + ' ' : '';
-    return '@container ' + name + (extra.containerQuery || '');
+    return '@container' + (extra.condition ? ' ' + extra.condition : '');
   }
   if (state.kind === 'layer-block') return '@layer ' + (extra.name || '');
   return ruleState(rule).prelude || '';
@@ -95,7 +94,10 @@ export function ruleCssText(rule: object): string {
   }
   if (
     isGroupingKind(state.kind) &&
-    (state.dirty === true || state.parentRule !== null || state.kind === 'scope')
+    (state.dirty === true ||
+      state.parentRule !== null ||
+      state.kind === 'scope' ||
+      state.kind === 'container')
   ) {
     var header = groupPrelude(rule, state);
     var groupChildren = childCssTexts(rule);

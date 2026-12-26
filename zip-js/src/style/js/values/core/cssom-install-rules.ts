@@ -332,6 +332,15 @@ export function installRulePrototypesAndAccessors(): void {
   defineAccessor(CSSContainerRule.prototype, 'containerQuery', function () {
     return (ruleState(this).extra!.containerQuery as string) || '';
   });
+  defineAccessor(CSSContainerRule.prototype, 'conditions', function () {
+    var extra = ruleState(this).extra!;
+    var entries = extra.conditions || [
+      { name: extra.containerName || '', query: extra.containerQuery || '' },
+    ];
+    return entries.map(function (entry) {
+      return { name: entry.name, query: entry.query };
+    });
+  });
 
   defineAccessor(CSSNamespaceRule.prototype, 'namespaceURI', function () {
     return (ruleState(this).extra!.uri as string) || '';

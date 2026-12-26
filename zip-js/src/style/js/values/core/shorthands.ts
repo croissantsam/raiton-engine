@@ -29,6 +29,7 @@ import {
   viewTimelineShorthand,
 } from './timeline-props';
 import { expandListStyleShorthand, listStyleShorthandValue } from './list-values';
+import { containerShorthandValue, expandContainerShorthand } from './container-values';
 
 var WIDE = /^(?:inherit|initial|unset|revert|revert-layer)$/;
 
@@ -64,6 +65,7 @@ export function isShorthand(name: string): boolean {
     name === 'place-self' ||
     name === 'flex' ||
     name === 'flex-flow' ||
+    name === 'container' ||
     name === 'list-style' ||
     name === 'grid-template' ||
     name === 'scroll-timeline' ||
@@ -81,6 +83,7 @@ export function shorthandLonghands(name: string): string[] | null {
   if (name === 'place-self') return ['align-self', 'justify-self'];
   if (name === 'flex') return ['flex-grow', 'flex-shrink', 'flex-basis'];
   if (name === 'flex-flow') return ['flex-direction', 'flex-wrap'];
+  if (name === 'container') return ['container-name', 'container-type'];
   if (name === 'list-style') return ['list-style-position', 'list-style-image', 'list-style-type'];
   if (name === 'grid-row') return ['grid-row-start', 'grid-row-end'];
   if (name === 'grid-column') return ['grid-column-start', 'grid-column-end'];
@@ -119,6 +122,7 @@ export function gapShorthandValue(row: string, column: string): string {
 }
 
 export function shorthandFromValues(name: string, get: (longhand: string) => string): string {
+  if (name === 'container') return containerShorthandValue(get);
   if (isGridShorthand(name)) return gridShorthandValue(name, get);
   if (name === 'scroll-timeline') return scrollTimelineShorthand(get);
   if (name === 'view-timeline') return viewTimelineShorthand(get);
@@ -639,6 +643,7 @@ export function expandShorthand(name: string, text: string): Array<[string, stri
   if (lower === '') return null;
   if (name === 'list-style') return expandListStyleShorthand(trimmed);
   if (isGridShorthand(name)) return expandGridShorthand(name, trimmed);
+  if (name === 'container') return expandContainerShorthand(trimmed);
   if (name === 'flex') return expandFlexValue(trimmed, lower);
   if (name === 'flex-flow') return expandFlexFlowValue(trimmed, lower);
   if (name === 'scroll-timeline' || name === 'view-timeline') {

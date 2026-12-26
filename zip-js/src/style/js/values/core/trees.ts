@@ -17,6 +17,13 @@ import type { RuleState } from './cssom-state';
 import { replaceNesting, selectorHasNesting, splitSelectorText } from './selector-text';
 import { resolveEnvFunctions } from './env';
 import { cssSupports } from '../../../../shared/css-supports';
+import {
+  containerQueryIsStyleOnly,
+  evaluateContainerCondition,
+  evaluateKnownSizeFeature,
+  parseContainerRulePrelude,
+} from './container-query';
+import type { ContainerCondition } from './container-query';
 import { supportsCondition } from '../../../../shared/supports-condition';
 import {
   getDefaultStyleTitle,
@@ -30,6 +37,7 @@ import {
   styleSheetFor,
 } from './stylesheets';
 import type { StyleItem } from './computed-values';
+import { evaluateLengthText } from './zoom-value';
 
 export var previousAttributeSet = zipHost.__zipAttributeSet;
 
@@ -454,25 +462,658 @@ function specifiedRuleValue(element: Element, name: string): string {
       if (matched) found = value;
     }
   } catch (error) {}
+  if (found === '' && name.slice(0, 2) === '--') {
+    var parentNode: Node | null =
+      element.assignedSlot !== null && element.assignedSlot !== undefined
+        ? element.assignedSlot
+        : element.parentNode;
+    if (parentNode !== null && parentNode !== undefined && parentNode.nodeType === 11) {
+      var host = (parentNode as ShadowRoot).host;
+      if (host !== null && host !== undefined) parentNode = host;
+    }
+    if (parentNode !== null && parentNode !== undefined && parentNode.nodeType === 1) {
+      return specifiedRuleValue(parentNode as Element, name);
+    }
+  }
   return found;
 }
 
-function containerConditionMatches(element: Element, condition: string): boolean {
-  var text = condition.trim();
-  var feature = /(width|height)/i.exec(text);
-  if (feature === null) return true;
-  var axis = feature[1]!.toLowerCase();
-  var node: Element | null = element.parentElement;
-  while (node !== null && node !== undefined) {
-    var typeText = specifiedRuleValue(node, 'container-type');
-    if (typeText !== '' && !/^normal$/i.test(typeText)) {
-      var lengthText = specifiedRuleValue(node, axis);
-      var value = containerLengthPx(lengthText);
-      if (isNaN(value)) value = 0;
-      if (axis === 'height' && typeText.toLowerCase() === 'inline-size') return false;
-      return containerFeatureMatches(text, axis, value);
+function containerNamesOf(element: Element): string[] {
+  var text = specifiedRuleValue(element, 'container-name').trim();
+  if (text === '' || /^none$/i.test(text)) return [];
+  return text.split(/\s+/);
+}
+
+function containerTypeOf(element: Element): string {
+  var text = specifiedRuleValue(element, 'container-type').trim().toLowerCase();
+  if (text === '' || text === 'normal') return 'normal';
+  if (text === 'initial' || text === 'unset' || text === 'revert' || text === 'revert-layer') {
+    return 'normal';
+  }
+  return text;
+}
+
+function unitPx(raw: string): number | null {
+  var match = /^([+-]?(?:\d+(?:\.\d+)?|\.\d+))px$/i.exec(raw.trim());
+  return match === null ? null : Number(match[1]);
+}
+
+function specifiedShorthandEdge(element: Element, shorthand: string, side: number): number {
+  var raw = specifiedRuleValue(element, shorthand).trim();
+  if (raw === '') return 0;
+  if (shorthand === 'border') {
+    var first = raw.split(/\s+/)[0] || '';
+    return unitPx(first) || 0;
+  }
+  var parts = raw.split(/\s+/);
+  var index = [0, 1, 2, 3, 1, 2, 3, 0][side]!;
+  return unitPx(parts[index] || parts[0] || '') || 0;
+}
+
+function specifiedPaddingEdge(element: Element, side: number): number {
+  var longhands = ['padding-top', 'padding-right', 'padding-bottom', 'padding-left'];
+  var longhand = unitPx(specifiedRuleValue(element, longhands[side]!));
+  if (longhand !== null) return longhand;
+  return specifiedShorthandEdge(element, 'padding', side);
+}
+
+function specifiedBorderEdge(element: Element, side: number): number {
+  var longhands = [
+    'border-top-width',
+    'border-right-width',
+    'border-bottom-width',
+    'border-left-width',
+  ];
+  var longhand = unitPx(specifiedRuleValue(element, longhands[side]!));
+  if (longhand !== null) return longhand;
+  return specifiedShorthandEdge(element, 'border', side);
+}
+
+function specifiedBoxSize(element: Element, axis: 'width' | 'height', depth = 0): number {
+  if (depth > 20) return 0;
+  var raw = specifiedRuleValue(element, axis).trim();
+  var px = unitPx(raw);
+  var size = 0;
+  if (px !== null) size = px;
+  else {
+    var percent = /^([+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+))%$/.exec(raw);
+    if (percent !== null) {
+      var parent = element.parentElement;
+      if (parent !== null && parent !== undefined) {
+        size = (specifiedBoxSize(parent, axis, depth + 1) * Number(percent[1])) / 100;
+      }
+    }
+  }
+  if (specifiedRuleValue(element, 'box-sizing').trim() === 'border-box') {
+    if (axis === 'width') {
+      size -= specifiedPaddingEdge(element, 1) + specifiedPaddingEdge(element, 3);
+      size -= specifiedBorderEdge(element, 1) + specifiedBorderEdge(element, 3);
+    } else {
+      size -= specifiedPaddingEdge(element, 0) + specifiedPaddingEdge(element, 2);
+      size -= specifiedBorderEdge(element, 0) + specifiedBorderEdge(element, 2);
+    }
+    if (size < 0) size = 0;
+  }
+  return size;
+}
+
+function specifiedWritingMode(element: Element): string {
+  var node: Element | null = element;
+  var depth = 0;
+  while (node !== null && node !== undefined && depth < 64) {
+    var value = specifiedRuleValue(node, 'writing-mode').trim();
+    if (value !== '' && !/^(?:initial|inherit|unset|revert|revert-layer)$/i.test(value)) {
+      return value;
     }
     node = node.parentElement;
+    depth++;
+  }
+  return 'horizontal-tb';
+}
+
+var DEFAULT_INLINE_ELEMENTS: Record<string, boolean> = {
+  span: true,
+  a: true,
+  em: true,
+  strong: true,
+  small: true,
+  b: true,
+  i: true,
+  u: true,
+  s: true,
+  code: true,
+  label: true,
+  abbr: true,
+  cite: true,
+  dfn: true,
+  kbd: true,
+  mark: true,
+  q: true,
+  samp: true,
+  sub: true,
+  sup: true,
+  time: true,
+  var: true,
+};
+
+function nodeDisplayForContainer(node: Element): string {
+  var display = specifiedRuleValue(node, 'display').trim().toLowerCase();
+  if (display !== '' && !/^(?:initial|inherit|unset|revert|revert-layer)$/i.test(display)) {
+    return display;
+  }
+  var local = String(node.localName || '').toLowerCase();
+  if (node.namespaceURI === SVG_NS && local !== 'foreignobject') return 'inline';
+  if (DEFAULT_INLINE_ELEMENTS[local] === true) return 'inline';
+  return 'block';
+}
+
+var UNIT_INADMISSIBLE_DISPLAYS: Record<string, boolean> = {
+  inline: true,
+  contents: true,
+  none: true,
+  table: true,
+  'table-cell': true,
+  'table-row': true,
+  'table-row-group': true,
+  'table-header-group': true,
+  'table-footer-group': true,
+  'table-column': true,
+  'table-column-group': true,
+  'table-caption': true,
+};
+
+export function containerMetricsForUnits(element: Element | null | undefined): {
+  width: number;
+  height: number;
+  inline: number;
+  block: number;
+} {
+  var target = element as Element | null | undefined;
+  var ownerDocument = target?.ownerDocument;
+  var view = ownerDocument?.defaultView ?? globalThis;
+  var viewportWidth = 0;
+  var viewportHeight = 0;
+  try {
+    viewportWidth = Number((view as any).innerWidth) || 0;
+    viewportHeight = Number((view as any).innerHeight) || 0;
+  } catch (error) {}
+  if (!viewportWidth) viewportWidth = globalThis.innerWidth || 1024;
+  if (!viewportHeight) viewportHeight = globalThis.innerHeight || 768;
+  var widthBase: number | null = null;
+  var heightBase: number | null = null;
+  var node: Element | null = flatTreeParent(target);
+  var depth = 0;
+  while (node !== null && node !== undefined && depth < 64) {
+    var type = containerTypeOf(node);
+    var display = nodeDisplayForContainer(node);
+    if (
+      (type === 'size' || type === 'inline-size') &&
+      UNIT_INADMISSIBLE_DISPLAYS[display] !== true
+    ) {
+      var vertical = /^vertical|^sideways/i.test(specifiedWritingMode(node));
+      var supportsWidth = type === 'size' || (type === 'inline-size' && !vertical);
+      var supportsHeight = type === 'size' || (type === 'inline-size' && vertical);
+      if (widthBase === null && supportsWidth) {
+        widthBase = specifiedBoxSize(node, 'width');
+      }
+      if (heightBase === null && supportsHeight) {
+        heightBase = specifiedBoxSize(node, 'height');
+      }
+      if (widthBase !== null && heightBase !== null) break;
+    }
+    node = flatTreeParent(node);
+    depth++;
+  }
+  if (widthBase === null) widthBase = viewportWidth;
+  if (heightBase === null) heightBase = viewportHeight;
+  var targetWriting = target === null || target === undefined ? '' : specifiedWritingMode(target);
+  var targetVertical = /^vertical|^sideways/i.test(targetWriting);
+  return {
+    width: widthBase,
+    height: heightBase,
+    inline: targetVertical ? heightBase : widthBase,
+    block: targetVertical ? widthBase : heightBase,
+  };
+}
+
+function flatTreeParent(node: Element | null | undefined): Element | null {
+  if (node === null || node === undefined) return null;
+  var slot = (node as Element & { assignedSlot?: Element | null }).assignedSlot;
+  if (slot !== null && slot !== undefined) return slot;
+  if (node.parentElement !== null && node.parentElement !== undefined) return node.parentElement;
+  var parentNode = node.parentNode;
+  if (
+    parentNode !== null &&
+    parentNode !== undefined &&
+    parentNode.nodeType === 11 &&
+    (parentNode as ShadowRoot).host !== null &&
+    (parentNode as ShadowRoot).host !== undefined
+  ) {
+    return (parentNode as ShadowRoot).host;
+  }
+  return null;
+}
+
+function containerLengthOf(element: Element, name: string, depth = 0): number {
+  if (depth > 20) return 0;
+  var raw = specifiedRuleValue(element, name).trim();
+  var value = containerLengthPx(raw);
+  if (!isNaN(value)) return value;
+  if (raw === '' || /^(?:auto|initial|unset|revert|revert-layer)$/i.test(raw)) {
+    if (name === 'width') {
+      var doc = element.ownerDocument || globalThis.document;
+      var view = doc === null || doc === undefined ? globalThis : (doc.defaultView ?? globalThis);
+      return Number((view as any).innerWidth) || globalThis.innerWidth || 1024;
+    }
+    return 0;
+  }
+  var percent = /^([+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+))%$/.exec(raw);
+  if (percent !== null) {
+    var parent = flatTreeParent(element);
+    if (parent !== null && parent !== undefined) {
+      return (containerLengthOf(parent, name, depth + 1) * Number(percent[1])) / 100;
+    }
+  }
+  return 0;
+}
+
+function containerQueryAxes(query: string, vertical: boolean): { width: boolean; height: boolean } {
+  var needsWidth = /(?:^|[^A-Za-z0-9_-])(?:min-|max-)?width(?![A-Za-z0-9_-])/i.test(query);
+  var needsHeight = /(?:^|[^A-Za-z0-9_-])(?:min-|max-)?height(?![A-Za-z0-9_-])/i.test(query);
+  if (/(?:^|[^A-Za-z0-9_-])inline-size(?![A-Za-z0-9_-])/i.test(query)) {
+    if (vertical) needsHeight = true;
+    else needsWidth = true;
+  }
+  if (/(?:^|[^A-Za-z0-9_-])block-size(?![A-Za-z0-9_-])/i.test(query)) {
+    if (vertical) needsWidth = true;
+    else needsHeight = true;
+  }
+  if (/(?:^|[^A-Za-z0-9_-])(?:aspect-ratio|orientation)(?![A-Za-z0-9_-])/i.test(query)) {
+    needsWidth = true;
+    needsHeight = true;
+  }
+  return { width: needsWidth, height: needsHeight };
+}
+
+function resolveStyleAttr(node: Element, raw: string): string | null {
+  var attrMatch = /^attr\(\s*([\s\S]*?)\s*\)$/i.exec(raw.trim());
+  if (attrMatch === null) return null;
+  var attrBody = attrMatch[1]!.trim();
+  var attrName = attrBody;
+  var typed = false;
+  if (attrBody.charAt(0) === '{') {
+    var braceClose = attrBody.indexOf('}');
+    if (braceClose === -1) return null;
+    var inner = attrBody.slice(1, braceClose).trim();
+    var nameMatch = /^[^\s)]+/.exec(inner);
+    if (nameMatch === null) return null;
+    attrName = nameMatch[0]!;
+    typed = /\btype\s*\(/i.test(inner);
+  } else {
+    var headMatch = /^[^\s,)]+/.exec(attrBody);
+    if (headMatch === null) return null;
+    attrName = headMatch[0]!;
+    typed = /\btype\s*\(/i.test(attrBody);
+  }
+  var attrValue = typeof node.getAttribute === 'function' ? node.getAttribute(attrName) : null;
+  if (attrValue === null || attrValue === undefined) return null;
+  var text = String(attrValue).trim();
+  if (typed && /type\s*\(\s*<[^>]*(?:custom-ident|ident)[^>]*>/i.test(attrBody)) {
+    return text;
+  }
+  return '"' + text + '"';
+}
+
+function resolveStyleVars(node: Element, value: string, depth = 0): string | null {
+  if (depth > 10) return null;
+  var match = /var\(\s*(--[A-Za-z0-9_-]+)(?:\s*,\s*([\s\S]*))?\)/i.exec(value);
+  if (match === null) return value;
+  var actual = specifiedRuleValue(node, match[1]!).trim();
+  if (actual === '') {
+    if (match[2] === undefined) return null;
+    actual = resolveStyleVars(node, match[2].trim(), depth + 1) || '';
+    if (actual === '') return null;
+  } else if (/^attr\(/i.test(actual)) {
+    var resolvedAttr = resolveStyleAttr(node, actual);
+    if (resolvedAttr === null) return null;
+    actual = resolvedAttr;
+  } else if (/var\(/i.test(actual)) {
+    var resolvedVar = resolveStyleVars(node, actual, depth + 1);
+    if (resolvedVar === null) return null;
+    actual = resolvedVar;
+  }
+  var replaced = value.slice(0, match.index) + actual + value.slice(match.index + match[0].length);
+  return resolveStyleVars(node, replaced, depth + 1);
+}
+
+function stripStyleOuterParens(text: string): string {
+  var result = text.trim();
+  while (result.charAt(0) === '(') {
+    var depth = 0;
+    var close = -1;
+    for (var index = 0; index < result.length; index++) {
+      var ch = result.charAt(index);
+      if (ch === '(') depth++;
+      else if (ch === ')') {
+        depth--;
+        if (depth === 0) {
+          close = index;
+          break;
+        }
+      }
+    }
+    if (close !== result.length - 1) break;
+    result = result.slice(1, close).trim();
+  }
+  return result;
+}
+
+function splitStyleTopLevel(text: string, word: string): string[] {
+  var pieces: string[] = [];
+  var depth = 0;
+  var quote = '';
+  var start = 0;
+  for (var index = 0; index < text.length; index++) {
+    var ch = text.charAt(index);
+    if (quote !== '') {
+      if (ch === '\\') index++;
+      else if (ch === quote) quote = '';
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+      continue;
+    }
+    if (ch === '(') depth++;
+    else if (ch === ')') depth--;
+    if (depth !== 0 || index + word.length > text.length) continue;
+    if (text.slice(index, index + word.length).toLowerCase() !== word) continue;
+    var before = index === 0 ? '' : text.charAt(index - 1);
+    var after = index + word.length >= text.length ? '' : text.charAt(index + word.length);
+    if (/\s/.test(before) && /\s/.test(after)) {
+      pieces.push(text.slice(start, index).trim());
+      start = index + word.length;
+      index += word.length - 1;
+    }
+  }
+  if (pieces.length === 0) return [];
+  pieces.push(text.slice(start).trim());
+  return pieces;
+}
+
+function combineStyleAnd(values: Array<boolean | 'unknown'>): boolean | 'unknown' {
+  var unknown = false;
+  for (var index = 0; index < values.length; index++) {
+    if (values[index] === false) return false;
+    if (values[index] === 'unknown') unknown = true;
+  }
+  return unknown ? 'unknown' : true;
+}
+
+function combineStyleOr(values: Array<boolean | 'unknown'>): boolean | 'unknown' {
+  var hasTrue = false;
+  for (var index = 0; index < values.length; index++) {
+    if (values[index] === 'unknown') return 'unknown';
+    if (values[index] === true) hasTrue = true;
+  }
+  return hasTrue;
+}
+
+function evaluateStyleExpression(
+  node: Element,
+  text: string,
+  unknownStyle: boolean,
+  depth = 0,
+): boolean | 'unknown' {
+  if (depth > 24) return 'unknown';
+  var trimmed = text.trim();
+  if (trimmed === '') return 'unknown';
+  var notMatch = /^not(?![A-Za-z0-9_-])\s+/i.exec(trimmed);
+  if (notMatch !== null) {
+    var negated = evaluateStyleExpression(
+      node,
+      trimmed.slice(notMatch[0].length),
+      unknownStyle,
+      depth + 1,
+    );
+    if (negated === 'unknown') return 'unknown';
+    return !negated;
+  }
+  var inner = stripStyleOuterParens(trimmed);
+  var orPieces = splitStyleTopLevel(inner, 'or');
+  if (orPieces.length > 0) {
+    return combineStyleOr(
+      orPieces.map(function (piece) {
+        return evaluateStyleExpression(node, piece, unknownStyle, depth + 1);
+      }),
+    );
+  }
+  var andPieces = splitStyleTopLevel(inner, 'and');
+  if (andPieces.length > 0) {
+    return combineStyleAnd(
+      andPieces.map(function (piece) {
+        return evaluateStyleExpression(node, piece, unknownStyle, depth + 1);
+      }),
+    );
+  }
+  return evaluateStyleLeaf(node, inner, unknownStyle);
+}
+
+function evaluateStyleLeaf(
+  node: Element,
+  inner: string,
+  unknownStyle: boolean,
+): boolean | 'unknown' {
+  if (unknownStyle) return 'unknown';
+  var trimmed = stripStyleOuterParens(inner);
+  if (trimmed === '') return 'unknown';
+  var colon = trimmed.indexOf(':');
+  if (colon !== -1) {
+    var name = trimmed.slice(0, colon).trim();
+    var expected = trimmed.slice(colon + 1).trim();
+    var actual = specifiedRuleValue(node, name).trim();
+    if (expected === '') return actual !== '';
+    if (/^attr\(/i.test(actual)) {
+      var resolvedActualAttr = resolveStyleAttr(node, actual);
+      if (resolvedActualAttr === null) return false;
+      actual = resolvedActualAttr;
+    } else if (/var\(/i.test(actual)) {
+      var resolvedActualVar = resolveStyleVars(node, actual);
+      if (resolvedActualVar === null) return false;
+      actual = resolvedActualVar;
+    }
+    if (/^attr\(/i.test(expected)) {
+      var expectedAttr = resolveStyleAttr(node, expected);
+      if (expectedAttr === null) return false;
+      expected = expectedAttr;
+    } else if (/var\(/i.test(expected)) {
+      var expectedVar = resolveStyleVars(node, expected);
+      if (expectedVar === null) return false;
+      expected = expectedVar;
+    }
+    if (/^(?:unset|initial|inherit)$/i.test(expected) && name.slice(0, 2) === '--') {
+      var doc = node.ownerDocument || globalThis.document;
+      if (doc !== null && doc !== undefined && doc.documentElement === node) return true;
+    }
+    return actual === expected;
+  }
+  if (/[<>=]/.test(trimmed)) return false;
+  if (trimmed.slice(0, 2) === '--') return specifiedRuleValue(node, trimmed) !== '';
+  return 'unknown';
+}
+
+function evaluateStyleInner(
+  node: Element,
+  inner: string,
+  unknownStyle: boolean,
+): boolean | 'unknown' {
+  return evaluateStyleExpression(node, inner, unknownStyle);
+}
+
+function queryFontSizes(node: Element): { fontSize: number; rootFontSize: number } {
+  var doc = node.ownerDocument || globalThis.document;
+  var root = doc === null || doc === undefined ? null : doc.documentElement;
+  function fontPx(element: Element | null, parentSize: number, depth: number): number {
+    if (element === null || element === undefined || depth > 64) return parentSize;
+    var raw = specifiedRuleValue(element, 'font-size').trim().toLowerCase();
+    if (raw === '' || raw === 'inherit' || raw === 'unset') {
+      return fontPx(element.parentElement, parentSize, depth + 1);
+    }
+    if (raw === 'initial') return 16;
+    var px = unitPx(raw);
+    if (px !== null) return px;
+    var match = /^([+-]?(?:\d+(?:\.\d+)?|\.\d+))(rem|em|%)$/.exec(raw);
+    if (match !== null) {
+      var amount = Number(match[1]);
+      if (match[2] === 'rem') return amount * fontPx(root, 16, 0);
+      if (match[2] === 'em') return amount * parentSize;
+      return (amount * parentSize) / 100;
+    }
+    if (element === root) return 16;
+    return fontPx(element.parentElement, parentSize, depth + 1);
+  }
+  var rootFont = root === null || root === undefined ? 16 : fontPx(root, 16, 0);
+  var font = fontPx(node, rootFont, 0);
+  return { fontSize: font, rootFontSize: rootFont };
+}
+
+function expandQueryVars(node: Element, text: string, depth = 0): string {
+  if (depth > 12) return text;
+  var lower = text.toLowerCase();
+  var start = lower.indexOf('var(');
+  if (start === -1) return text;
+  var index = start + 4;
+  var level = 1;
+  while (index < text.length && level > 0) {
+    var ch = text.charAt(index);
+    if (ch === '(') level++;
+    else if (ch === ')') level--;
+    index++;
+  }
+  if (level !== 0) return text;
+  var inner = text.slice(start + 4, index - 1);
+  var comma = -1;
+  var innerLevel = 0;
+  for (var ci = 0; ci < inner.length; ci++) {
+    var cch = inner.charAt(ci);
+    if (cch === '(') innerLevel++;
+    else if (cch === ')') innerLevel--;
+    else if (cch === ',' && innerLevel === 0) {
+      comma = ci;
+      break;
+    }
+  }
+  var name = (comma === -1 ? inner : inner.slice(0, comma)).trim();
+  var fallback = comma === -1 ? null : inner.slice(comma + 1).trim();
+  var value = name.slice(0, 2) === '--' ? specifiedRuleValue(node, name).trim() : '';
+  var invalid = value === '' || /^(?:initial|inherit|unset|revert|revert-layer)$/i.test(value);
+  var replacement = value;
+  if (invalid) {
+    if (fallback === null) replacement = '';
+    else replacement = expandQueryVars(node, fallback, depth + 1);
+  } else {
+    replacement = expandQueryVars(node, value, depth + 1);
+  }
+  var next = text.slice(0, start) + replacement + text.slice(index);
+  return expandQueryVars(node, next, depth + 1);
+}
+
+function evaluateContainerOnNode(
+  node: Element,
+  condition: ContainerCondition,
+): boolean | 'unknown' {
+  var type = containerTypeOf(node);
+  var width = containerLengthOf(node, 'width');
+  var height = containerLengthOf(node, 'height');
+  var vertical = /^vertical|^sideways/i.test(specifiedWritingMode(node));
+  var metrics = containerMetricsForUnits(node);
+  var queryText = expandQueryVars(node, condition.query);
+  var queryContext = queryFontSizes(node);
+  var lengthCtx = {
+    fontSize: queryContext.fontSize,
+    rootFontSize: queryContext.rootFontSize,
+    lineHeight: queryContext.fontSize * 1.2,
+    rootLineHeight: queryContext.rootFontSize * 1.2,
+    viewport: {
+      width: globalThis.innerWidth || 1024,
+      height: globalThis.innerHeight || 768,
+    },
+  };
+  return evaluateContainerCondition(
+    queryText,
+    function (feature: string) {
+      return evaluateKnownSizeFeature(feature, {
+        width: width,
+        height: height,
+        inlineSize: vertical ? height : width,
+        blockSize: vertical ? width : height,
+        inlineSupported: type !== 'scroll-state',
+        blockSupported: type === 'size' || type === 'scroll-state',
+        resolveLength: function (text: string): number {
+          var trimmed = text.trim();
+          var match =
+            /^([+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+))(px|cqw|cqh|cqi|cqb|cqmin|cqmax)$/i.exec(
+              trimmed,
+            );
+          if (match !== null) {
+            var amount = Number(match[1]);
+            var unit = match[2]!.toLowerCase();
+            if (unit === 'px') return amount;
+            var base = 0;
+            if (unit === 'cqw') base = metrics.width;
+            else if (unit === 'cqh') base = metrics.height;
+            else if (unit === 'cqi') base = metrics.inline;
+            else if (unit === 'cqb') base = metrics.block;
+            else if (unit === 'cqmin') base = Math.min(metrics.inline, metrics.block);
+            else if (unit === 'cqmax') base = Math.max(metrics.inline, metrics.block);
+            return (amount * base) / 100;
+          }
+          if (/[a-z%]/i.test(trimmed) && !/^[^a-z%]*%?$/i.test(trimmed)) {
+            var evaluated = evaluateLengthText(trimmed, lengthCtx, node);
+            if (evaluated !== null && isFinite(evaluated)) return evaluated;
+          }
+          return NaN;
+        },
+      });
+    },
+    function (inner: string, unknownStyle: boolean) {
+      return evaluateStyleInner(node, inner, unknownStyle);
+    },
+  );
+}
+
+function containerConditionMatches(element: Element, condition: ContainerCondition): boolean {
+  var query = condition.query;
+  var styleOnly = query !== '' && containerQueryIsStyleOnly(query);
+  var node: Element | null = flatTreeParent(element);
+  while (node !== null && node !== undefined) {
+    var names = containerNamesOf(node);
+    var nameMatches = condition.name === '' || names.indexOf(condition.name) !== -1;
+    if (nameMatches) {
+      if (query.trim() === '') return condition.name !== '' || containerTypeOf(node) !== 'normal';
+      if (styleOnly) {
+        return evaluateContainerOnNode(node, condition) === true;
+      }
+      var type = containerTypeOf(node);
+      var vertical = /^vertical|^sideways/i.test(specifiedWritingMode(node));
+      var needs = containerQueryAxes(query, vertical);
+      var supportsWidth = type === 'size' || (type === 'inline-size' && !vertical);
+      var supportsHeight = type === 'size' || (type === 'inline-size' && vertical);
+      if (type === 'size' || type === 'inline-size') {
+        if (UNIT_INADMISSIBLE_DISPLAYS[nodeDisplayForContainer(node)] === true) return false;
+        if ((!needs.width || supportsWidth) && (!needs.height || supportsHeight)) {
+          return evaluateContainerOnNode(node, condition) === true;
+        }
+      }
+    }
+    node = flatTreeParent(node);
+  }
+  return false;
+}
+
+function containerConditionsMatch(element: Element, conditions: ContainerCondition[]): boolean {
+  for (var index = 0; index < conditions.length; index++) {
+    if (containerConditionMatches(element, conditions[index]!)) return true;
   }
   return false;
 }
@@ -518,7 +1159,7 @@ export function documentStylesheets(element: Element): DocumentRules {
     declarations: StyleItem[];
     __zipLayer?: number;
     __zipLayerNode?: LayerNode;
-    __zipContainer?: string[];
+    __zipContainer?: ContainerCondition[][];
   }
   function scopeParentSelector(text: string): string {
     var trimmed = text.trim();
@@ -630,7 +1271,7 @@ export function documentStylesheets(element: Element): DocumentRules {
     selectorText: string,
     declarations: StyleItem[],
     layer: LayerNode | null,
-    container: string[] | null,
+    container: ContainerCondition[][] | null,
   ): void {
     if (selectorText === '' || declarations.length === 0) return;
     var entry: FlatRule = {
@@ -646,7 +1287,7 @@ export function documentStylesheets(element: Element): DocumentRules {
     state: RuleState,
     parents: string[] | null,
     layer: LayerNode | null,
-    container: string[] | null,
+    container: ContainerCondition[][] | null,
     scopeZero: boolean,
   ): void {
     var children = state.children || [];
@@ -658,7 +1299,7 @@ export function documentStylesheets(element: Element): DocumentRules {
     rule: object,
     parents: string[] | null,
     layer: LayerNode | null,
-    container: string[] | null,
+    container: ContainerCondition[][] | null,
     scopeZero: boolean,
   ): void {
     var state = RULE_STATE.get(rule);
@@ -775,8 +1416,12 @@ export function documentStylesheets(element: Element): DocumentRules {
       return;
     }
     if (kind === 'container') {
-      var query = (state.extra && state.extra.containerQuery) || '';
-      var nextContainer = container === null ? [query] : container.concat([query]);
+      var parsedContainer = parseContainerRulePrelude((state.extra && state.extra.condition) || '');
+      if (parsedContainer === null || parsedContainer.conditions.length === 0) return;
+      var nextContainer =
+        container === null
+          ? [parsedContainer.conditions]
+          : container.concat([parsedContainer.conditions]);
       emitChildren(state, parents, layer, nextContainer, scopeZero);
       return;
     }
@@ -965,7 +1610,7 @@ export function stylesheetItems(element: Element, pseudo?: string): StyleItem[] 
     var rule = rules[index] as {
       selectorText: string;
       declarations?: StyleItem[];
-      __zipContainer?: string[];
+      __zipContainer?: ContainerCondition[][];
       __zipLayer?: number;
     };
     var selectors = splitSelectorText(rule.selectorText);
@@ -1037,7 +1682,7 @@ export function stylesheetItems(element: Element, pseudo?: string): StyleItem[] 
     if (rule.__zipContainer !== undefined) {
       var containersMatch = true;
       for (var ci = 0; ci < rule.__zipContainer.length; ci++) {
-        if (!containerConditionMatches(element, rule.__zipContainer[ci]!)) {
+        if (!containerConditionsMatch(element, rule.__zipContainer[ci]!)) {
           containersMatch = false;
           break;
         }

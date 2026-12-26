@@ -44,6 +44,7 @@ import {
 } from './declaration-checks';
 import { isTimelineProperty, prepareTimelineDeclaration } from './timeline-props';
 import { envSyntaxValid } from './env';
+import { prepareContainerDeclaration } from './container-values';
 import {
   checkBookmarkLevel,
   checkBookmarkState,
@@ -147,6 +148,8 @@ export function prepareDeclaration(
     return null;
   }
   if (text === '') return text;
+  var containerValue = prepareContainerDeclaration(name, text);
+  if (containerValue !== undefined) return containerValue;
   // U+000B is a delimiter token, not CSS whitespace, and no standard property
   // value grammar accepts it inside a numeric or keyword value.
   if (text.indexOf('\u000b') !== -1) return null;

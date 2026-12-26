@@ -147,6 +147,20 @@ function viewportSize(): { width: number; height: number } {
   };
 }
 
+function viewportLengthBound(
+  amount: number,
+  unit: string,
+  viewport: { width: number; height: number },
+): number {
+  var lower = unit.toLowerCase();
+  if (lower === '' || lower === 'px') return amount;
+  if (lower === 'cqw' || lower === 'cqi') return (amount * viewport.width) / 100;
+  if (lower === 'cqh' || lower === 'cqb') return (amount * viewport.height) / 100;
+  if (lower === 'cqmin') return (amount * Math.min(viewport.width, viewport.height)) / 100;
+  if (lower === 'cqmax') return (amount * Math.max(viewport.width, viewport.height)) / 100;
+  return NaN;
+}
+
 function sizeFeatureMatches(part: string): boolean {
   var viewport = viewportSize();
   var booleanFeature = /^\(\s*(width|height)\s*\)$/i.exec(part);
@@ -154,20 +168,22 @@ function sizeFeatureMatches(part: string): boolean {
     var size = booleanFeature[1]!.toLowerCase() === 'width' ? viewport.width : viewport.height;
     return size > 0;
   }
-  var range = /^\(\s*(width|height)\s*(<=|>=|<|>)\s*([+-]?[0-9.]+)(px)?\s*\)$/i.exec(part);
+  var range = /^\(\s*(width|height)\s*(<=|>=|<|>)\s*([+-]?[0-9.]+)([a-z]*)\s*\)$/i.exec(part);
   if (range !== null) {
     var actual = range[1]!.toLowerCase() === 'width' ? viewport.width : viewport.height;
-    var wanted = Number(range[3]);
+    var wanted = viewportLengthBound(Number(range[3]), range[4]!, viewport);
+    if (isNaN(wanted)) return false;
     var operator = range[2]!;
     if (operator === '<') return actual < wanted;
     if (operator === '<=') return actual <= wanted;
     if (operator === '>') return actual > wanted;
     return actual >= wanted;
   }
-  var colon = /^\(\s*(min-|max-)?(width|height)\s*:\s*([+-]?[0-9.]+)(px)?\s*\)$/i.exec(part);
+  var colon = /^\(\s*(min-|max-)?(width|height)\s*:\s*([+-]?[0-9.]+)([a-z]*)\s*\)$/i.exec(part);
   if (colon !== null) {
     var value = colon[2]!.toLowerCase() === 'width' ? viewport.width : viewport.height;
-    var bound = Number(colon[3]);
+    var bound = viewportLengthBound(Number(colon[3]), colon[4]!, viewport);
+    if (isNaN(bound)) return false;
     if (colon[1] === 'min-') return value >= bound;
     if (colon[1] === 'max-') return value <= bound;
     return value === bound;

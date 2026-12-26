@@ -34,7 +34,7 @@ export function applyLogicalSizes(
       if (
         hlMathValue !== null &&
         isFinite(hlMathValue) &&
-        /(?:cq[whib]|progress|clamp)\(/i.test(hlRaw)
+        /(?:cq[whib]|cqmin|cqmax)(?![a-z-])|(?:progress|clamp)\(/i.test(hlRaw)
       ) {
         items[hlPos]!.value = fmtComputedNumber(hlMathValue) + 'px';
         continue;

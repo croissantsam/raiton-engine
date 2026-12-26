@@ -2,6 +2,7 @@ import { S, SHEETS } from './state';
 import { parse, toUnsignedLong } from './properties';
 import type { StyleItem } from './computed-values';
 import { canonicalNestedSelector, canonicalSelector } from './selector-text';
+import { parseContainerAtPrelude } from './container-query';
 
 export interface MediaListLike {
   length: number;
@@ -190,6 +191,7 @@ export function validAtRulePrelude(prelude: string): boolean {
   if (match === null) return false;
   var name = match[1]!.toLowerCase();
   if (name === 'scope') return parseScopePrelude(trimmed) !== null;
+  if (name === 'container') return parseContainerAtPrelude(trimmed) !== null;
   if (name === 'layer') {
     var rest = trimmed.replace(/^@layer\b/i, '').trim();
     if (rest === '') return true;
@@ -744,7 +746,7 @@ export function parseStyleBlock(source: string, implicit = true): StyleBlockResu
         var innerEnd = atCursor - 1;
         var nestedAtBody = source.slice(atBrace + 1, innerEnd);
         var nestedAtPrelude = source.slice(start, atBrace).trim();
-        if (atName === 'scope' || atName === 'layer') {
+        if (atName === 'scope' || atName === 'layer' || atName === 'container') {
           if (!validAtRulePrelude(nestedAtPrelude)) {
             index = atCursor;
             continue;

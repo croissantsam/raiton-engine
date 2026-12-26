@@ -5,6 +5,7 @@ export interface RuleExtra {
   media?: string;
   containerName?: string;
   containerQuery?: string;
+  conditions?: Array<{ name: string; query: string }>;
   uri?: string;
   prefix?: string;
   name?: string;
