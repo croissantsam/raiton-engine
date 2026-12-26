@@ -18,6 +18,7 @@ use zip_dom::{Document, NodeId};
 /// reports its error through the harness hook and the parse continues.
 pub(crate) fn parse_html_live(scope: &mut PinScope<'_, '_>, input: &str) {
     crate::realm::reset_document_wrappers(scope);
+    crate::live_parser::clear_parsing_selects();
     let _ = crate::js_modules::run(scope, "src/live_parser/hooks.js");
     let _ = crate::js_modules::call_host(scope, "__zipLiveBeginParse");
     let mut runner = |sink: &mut LiveHtmlSink, source: &str| -> Option<String> {
@@ -62,6 +63,7 @@ pub(crate) fn parse_html_live(scope: &mut PinScope<'_, '_>, input: &str) {
     let _ = crate::js_modules::call_host(scope, "__zipLiveCheckCSP");
     let _ = crate::js_modules::call_host(scope, "__zipLiveDocumentConnected");
     let _ = crate::js_modules::call_host(scope, "__zipLiveEndParse");
+    crate::live_parser::clear_parsing_selects();
     scope.perform_microtask_checkpoint();
     crate::connection::mark_subtree(root);
 }

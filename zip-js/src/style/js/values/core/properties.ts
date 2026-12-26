@@ -869,6 +869,20 @@ export function defaultDisplay(element: Element): string {
     } catch (error) {}
     return 'none';
   }
+  if (tag === 'option') {
+    // A clone in a selectedcontent is rendered only while it is selected.
+    var optionParent = element.parentNode;
+    if (
+      optionParent !== null &&
+      optionParent !== undefined &&
+      optionParent.nodeType === 1 &&
+      String((optionParent as Element).localName || '').toLowerCase() === 'selectedcontent'
+    ) {
+      try {
+        if ((element as unknown as { selected?: boolean }).selected !== true) return 'none';
+      } catch (error) {}
+    }
+  }
   if (tag === 'ruby') return 'ruby';
   if (tag === 'rt') return 'ruby-text';
   if (INLINE_TAGS[tag] === true) return 'inline';

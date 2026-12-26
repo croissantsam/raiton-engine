@@ -17,12 +17,19 @@ impl TreeSink for LiveHtmlSink {
         let namespace = dom_namespace(namespace);
         let node = self.document.create_element_in(namespace, name);
         self.pending_elements.push(node);
+        if namespace == Namespace::Html && name.eq_ignore_ascii_case("select") {
+            super::super::select_parser_opened(node);
+        }
         if matches!(namespace, Namespace::Html | Namespace::Svg)
             && name.eq_ignore_ascii_case("script")
         {
             self.last_script = Some(node);
         }
         node
+    }
+
+    fn select_closed(&mut self, select: Self::Node) {
+        super::super::select_parser_closed(select);
     }
 
     fn associate_form_control(&mut self, control: Self::Node, form: Self::Node) {

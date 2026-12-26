@@ -7,7 +7,12 @@ import type { El } from './focus-inert';
 import { inputType } from './focus-inert';
 import { CHECKED, checkedOf, uncheckRadioGroup } from './focus-helpers';
 import { sanitizeInputValue } from './form-controls';
-import { optionElements, optionSelectedAttributeChanged, selectednessOf, syncSelectedContent } from './select-tables';
+import {
+  optionElements,
+  optionSelectedAttributeChanged,
+  selectednessOf,
+  syncSelectedContent,
+} from './select-tables';
 import { OPTION_SELECTED, SELECT_NONE_STATE } from './form-state';
 import {
   POPOVER_OPEN,
@@ -59,8 +64,12 @@ zipHost.__zipFormControlAttributeChanged = function (node: El | null | undefined
     optionSelectedAttributeChanged(node, plainHas(node, 'selected'));
   }
   if (node.localName === 'select' && (attribute === 'multiple' || attribute === 'size')) {
+    // A multiple select clones all its options into selectedcontent.
     if (attribute === 'multiple') {
-      if (plainHas(node, 'multiple')) return;
+      if (plainHas(node, 'multiple')) {
+        // Adding the multiple attribute does not clone the options by itself.
+        return;
+      }
       SELECT_NONE_STATE.delete(node);
       var remaining = optionElements(node);
       var keep = null;

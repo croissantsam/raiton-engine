@@ -200,7 +200,12 @@ export function optionDisabled(option: El) {
     } else if (name === 'select') {
       if (plainHas(parent, 'disabled')) return true;
       break;
-    } else if (name === 'option' || name === 'hr' || name === 'datalist' || name === 'selectedcontent') {
+    } else if (
+      name === 'option' ||
+      name === 'hr' ||
+      name === 'datalist' ||
+      name === 'selectedcontent'
+    ) {
       break;
     }
     parent = parent.parentNode;
@@ -332,8 +337,109 @@ function selectedContentsOf(select: El) {
 
 var SELECTED_CONTENT_SOURCE = new WeakMap<El, El | null>();
 
+interface MultipleState {
+  options: El[];
+  clones: El[];
+}
+
+var MULTIPLE_STATE = new WeakMap<El, MultipleState>();
+var MULTIPLE_QUEUED = new WeakSet<El>();
+
+// Returns the clones already in `content` when they match `options`, either
+// from an earlier sync or from the parser.
+function multipleStateMatches(content: El, options: El[]): MultipleState | null {
+  var stored = MULTIPLE_STATE.get(content);
+  if (
+    stored !== undefined &&
+    stored.options.length === options.length &&
+    stored.clones.length === options.length
+  ) {
+    var same = true;
+    for (var index = 0; index < options.length; index++) {
+      if (stored.options[index] !== options[index]) {
+        same = false;
+        break;
+      }
+    }
+    if (same) return stored;
+  }
+  var children = content.children;
+  if (children !== undefined && children !== null && children.length === options.length) {
+    var clones: El[] = [];
+    for (var at = 0; at < children.length; at++) {
+      var child = children[at] as unknown as El;
+      if (child.nodeType !== 1 || String(child.localName || '').toLowerCase() !== 'option')
+        return null;
+      clones.push(child);
+    }
+    var adopted: MultipleState = { options: options.slice(), clones: clones };
+    MULTIPLE_STATE.set(content, adopted);
+    return adopted;
+  }
+  return null;
+}
+
+function rebuildMultipleContent(content: El, options: El[], document_: unknown): void {
+  while (content.firstChild !== null && content.firstChild !== undefined) {
+    content.removeChild(content.firstChild);
+  }
+  var clones: El[] = [];
+  for (var index = 0; index < options.length; index++) {
+    var option = options[index]!;
+    if (document_ === null || document_ === undefined) break;
+    var copy = option.cloneNode(false) as unknown as El;
+    if (copy === null || copy === undefined) continue;
+    cloneIntoSelectedContent(option, copy, document_ as SelectedContentDocument);
+    OPTION_SELECTED.set(copy, selectednessOf(option));
+    content.appendChild(copy);
+    clones.push(copy);
+  }
+  MULTIPLE_STATE.set(content, { options: options.slice(), clones: clones });
+}
+
+function syncMultipleSelectedContent(select: El, force: boolean): void {
+  var contents = selectedContentsOf(select);
+  if (contents.length === 0) return;
+  var options = optionListOf(select);
+  var document_ = select.ownerDocument;
+  for (var at = 0; at < contents.length; at++) {
+    var content = contents[at]!;
+    var matched = force ? null : multipleStateMatches(content, options);
+    if (matched !== null) {
+      for (var index = 0; index < options.length; index++) {
+        OPTION_SELECTED.set(matched.clones[index]!, selectednessOf(options[index]!));
+      }
+      continue;
+    }
+    rebuildMultipleContent(content, options, document_);
+  }
+}
+
+function queueMultipleResync(select: El): void {
+  if (MULTIPLE_QUEUED.has(select)) return;
+  MULTIPLE_QUEUED.add(select);
+  var run = function () {
+    MULTIPLE_QUEUED.delete(select);
+    syncSelectedContent(select, false);
+  };
+  if (typeof globalThis.queueMicrotask === 'function') globalThis.queueMicrotask(run);
+  else void Promise.resolve().then(run);
+}
+
+function selectBeingParsed(select: El): boolean {
+  var host = zipHost as unknown as { __zipSelectIsParsing?: (select: Element) => boolean };
+  return (
+    typeof host.__zipSelectIsParsing === 'function' &&
+    host.__zipSelectIsParsing(select as unknown as Element) === true
+  );
+}
+
 export function syncSelectedContent(select: El, force?: boolean) {
-  if (plainHas(select, 'multiple')) return;
+  if (plainHas(select, 'multiple')) {
+    if (selectBeingParsed(select)) return;
+    syncMultipleSelectedContent(select, force === true);
+    return;
+  }
   var contents = selectedContentsOf(select);
   if (contents.length === 0) return;
   var chosen = selectedOptionsFor(select);
@@ -406,7 +512,12 @@ export function selectedOptionsFor(select: El) {
 
 export function optionSelected(option: El) {
   var parent = option.parentNode;
-  while (parent !== null && parent !== undefined && parent.localName !== 'select') {
+  while (parent !== null && parent !== undefined) {
+    if (parent.nodeType === 1) {
+      var name = String(parent.localName || '').toLowerCase();
+      if (name === 'selectedcontent') return selectednessOf(option);
+      if (name === 'select') break;
+    }
     parent = parent.parentNode;
   }
   if (parent === null || parent === undefined) {
@@ -425,7 +536,7 @@ export function selectValue(select: El) {
 }
 
 export function recordSelectDefaults(select: El) {
-  var options = select.querySelectorAll('option');
+  var options = optionListOf(select);
   for (var index = 0; index < options.length; index++) {
     if (SELECT_DEFAULTS.has(options[index]!) === false) {
       SELECT_DEFAULTS.set(options[index]!, plainHas(options[index]!, 'selected'));
@@ -435,7 +546,7 @@ export function recordSelectDefaults(select: El) {
 
 export function setSelectValue(select: El, value: unknown) {
   recordSelectDefaults(select);
-  var options = select.querySelectorAll('option');
+  var options = optionListOf(select);
   var text = String(value);
   var matched = null;
   for (var index = 0; index < options.length; index++) {
@@ -496,6 +607,22 @@ function optionsInSubtree(node: El, select: El) {
   return list;
 }
 
+function insideSelectedContentOf(node: El, select: El): boolean {
+  var owner = node.parentNode as unknown as El | null;
+  while (owner !== null && owner !== undefined && (owner as unknown) !== (select as unknown)) {
+    if (owner.nodeType === 1 && String(owner.localName || '').toLowerCase() === 'selectedcontent')
+      return true;
+    owner = owner.parentNode as unknown as El | null;
+  }
+  return false;
+}
+
+function subtreeHas(node: El, tag: string): boolean {
+  if (node.nodeType !== 1) return false;
+  if (String(node.localName || '').toLowerCase() === tag) return true;
+  return typeof node.querySelector === 'function' && node.querySelector(tag) !== null;
+}
+
 // The selectedness update after a subtree insertion or a batch of inserted
 // nodes: in a single select, the last newly inserted option whose selectedness
 // is true becomes the selected one and the other options become unselected.
@@ -521,6 +648,16 @@ export function selectOptionsInserted(nodes: El[] | El | null | undefined) {
       continue;
     var select = selectOfNode(node);
     if (select === null) continue;
+    if (
+      plainHas(select, 'multiple') &&
+      (select as unknown) !== (node as unknown) &&
+      !insideSelectedContentOf(node, select) &&
+      (subtreeHas(node, 'selectedcontent') ||
+        subtreeHas(node, 'option') ||
+        subtreeHas(node, 'optgroup'))
+    ) {
+      queueMultipleResync(select);
+    }
     var slot = selects.indexOf(select);
     if (slot < 0) {
       selects.push(select);
@@ -557,16 +694,19 @@ export function selectOptionsInserted(nodes: El[] | El | null | undefined) {
       syncSelectedContent(target, false);
     }
   }
-  if ((zipHost as unknown as { __zipSuppressConnection?: boolean }).__zipSuppressConnection === true)
+  if (
+    (zipHost as unknown as { __zipSuppressConnection?: boolean }).__zipSuppressConnection === true
+  )
     return;
   for (var nodeIndex = 0; nodeIndex < list.length; nodeIndex++) {
     var insertedNode = list[nodeIndex]!;
-    if (insertedNode === null || insertedNode === undefined || insertedNode.nodeType !== 1) continue;
+    if (insertedNode === null || insertedNode === undefined || insertedNode.nodeType !== 1)
+      continue;
     var name = String(insertedNode.localName || '').toLowerCase();
     if (name === 'selectedcontent') {
       var ownerSelect = selectOfNode(insertedNode);
       if (ownerSelect !== null && ownerSelect.isConnected === true)
-        syncSelectedContent(ownerSelect, false);
+        syncSelectedContent(ownerSelect, plainHas(ownerSelect, 'multiple'));
     } else if (name === 'select') {
       if (insertedNode.isConnected === true) syncSelectedContent(insertedNode, false);
     } else if (name !== 'option' && name !== 'optgroup') {
@@ -576,7 +716,18 @@ export function selectOptionsInserted(nodes: El[] | El | null | undefined) {
         nearbySelect.isConnected === true &&
         insertedNode.querySelector('selectedcontent') !== null
       ) {
-        syncSelectedContent(nearbySelect, false);
+        syncSelectedContent(nearbySelect, plainHas(nearbySelect, 'multiple'));
+      }
+      if (typeof insertedNode.querySelectorAll === 'function') {
+        var nestedSelects = insertedNode.querySelectorAll('select');
+        for (var nestedIndex = 0; nestedIndex < nestedSelects.length; nestedIndex++) {
+          var nestedSelect = nestedSelects[nestedIndex] as unknown as El;
+          if (
+            typeof nestedSelect.querySelector === 'function' &&
+            nestedSelect.querySelector('selectedcontent') !== null
+          )
+            syncSelectedContent(nestedSelect, false);
+        }
       }
     }
   }

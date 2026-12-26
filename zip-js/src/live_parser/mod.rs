@@ -14,3 +14,49 @@ mod writes;
 
 pub(crate) use parse::{parse_html_live, parse_xml_live};
 pub(crate) use writes::capture_parser_write;
+
+use crate::realm_local::RealmLocal;
+use std::cell::RefCell;
+use v8::{FunctionCallbackArguments, PinScope, ReturnValue, Value};
+
+/// The selects the HTML parser has opened and not yet closed. A script that
+/// runs inside such a select sees no selectedcontent copy until its end tag.
+static PARSING_SELECTS: RealmLocal<RefCell<Vec<zip_dom::NodeId>>> =
+    RealmLocal::new(Default::default);
+
+pub(super) fn select_parser_opened(node: zip_dom::NodeId) {
+    PARSING_SELECTS.with(|list| {
+        let mut list = list.borrow_mut();
+        if !list.contains(&node) {
+            list.push(node);
+        }
+    });
+}
+
+pub(super) fn select_parser_closed(node: zip_dom::NodeId) {
+    PARSING_SELECTS.with(|list| list.borrow_mut().retain(|item| *item != node));
+}
+
+pub(crate) fn clear_parsing_selects() {
+    PARSING_SELECTS.with(|list| list.borrow_mut().clear());
+}
+
+/// Installs the host function that tells JavaScript whether a select is still
+/// open in the HTML parser.
+pub(crate) fn install(scope: &mut PinScope<'_, '_>) -> Result<(), crate::ScriptError> {
+    crate::js_modules::set_function(scope, "__zipSelectIsParsing", select_is_parsing);
+    Ok(())
+}
+
+fn select_is_parsing(
+    scope: &mut PinScope<'_, '_>,
+    arguments: FunctionCallbackArguments<'_>,
+    mut return_value: ReturnValue<'_, Value>,
+) {
+    let node = arguments
+        .get(0)
+        .to_object(scope)
+        .and_then(|object| crate::bindings::node_from_object(scope, object));
+    let open = node.is_some_and(|node| PARSING_SELECTS.with(|list| list.borrow().contains(&node)));
+    return_value.set(v8::Boolean::new(scope, open).into());
+}

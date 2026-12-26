@@ -118,6 +118,7 @@ pub(crate) fn install_with_root(
     super::animations::install(scope)?;
     super::smil::install_lazy(scope)?;
     super::parser::install(scope)?;
+    crate::live_parser::install(scope)?;
     node::install_node_methods(scope)?;
     let page_realm = root.is_none();
     let document = match root {
