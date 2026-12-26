@@ -390,6 +390,7 @@ export interface StyleCtx {
   lineHeight?: number;
   rootLineHeight?: number;
   viewport?: { width: number; height: number };
+  writingMode?: string;
   resolvePercent?: boolean;
 }
 

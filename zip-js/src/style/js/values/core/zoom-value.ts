@@ -96,6 +96,28 @@ function unitQuantity(
   if (unit === 'vh') return { kind: 'length', value: (number * height) / 100 };
   if (unit === 'vmin') return { kind: 'length', value: (number * Math.min(width, height)) / 100 };
   if (unit === 'vmax') return { kind: 'length', value: (number * Math.max(width, height)) / 100 };
+  var vertical = false;
+  var writingMode = String(ctx.writingMode || 'horizontal-tb').toLowerCase();
+  if (
+    writingMode === 'vertical-rl' ||
+    writingMode === 'vertical-lr' ||
+    writingMode === 'sideways-rl' ||
+    writingMode === 'sideways-lr'
+  ) {
+    vertical = true;
+  }
+  if (unit === 'vi') {
+    return { kind: 'length', value: (number * (vertical ? height : width)) / 100 };
+  }
+  if (unit === 'vb') {
+    return { kind: 'length', value: (number * (vertical ? width : height)) / 100 };
+  }
+  if (unit === 'svi' || unit === 'lvi' || unit === 'dvi') {
+    return { kind: 'length', value: (number * (vertical ? height : width)) / 100 };
+  }
+  if (unit === 'svb' || unit === 'lvb' || unit === 'dvb') {
+    return { kind: 'length', value: (number * (vertical ? width : height)) / 100 };
+  }
   if (unit === 'cqw') {
     return { kind: 'length', value: (number * (metrics ? metrics.width : width)) / 100 };
   }

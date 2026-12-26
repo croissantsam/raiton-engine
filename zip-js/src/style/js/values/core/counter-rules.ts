@@ -3,6 +3,7 @@ import { parse, toUnsignedLong } from './properties';
 import type { StyleItem } from './computed-values';
 import { canonicalNestedSelector, canonicalSelector } from './selector-text';
 import { parseContainerAtPrelude } from './container-query';
+import { atPropertyDefinition, syntaxStringForRule } from './registered-properties';
 
 export interface MediaListLike {
   length: number;
@@ -183,6 +184,29 @@ export function parseScopePrelude(prelude: string): { start: string; end: string
     end = '(' + endGroup.inner + ')';
   }
   return { start: start, end: end };
+}
+
+function validAtPropertyPrelude(prelude: string, body: string): boolean {
+  var match = /^@property[\t\n\f\r ]+([\s\S]+)$/i.exec(prelude.trim());
+  if (match === null) return false;
+  var name = match[1]!.trim();
+  if (name === '' || (/[\s\t\n\r\f]/.test(name) && !name.startsWith('--'))) return false;
+  var items = parse(body);
+  var syntax: string | null = null;
+  var inherits: string | null = null;
+  var initial: string | null = null;
+  var hasInitialDescriptor = false;
+  for (var index = 0; index < items.length; index++) {
+    var item = items[index]!;
+    if (item.name === 'syntax') syntax = syntaxStringForRule(String(item.value));
+    else if (item.name === 'inherits') inherits = String(item.value);
+    else if (item.name === 'initial-value') {
+      initial = String(item.value);
+      hasInitialDescriptor = true;
+    }
+  }
+  if (!hasInitialDescriptor && /(?:^|;)\s*initial-value\s*:/i.test(body)) initial = '';
+  return atPropertyDefinition(name, syntax, inherits, initial) !== null;
 }
 
 export function validAtRulePrelude(prelude: string): boolean {
@@ -1014,7 +1038,10 @@ export function parseRules(text: unknown, validateSelectors = true): ParsedRule[
         });
       }
     } else if (/^@[a-z-]+/i.test(prelude)) {
-      if (validAtRulePrelude(prelude)) {
+      if (
+        validAtRulePrelude(prelude) &&
+        (!/^@property\b/i.test(prelude) || validAtPropertyPrelude(prelude, body))
+      ) {
         rules.push({
           atPrelude: prelude,
           atBody: body,

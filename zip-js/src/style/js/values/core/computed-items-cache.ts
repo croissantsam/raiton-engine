@@ -4,6 +4,7 @@ import { NODE_KEYS, S } from './state';
 import { stylesheetKey } from './trees';
 import { textOf } from './properties';
 import { metaColorSchemeValue } from './computed-values';
+import { registeredPropertyEpoch } from './registered-properties';
 
 var INITIAL_ANIMATED_VALUES: Record<string, string> = {
   left: 'auto',
@@ -147,6 +148,7 @@ export function computedCacheKey(element: Element): string {
     elementStateKey(element.previousElementSibling),
     elementStateKey(element.nextElementSibling),
     descendantStateKey(element),
+    String(registeredPropertyEpoch()),
     String(nodeKey(element.parentNode)),
     String(nodeKey(element.previousElementSibling)),
     String(nodeKey(element.nextElementSibling)),

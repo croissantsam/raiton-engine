@@ -4,6 +4,12 @@ import { setCssSupports } from '../../../../shared/css-supports';
 import type { SvgDef } from './state';
 import { fmtNum, lengthFactor } from './normalize-length';
 import { normalizePaint } from './normalize-color';
+import {
+  atPropertyDefinition,
+  hasJavascriptRegistration,
+  isValidPropertyName,
+  registerPropertyForDocument,
+} from './registered-properties';
 import { normalizeSvgSpecified } from './normalize-svg';
 import {
   PROPERTIES,
@@ -396,6 +402,64 @@ export function installPart3(): void {
   });
   (globalThis as unknown as { CSSUnitValue: unknown }).CSSUnitValue = CSSUnitValue;
   Object.setPrototypeOf(CSSUnitValue.prototype, CSSNumericValue.prototype);
+  Object.defineProperty(CSSNumericValue.prototype, 'type', {
+    configurable: true,
+    writable: true,
+    value: function (this: { unit?: unknown }) {
+      var unit = String(this.unit || 'number').toLowerCase();
+      var result: Record<string, number> = {};
+      if (
+        unit === 'px' ||
+        unit === 'cm' ||
+        unit === 'mm' ||
+        unit === 'q' ||
+        unit === 'in' ||
+        unit === 'pt' ||
+        unit === 'pc' ||
+        unit === 'em' ||
+        unit === 'rem' ||
+        unit === 'ex' ||
+        unit === 'ch' ||
+        unit === 'cap' ||
+        unit === 'ic' ||
+        unit === 'lh' ||
+        unit === 'rlh' ||
+        unit === 'vw' ||
+        unit === 'vh' ||
+        unit === 'vi' ||
+        unit === 'vb' ||
+        unit === 'vmin' ||
+        unit === 'vmax' ||
+        unit === 'svw' ||
+        unit === 'svh' ||
+        unit === 'lvw' ||
+        unit === 'lvh' ||
+        unit === 'dvw' ||
+        unit === 'dvh' ||
+        unit === 'cqw' ||
+        unit === 'cqh' ||
+        unit === 'cqi' ||
+        unit === 'cqb' ||
+        unit === 'cqmin' ||
+        unit === 'cqmax'
+      ) {
+        result['length'] = 1;
+      } else if (unit === 'deg' || unit === 'grad' || unit === 'rad' || unit === 'turn') {
+        result['angle'] = 1;
+      } else if (unit === 's' || unit === 'ms') {
+        result['time'] = 1;
+      } else if (unit === 'hz' || unit === 'khz') {
+        result['frequency'] = 1;
+      } else if (unit === 'dpi' || unit === 'dpcm' || unit === 'dppx' || unit === 'x') {
+        result['resolution'] = 1;
+      } else if (unit === 'fr') {
+        result['flex'] = 1;
+      } else if (unit === 'percent') {
+        result['percent'] = 1;
+      }
+      return result;
+    },
+  });
   Object.defineProperty(CSSNumericValue.prototype, Symbol.toStringTag, {
     value: 'CSSNumericValue',
     configurable: true,
@@ -573,5 +637,87 @@ export function installPart3(): void {
 
   if (typeof globalThis.CSS !== 'object' || globalThis.CSS === null) {
     (globalThis as unknown as { CSS: Record<string, unknown> }).CSS = {};
+  }
+  function throwRegisterError(name: string, message: string): never {
+    var error: { name?: string; message?: string } = new Error(message);
+    try {
+      if (
+        typeof (globalThis as unknown as { DOMException?: unknown }).DOMException === 'function'
+      ) {
+        error = new (
+          globalThis as unknown as {
+            DOMException: new (m: string, n: string) => { name?: string; message?: string };
+          }
+        ).DOMException(message, name);
+      }
+    } catch (ignored) {}
+    try {
+      error.name = name;
+      error.message = message;
+    } catch (ignored) {}
+    throw error;
+  }
+  if (
+    typeof (globalThis.CSS as unknown as { registerProperty?: unknown }).registerProperty !==
+    'function'
+  ) {
+    (globalThis.CSS as unknown as Record<string, unknown>).registerProperty = function (
+      definition: unknown,
+    ) {
+      if (
+        definition === null ||
+        definition === undefined ||
+        typeof definition !== 'object' ||
+        Array.isArray(definition)
+      ) {
+        throw new TypeError(
+          "Failed to execute 'registerProperty': parameter 1 is not a dictionary.",
+        );
+      }
+      var record = definition as Record<string, unknown>;
+      if (record['name'] === undefined) {
+        throw new TypeError(
+          "Failed to execute 'registerProperty': required member name is undefined.",
+        );
+      }
+      var name = String(record['name']);
+      if (!isValidPropertyName(name)) {
+        throwRegisterError(
+          'SyntaxError',
+          "Failed to execute 'registerProperty': invalid property name '" + name + "'.",
+        );
+      }
+      var syntax = record['syntax'] === undefined ? '*' : String(record['syntax']);
+      var inherits = record['inherits'] === undefined ? true : record['inherits'];
+      if (typeof inherits !== 'boolean') {
+        throw new TypeError("Failed to execute 'registerProperty': inherits is not a boolean.");
+      }
+      var initialValue =
+        record['initialValue'] === undefined || record['initialValue'] === null
+          ? null
+          : String(record['initialValue']);
+      var document_ = globalThis.document || null;
+      if (hasJavascriptRegistration(document_, name)) {
+        throwRegisterError(
+          'InvalidModificationError',
+          "Failed to execute 'registerProperty': the property '" +
+            name +
+            "' is already registered.",
+        );
+      }
+      var registration = atPropertyDefinition(
+        name,
+        syntax,
+        inherits ? 'true' : 'false',
+        initialValue,
+      );
+      if (registration === null) {
+        throwRegisterError(
+          'SyntaxError',
+          "Failed to execute 'registerProperty': invalid syntax or initial value.",
+        );
+      }
+      registerPropertyForDocument(document_, registration);
+    };
   }
 }

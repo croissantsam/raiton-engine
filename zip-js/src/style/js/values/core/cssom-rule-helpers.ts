@@ -86,6 +86,25 @@ export function ruleCssText(rule: object): string {
       ? ''
       : nestedText + (nestedText.charAt(nestedText.length - 1) === ';' ? '' : ';');
   }
+  if (state.kind === 'property') {
+    var propertyExtra = state.extra || {};
+    var propertyName = String(propertyExtra.name || state.prelude || '')
+      .replace(/^@property\b/i, '')
+      .trim();
+    var propertySyntax = String(propertyExtra.syntax || '*');
+    var quotedSyntax = JSON.stringify(propertySyntax);
+    var propertyText =
+      '@property ' +
+      propertyName +
+      ' { syntax: ' +
+      quotedSyntax +
+      '; inherits: ' +
+      (propertyExtra.inherits === false ? 'false' : 'true');
+    if (propertyExtra.initialValue !== null && propertyExtra.initialValue !== undefined) {
+      propertyText += '; initial-value: ' + String(propertyExtra.initialValue);
+    }
+    return propertyText + '; }';
+  }
   if (state.kind === 'keyframe') {
     var items = declItemsFor(rule, state, state.body);
     var keyBody = serialize(items);

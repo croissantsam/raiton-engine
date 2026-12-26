@@ -1,6 +1,11 @@
 import { presentationalHints } from './mathml';
 import { cascadePut, find, put } from './properties';
-import { inlineItemsFor, stylesheetItems } from './trees';
+import { inlineItemsFor, registeredPropertiesFor, stylesheetItems } from './trees';
+import { computedFontSizeFor } from './computed-values';
+import { colorSchemeOf } from './computed-values-color';
+import { computeRegisteredValue, cssWideKeyword } from './registered-properties';
+import type { PropertyRegistration } from './registered-properties';
+import { namedColorToRgb, normalizeColor } from './normalize-color';
 import { resolveEnvFunctions, resolveVariableFunctions } from './env';
 import { prepareDeclaration } from './declaration';
 import { resolveCustomPropertyValue } from './custom-props';
@@ -68,11 +73,83 @@ export function setupComputedItems(
   var rawCustom: Record<string, string> = Object.create(null);
   var resolvedCustom: Record<string, string | null> = Object.create(null);
   var resolving: Record<string, boolean> = Object.create(null);
+  var declaredCustom: Record<string, boolean> = Object.create(null);
   for (var customIndex = 0; customIndex < items.length; customIndex++) {
     var customName = items[customIndex]!.name;
     if (customName.slice(0, 2) === '--') {
       rawCustom[customName] = String(items[customIndex]!.value);
+      declaredCustom[customName] = true;
     }
+  }
+  var registrationMap = registeredPropertiesFor(element);
+  var elementFontSize = computedFontSizeFor(element);
+  var rootElement = element.ownerDocument ? element.ownerDocument.documentElement : null;
+  var rootFontSize =
+    rootElement === null || rootElement === undefined ? 16 : computedFontSizeFor(rootElement);
+  var registeredLengthCtx = {
+    fontSize: elementFontSize,
+    rootFontSize: rootFontSize,
+    lineHeight: elementFontSize * 1.2,
+    rootLineHeight: rootFontSize * 1.2,
+    viewport: { width: globalThis.innerWidth || 1024, height: globalThis.innerHeight || 768 },
+  };
+  var elementColorScheme = colorSchemeOf(element);
+  var registeredCache: Record<string, string | null> = Object.create(null);
+  var registeredDone: Record<string, boolean> = Object.create(null);
+  function inheritRegistered(name: string, registration: PropertyRegistration): string | null {
+    var inheritedParent = parentValue(name);
+    if (inheritedParent !== null) return inheritedParent;
+    return registration.initialComputed;
+  }
+  function computeRegistered(name: string, registration: PropertyRegistration): string | null {
+    if (registeredDone[name] === true) return registeredCache[name]!;
+    if (resolving['reg:' + name] === true) return null;
+    resolving['reg:' + name] = true;
+    var result: string | null = null;
+    if (declaredCustom[name] === true) {
+      var raw = rawCustom[name]!;
+      var keyword = cssWideKeyword(raw);
+      if (keyword === 'initial' || keyword === 'revert' || keyword === 'revert-layer') {
+        result = registration.initialComputed;
+      } else if (keyword === 'inherit') {
+        result = inheritRegistered(name, registration);
+      } else if (keyword === 'unset') {
+        result = registration.inherits
+          ? inheritRegistered(name, registration)
+          : registration.initialComputed;
+      } else {
+        var resolved = resolveCustomPropertyValue(raw, function (dep) {
+          return resolveAnyCustom(dep);
+        });
+        if (resolved !== null && resolved.trim() !== '') {
+          var computed = computeRegisteredValue(registration, resolved, registeredLengthCtx, {
+            element: element,
+            colorScheme: elementColorScheme,
+          });
+          if (computed !== null) result = computed;
+          else if (registration.universal) result = '';
+          else {
+            result = registration.inherits
+              ? inheritRegistered(name, registration)
+              : registration.initialComputed;
+          }
+        } else if (registration.universal && keyword !== 'inherit') {
+          result = '';
+        } else {
+          result = registration.inherits
+            ? inheritRegistered(name, registration)
+            : registration.initialComputed;
+        }
+      }
+    } else {
+      result = registration.inherits
+        ? inheritRegistered(name, registration)
+        : registration.initialComputed;
+    }
+    resolving['reg:' + name] = false;
+    registeredDone[name] = true;
+    registeredCache[name] = result;
+    return result;
   }
   function resolveCustom(name: string): string | null {
     if (resolvedCustom[name] !== undefined) return resolvedCustom[name]!;
@@ -80,44 +157,73 @@ export function setupComputedItems(
     if (rawCustom[name] === undefined) return null;
     resolving[name] = true;
     var result = resolveCustomPropertyValue(rawCustom[name]!, function (dep) {
-      return resolveCustom(dep);
+      return resolveAnyCustom(dep);
     });
     resolving[name] = false;
     resolvedCustom[name] = result;
     return result;
   }
-  if (Object.keys(rawCustom).length > 0) {
-    for (var varIndex = 0; varIndex < items.length;) {
-      var varItem = items[varIndex]!;
-      if (varItem.name.slice(0, 2) !== '--') {
-        varIndex++;
-        continue;
-      }
-      var resolvedVariable = resolveCustom(varItem.name);
-      if (resolvedVariable === null || resolvedVariable.trim() === '') {
-        items.splice(varIndex, 1);
-        continue;
-      }
-      varItem.value = resolvedVariable;
-      customValues[varItem.name] = resolvedVariable;
+  function resolveAnyCustom(name: string): string | null {
+    var registration = registrationMap.get(name);
+    if (registration !== undefined) {
+      var registeredValue = computeRegistered(name, registration);
+      return registeredValue === null || registeredValue === '' ? null : registeredValue;
+    }
+    return resolveCustom(name);
+  }
+  for (var varIndex = 0; varIndex < items.length;) {
+    var varItem = items[varIndex]!;
+    if (varItem.name.slice(0, 2) !== '--') {
       varIndex++;
+      continue;
     }
-    for (var varIndex2 = 0; varIndex2 < items.length;) {
-      var varItem2 = items[varIndex2]!;
-      if (varItem2.name.slice(0, 2) === '--' || !/var\(/i.test(varItem2.value)) {
-        varIndex2++;
-        continue;
-      }
-      var resolvedValue = resolveVariableFunctions(String(varItem2.value), function (name) {
-        return customValues[name] === undefined ? null : customValues[name]!;
-      });
-      if (resolvedValue === null) {
-        items.splice(varIndex2, 1);
-        continue;
-      }
-      varItem2.value = resolvedValue;
+    var customRegistration = registrationMap.get(varItem.name);
+    var resolvedVariable =
+      customRegistration !== undefined
+        ? computeRegistered(varItem.name, customRegistration)
+        : resolveCustom(varItem.name);
+    if (
+      resolvedVariable === null ||
+      (resolvedVariable.trim() === '' && customRegistration === undefined)
+    ) {
+      items.splice(varIndex, 1);
+      continue;
+    }
+    varItem.value = resolvedVariable;
+    customValues[varItem.name] = resolvedVariable;
+    varIndex++;
+  }
+  registrationMap.forEach(function (registration, name) {
+    if (customValues[name] !== undefined) return;
+    var position = find(items, name);
+    if (position !== -1) return;
+    var value = computeRegistered(name, registration);
+    if (value === null || value === '') return;
+    put(items, name, value, false);
+    customValues[name] = value;
+  });
+  for (var varIndex2 = 0; varIndex2 < items.length;) {
+    var varItem2 = items[varIndex2]!;
+    if (varItem2.name.slice(0, 2) === '--' || !/var\(/i.test(varItem2.value)) {
       varIndex2++;
+      continue;
     }
+    var resolvedValue = resolveVariableFunctions(String(varItem2.value), function (name) {
+      return customValues[name] === undefined ? null : customValues[name]!;
+    });
+    if (resolvedValue === null) {
+      items.splice(varIndex2, 1);
+      continue;
+    }
+    if (varItem2.name === 'color' && /var\(/i.test(String(varItem2.value))) {
+      var resolvedColor = normalizeColor(resolvedValue.trim());
+      if (resolvedColor !== null && resolvedColor !== 'currentcolor') {
+        var namedResolvedColor = namedColorToRgb(resolvedColor);
+        resolvedValue = namedResolvedColor !== null ? namedResolvedColor : resolvedColor;
+      }
+    }
+    varItem2.value = resolvedValue;
+    varIndex2++;
   }
   expandMarginShorthand(items);
   expandShorthandItems(items);

@@ -40,6 +40,15 @@ import type { StyleItem } from './computed-values';
 import { evaluateLengthText } from './zoom-value';
 import { hasShadowPseudo, shadowSelectorMatches } from './shadow-selector';
 import type { ShadowScopeKind } from './shadow-selector';
+import {
+  atPropertyDefinition,
+  computeRegisteredValue,
+  isCssWideKeyword,
+  javascriptRegistrationsList,
+  registeredPropertyEpoch,
+} from './registered-properties';
+import type { PropertyRegistration } from './registered-properties';
+import { colorSchemeOf } from './computed-values-color';
 
 export var previousAttributeSet = zipHost.__zipAttributeSet;
 
@@ -219,6 +228,7 @@ export function styleRulesFor(node: Element): unknown[] {
 export interface DocumentRules {
   rules: unknown[];
   matchable: unknown[];
+  properties: PropertyRegistration[];
 }
 
 type Specificity = [number, number, number];
@@ -547,7 +557,7 @@ export function matchesStyleSelector(
   }
 }
 
-function specifiedRuleValue(element: Element, name: string): string {
+function specifiedOwnRuleValue(element: Element, name: string): string {
   var inlineText = inlineStyleText(element, name);
   if (inlineText !== '') return inlineText;
   var found = '';
@@ -581,6 +591,11 @@ function specifiedRuleValue(element: Element, name: string): string {
       }
     }
   } catch (error) {}
+  return found;
+}
+
+function specifiedRuleValue(element: Element, name: string): string {
+  var found = specifiedOwnRuleValue(element, name);
   if (found === '' && name.slice(0, 2) === '--') {
     var parentNode: Node | null =
       element.assignedSlot !== null && element.assignedSlot !== undefined
@@ -1032,6 +1047,122 @@ function evaluateStyleExpression(
   return evaluateStyleLeaf(node, inner, unknownStyle);
 }
 
+function queryLineHeightFor(element: Element, fontSize: number, rootFontSize: number): number {
+  var raw = specifiedRuleValue(element, 'line-height').trim().toLowerCase();
+  if (raw === '' || raw === 'normal' || raw === 'initial' || raw === 'inherit' || raw === 'unset') {
+    return fontSize * 1.2;
+  }
+  var numeric = /^([+-]?(?:\d+(?:\.\d+)?|\.\d+))$/.exec(raw);
+  if (numeric !== null) return Number(numeric[1]) * fontSize;
+  var percent = /^([+-]?(?:\d+(?:\.\d+)?|\.\d+))%$/.exec(raw);
+  if (percent !== null) return (Number(percent[1]) * fontSize) / 100;
+  var length = evaluateLengthText(raw, { fontSize: fontSize, rootFontSize: rootFontSize }, element);
+  return length === null ? fontSize * 1.2 : length;
+}
+
+function styleQueryContextFor(node: Element): {
+  fontSize: number;
+  rootFontSize: number;
+  lineHeight: number;
+  rootLineHeight: number;
+  viewport: { width: number; height: number };
+} {
+  var fonts = queryFontSizes(node);
+  var doc = node.ownerDocument || globalThis.document;
+  var root = doc === null || doc === undefined ? null : doc.documentElement;
+  var rootLineHeight =
+    root === null || root === undefined
+      ? fonts.rootFontSize * 1.2
+      : queryLineHeightFor(root, fonts.rootFontSize, fonts.rootFontSize);
+  return {
+    fontSize: fonts.fontSize,
+    rootFontSize: fonts.rootFontSize,
+    lineHeight: queryLineHeightFor(node, fonts.fontSize, fonts.rootFontSize),
+    rootLineHeight: rootLineHeight,
+    viewport: { width: globalThis.innerWidth || 1024, height: globalThis.innerHeight || 768 },
+  };
+}
+
+function styleQueryExpressionContext(
+  node: Element,
+  registration: PropertyRegistration,
+  raw: string,
+): string | null {
+  var ctx = styleQueryContextFor(node);
+  ctx.writingMode = specifiedRuleValue(node, 'writing-mode').trim() || 'horizontal-tb';
+  return computeRegisteredValue(registration, raw, ctx, {
+    element: node,
+    colorScheme: colorSchemeOf(node),
+  });
+}
+
+function registeredQueryValue(
+  node: Element,
+  name: string,
+  registration: PropertyRegistration,
+  depth: number,
+): string | null {
+  if (depth > 32) return null;
+  var raw = specifiedOwnRuleValue(node, name).trim();
+  if (raw !== '') {
+    var keyword = raw.toLowerCase();
+    if (keyword === 'initial' || keyword === 'revert' || keyword === 'revert-layer') {
+      return registration.initialComputed;
+    }
+    if (keyword === 'inherit') {
+      var inheritParent = flatTreeParent(node);
+      if (inheritParent !== null) {
+        var inheritedValue = registeredQueryValue(inheritParent, name, registration, depth + 1);
+        if (inheritedValue !== null) return inheritedValue;
+      }
+      return registration.initialComputed;
+    }
+    if (keyword === 'unset') {
+      if (registration.inherits) {
+        var unsetParent = flatTreeParent(node);
+        if (unsetParent !== null) {
+          var unsetValue = registeredQueryValue(unsetParent, name, registration, depth + 1);
+          if (unsetValue !== null) return unsetValue;
+        }
+      }
+      return registration.initialComputed;
+    }
+    var resolved = raw;
+    if (/^attr\(/i.test(resolved)) {
+      var attrValue = resolveStyleAttr(node, resolved);
+      if (attrValue === null) resolved = '';
+      else resolved = attrValue;
+    }
+    if (resolved !== '' && /var\(/i.test(resolved)) {
+      var varValue = resolveStyleVars(node, resolved);
+      if (varValue === null) resolved = '';
+      else resolved = varValue;
+    }
+    if (resolved !== '' && resolved.trim() !== '') {
+      var computed = styleQueryExpressionContext(node, registration, resolved);
+      if (computed !== null) return computed;
+    }
+    if (registration.universal) return null;
+    if (registration.inherits) {
+      var invalidParent = flatTreeParent(node);
+      if (invalidParent !== null) {
+        var invalidValue = registeredQueryValue(invalidParent, name, registration, depth + 1);
+        if (invalidValue !== null) return invalidValue;
+      }
+    }
+    return registration.initialComputed;
+  }
+  if (registration.inherits) {
+    var parentNode = flatTreeParent(node);
+    if (parentNode !== null) {
+      var parentValue = registeredQueryValue(parentNode, name, registration, depth + 1);
+      if (parentValue !== null) return parentValue;
+    }
+  }
+  if (registration.universal && registration.initialComputed === null) return null;
+  return registration.initialComputed;
+}
+
 function evaluateStyleLeaf(
   node: Element,
   inner: string,
@@ -1044,6 +1175,46 @@ function evaluateStyleLeaf(
   if (colon !== -1) {
     var name = trimmed.slice(0, colon).trim();
     var expected = trimmed.slice(colon + 1).trim();
+    if (name.slice(0, 2) === '--') {
+      var registration = registeredPropertiesFor(node).get(name);
+      if (registration !== undefined) {
+        var registeredActual = registeredQueryValue(node, name, registration, 0);
+        if (expected === '') return registeredActual !== null && registeredActual !== '';
+        var expectedRegisteredText = expected;
+        if (/!important$/i.test(expectedRegisteredText)) {
+          expectedRegisteredText = expectedRegisteredText.replace(/\s*!important\s*$/i, '').trim();
+        }
+        if (/^attr\(/i.test(expectedRegisteredText)) {
+          var expectedRegisteredAttr = resolveStyleAttr(node, expectedRegisteredText);
+          if (expectedRegisteredAttr === null) return false;
+          expectedRegisteredText = expectedRegisteredAttr;
+        } else if (/var\(/i.test(expectedRegisteredText)) {
+          var expectedRegisteredVar = resolveStyleVars(node, expectedRegisteredText);
+          if (expectedRegisteredVar === null) return false;
+          expectedRegisteredText = expectedRegisteredVar;
+        }
+        var expectedRegistered: string | null;
+        var expectedLower = expectedRegisteredText.trim().toLowerCase();
+        if (
+          expectedLower === 'initial' ||
+          expectedLower === 'revert' ||
+          expectedLower === 'revert-layer'
+        ) {
+          expectedRegistered = registration.initialComputed;
+        } else if (expectedLower === 'inherit' || expectedLower === 'unset') {
+          var expectedParent = inheritedRegisteredExpected(node, name, registration);
+          expectedRegistered = expectedParent;
+        } else {
+          expectedRegistered = styleQueryExpressionContext(
+            node,
+            registration,
+            expectedRegisteredText,
+          );
+        }
+        if (registeredActual === null || expectedRegistered === null) return false;
+        return registeredActual === expectedRegistered;
+      }
+    }
     var actual = specifiedRuleValue(node, name).trim();
     if (expected === '') return actual !== '';
     if (/^attr\(/i.test(actual)) {
@@ -1064,6 +1235,9 @@ function evaluateStyleLeaf(
       if (expectedVar === null) return false;
       expected = expectedVar;
     }
+    if (/!important$/i.test(expected)) {
+      expected = expected.replace(/\s*!important\s*$/i, '').trim();
+    }
     if (/^(?:unset|initial|inherit)$/i.test(expected) && name.slice(0, 2) === '--') {
       var doc = node.ownerDocument || globalThis.document;
       if (doc !== null && doc !== undefined && doc.documentElement === node) return true;
@@ -1073,6 +1247,21 @@ function evaluateStyleLeaf(
   if (/[<>=]/.test(trimmed)) return false;
   if (trimmed.slice(0, 2) === '--') return specifiedRuleValue(node, trimmed) !== '';
   return 'unknown';
+}
+
+function inheritedRegisteredExpected(
+  node: Element,
+  name: string,
+  registration: PropertyRegistration,
+): string | null {
+  if (registration.inherits) {
+    var parentNode = flatTreeParent(node);
+    if (parentNode !== null) {
+      var parentValue = registeredQueryValue(parentNode, name, registration, 1);
+      if (parentValue !== null) return parentValue;
+    }
+  }
+  return registration.initialComputed;
 }
 
 function evaluateStyleInner(
@@ -1283,7 +1472,7 @@ export function documentStylesheetsOfRoot(document_: Document | ShadowRoot): Doc
     document_ === undefined ||
     typeof document_.querySelectorAll !== 'function'
   ) {
-    return { rules: [], matchable: [] };
+    return { rules: [], matchable: [], properties: [] };
   }
   var key = stylesheetKey(document_);
   var cached = DOC_RULES.get(document_);
@@ -1292,6 +1481,56 @@ export function documentStylesheetsOfRoot(document_: Document | ShadowRoot): Doc
   }
   var rules: unknown[] = [];
   var matchable: unknown[] = [];
+  var propertyRules: PropertyRegistration[] = [];
+  function collectPropertyRules(rule: unknown): void {
+    var state = RULE_STATE.get(rule as object);
+    if (state === undefined) return;
+    if (state.kind === 'property') {
+      var extra = state.extra || {};
+      var name = String(extra.name || state.prelude || '')
+        .replace(/^@property\b/i, '')
+        .trim();
+      var definition = atPropertyDefinition(
+        name,
+        String(extra.syntax === undefined ? '*' : extra.syntax),
+        extra.inherits === false ? 'false' : 'true',
+        extra.initialValue === null || extra.initialValue === undefined
+          ? null
+          : String(extra.initialValue),
+      );
+      if (definition !== null) propertyRules.push(definition);
+      return;
+    }
+    if (state.kind === 'media') {
+      var mediaCondition = (state.extra && state.extra.condition) || '';
+      if (!mediaQueryMatches(mediaCondition)) return;
+    } else if (state.kind === 'supports') {
+      var supportCondition = (state.extra && state.extra.condition) || '';
+      if (
+        !supportsCondition(supportCondition, function (propName: string, value: string) {
+          return cssSupports(propName, value);
+        })
+      ) {
+        return;
+      }
+    } else if (state.kind === 'import') {
+      var importSheet = (rule as { __zipImportSheet?: object }).__zipImportSheet;
+      var importState = importSheet === undefined ? undefined : SHEETS.get(importSheet);
+      if (importState !== undefined) {
+        var importedRules = importState.rules || [];
+        for (var importedIndex = 0; importedIndex < importedRules.length; importedIndex++) {
+          collectPropertyRules(importedRules[importedIndex]);
+        }
+      }
+      return;
+    } else if (state.kind === 'style' || state.kind === 'keyframes' || state.kind === 'keyframe') {
+      return;
+    }
+    var children = state.children || [];
+    for (var childIndex = 0; childIndex < children.length; childIndex++) {
+      collectPropertyRules(children[childIndex]);
+    }
+  }
   interface LayerNode {
     children: LayerNode[];
     byName: Record<string, LayerNode>;
@@ -1597,6 +1836,7 @@ export function documentStylesheetsOfRoot(document_: Document | ShadowRoot): Doc
   function collect(list: ArrayLike<unknown>): void {
     for (var at = 0; at < list.length; at++) {
       var rule = list[at] as object;
+      collectPropertyRules(rule);
       var state = RULE_STATE.get(rule);
       if (state !== undefined && state.kind === 'layer-statement') {
         var names = (state.extra && state.extra.names) || [];
@@ -1669,9 +1909,94 @@ export function documentStylesheetsOfRoot(document_: Document | ShadowRoot): Doc
   applyLayerRanks(matchable);
   rules = sortRulesFlat(rules);
   matchable = sortRulesFlat(matchable);
-  var value: DocumentRules = { rules: rules, matchable: matchable };
+  var value: DocumentRules = { rules: rules, matchable: matchable, properties: propertyRules };
   DOC_RULES.set(document_, { key: key, value: value });
   return value;
+}
+
+var SHADOW_ROOTS_CACHE = new WeakMap<object, { revision: number; roots: ShadowRoot[] }>();
+var REGISTERED_CACHE = new WeakMap<
+  object,
+  { key: string; map: Map<string, PropertyRegistration> }
+>();
+
+function shadowRootsOfDocument(document_: Document): ShadowRoot[] {
+  var revisionHook = (zipHost as unknown as { __zipDocumentRevision?: () => number })
+    .__zipDocumentRevision;
+  var revision = typeof revisionHook === 'function' ? revisionHook() : -1;
+  var cached = SHADOW_ROOTS_CACHE.get(document_ as object);
+  if (revision !== -1 && cached !== undefined && cached.revision === revision) {
+    return cached.roots;
+  }
+  var roots: ShadowRoot[] = [];
+  var seen = new Set<object>();
+  var elements: Element[] = [];
+  try {
+    var found = document_.querySelectorAll('*');
+    for (var index = 0; index < found.length; index++) elements.push(found[index]!);
+  } catch (error) {}
+  for (var ei = 0; ei < elements.length; ei++) {
+    var element = elements[ei]!;
+    var shadow = (element as Element & { shadowRoot?: ShadowRoot | null }).shadowRoot;
+    if (shadow === null || shadow === undefined) continue;
+    if (!seen.has(shadow as object)) {
+      seen.add(shadow as object);
+      roots.push(shadow);
+    }
+    try {
+      var inner = shadow.querySelectorAll('*');
+      for (var ii = 0; ii < inner.length; ii++) elements.push(inner[ii]!);
+    } catch (error) {}
+  }
+  if (revision !== -1) {
+    SHADOW_ROOTS_CACHE.set(document_ as object, { revision: revision, roots: roots });
+  }
+  return roots;
+}
+
+export function registeredPropertiesFor(element: Element): Map<string, PropertyRegistration> {
+  var document_ = element.ownerDocument || globalThis.document;
+  if (document_ === null || document_ === undefined) {
+    return new Map<string, PropertyRegistration>();
+  }
+  var revisionHook = (zipHost as unknown as { __zipDocumentRevision?: () => number })
+    .__zipDocumentRevision;
+  var revision = typeof revisionHook === 'function' ? revisionHook() : -1;
+  var roots: (Document | ShadowRoot)[] = [document_];
+  var shadowRoots = shadowRootsOfDocument(document_);
+  for (var si = 0; si < shadowRoots.length; si++) roots.push(shadowRoots[si]!);
+  var ownRoot = styleRootFor(element);
+  if (ownRoot !== document_ && roots.indexOf(ownRoot) === -1) roots.push(ownRoot);
+  var keyParts: string[] = [
+    String(revision),
+    String(S.CSSOM_EPOCH),
+    String(S.LINK_EPOCH),
+    String(registeredPropertyEpoch()),
+  ];
+  for (var ri = 0; ri < roots.length; ri++) {
+    try {
+      keyParts.push(stylesheetKey(roots[ri]!));
+    } catch (error) {
+      keyParts.push('?');
+    }
+  }
+  var key = keyParts.join('\u0002');
+  var cached = REGISTERED_CACHE.get(document_ as object);
+  if (cached !== undefined && cached.key === key) return cached.map;
+  var map = new Map<string, PropertyRegistration>();
+  for (var rootIndex = 0; rootIndex < roots.length; rootIndex++) {
+    var rootRules = documentStylesheetsOfRoot(roots[rootIndex]!);
+    for (var propIndex = 0; propIndex < rootRules.properties.length; propIndex++) {
+      var prop = rootRules.properties[propIndex]!;
+      map.set(prop.name, prop);
+    }
+  }
+  var jsList = javascriptRegistrationsList(document_);
+  for (var jsIndex = 0; jsIndex < jsList.length; jsIndex++) {
+    map.set(jsList[jsIndex]!.name, jsList[jsIndex]!);
+  }
+  REGISTERED_CACHE.set(document_ as object, { key: key, map: map });
+  return map;
 }
 
 export var ANIMATION_SHEETS = new WeakMap();

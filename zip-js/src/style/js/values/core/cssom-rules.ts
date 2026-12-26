@@ -7,6 +7,7 @@ import {
 } from './counter-rules';
 import type { ParsedRule } from './counter-rules';
 import { parseContainerAtPrelude } from './container-query';
+import { atPropertyDefinition, syntaxStringForRule } from './registered-properties';
 import { parse } from './properties';
 import type { StyleItem } from './computed-values';
 import { CSSImportRule, CSSStyleSheet } from './stylesheets';
@@ -269,9 +270,9 @@ export function makeRule(
       var containerName = parsedContainer === null ? '' : parsedContainer.name;
       var containerQuery = parsedContainer === null ? '' : parsedContainer.query;
       var containerCondition = parsedContainer === null ? '' : parsedContainer.condition;
-      var containerConditions =
-        parsedContainer === null ? [] : parsedContainer.conditions;
-      var containerPrelude = '@container' + (containerCondition === '' ? '' : ' ' + containerCondition);
+      var containerConditions = parsedContainer === null ? [] : parsedContainer.conditions;
+      var containerPrelude =
+        '@container' + (containerCondition === '' ? '' : ' ' + containerCondition);
       RULE_STATE.set(containerRule, {
         kind: 'container',
         type: 0,
@@ -418,10 +419,29 @@ export function makeRule(
     if (name === 'property') {
       var propertyRule = Object.create(CSSPropertyRule.prototype);
       var items = parse(body);
-      var declarations: Record<string, string> = {};
+      var declarations: Record<string, string | undefined> = {};
       for (var pi = 0; pi < items.length; pi++) {
-        declarations[items[pi]!.name] = items[pi]!.value;
+        declarations[items[pi]!.name] = String(items[pi]!.value);
       }
+      if (
+        declarations['initial-value'] === undefined &&
+        /(?:^|;)\s*initial-value\s*:/i.test(body)
+      ) {
+        declarations['initial-value'] = '';
+      }
+      var propertyName = prelude.replace(/^@property\b/i, '').trim();
+      var syntaxRaw = declarations['syntax'];
+      var syntaxValue = syntaxRaw === undefined ? '*' : syntaxStringForRule(syntaxRaw) || '';
+      var inheritsRaw = declarations['inherits'];
+      var inheritsValue =
+        inheritsRaw !== undefined && inheritsRaw.trim().toLowerCase() === 'false' ? false : true;
+      var initialRaw = declarations['initial-value'];
+      var definition = atPropertyDefinition(
+        propertyName,
+        syntaxValue,
+        inheritsRaw === undefined ? null : inheritsRaw,
+        initialRaw === undefined ? null : initialRaw,
+      );
       RULE_STATE.set(propertyRule, {
         kind: 'property',
         type: 0,
@@ -431,10 +451,10 @@ export function makeRule(
         parentRule: parentRule,
         parentStyleSheet: parentSheet,
         extra: {
-          name: prelude.replace(/^@property\b/i, '').trim(),
-          syntax: declarations['syntax'] || '',
-          inherits: declarations['inherits'] || '',
-          initialValue: declarations['initial-value'] || '',
+          name: propertyName,
+          syntax: definition === null ? syntaxValue : definition.syntax,
+          inherits: definition === null ? inheritsValue : definition.inherits,
+          initialValue: initialRaw === undefined ? null : initialRaw,
         },
       });
       return propertyRule;

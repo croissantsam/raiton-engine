@@ -32,6 +32,13 @@ export function applyAppearanceValues(
     put(items, 'color-scheme', 'normal', false);
   }
   var computedColor = computedColorOf(element, 0);
+  var existingColorPosition = find(items, 'color');
+  if (existingColorPosition !== -1) {
+    var existingColorValue = String(items[existingColorPosition]!.value).trim();
+    if (/^(?:rgb|rgba|hsl|hsla)\(/i.test(existingColorValue)) {
+      computedColor = existingColorValue;
+    }
+  }
   put(items, 'color', computedColor, false);
   var colorPosition = find(items, 'color');
   if (colorPosition !== -1) {

@@ -434,7 +434,7 @@ function substituteTokens(
     if (args === null) return null;
     var replacement = lookup(args.name);
     var replacementTokens: CssToken[] | null = null;
-    if (replacement !== null && replacement.trim() !== '') {
+    if (replacement !== null && replacement !== '') {
       replacementTokens = tokenizeCss(replacement);
     }
     if (replacementTokens === null) {

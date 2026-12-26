@@ -6,6 +6,7 @@ import type { CSSStyleDeclaration } from './declaration';
 import { isInheritedProperty } from './computed-keywords';
 import { canonicalProperty, isShorthand, shorthandFromValues } from './shorthands';
 import { computedCacheKey } from './computed-items-cache';
+import { registeredPropertiesFor } from './trees';
 import { computedItems } from './computed-items';
 import type { StyleItem } from './computed-values-types';
 
@@ -32,6 +33,10 @@ export function computedFallbackValue(element: Element, name: string): string {
     });
   }
   if (name.slice(0, 2) === '--') {
+    var customRegistration = registeredPropertiesFor(element).get(name);
+    if (customRegistration !== undefined && !customRegistration.inherits) {
+      return customRegistration.initialComputed === null ? '' : customRegistration.initialComputed;
+    }
     var customParent: Node | null =
       element.assignedSlot !== null && element.assignedSlot !== undefined
         ? element.assignedSlot
@@ -46,7 +51,11 @@ export function computedFallbackValue(element: Element, name: string): string {
       if (parentCustomPosition !== -1) {
         return String(parentCustomItems[parentCustomPosition]!.value);
       }
-      return computedFallbackValue(customParent as Element, name);
+      var parentCustomValue = computedFallbackValue(customParent as Element, name);
+      if (parentCustomValue !== '') return parentCustomValue;
+    }
+    if (customRegistration !== undefined) {
+      return customRegistration.initialComputed === null ? '' : customRegistration.initialComputed;
     }
     return '';
   }
