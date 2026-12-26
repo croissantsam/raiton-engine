@@ -431,6 +431,48 @@ function normalizeUrlTokens(text: string): string {
   return out;
 }
 
+function normalizePaintFunctions(text: string): string {
+  var out = '';
+  var index = 0;
+  var lower = text.toLowerCase();
+  while (index < text.length) {
+    var at = lower.indexOf('paint(', index);
+    if (at === -1) {
+      out += text.slice(index);
+      break;
+    }
+    out += text.slice(index, at);
+    var cursor = at + 6;
+    var depth = 1;
+    while (cursor < text.length && depth > 0) {
+      var ch = text.charAt(cursor);
+      if (ch === '(') depth++;
+      else if (ch === ')') depth--;
+      cursor++;
+    }
+    var closed = depth === 0;
+    var bodyEnd = closed ? cursor - 1 : text.length;
+    var body = text.slice(at + 6, bodyEnd);
+    var comma = -1;
+    var innerDepth = 0;
+    for (var bodyIndex = 0; bodyIndex < body.length; bodyIndex++) {
+      var bodyChar = body.charAt(bodyIndex);
+      if (bodyChar === '(' || bodyChar === '[' || bodyChar === '{') innerDepth++;
+      else if (bodyChar === ')' || bodyChar === ']' || bodyChar === '}') innerDepth--;
+      else if (bodyChar === ',' && innerDepth === 0) {
+        comma = bodyIndex;
+        break;
+      }
+    }
+    var name = (comma === -1 ? body : body.slice(0, comma)).trim();
+    var rest = comma === -1 ? '' : body.slice(comma).replace(/\s+$/, '');
+    out += 'paint(' + name + rest + ')';
+    if (!closed) break;
+    index = cursor;
+  }
+  return out;
+}
+
 // `background-image` keeps its written value, but a resolution math function
 // inside `image-set()` serializes in canonical form.
 export function prepareBackgroundImage(text: string): string | null {
@@ -440,7 +482,7 @@ export function prepareBackgroundImage(text: string): string | null {
     if (rewritten === null) return null;
     result = rewritten;
   }
-  return normalizeUrlTokens(result);
+  return normalizePaintFunctions(normalizeUrlTokens(result));
 }
 
 export function checkScale(text: string): string | null {

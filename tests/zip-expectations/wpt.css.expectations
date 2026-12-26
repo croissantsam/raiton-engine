@@ -3488,7 +3488,6 @@ skip css/css-paint-api/parse-input-arguments-019.https.html @wpt.css 0 tests, 0 
 skip css/css-paint-api/parse-input-arguments-020.https.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
 skip css/css-paint-api/parse-input-arguments-021.https.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
 skip css/css-paint-api/parse-input-arguments-022.https.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
-fail css/css-paint-api/parsing/paint-function-valid.https.html @wpt.css not triaged
 skip css/css-paint-api/registered-property-interpolation-001.https.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
 skip css/css-paint-api/registered-property-interpolation-002.https.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
 skip css/css-paint-api/registered-property-interpolation-003.https.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s

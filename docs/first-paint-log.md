@@ -1206,3 +1206,5 @@ For the current full-run numbers, see [`conformance/README.md`](conformance/READ
   plus scroll snap type, align and stop parsing.
 
 - 2026-12-26: finished the `css/css-contain/content-visibility/parsing` files.
+
+- 2026-12-26: finished the `css/css-paint-api/parsing` files.
