@@ -1048,3 +1048,11 @@ down as a gap and the next cluster starts.
   serialization. All recorded `css/css-tables/parsing` files pass. The `css/`
   count moves to 17,132 pass and 15,937 fail; the global count moves to 33,139
   pass and 26,316 fail.
+
+- Contain-intrinsic-size parsing (2026-12-26): `contain-intrinsic-size` and
+  its width, height, inline-size and block-size longhands accept `none`,
+  non-negative lengths and optional `auto` prefixes, collapse equal pairs and
+  compute absolute lengths. All recorded
+  `css/css-sizing/contain-intrinsic-size/parsing` files pass. The `css/` count
+  moves to 17,135 pass and 15,934 fail; the global count moves to 33,142 pass
+  and 26,313 fail.

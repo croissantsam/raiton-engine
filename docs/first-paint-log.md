@@ -1251,3 +1251,8 @@ For the current full-run numbers, see [`conformance/README.md`](conformance/READ
 - 2026-12-26: finished the `css/css-tables/parsing` files. `border-spacing`
   now parses one or two non-negative lengths, accepts `calc()`, rejects
   percentages and computes absolute lengths.
+
+- 2026-12-26: finished the `css/css-sizing/contain-intrinsic-size/parsing`
+  files. `contain-intrinsic-size` and its width, height, inline-size and
+  block-size longhands now parse `none`, lengths and `auto` prefixes and
+  compute absolute lengths.

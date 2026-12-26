@@ -15,6 +15,7 @@ import {
 import { computeBorderValue } from './border-values';
 import { computeTextShadow } from './text-shadow';
 import { computeBorderSpacing } from './border-spacing';
+import { computeContainIntrinsic } from './contain-intrinsic';
 import { computeVerticalAlignValue } from './inline-values';
 import { computeSizeValue, isSizingComputedProperty } from './sizing-values';
 import { calcExpression } from './normalize-length';
@@ -238,6 +239,24 @@ export function finalizeComputedItems(
     if (bvPosition === -1) continue;
     var bvComputed = computeBorderValue(bvName, String(items[bvPosition]!.value), flexCtx, element);
     if (bvComputed !== null) items[bvPosition]!.value = bvComputed;
+  }
+  var containIntrinsicNames = [
+    'contain-intrinsic-size',
+    'contain-intrinsic-width',
+    'contain-intrinsic-height',
+    'contain-intrinsic-inline-size',
+    'contain-intrinsic-block-size',
+  ];
+  for (var ciNameIndex = 0; ciNameIndex < containIntrinsicNames.length; ciNameIndex++) {
+    var ciName = containIntrinsicNames[ciNameIndex]!;
+    var ciPosition = find(items, ciName);
+    if (ciPosition !== -1) {
+      items[ciPosition]!.value = computeContainIntrinsic(
+        ciName,
+        String(items[ciPosition]!.value),
+        flexCtx,
+      );
+    }
   }
   var borderSpacingPosition = find(items, 'border-spacing');
   if (borderSpacingPosition !== -1) {

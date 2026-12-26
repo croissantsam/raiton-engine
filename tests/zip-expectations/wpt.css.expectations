@@ -4253,9 +4253,6 @@ fail css/css-sizing/contain-intrinsic-size/contain-intrinsic-size-031.html @wpt.
 fail css/css-sizing/contain-intrinsic-size/contain-intrinsic-size-032.html @wpt.css 9 tests, 0 passed, 9 failed, 0 timed out, 0.2s
 fail css/css-sizing/contain-intrinsic-size/contain-intrinsic-size-logical-003.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.4s
 fail css/css-sizing/contain-intrinsic-size/forget-on-disconnect-in-iframe.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
-fail css/css-sizing/contain-intrinsic-size/parsing/contain-intrinsic-size-computed.html @wpt.css 21 tests, 0 passed, 21 failed, 0 timed out, 0.3s
-fail css/css-sizing/contain-intrinsic-size/parsing/contain-intrinsic-size-invalid.html @wpt.css not triaged
-fail css/css-sizing/contain-intrinsic-size/parsing/contain-intrinsic-size-valid.html @wpt.css 27 tests, 0 passed, 27 failed, 0 timed out, 0.1s
 fail css/css-sizing/fieldset-intrinsic-size-percent.html @wpt.css 12 tests, 0 passed, 12 failed, 0 timed out, 0.2s
 fail css/css-sizing/fit-content-percentage-padding.html @wpt.css 3 tests, 0 passed, 3 failed, 0 timed out, 0.1s
 fail css/css-sizing/form-control-in-inline-content-intrinsic-size-001.html @wpt.css 9 tests, 0 passed, 9 failed, 0 timed out, 0.1s
