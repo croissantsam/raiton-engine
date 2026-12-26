@@ -53,7 +53,18 @@ function sameList(first: readonly unknown[], second: readonly unknown[]): boolea
   return true;
 }
 
+var SLOT_DIRTY = true;
+
+export function markSlotsDirty(): void {
+  SLOT_DIRTY = true;
+}
+
+export function ensureRecomputed(): void {
+  if (SLOT_DIRTY) recompute();
+}
+
 export function recompute(): void {
+  SLOT_DIRTY = false;
   var present = new Set<SlotElement>();
   ROOT_LIST.forEach(function (root: SlotElement) {
     var record = rootRecord(root);

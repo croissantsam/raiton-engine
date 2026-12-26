@@ -4,7 +4,7 @@ import { windowState } from '../../../shared/window-state';
 import type { ShadowElement, ShadowInit } from './state';
 import { OPEN, CLOSED, HOSTS, ROOTS, rootRecord, hostRecord, ROOT_LIST, ShadowRoot } from './state';
 import { templateLower } from './template';
-import { scheduleSlotChange } from './slots';
+import { markSlotsDirty, scheduleSlotChange } from './slots';
 
 function attachShadowHere(host: ShadowElement, init: ShadowInit | null | undefined): ShadowElement {
   if (!host || host.nodeType !== 1) {
@@ -158,6 +158,7 @@ function attachShadowHere(host: ShadowElement, init: ShadowInit | null | undefin
     configurable: true,
   });
   ROOT_LIST.add(root);
+  markSlotsDirty();
   if (typeof zipHost.__zipMarkShadowRoot === 'function') {
     zipHost.__zipMarkShadowRoot();
   }

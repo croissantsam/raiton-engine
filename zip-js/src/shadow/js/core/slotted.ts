@@ -2,7 +2,7 @@
 import { host as zipHost } from 'zip:host';
 import type { ShadowElement } from './state';
 import { CLOSED, ASSIGNED, NODE_SLOT, MANUAL, MANUAL_SLOTS, rootRecord } from './state';
-import { plainAttribute, recompute, scheduleSlotChange } from './slots';
+import { ensureRecomputed, plainAttribute, recompute, scheduleSlotChange } from './slots';
 import type { SlotElement } from './slots';
 
 // The root of a node: the topmost ancestor, which is a shadow root when the
@@ -24,7 +24,7 @@ function treeRootOf(node: ShadowElement): ShadowElement {
 // The slot a node is assigned to, hidden when the slot sits in a closed
 // shadow tree that is not the node's own root.
 function visibleAssignedSlot(node: SlotElement): SlotElement | null {
-  recompute();
+  ensureRecomputed();
   var slot = NODE_SLOT.get(node);
   if (slot === undefined) {
     return null;
@@ -64,7 +64,7 @@ function slotAssignedNodes(
   slot: SlotElement,
   options: { flatten?: boolean } | null | undefined,
 ): ShadowElement[] {
-  recompute();
+  ensureRecomputed();
   var flatten = options !== null && options !== undefined && options.flatten === true;
   // A slot outside every shadow tree has no slottables and no fallback: the
   // fallback content only exists for a slot inside a shadow root.
@@ -124,7 +124,7 @@ export function installSlotted(): void {
   // slot in a closed shadow tree too.
   (zipHost as unknown as { __zipAssignedSlotInternal: unknown }).__zipAssignedSlotInternal =
     function (node: SlotElement) {
-      recompute();
+      ensureRecomputed();
       var slot = NODE_SLOT.get(node);
       return slot === undefined ? null : slot;
     };
