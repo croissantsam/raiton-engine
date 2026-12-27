@@ -41,6 +41,7 @@ import { computeDynamicRangeLimit } from './dynamic-range';
 import { finalizeMaskValues } from './mask-values';
 import { finalizeScrollSnapValues } from './scroll-snap-values';
 import { computeBackgroundImageValue } from './gradient-values';
+import { finalizeGapRuleValues } from './gap-values';
 
 var CQ_LENGTH_PROPERTIES: Record<string, boolean> = {
   'padding-top': true,
@@ -161,7 +162,8 @@ export function finalizeComputedItems(
   }
   finalizeMaskValues(items, flexCtx, element);
   finalizeScrollSnapValues(items, flexCtx, element);
-  var columnLengthNames = ['column-width', 'column-height', 'column-rule-width'];
+  finalizeGapRuleValues(items, flexCtx, element);
+  var columnLengthNames = ['column-width', 'column-height'];
   for (var clIndex = 0; clIndex < columnLengthNames.length; clIndex++) {
     var clName = columnLengthNames[clIndex]!;
     var clPosition = find(items, clName);
@@ -251,7 +253,6 @@ export function finalizeComputedItems(
     );
   }
   var borderValueNames = [
-    'column-rule-color',
     'border-clip',
     'border-top-radius',
     'border-right-radius',

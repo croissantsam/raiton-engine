@@ -4,12 +4,7 @@ import { elementOf, find, parse, serialize, textOf } from './properties';
 import { INITIAL_VALUES } from './css-initials';
 import type { CSSStyleDeclaration } from './declaration';
 import { isInheritedProperty } from './computed-keywords';
-import {
-  canonicalProperty,
-  columnRuleShorthandValue,
-  isShorthand,
-  shorthandFromValues,
-} from './shorthands';
+import { canonicalProperty, isShorthand, shorthandFromValues } from './shorthands';
 import { textDecorationShorthandValue, textEmphasisShorthandValue } from './text-decoration';
 import { computedCacheKey } from './computed-items-cache';
 import { registeredPropertiesFor } from './trees';
@@ -37,12 +32,11 @@ export function computedFallbackValue(element: Element, name: string): string {
       if (longhandPosition !== -1) return String(elementItems[longhandPosition]!.value);
       return computedFallbackValue(element, longhand);
     };
-    if (canonical === 'column-rule') return columnRuleShorthandValue(computedLonghand, true);
     if (canonical === 'text-decoration') {
       return textDecorationShorthandValue(computedLonghand, true, computedLonghand('color'));
     }
     if (canonical === 'text-emphasis') return textEmphasisShorthandValue(computedLonghand, true);
-    return shorthandFromValues(canonical, computedLonghand);
+    return shorthandFromValues(canonical, computedLonghand, true);
   }
   if (name.slice(0, 2) === '--') {
     var customRegistration = registeredPropertiesFor(element).get(name);

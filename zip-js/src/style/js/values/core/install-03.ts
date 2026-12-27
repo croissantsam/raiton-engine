@@ -134,18 +134,26 @@ export function installPart3(): void {
                 if (key === 'list-style' && pseudoKey === '::marker') {
                   return 'outside none disc';
                 }
-                var pseudoShorthand = shorthandFromValues(key, function (longhand) {
-                  var longhandPosition = find(items, longhand);
-                  return longhandPosition === -1 ? '' : items[longhandPosition]!.value;
-                });
+                var pseudoShorthand = shorthandFromValues(
+                  key,
+                  function (longhand) {
+                    var longhandPosition = find(items, longhand);
+                    return longhandPosition === -1 ? '' : items[longhandPosition]!.value;
+                  },
+                  true,
+                );
                 if (pseudoShorthand !== '') return pseudoShorthand;
               }
               if (shorthandElement !== null) return computedFallbackValue(shorthandElement, key);
             }
-            return shorthandFromValues(key, function (longhand) {
-              var longhandPosition = find(items, longhand);
-              return longhandPosition === -1 ? '' : items[longhandPosition]!.value;
-            });
+            return shorthandFromValues(
+              key,
+              function (longhand) {
+                var longhandPosition = find(items, longhand);
+                return longhandPosition === -1 ? '' : items[longhandPosition]!.value;
+              },
+              COMPUTED.has(this),
+            );
           }
           var position = find(items, key);
           if (position === -1) {

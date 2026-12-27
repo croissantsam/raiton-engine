@@ -1828,45 +1828,6 @@ fail css/css-gaps/animation/rule-width-interpolation-multiple-values-001.html @w
 fail css/css-gaps/animation/rule-width-interpolation-multiple-values-002.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
 fail css/css-gaps/animation/rule-width-interpolation-repeaters.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
 fail css/css-gaps/grid/grid-gap-decorations-028.html @wpt.css 2 tests, 1 passed, 1 failed, 0 timed out, 0.2s
-fail css/css-gaps/parsing/gap-decorations-bidirectional-shorthands.html @wpt.css 14 tests, 7 passed, 7 failed, 0 timed out, 0.1s
-fail css/css-gaps/parsing/gap-decorations-color-computed.html @wpt.css 33 tests, 0 passed, 33 failed, 0 timed out, 0.2s
-fail css/css-gaps/parsing/gap-decorations-color-invalid.html @wpt.css not triaged
-fail css/css-gaps/parsing/gap-decorations-color-valid.html @wpt.css 45 tests, 31 passed, 14 failed, 0 timed out, 0.1s
-fail css/css-gaps/parsing/gap-decorations-important.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
-fail css/css-gaps/parsing/gap-decorations-rule-shorthand-computed.html @wpt.css 39 tests, 0 passed, 39 failed, 0 timed out, 0.3s
-fail css/css-gaps/parsing/gap-decorations-rule-shorthand-from-longhands.tentative.html @wpt.css 16 tests, 0 passed, 16 failed, 0 timed out, 0.1s
-fail css/css-gaps/parsing/gap-decorations-rule-shorthand-invalid.html @wpt.css not triaged
-fail css/css-gaps/parsing/gap-decorations-rule-shorthand-valid.html @wpt.css 75 tests, 0 passed, 75 failed, 0 timed out, 0.4s
-fail css/css-gaps/parsing/gap-decorations-rule-shorthand.html @wpt.css 240 tests, 0 passed, 240 failed, 0 timed out, 0.8s
-fail css/css-gaps/parsing/gap-decorations-style-computed.html @wpt.css 63 tests, 0 passed, 63 failed, 0 timed out, 0.4s
-fail css/css-gaps/parsing/gap-decorations-style-invalid.html @wpt.css not triaged
-fail css/css-gaps/parsing/gap-decorations-width-computed.html @wpt.css 24 tests, 0 passed, 24 failed, 0 timed out, 0.2s
-fail css/css-gaps/parsing/gap-decorations-width-invalid.html @wpt.css not triaged
-fail css/css-gaps/parsing/rule-break-invalid.html @wpt.css not triaged
-fail css/css-gaps/parsing/rule-break-shorthand.html @wpt.css 9 tests, 0 passed, 9 failed, 0 timed out, 0.2s
-fail css/css-gaps/parsing/rule-inset-bidirectional-shorthand.html @wpt.css 81 tests, 0 passed, 81 failed, 0 timed out, 0.4s
-fail css/css-gaps/parsing/rule-inset-cap-bidirectional-shorthand.html @wpt.css 25 tests, 0 passed, 25 failed, 0 timed out, 0.1s
-fail css/css-gaps/parsing/rule-inset-cap-junction-computed.html @wpt.css 48 tests, 0 passed, 48 failed, 0 timed out, 0.3s
-fail css/css-gaps/parsing/rule-inset-cap-junction-shorthand.html @wpt.css 60 tests, 0 passed, 60 failed, 0 timed out, 0.3s
-fail css/css-gaps/parsing/rule-inset-cap-junction-valid.html @wpt.css 48 tests, 0 passed, 48 failed, 0 timed out, 0.2s
-fail css/css-gaps/parsing/rule-inset-cap-start-end-computed.html @wpt.css 32 tests, 0 passed, 32 failed, 0 timed out, 0.3s
-fail css/css-gaps/parsing/rule-inset-cap-start-end-invalid.html @wpt.css not triaged
-fail css/css-gaps/parsing/rule-inset-computed.html @wpt.css 45 tests, 0 passed, 45 failed, 0 timed out, 0.3s
-fail css/css-gaps/parsing/rule-inset-invalid.html @wpt.css not triaged
-fail css/css-gaps/parsing/rule-inset-junction-bidirectional-shorthand.html @wpt.css 25 tests, 0 passed, 25 failed, 0 timed out, 0.1s
-fail css/css-gaps/parsing/rule-inset-junction-start-end-computed.html @wpt.css 32 tests, 0 passed, 32 failed, 0 timed out, 0.2s
-fail css/css-gaps/parsing/rule-inset-junction-start-end-invalid.html @wpt.css not triaged
-fail css/css-gaps/parsing/rule-inset-shorthand.html @wpt.css 100 tests, 0 passed, 100 failed, 0 timed out, 0.4s
-fail css/css-gaps/parsing/rule-inset-start-end-bidirectional-shorthand.html @wpt.css 50 tests, 0 passed, 50 failed, 0 timed out, 0.3s
-fail css/css-gaps/parsing/rule-inset-start-end-computed.html @wpt.css 36 tests, 0 passed, 36 failed, 0 timed out, 0.3s
-fail css/css-gaps/parsing/rule-inset-start-end-invalid.html @wpt.css not triaged
-fail css/css-gaps/parsing/rule-inset-start-end-shorthand.html @wpt.css 60 tests, 0 passed, 60 failed, 0 timed out, 0.3s
-fail css/css-gaps/parsing/rule-inset-start-end-valid.html @wpt.css 36 tests, 0 passed, 36 failed, 0 timed out, 0.3s
-fail css/css-gaps/parsing/rule-inset-valid.html @wpt.css 51 tests, 0 passed, 51 failed, 0 timed out, 0.3s
-fail css/css-gaps/parsing/rule-overlap-invalid.html @wpt.css not triaged
-fail css/css-gaps/parsing/rule-visibility-items-computed.html @wpt.css 12 tests, 0 passed, 12 failed, 0 timed out, 0.2s
-fail css/css-gaps/parsing/rule-visibility-items-shorthand.html @wpt.css 12 tests, 0 passed, 12 failed, 0 timed out, 0.2s
-fail css/css-gaps/parsing/rule-visibility-items-valid.html @wpt.css 12 tests, 0 passed, 12 failed, 0 timed out, 0.2s
 fail css/css-grid/abspos/absolute-positioning-definite-sizes-001.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
 fail css/css-grid/abspos/absolute-positioning-grid-container-containing-block-001.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
 fail css/css-grid/abspos/absolute-positioning-grid-container-parent-001.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s

@@ -35,6 +35,7 @@ import { prepareTextDecorationDeclaration } from './text-decoration';
 import { prepareAnchorPositionDeclaration } from './anchor-position';
 import { prepareUiDeclaration } from './ui-props';
 import { prepareImageDeclaration } from './image-values';
+import { prepareGapRuleLonghand } from './gap-values';
 import { prepareAspectRatio } from './aspect-ratio';
 import { prepareBorderSpacing } from './border-spacing';
 import { prepareContainIntrinsic } from './contain-intrinsic';
@@ -412,6 +413,8 @@ export function prepareDeclaration(
     if (/env\(/i.test(text) && !envSyntaxValid(text)) return null;
     return text;
   }
+  var gapPrepared = prepareGapRuleLonghand(name, text);
+  if (gapPrepared !== undefined) return gapPrepared;
   if (name === 'counter-reset') return checkCounterReset(text);
   if (name === 'counter-increment') return checkCounterIncrement(text);
   if (name === 'counter-set') return checkCounterSet(text);

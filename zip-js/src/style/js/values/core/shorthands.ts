@@ -51,6 +51,12 @@ import {
 } from './text-decoration';
 import { expandPositionTryShorthand, positionTryShorthandValue } from './anchor-position';
 import { expandOutline, outlineShorthandValue } from './ui-props';
+import {
+  expandGapDecorationsShorthand,
+  gapDecorationsLonghands,
+  gapDecorationsShorthandValue,
+  isGapDecorationsShorthand,
+} from './gap-values';
 
 var WIDE = /^(?:inherit|initial|unset|revert|revert-layer)$/;
 
@@ -122,11 +128,14 @@ export function isShorthand(name: string): boolean {
     name === 'timeline-trigger' ||
     name === 'timeline-trigger-activation-range' ||
     name === 'timeline-trigger-active-range' ||
+    isGapDecorationsShorthand(name) ||
     isGridShorthand(name)
   );
 }
 
 export function shorthandLonghands(name: string): string[] | null {
+  var gapLonghands = gapDecorationsLonghands(name);
+  if (gapLonghands !== null) return gapLonghands;
   if (name === 'gap') return ['row-gap', 'column-gap'];
   if (name === 'columns') return ['column-width', 'column-count', 'column-height'];
   if (name === 'column-rule')
@@ -476,7 +485,13 @@ function columnsShorthandValue(get: (longhand: string) => string): string {
   return base;
 }
 
-export function shorthandFromValues(name: string, get: (longhand: string) => string): string {
+export function shorthandFromValues(
+  name: string,
+  get: (longhand: string) => string,
+  computed?: boolean,
+): string {
+  var gapValue = gapDecorationsShorthandValue(name, get, computed === true);
+  if (gapValue !== null) return gapValue;
   if (name === 'column-rule') return columnRuleShorthandValue(get);
   if (name === 'columns') return columnsShorthandValue(get);
   if (name === 'text-decoration') return textDecorationShorthandValue(get);
@@ -1094,6 +1109,8 @@ export function expandShorthand(name: string, text: string): Array<[string, stri
   var trimmed = text.trim();
   var lower = trimmed.toLowerCase();
   if (lower === '') return null;
+  var gapExpansion = expandGapDecorationsShorthand(name, trimmed);
+  if (gapExpansion !== undefined) return gapExpansion;
   if (name === 'size' || name === 'min-size' || name === 'max-size') {
     return expandSizeShorthand(name, trimmed, lower);
   }

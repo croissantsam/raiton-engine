@@ -73,7 +73,10 @@ export var PROPERTIES = (
   'rule rule-color rule-style rule-width row-rule row-rule-color row-rule-style row-rule-width ' +
   'column-rule column-rule-color column-rule-style column-rule-width rule-break rule-overlap ' +
   'row-rule-break column-rule-break row-rule-inset row-rule-inset-start row-rule-inset-end ' +
+  'rule-inset rule-inset-start rule-inset-end rule-inset-cap rule-inset-junction ' +
   'column-rule-inset column-rule-inset-start column-rule-inset-end ' +
+  'column-rule-inset-cap column-rule-inset-junction row-rule-inset-cap row-rule-inset-junction ' +
+  'rule-visibility-items column-rule-visibility-items row-rule-visibility-items ' +
   'row-rule-inset-cap-start row-rule-inset-cap-end row-rule-inset-junction-start row-rule-inset-junction-end ' +
   'column-rule-inset-cap-start column-rule-inset-cap-end column-rule-inset-junction-start column-rule-inset-junction-end ' +
   'inset inset-block inset-block-start inset-block-end inset-inline inset-inline-start inset-inline-end scroll-padding scroll-padding-block scroll-padding-inline scroll-behavior scroll-initial-target scroll-margin scroll-margin-block scroll-margin-inline scroll-snap-align scroll-snap-stop scroll-snap-type tab-size caret-color accent-color text-decoration-thickness text-underline-offset text-emphasis ' +

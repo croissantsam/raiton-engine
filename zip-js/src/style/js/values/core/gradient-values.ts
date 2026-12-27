@@ -198,7 +198,7 @@ function colorToRgba(raw: string): [number, number, number, number] | null {
   return parseRgbaNumbers(normalized);
 }
 
-function computeColorMix(text: string): string | null {
+export function computeColorMix(text: string): string | null {
   var open = text.indexOf('(');
   if (open === -1 || text.charAt(text.length - 1) !== ')') return null;
   var args = splitArgs(text.slice(open + 1, -1));
