@@ -141,7 +141,7 @@ function invokeLegacy(
     legacyState.currentTarget = currentTarget;
     try {
       if (typeof zipHost.__zipPushRealmGlobal === 'function') {
-        zipHost.__zipPushRealmGlobal(realmGlobalOf(inline));
+        zipHost.__zipPushRealmGlobal(realmGlobalOf(inline), true);
       }
       try {
         inline.call(currentTarget, legacy);
@@ -176,7 +176,10 @@ function invokeLegacy(
             listener.incumbent !== undefined && listener.incumbent !== null
               ? listener.incumbent
               : listener.realm;
-          zipHost.__zipPushRealmGlobal(incumbentRealm === undefined ? globalThis : incumbentRealm);
+          zipHost.__zipPushRealmGlobal(
+            incumbentRealm === undefined ? globalThis : incumbentRealm,
+            true,
+          );
         }
         try {
           callListener(listener, currentTarget, legacy);
@@ -241,7 +244,7 @@ export function invoke(
     try {
       try {
         if (typeof zipHost.__zipPushRealmGlobal === 'function') {
-          zipHost.__zipPushRealmGlobal(realmGlobalOf(inline));
+          zipHost.__zipPushRealmGlobal(realmGlobalOf(inline), true);
         }
         try {
           inline.call(currentTarget, event);
@@ -285,7 +288,10 @@ export function invoke(
             listener.incumbent !== undefined && listener.incumbent !== null
               ? listener.incumbent
               : listener.realm;
-          zipHost.__zipPushRealmGlobal(incumbentRealm === undefined ? globalThis : incumbentRealm);
+          zipHost.__zipPushRealmGlobal(
+            incumbentRealm === undefined ? globalThis : incumbentRealm,
+            true,
+          );
         }
         try {
           callListener(listener, currentTarget, event);

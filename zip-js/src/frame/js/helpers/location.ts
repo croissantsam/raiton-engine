@@ -317,19 +317,33 @@ export function timerFor(name: string, window_: FrameWindow) {
       };
     }
     if (blocked) return 0;
+    var callbackRealm: unknown = window_;
+    if (typeof handler === 'function') {
+      try {
+        var realmHost = zipHost as unknown as {
+          __zipRealmGlobalOf?: (value: unknown) => unknown;
+        };
+        if (typeof realmHost.__zipRealmGlobalOf === 'function') {
+          var realm = realmHost.__zipRealmGlobalOf(handler);
+          if (realm !== null && realm !== undefined && typeof realm === 'object') {
+            callbackRealm = realm;
+          }
+        }
+      } catch (error) {}
+    }
     rest[0] = function () {
       var frame = window_.frameElement;
       if (frame !== null && frame !== undefined && frame.isConnected === false) {
         return;
       }
-      // The callback belongs to the realm of the frame, so a `postMessage`
-      // made from it reports that window as the event source.
+      // The callback belongs to the realm that made the handler, so a
+      // `postMessage` made from it reports that window as the event source.
       var host = zipHost as unknown as {
         __zipPushRealmGlobal?: (realm: unknown) => void;
         __zipPopRealmGlobal?: () => void;
       };
       if (typeof host.__zipPushRealmGlobal === 'function') {
-        host.__zipPushRealmGlobal(window_);
+        host.__zipPushRealmGlobal(callbackRealm, true);
       }
       try {
         if (typeof handler === 'function') {

@@ -279,50 +279,55 @@ pub(crate) fn document_write_text(
     let frame_replace = !is_page && crate::realm::in_frame_mutation();
     let receiver_open = receiver.to_object(scope).is_some_and(|object| {
         let open = write_stream_is_open(scope, object);
-        if !is_page
-            && !open
-            && !parsing_scripts
-            && !custom_changed
-            && !frame_replace
-            && write_stream_is_used(scope, object)
-        {
-            with_session_mut(|session| {
-                session.write_inputs.remove(&root);
-                session.write_snapshots.remove(&root);
-                let document = &mut session.document;
-                let children: Vec<NodeId> = document
-                    .node(root)
-                    .map(|node| node.children().to_vec())
-                    .unwrap_or_default();
-                for child in children {
-                    let _ = document.remove_child(root, child);
-                }
-            });
-            set_write_stream_open(scope, object, true);
-            set_write_stream_used(scope, object, true);
-            true
+        if !is_page && !open && !parsing_scripts && !custom_changed && !frame_replace {
+            if write_stream_is_used(scope, object) {
+                with_session_mut(|session| {
+                    session.write_inputs.remove(&root);
+                    session.write_snapshots.remove(&root);
+                    let document = &mut session.document;
+                    let children: Vec<NodeId> = document
+                        .node(root)
+                        .map(|node| node.children().to_vec())
+                        .unwrap_or_default();
+                    for child in children {
+                        let _ = document.remove_child(root, child);
+                    }
+                });
+                update_document_url_from_entry(scope, receiver);
+                set_document_string(scope, receiver, "__zipReadyState", "loading");
+                set_document_string(scope, receiver, "__zipCompatMode", "CSS1Compat");
+                set_write_stream_open(scope, object, true);
+                set_write_stream_used(scope, object, true);
+                true
+            } else {
+                update_document_url_from_entry(scope, receiver);
+                false
+            }
         } else {
             open
         }
     });
-    let result = with_session_mut(|session| {
+    let result: Option<Result<(usize, bool), zip_dom::DomError>> = with_session_mut(|session| {
         session.writes += 1;
         session.bytes += bytes;
         if is_page {
-            dom::write_html(&mut session.document, root, &text)
+            dom::write_html(&mut session.document, root, &text).map(|copied| (copied, false))
         } else if frame_replace {
             dom::write_document_html(&mut session.document, root, &text)
+                .map(|copied| (copied, false))
         } else if parsing_scripts {
             frame_write_html(&mut session.document, root, frame_script, &text)
+                .map(|copied| (copied, false))
         } else if custom_changed {
             let input = session.write_inputs.entry(root).or_default();
             input.push_str(&text);
             dom::write_document_html_incremental(&mut session.document, root, &text)
+                .map(|copied| (copied, false))
         } else if receiver_open {
             let input = session.write_inputs.entry(root).or_default();
             input.push_str(&text);
             if input.is_empty() {
-                Ok(0)
+                Ok((0, false))
             } else {
                 let full = input.clone();
                 dom::write_stream_document_html(&mut session.document, root, &full, false)
@@ -332,11 +337,16 @@ pub(crate) fn document_write_text(
             input.push_str(&text);
             let full = input.clone();
             dom::write_document_html(&mut session.document, root, &full)
+                .map(|copied| (copied, false))
         }
     });
 
     match result {
-        Some(Ok(_)) => {
+        Some(Ok((_, quirks))) => {
+            if receiver_open {
+                let compat = if quirks { "BackCompat" } else { "CSS1Compat" };
+                set_document_string(scope, receiver, "__zipCompatMode", compat);
+            }
             if !is_page {
                 let snapshot = with_session(|session| {
                     let document = &session.document;
@@ -558,45 +568,7 @@ pub(crate) fn document_open(
         }
         return;
     }
-    let fully_active = document_is_fully_active(scope, receiver);
-    let entry = current_document_url(scope, receiver);
-    if fully_active && let Some((url, same_document)) = entry {
-        // A document that opens from another document takes the entry URL
-        // without its fragment; a document that reopens itself keeps its URL.
-        let url = if same_document {
-            url
-        } else {
-            url.split('#').next().unwrap_or("").to_owned()
-        };
-        if let Some(key) = string(scope, "__zipDocumentURL")
-            && let Some(value) = string(scope, &url)
-        {
-            let _ = receiver.set(scope, key.into(), value.into());
-        }
-        if let Some(view) = document_default_view(scope, receiver) {
-            if let Some(document_key) = string(scope, "document")
-                && let Some(view_document) = view
-                    .get(scope, document_key.into())
-                    .and_then(|value| value.to_object(scope))
-                && let Some(key) = string(scope, "__zipDocumentURL")
-                && let Some(value) = string(scope, &url)
-            {
-                let _ = view_document.set(scope, key.into(), value.into());
-            }
-            if let Some(location_key) = string(scope, "location")
-                && let Some(location) = view
-                    .get(scope, location_key.into())
-                    .and_then(|value| value.to_object(scope))
-                && let Some(setter_key) = string(scope, "__zipSetCommittedURL")
-                && let Some(setter) = location
-                    .get(scope, setter_key.into())
-                    .and_then(|value| Local::<v8::Function>::try_from(value).ok())
-                && let Some(value) = string(scope, &url)
-            {
-                let _ = setter.call(scope, location.into(), &[value.into()]);
-            }
-        }
-    }
+    update_document_url_from_entry(scope, receiver);
     let cleared = with_session_mut(|session| {
         session.write_inputs.remove(&root);
         session.write_snapshots.remove(&root);
@@ -608,11 +580,16 @@ pub(crate) fn document_open(
         for child in children {
             document.remove_child(root, child).ok()?;
         }
+        if root == session.page {
+            document.set_quirks_mode(false);
+        }
         Some(())
     });
     if cleared.is_none() {
         return;
     }
+    set_document_string(scope, receiver, "__zipReadyState", "loading");
+    set_document_string(scope, receiver, "__zipCompatMode", "CSS1Compat");
     set_write_stream_open(scope, receiver, true);
     set_write_stream_used(scope, receiver, true);
     let global = scope.get_current_context().global(scope);
@@ -660,9 +637,16 @@ pub(crate) fn document_close(
         let input = session.write_inputs.remove(&root).unwrap_or_default();
         dom::write_stream_document_html(&mut session.document, root, &input, true)
     });
+    let is_page = with_session(|session| root == session.page).unwrap_or(false);
     match result {
         Some(Err(error)) => throw_dom_error(scope, error),
-        Some(Ok(_)) => {
+        Some(Ok((_, quirks))) => {
+            if is_page {
+                with_session_mut(|session| session.document.set_quirks_mode(quirks));
+            }
+            let compat = if quirks { "BackCompat" } else { "CSS1Compat" };
+            set_document_string(scope, receiver, "__zipCompatMode", compat);
+            set_document_string(scope, receiver, "__zipReadyState", "complete");
             let snapshot = with_session(|session| {
                 let document = &session.document;
                 let root_body = document.find_element_of(root, "body").unwrap_or(root);
@@ -684,6 +668,70 @@ pub(crate) fn document_close(
         }
         None => {}
     }
+}
+
+/// Updates a document URL and frame location from the entry realm document.
+fn update_document_url_from_entry(scope: &mut PinScope<'_, '_>, receiver: Local<'_, Object>) {
+    let fully_active = document_is_fully_active(scope, receiver);
+    let entry = current_document_url(scope, receiver);
+    if fully_active && let Some((url, same_document)) = entry {
+        // A document that opens from another document takes the entry URL
+        // without its fragment; a document that reopens itself keeps its URL.
+        let url = if same_document {
+            url
+        } else {
+            url.split('#').next().unwrap_or("").to_owned()
+        };
+        set_document_string(scope, receiver, "__zipDocumentURL", &url);
+        if let Some(view) = document_default_view(scope, receiver)
+            && let Some(location_key) = string(scope, "location")
+            && let Some(location) = view
+                .get(scope, location_key.into())
+                .and_then(|value| value.to_object(scope))
+            && let Some(setter_key) = string(scope, "__zipSetCommittedURL")
+            && let Some(setter) = location
+                .get(scope, setter_key.into())
+                .and_then(|value| Local::<v8::Function>::try_from(value).ok())
+            && let Some(value) = string(scope, &url)
+        {
+            let _ = setter.call(scope, location.into(), &[value.into()]);
+        }
+    }
+}
+
+/// Defines a hidden string property on the document and its window's document.
+fn set_document_string(
+    scope: &mut PinScope<'_, '_>,
+    receiver: Local<'_, Object>,
+    name: &str,
+    value: &str,
+) {
+    set_hidden_string(scope, receiver, name, value);
+    if let Some(view) = document_default_view(scope, receiver)
+        && let Some(document_key) = string(scope, "document")
+        && let Some(view_document) = view
+            .get(scope, document_key.into())
+            .and_then(|value| value.to_object(scope))
+    {
+        set_hidden_string(scope, view_document, name, value);
+    }
+}
+
+/// Defines a hidden string property on one object.
+fn set_hidden_string(
+    scope: &mut PinScope<'_, '_>,
+    object: Local<'_, Object>,
+    name: &str,
+    value: &str,
+) {
+    let Some(key) = string(scope, name) else {
+        return;
+    };
+    let Some(value) = string(scope, value) else {
+        return;
+    };
+    let attributes = PropertyAttribute::DONT_ENUM | PropertyAttribute::DONT_DELETE;
+    let _ = object.define_own_property(scope, key.into(), value.into(), attributes);
 }
 
 /// Reads the open state of a document's input stream.

@@ -738,7 +738,7 @@ export function installWindowEventHooks(): void {
       var realm = realmGlobalOf(callback);
       var restore = setEventForRealm(realm, insideShadowTree(thisArg) ? undefined : event);
       if (typeof zipHost.__zipPushRealmGlobal === 'function') {
-        zipHost.__zipPushRealmGlobal(realm);
+        zipHost.__zipPushRealmGlobal(realm, true);
       }
       try {
         return callback.call(thisArg, event);

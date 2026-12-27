@@ -78,8 +78,9 @@ fn entered_realm_global(
 ) {
     let mut active: Option<Local<'_, Object>> = None;
     CURRENT_REALMS.with(|stack| {
-        if let Some(handle) = stack.borrow().last() {
-            active = Some(Local::new(scope, handle));
+        let stack = stack.borrow();
+        if let Some(entry) = stack.iter().rev().find(|entry| entry.explicit) {
+            active = Some(Local::new(scope, &entry.handle));
         }
     });
     if let Some(global) = active {
@@ -91,8 +92,13 @@ fn entered_realm_global(
     return_value.set(global.into());
 }
 
+struct CurrentRealm {
+    handle: Global<Object>,
+    explicit: bool,
+}
+
 thread_local! {
-    static CURRENT_REALMS: RefCell<Vec<Global<Object>>> = const { RefCell::new(Vec::new()) };
+    static CURRENT_REALMS: RefCell<Vec<CurrentRealm>> = const { RefCell::new(Vec::new()) };
 }
 
 /// Releases the call-realm stack of the thread.
@@ -113,8 +119,11 @@ fn push_realm_global(
     let Some(global) = arguments.get(0).to_object(scope) else {
         return;
     };
+    let explicit = arguments.get(1).boolean_value(scope);
     let handle = Global::new(scope, global);
-    CURRENT_REALMS.with(|stack| stack.borrow_mut().push(handle));
+    CURRENT_REALMS.with(|stack| {
+        stack.borrow_mut().push(CurrentRealm { handle, explicit });
+    });
 }
 
 /// Pops the realm of a callback that returned or threw.
@@ -124,8 +133,8 @@ fn pop_realm_global(
     _return_value: ReturnValue<'_, Value>,
 ) {
     let popped = CURRENT_REALMS.with(|stack| stack.borrow_mut().pop());
-    if let Some(handle) = popped {
-        let _local = Local::new(scope, &handle);
+    if let Some(entry) = popped {
+        let _local = Local::new(scope, &entry.handle);
     }
 }
 

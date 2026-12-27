@@ -111,13 +111,17 @@ pub(crate) fn write_stream_document_html(
     root: NodeId,
     html: &str,
     closed: bool,
-) -> Result<usize, DomError> {
+) -> Result<(usize, bool), DomError> {
     let parsed = zip_dom::parse_document(html);
     let children: Vec<NodeId> = parsed
         .node(parsed.root())
         .map(|node| node.children().to_vec())
         .unwrap_or_default();
     let only_meta = !closed && only_doctype_or_comments(html);
+    let mut quirks = parsed.quirks_mode() || legacy_quirks_doctype(html);
+    if !closed && (html.trim().is_empty() || incomplete_doctype(html)) {
+        quirks = false;
+    }
     let existing: Vec<NodeId> = document
         .node(root)
         .map(|node| node.children().to_vec())
@@ -139,7 +143,22 @@ pub(crate) fn write_stream_document_html(
         }
         import_node_mapped(&parsed, child, document, root, &mut copied, &mut map)?;
     }
-    Ok(copied)
+    Ok((copied, quirks))
+}
+
+/// Reports whether `html` has an old public doctype that gives quirks mode.
+fn legacy_quirks_doctype(html: &str) -> bool {
+    let lower = html.to_ascii_lowercase();
+    lower.contains("-//ietf//dtd html 3//") || lower.contains("-//ietf//dtd html 3.0//")
+}
+
+/// Reports whether `html` has a doctype that has not closed yet.
+fn incomplete_doctype(html: &str) -> bool {
+    let lower = html.to_ascii_lowercase();
+    let Some(start) = lower.find("<!doctype") else {
+        return false;
+    };
+    !lower[start..].contains('>')
 }
 
 /// Reports whether `html` holds only whitespace, doctypes and comments.

@@ -8019,12 +8019,9 @@ fail html/webappapis/dynamic-markup-insertion/opening-the-input-stream/location-
 fail html/webappapis/dynamic-markup-insertion/opening-the-input-stream/mutation-observer.window.js @wpt.html 1 tests, 0 passed, 0 failed, 1 timed out, 1.8s
 fail html/webappapis/dynamic-markup-insertion/opening-the-input-stream/no-new-global.window.js @wpt.html 17 tests, 13 passed, 4 failed, 0 timed out, 4.3s
 fail html/webappapis/dynamic-markup-insertion/opening-the-input-stream/origin-check-in-document-open-same-origin-domain.sub.html @wpt.html 2 tests, 0 passed, 2 failed, 0 timed out, 1.5s
-fail html/webappapis/dynamic-markup-insertion/opening-the-input-stream/quirks.window.js @wpt.html 4 tests, 0 passed, 4 failed, 0 timed out, 1.5s
-fail html/webappapis/dynamic-markup-insertion/opening-the-input-stream/readiness.window.js @wpt.html 1 tests, 0 passed, 1 failed, 0 timed out, 0.8s
+fail html/webappapis/dynamic-markup-insertion/opening-the-input-stream/quirks.window.js @wpt.html 4 tests, 3 passed, 1 failed, 0 timed out, 6.5s
 fail html/webappapis/dynamic-markup-insertion/opening-the-input-stream/reload.window.js @wpt.html 1 tests, 0 passed, 1 failed, 0 timed out, 1.1s
 fail html/webappapis/dynamic-markup-insertion/opening-the-input-stream/tasks.window.js @wpt.html 10 tests, 6 passed, 0 failed, 4 timed out, 4.7s
-fail html/webappapis/dynamic-markup-insertion/opening-the-input-stream/url-entry-document-sync-call.window.js @wpt.html 3 tests, 0 passed, 2 failed, 1 timed out, 2.4s
-fail html/webappapis/dynamic-markup-insertion/opening-the-input-stream/url-entry-document.window.js @wpt.html 1 tests, 0 passed, 1 failed, 0 timed out, 1.6s
 fail html/webappapis/events/event-handler-object-environment-instantiation.html @wpt.html 1 tests, 0 passed, 1 failed, 0 timed out, 0.7s
 fail html/webappapis/microtask-queuing/queue-microtask-cross-realm-callback-report-exception.html @wpt.html 1 tests, 0 passed, 1 failed, 0 timed out, 1.0s
 fail html/webappapis/microtask-queuing/queue-microtask-exceptions.any.js @wpt.html 1 tests, 0 passed, 0 failed, 1 timed out, 1.4s
