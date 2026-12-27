@@ -1066,3 +1066,5 @@ down as a gap and the next cluster starts.
 - Grid-lanes subgrid parsing (2026-12-27): added `subgrid` parsing, `auto-fill` line-name expansion, and the `grid-lanes` axis rule that sets the standalone axis to `none`. Both `grid-subgridded-to-grid-lanes` computed-value files pass. The `css/` count moves to 17,416 pass and 15,751 fail; the global count moves to 33,423 pass and 26,130 fail.
 
 - Grid-lanes parsing (2026-12-27): added `fit-tolerance`, `grid-lanes-direction`, `grid-lanes-pack` and the `grid-lanes` shorthand. Added computed values, track `calc()` normalization and shorthand serialization. All 15 testharness files in `css/css-grid/grid-lanes/tentative/parsing` pass. The `css/` count moves to 17,543 pass and 15,624 fail; the global count moves to 33,550 pass and 26,003 fail.
+
+- HDR color parsing (2026-12-27): added `color()` support for `rec2100-pq`, `rec2100-hlg` and `rec2100-linear`, with percentage normalization, `none`, alpha clamping, and math evaluation for specified and computed values. All `css/css-color-hdr/parsing` files pass. The `css/` count moves to 17,806 pass and 15,361 fail; the global count moves to 33,813 pass and 25,740 fail.

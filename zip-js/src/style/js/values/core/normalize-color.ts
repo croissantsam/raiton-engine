@@ -2,7 +2,7 @@ import { host as zipHost } from 'zip:host';
 import { CMS_KEYWORDS, COLOR_NAMES, CSS_COLOR_SET } from './state';
 import type { StyleCtx, SvgDef } from './state';
 import { fmtNum, normalizeLength, numericToken } from './normalize-length';
-import { mathValueKind } from './math-canonical';
+import { canonicalMathValue, mathValueKind } from './math-canonical';
 import { evaluateMathNumberText } from './zoom-value';
 
 export function normalizeAlpha(raw: unknown, mode: string): string | null {
@@ -205,7 +205,109 @@ var SYSTEM_COLOR_SET: Record<string, boolean> = {
   accentcolortext: true,
 };
 
-export function parseColor(text: string): string | null {
+function splitColorFunctionTokens(inner: string): string[] | null {
+  var tokens: string[] = [];
+  var current = '';
+  var depth = 0;
+  for (var index = 0; index < inner.length; index++) {
+    var ch = inner.charAt(index);
+    if (ch === '(') depth++;
+    else if (ch === ')') {
+      depth--;
+      if (depth < 0) return null;
+    }
+    if (depth === 0 && (ch === ',' || /\s/.test(ch))) {
+      if (current !== '') {
+        tokens.push(current);
+        current = '';
+      }
+      continue;
+    }
+    if (depth === 0 && ch === '/') {
+      if (current !== '') tokens.push(current);
+      tokens.push('/');
+      current = '';
+      continue;
+    }
+    current += ch;
+  }
+  if (depth !== 0) return null;
+  if (current !== '') tokens.push(current);
+  return tokens;
+}
+
+function formatHdrChannel(
+  text: string,
+  isAlpha: boolean,
+  computed: boolean,
+  element?: Element | null,
+): string | null {
+  var lower = text.toLowerCase();
+  if (lower === 'none') return 'none';
+  if (lower.indexOf('(') !== -1) {
+    if (computed) {
+      var evaluated = evaluateMathNumberText(text, { fontSize: 16 }, element, true);
+      if (evaluated === null) return null;
+      if (!isFinite(evaluated)) evaluated = 0;
+      if (isAlpha) return fmtNum(Math.min(1, Math.max(0, evaluated)));
+      return fmtNum(evaluated);
+    }
+    var canonical = canonicalMathValue(text);
+    if (canonical !== null) return canonical;
+    if (/^calc\(\s*(?:nan|[+-]?infinity)\s*\)$/i.test(text)) {
+      return 'calc(' + lower.replace(/^calc\(\s*/, '').replace(/\s*\)$/, '') + ')';
+    }
+    return null;
+  }
+  var isPercent = text.slice(-1) === '%';
+  var token = numericToken(isPercent ? text.slice(0, -1) : text);
+  if (token === null || token[2] !== '') return null;
+  var number = Number(token[1]);
+  if (!isFinite(number)) return null;
+  if (isPercent) number /= 100;
+  if (isAlpha) number = Math.min(1, Math.max(0, number));
+  return fmtNum(number);
+}
+
+function parseHdrColor(
+  text: string,
+  space: string,
+  inner: string,
+  computed: boolean,
+  element?: Element | null,
+): string | null {
+  var tokens = splitColorFunctionTokens(inner);
+  if (tokens === null || (tokens.length !== 4 && tokens.length !== 6)) return null;
+  var channelTokens: string[];
+  var alphaToken: string | null = null;
+  if (tokens.length === 4) {
+    channelTokens = tokens.slice(1);
+  } else {
+    if (tokens[4] !== '/') return null;
+    channelTokens = [tokens[1]!, tokens[2]!, tokens[3]!];
+    alphaToken = tokens[5]!;
+  }
+  var channels: string[] = [];
+  for (var index = 0; index < channelTokens.length; index++) {
+    var channel = formatHdrChannel(channelTokens[index]!, false, computed, element);
+    if (channel === null) return null;
+    channels.push(channel);
+  }
+  var alpha: string | null = null;
+  if (alphaToken !== null) {
+    alpha = formatHdrChannel(alphaToken, true, computed, element);
+    if (alpha === null) return null;
+  }
+  var out = 'color(' + space + ' ' + channels.join(' ');
+  if (alpha !== null && alpha !== '1') out += ' / ' + alpha;
+  return out + ')';
+}
+
+export function parseColor(
+  text: string,
+  computed?: boolean,
+  element?: Element | null,
+): string | null {
   var lower = text.toLowerCase();
   if (lower === 'currentcolor' || lower === 'transparent') return lower;
   if (SYSTEM_COLOR_SET[lower] === true) return lower;
@@ -237,9 +339,18 @@ export function parseColor(text: string): string | null {
   }
   var inner = text.slice(openIndex + 1, -1).trim();
   if (name === 'color') {
+    var colorTokensList = splitColorFunctionTokens(inner);
+    if (colorTokensList === null || colorTokensList.length < 1) return null;
+    var colorSpace = colorTokensList[0]!.toLowerCase();
+    if (
+      colorSpace === 'rec2100-pq' ||
+      colorSpace === 'rec2100-hlg' ||
+      colorSpace === 'rec2100-linear'
+    ) {
+      return parseHdrColor(text, colorSpace, inner, computed === true, element);
+    }
     var colorParts = inner.split(/\s+/);
     if (colorParts.length < 4) return null;
-    var colorSpace = colorParts[0]!.toLowerCase();
     if (
       colorSpace !== 'srgb' &&
       colorSpace !== 'srgb-linear' &&
@@ -485,11 +596,15 @@ export function parseRelativeRgbColor(raw: unknown): string | null {
   );
 }
 
-export function normalizeColor(raw: unknown): string | null {
+export function normalizeColor(
+  raw: unknown,
+  computed?: boolean,
+  element?: Element | null,
+): string | null {
   var text = String(raw).trim();
   var lower = text.toLowerCase();
   if (CMS_KEYWORDS[lower] === true) return lower;
-  return parseColor(text);
+  return parseColor(text, computed, element);
 }
 
 export function normalizePaint(raw: unknown, def: SvgDef | null): string | null {

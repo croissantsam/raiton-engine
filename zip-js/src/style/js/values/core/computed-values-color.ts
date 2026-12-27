@@ -122,7 +122,7 @@ export function computedColorOf(element: Element | null | undefined, depth: numb
         return zipHost.__zipSerializeCssColor(relative, true) as string;
       }
     }
-    var normalized = normalizeColor(found.raw);
+    var normalized = normalizeColor(found.raw, true, element);
     if (normalized !== null && normalized !== 'currentcolor' && CMS_KEYWORDS[normalized] !== true) {
       var named = namedColorToRgb(normalized);
       if (named !== null) return named;
