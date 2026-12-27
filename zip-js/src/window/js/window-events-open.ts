@@ -194,6 +194,13 @@ export function installWindowOpen(view: typeof globalThis): void {
     writable: true,
     configurable: true,
   });
+  // `document.open(url, name, features)` calls the real `window.open` steps,
+  // not a page function that later replaces the global property.
+  var realOpen = view.open;
+  Object.defineProperty(view, '__zipWindowOpenMethod', {
+    value: realOpen,
+    configurable: true,
+  });
 
   // Opens or reuses the top-level window that a form submission names with a
   // non-reserved target. The window remembers the referrer of the navigation

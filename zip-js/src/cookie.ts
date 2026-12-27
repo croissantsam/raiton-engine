@@ -98,10 +98,19 @@ import { host as zipHost } from 'zip:host';
         enumerable: true,
       });
     } catch (error) {}
+    var documentUrl = function (): string {
+      var own = (doc as unknown as { __zipDocumentURL?: unknown }).__zipDocumentURL;
+      if (typeof own === 'string' && own.length > 0) return own;
+      var location = (globalThis as unknown as { location?: { href?: unknown } }).location;
+      if (location && typeof location.href === 'string' && location.href.length > 0) {
+        return location.href;
+      }
+      return url();
+    };
     try {
       Object.defineProperty(doc, 'URL', {
         get: function () {
-          return url();
+          return documentUrl();
         },
         configurable: true,
         enumerable: true,
@@ -110,7 +119,7 @@ import { host as zipHost } from 'zip:host';
     try {
       Object.defineProperty(doc, 'documentURI', {
         get: function () {
-          return url();
+          return documentUrl();
         },
         configurable: true,
         enumerable: true,

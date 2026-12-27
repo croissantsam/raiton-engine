@@ -3,7 +3,8 @@
 import { host as zipHost } from 'zip:host';
 import { windowState } from '../../../shared/window-state';
 import { DOCUMENTS, FRAMES_OF, ROOTS, WINDOWS, plainGet } from './state';
-import { recordFrameHistory } from './history';
+import { parseLocation, recordFrameHistory } from './history';
+import { installLocation } from './location';
 import { referrerPageUrl } from './url-policy';
 import { runScripts } from './frames';
 import { primeFrames } from './refresh';
@@ -444,6 +445,17 @@ export function finishFrameNavigation(input: FrameFinishInput): void {
     delete frame.__zipReloadKey;
     delete frame.__zipReloadId;
   } catch (error) {}
+  if (
+    !isSrcdoc &&
+    !isJavascript &&
+    (url === '' || url === 'about:blank') &&
+    frame.__zipPopup !== true
+  ) {
+    // An empty frame owns an `about:blank` document, so its window reports
+    // `about:blank`, not the address of the page that holds it.
+    windowState(window_)['realmDocumentUrl'] = 'about:blank';
+    installLocation(window_, frame, parseLocation('about:blank', 'about:blank'), 'about:blank');
+  }
   var historyMode = 'push';
   var historyTargetIndex = -1;
   if (transfer !== undefined && transfer !== null) {

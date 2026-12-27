@@ -101,6 +101,76 @@ pub(crate) fn write_document_html(
     Ok(copied)
 }
 
+/// Replaces the children of `root` with a full HTML parse of `html`.
+///
+/// While the input stream is open, a document that holds only a doctype or
+/// comments does not get the `html` element of the parser yet. The parser adds
+/// that element when the stream closes.
+pub(crate) fn write_stream_document_html(
+    document: &mut Document,
+    root: NodeId,
+    html: &str,
+    closed: bool,
+) -> Result<usize, DomError> {
+    let parsed = zip_dom::parse_document(html);
+    let children: Vec<NodeId> = parsed
+        .node(parsed.root())
+        .map(|node| node.children().to_vec())
+        .unwrap_or_default();
+    let only_meta = !closed && only_doctype_or_comments(html);
+    let existing: Vec<NodeId> = document
+        .node(root)
+        .map(|node| node.children().to_vec())
+        .unwrap_or_default();
+    for child in existing {
+        document.remove_child(root, child)?;
+    }
+    let mut copied = 0;
+    let mut map = std::collections::HashMap::new();
+    for child in children {
+        let is_html_root = parsed
+            .node(child)
+            .and_then(|node| node.data().as_element())
+            .is_some_and(|element| {
+                element.namespace() == Namespace::Html && element.name() == "html"
+            });
+        if only_meta && is_html_root {
+            continue;
+        }
+        import_node_mapped(&parsed, child, document, root, &mut copied, &mut map)?;
+    }
+    Ok(copied)
+}
+
+/// Reports whether `html` holds only whitespace, doctypes and comments.
+fn only_doctype_or_comments(html: &str) -> bool {
+    let lower = html.to_ascii_lowercase();
+    let bytes = lower.as_bytes();
+    let mut index = 0;
+    while index < bytes.len() {
+        if bytes[index].is_ascii_whitespace() {
+            index += 1;
+            continue;
+        }
+        if lower[index..].starts_with("<!doctype") {
+            let Some(end) = lower[index..].find('>') else {
+                return false;
+            };
+            index += end + 1;
+            continue;
+        }
+        if lower[index..].starts_with("<!--") {
+            let Some(end) = lower[index + 4..].find("-->") else {
+                return false;
+            };
+            index += 4 + end + 3;
+            continue;
+        }
+        return false;
+    }
+    true
+}
+
 /// Appends one `document.write` chunk to an already built document body.
 ///
 /// Used after a script changed the document between writes, so the change is

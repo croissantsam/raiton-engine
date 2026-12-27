@@ -3,7 +3,9 @@ use super::*;
 use crate::dom;
 use crate::with_session;
 use crate::with_session_mut;
-use v8::{FunctionCallbackArguments, Local, PinScope, ReturnValue, Value};
+use v8::{
+    FunctionCallbackArguments, Local, Object, PinScope, PropertyAttribute, ReturnValue, Value,
+};
 use zip_dom::NodeId;
 
 /// Runs `document.write`.
@@ -231,13 +233,16 @@ pub(crate) fn document_write_text(
             .and_then(|(object, key)| object.get(scope, key.into()))
             .is_some_and(|value| value.boolean_value(scope));
     let frame_script = crate::realm::current_frame_script();
+    let receiver_object = receiver.to_object(scope);
+    let stream_open = receiver_object.is_some_and(|object| write_stream_is_open(scope, object));
+    let stream_used = receiver_object.is_some_and(|object| write_stream_is_used(scope, object));
     let inactive = !is_page
         && receiver
             .to_object(scope)
             .zip(string(scope, "__zipNotFullyActive"))
             .and_then(|(object, key)| object.get(scope, key.into()))
             .is_some_and(|value| value.boolean_value(scope));
-    if inactive {
+    if inactive && !stream_open && !stream_used {
         return;
     }
     let frame_loaded = if is_page {
@@ -272,6 +277,34 @@ pub(crate) fn document_write_text(
     }
     // A write from a frame mutation observer callback replaces the document.
     let frame_replace = !is_page && crate::realm::in_frame_mutation();
+    let receiver_open = receiver.to_object(scope).is_some_and(|object| {
+        let open = write_stream_is_open(scope, object);
+        if !is_page
+            && !open
+            && !parsing_scripts
+            && !custom_changed
+            && !frame_replace
+            && write_stream_is_used(scope, object)
+        {
+            with_session_mut(|session| {
+                session.write_inputs.remove(&root);
+                session.write_snapshots.remove(&root);
+                let document = &mut session.document;
+                let children: Vec<NodeId> = document
+                    .node(root)
+                    .map(|node| node.children().to_vec())
+                    .unwrap_or_default();
+                for child in children {
+                    let _ = document.remove_child(root, child);
+                }
+            });
+            set_write_stream_open(scope, object, true);
+            set_write_stream_used(scope, object, true);
+            true
+        } else {
+            open
+        }
+    });
     let result = with_session_mut(|session| {
         session.writes += 1;
         session.bytes += bytes;
@@ -285,6 +318,15 @@ pub(crate) fn document_write_text(
             let input = session.write_inputs.entry(root).or_default();
             input.push_str(&text);
             dom::write_document_html_incremental(&mut session.document, root, &text)
+        } else if receiver_open {
+            let input = session.write_inputs.entry(root).or_default();
+            input.push_str(&text);
+            if input.is_empty() {
+                Ok(0)
+            } else {
+                let full = input.clone();
+                dom::write_stream_document_html(&mut session.document, root, &full, false)
+            }
         } else {
             let input = session.write_inputs.entry(root).or_default();
             input.push_str(&text);
@@ -346,18 +388,138 @@ pub(crate) fn document_write_text(
     }
 }
 
+/// Returns the `defaultView` of a document object, when it has one.
+fn document_default_view<'s>(
+    scope: &mut PinScope<'s, '_>,
+    receiver: Local<'_, Object>,
+) -> Option<Local<'s, Object>> {
+    let key = string(scope, "defaultView")?;
+    let value = receiver.get(scope, key.into())?;
+    if value.is_null_or_undefined() {
+        return None;
+    }
+    value.to_object(scope)
+}
+
+/// Returns whether a document is fully active, following its frame chain.
+fn document_is_fully_active(scope: &mut PinScope<'_, '_>, receiver: Local<'_, Object>) -> bool {
+    let Some(mut current) = document_default_view(scope, receiver) else {
+        return false;
+    };
+    let not_active_key = match string(scope, "__zipNotFullyActive") {
+        Some(key) => key,
+        None => return false,
+    };
+    let document_key = match string(scope, "document") {
+        Some(key) => key,
+        None => return false,
+    };
+    let frame_key = match string(scope, "frameElement") {
+        Some(key) => key,
+        None => return false,
+    };
+    let parent_key = match string(scope, "parent") {
+        Some(key) => key,
+        None => return false,
+    };
+    let connected_key = match string(scope, "isConnected") {
+        Some(key) => key,
+        None => return false,
+    };
+    for _ in 0..32 {
+        if let Some(document) = current
+            .get(scope, document_key.into())
+            .and_then(|value| value.to_object(scope))
+            && document
+                .get(scope, not_active_key.into())
+                .is_some_and(|value| value.boolean_value(scope))
+        {
+            return false;
+        }
+        if let Some(frame) = current
+            .get(scope, frame_key.into())
+            .filter(|value| !value.is_null_or_undefined())
+            .and_then(|value| value.to_object(scope))
+            && frame
+                .get(scope, connected_key.into())
+                .is_some_and(|value| value.is_boolean() && !value.boolean_value(scope))
+        {
+            return false;
+        }
+        let parent = current
+            .get(scope, parent_key.into())
+            .and_then(|value| value.to_object(scope));
+        let Some(parent) = parent else {
+            break;
+        };
+        if parent == current {
+            break;
+        }
+        current = parent;
+    }
+    true
+}
+
+/// Reads the URL of the document of the entry realm, and whether that document
+/// is the receiver itself.
+fn current_document_url(
+    scope: &mut PinScope<'_, '_>,
+    receiver: Local<'_, Object>,
+) -> Option<(String, bool)> {
+    let current_context = scope.get_current_context();
+    let current_global = current_context.global(scope);
+    let entered_global = crate::js_modules::lookup(scope, "__zipEnteredRealmGlobal")
+        .and_then(|value| Local::<v8::Function>::try_from(value).ok())
+        .and_then(|hook| hook.call(scope, current_global.into(), &[]))
+        .and_then(|value| value.to_object(scope));
+    let global = match entered_global {
+        Some(global) => global,
+        None => scope.get_entered_or_microtask_context().global(scope),
+    };
+    let document_key = string(scope, "document")?;
+    let document = global
+        .get(scope, document_key.into())
+        .and_then(|value| value.to_object(scope));
+    let same_document = document.is_some_and(|document| document.strict_equals(receiver.into()));
+    if let Some(document) = document {
+        let url_key = string(scope, "URL")?;
+        if let Some(url) = document.get(scope, url_key.into())
+            && url.is_string()
+        {
+            let url = url.to_rust_string_lossy(scope);
+            if !url.is_empty() {
+                return Some((url, same_document));
+            }
+        }
+    }
+    let location_key = string(scope, "location")?;
+    let location = global
+        .get(scope, location_key.into())
+        .and_then(|value| value.to_object(scope))?;
+    let href_key = string(scope, "href")?;
+    let href = location.get(scope, href_key.into())?;
+    if href.is_string() {
+        return Some((href.to_rust_string_lossy(scope), same_document));
+    }
+    None
+}
+
 /// Runs `document.open`.
 ///
 /// Only an HTML document has an input stream to reopen. The nodes go, and a
 /// fresh `html`, `head` and `body` take their place, so a write that follows
-/// lands in the body as it would after a parser ran. The arguments that name a
-/// URL, a name and features are ignored: navigation belongs to the host.
+/// lands in the body as it would after a parser ran. Three arguments name a
+/// popup window, as `window.open` does; a document without a window throws.
 pub(crate) fn document_open(
     scope: &mut PinScope<'_, '_>,
     arguments: FunctionCallbackArguments<'_>,
     mut return_value: ReturnValue<'_, Value>,
 ) {
-    let Some(root) = root_of_receiver(scope, arguments.this()) else {
+    let receiver_value = arguments.this();
+    let Some(receiver) = receiver_value.to_object(scope) else {
+        return;
+    };
+    let Some(root) = root_of_receiver(scope, receiver_value) else {
         return;
     };
     let html = with_session(|session| session.document.is_html_document(root)).unwrap_or(false);
@@ -368,6 +530,72 @@ pub(crate) fn document_open(
             "the document is not an HTML document",
         );
         return;
+    }
+    if arguments.length() >= 3 {
+        let Some(view) = document_default_view(scope, receiver) else {
+            throw_dom_exception(scope, "InvalidAccessError", "the document has no window");
+            return;
+        };
+        let real_open_key = match string(scope, "__zipWindowOpenMethod") {
+            Some(key) => key,
+            None => return,
+        };
+        let open = view
+            .get(scope, real_open_key.into())
+            .and_then(|value| Local::<v8::Function>::try_from(value).ok())
+            .or_else(|| {
+                let open_key = string(scope, "open")?;
+                view.get(scope, open_key.into())
+                    .and_then(|value| Local::<v8::Function>::try_from(value).ok())
+            });
+        let Some(open) = open else {
+            return_value.set(v8::null(scope).into());
+            return;
+        };
+        let args = [arguments.get(0), arguments.get(1), arguments.get(2)];
+        if let Some(opened) = open.call(scope, view.into(), &args) {
+            return_value.set(opened);
+        }
+        return;
+    }
+    let fully_active = document_is_fully_active(scope, receiver);
+    let entry = current_document_url(scope, receiver);
+    if fully_active && let Some((url, same_document)) = entry {
+        // A document that opens from another document takes the entry URL
+        // without its fragment; a document that reopens itself keeps its URL.
+        let url = if same_document {
+            url
+        } else {
+            url.split('#').next().unwrap_or("").to_owned()
+        };
+        if let Some(key) = string(scope, "__zipDocumentURL")
+            && let Some(value) = string(scope, &url)
+        {
+            let _ = receiver.set(scope, key.into(), value.into());
+        }
+        if let Some(view) = document_default_view(scope, receiver) {
+            if let Some(document_key) = string(scope, "document")
+                && let Some(view_document) = view
+                    .get(scope, document_key.into())
+                    .and_then(|value| value.to_object(scope))
+                && let Some(key) = string(scope, "__zipDocumentURL")
+                && let Some(value) = string(scope, &url)
+            {
+                let _ = view_document.set(scope, key.into(), value.into());
+            }
+            if let Some(location_key) = string(scope, "location")
+                && let Some(location) = view
+                    .get(scope, location_key.into())
+                    .and_then(|value| value.to_object(scope))
+                && let Some(setter_key) = string(scope, "__zipSetCommittedURL")
+                && let Some(setter) = location
+                    .get(scope, setter_key.into())
+                    .and_then(|value| Local::<v8::Function>::try_from(value).ok())
+                && let Some(value) = string(scope, &url)
+            {
+                let _ = setter.call(scope, location.into(), &[value.into()]);
+            }
+        }
     }
     let cleared = with_session_mut(|session| {
         session.write_inputs.remove(&root);
@@ -380,18 +608,13 @@ pub(crate) fn document_open(
         for child in children {
             document.remove_child(root, child).ok()?;
         }
-        let html = document.create_element("html");
-        document.append_child(root, html).ok()?;
-        let head = document.create_element("head");
-        document.append_child(html, head).ok()?;
-        let body = document.create_element("body");
-        document.append_child(html, body).ok()?;
         Some(())
     });
     if cleared.is_none() {
         return;
     }
-    let receiver = arguments.this();
+    set_write_stream_open(scope, receiver, true);
+    set_write_stream_used(scope, receiver, true);
     let global = scope.get_current_context().global(scope);
     if let Some(hook) = crate::js_modules::lookup(scope, "__zipDocumentOpened")
         .and_then(|value| Local::<v8::Function>::try_from(value).ok())
@@ -413,7 +636,8 @@ pub(crate) fn document_close(
     arguments: FunctionCallbackArguments<'_>,
     _return_value: ReturnValue<'_, Value>,
 ) {
-    let Some(root) = root_of_receiver(scope, arguments.this()) else {
+    let receiver_value = arguments.this();
+    let Some(root) = root_of_receiver(scope, receiver_value) else {
         return;
     };
     let html = with_session(|session| session.document.is_html_document(root)).unwrap_or(false);
@@ -423,7 +647,88 @@ pub(crate) fn document_close(
             "InvalidStateError",
             "the document is not an HTML document",
         );
+        return;
     }
+    let Some(receiver) = receiver_value.to_object(scope) else {
+        return;
+    };
+    if !write_stream_is_open(scope, receiver) {
+        return;
+    }
+    set_write_stream_open(scope, receiver, false);
+    let result = with_session_mut(|session| {
+        let input = session.write_inputs.remove(&root).unwrap_or_default();
+        dom::write_stream_document_html(&mut session.document, root, &input, true)
+    });
+    match result {
+        Some(Err(error)) => throw_dom_error(scope, error),
+        Some(Ok(_)) => {
+            let snapshot = with_session(|session| {
+                let document = &session.document;
+                let root_body = document.find_element_of(root, "body").unwrap_or(root);
+                dom::inner_html(document, root_body)
+            })
+            .unwrap_or_default();
+            with_session_mut(|session| {
+                session.write_snapshots.insert(root, snapshot);
+            });
+            let nodes = with_session(|session| {
+                session
+                    .document
+                    .node(root)
+                    .map(|node| node.children().to_vec())
+                    .unwrap_or_default()
+            })
+            .unwrap_or_default();
+            crate::custom_elements::upgrade_nodes(scope, &nodes);
+        }
+        None => {}
+    }
+}
+
+/// Reads the open state of a document's input stream.
+fn write_stream_is_open(scope: &mut PinScope<'_, '_>, receiver: Local<'_, Object>) -> bool {
+    let Some(key) = string(scope, "__zipWriteStreamOpen") else {
+        return false;
+    };
+    receiver
+        .get(scope, key.into())
+        .is_some_and(|value| value.boolean_value(scope))
+}
+
+/// Sets the open state of a document's input stream.
+fn set_write_stream_open(scope: &mut PinScope<'_, '_>, receiver: Local<'_, Object>, open: bool) {
+    set_hidden_bool(scope, receiver, "__zipWriteStreamOpen", open);
+}
+
+/// Reads whether a document has ever opened its input stream.
+fn write_stream_is_used(scope: &mut PinScope<'_, '_>, receiver: Local<'_, Object>) -> bool {
+    let Some(key) = string(scope, "__zipWriteStreamUsed") else {
+        return false;
+    };
+    receiver
+        .get(scope, key.into())
+        .is_some_and(|value| value.boolean_value(scope))
+}
+
+/// Sets whether a document has ever opened its input stream.
+fn set_write_stream_used(scope: &mut PinScope<'_, '_>, receiver: Local<'_, Object>, used: bool) {
+    set_hidden_bool(scope, receiver, "__zipWriteStreamUsed", used);
+}
+
+/// Defines a hidden boolean property on an object.
+fn set_hidden_bool(
+    scope: &mut PinScope<'_, '_>,
+    object: Local<'_, Object>,
+    name: &str,
+    value: bool,
+) {
+    let Some(key) = string(scope, name) else {
+        return;
+    };
+    let value = v8::Boolean::new(scope, value).into();
+    let attributes = PropertyAttribute::DONT_ENUM | PropertyAttribute::DONT_DELETE;
+    let _ = object.define_own_property(scope, key.into(), value, attributes);
 }
 
 /// Runs `document.execCommand`.
