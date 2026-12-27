@@ -2408,8 +2408,6 @@ fail css/css-grid/grid-lanes/tentative/parsing/grid-lanes-pack-valid.html @wpt.c
 fail css/css-grid/grid-lanes/tentative/parsing/grid-lanes-shorthand-computed.html @wpt.css 14 tests, 0 passed, 14 failed, 0 timed out, 0.1s
 fail css/css-grid/grid-lanes/tentative/parsing/grid-lanes-shorthand-serialization.html @wpt.css 15 tests, 0 passed, 15 failed, 0 timed out, 0.1s
 fail css/css-grid/grid-lanes/tentative/parsing/grid-lanes-shorthand-valid.html @wpt.css 57 tests, 0 passed, 57 failed, 0 timed out, 0.4s
-fail css/css-grid/grid-lanes/tentative/parsing/grid-subgridded-to-grid-lanes/grid-lanes-column-subgrid-computed.html @wpt.css 14 tests, 0 passed, 14 failed, 0 timed out, 0.2s
-fail css/css-grid/grid-lanes/tentative/parsing/grid-subgridded-to-grid-lanes/grid-lanes-row-subgrid-computed.html @wpt.css 14 tests, 0 passed, 14 failed, 0 timed out, 0.2s
 fail css/css-grid/grid-lanes/track-sizing/auto-repeat/auto-fit-spanning-item-track-sizing-001.html @wpt.css 5 tests, 0 passed, 5 failed, 0 timed out, 0.1s
 fail css/css-grid/grid-lanes/track-sizing/auto-repeat/column-auto-repeat-008.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.1s
 fail css/css-grid/grid-lanes/track-sizing/auto-repeat/column-auto-repeat-009.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s

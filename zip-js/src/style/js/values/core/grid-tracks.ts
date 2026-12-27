@@ -209,6 +209,151 @@ export function parseTrackSequence(
   return items;
 }
 
+function parseSubgridLineNames(token: string): string | null {
+  if (token.charAt(0) !== '[' || token.charAt(token.length - 1) !== ']') return null;
+  var names = splitGridTokens(token.slice(1, -1));
+  var canonical: string[] = [];
+  for (var index = 0; index < names.length; index++) {
+    if (!isCustomIdent(names[index]!)) return null;
+    canonical.push(names[index]!);
+  }
+  return canonical.length === 0 ? '' : canonical.join(' ');
+}
+
+function parseSubgridRepeat(token: string): { count: string; patterns: string[] } | null {
+  if (token.slice(0, 7).toLowerCase() !== 'repeat(') return null;
+  if (token.charAt(token.length - 1) !== ')' || !balanced(token)) return null;
+  var args = splitTopLevel(token.slice(7, -1), ',');
+  if (args.length !== 2) return null;
+  var countText = args[0]!.trim();
+  var countLower = countText.toLowerCase();
+  var count = '';
+  if (countLower === 'auto-fill') {
+    count = 'auto-fill';
+  } else {
+    if (!/^[+]?[0-9]+$/.test(countText)) return null;
+    var amount = parseInt(countText, 10);
+    if (!isFinite(amount) || amount < 1) return null;
+    count = String(amount);
+  }
+  var innerTokens = splitGridTokens(args[1]!.trim());
+  if (innerTokens.length === 0) return null;
+  var patterns: string[] = [];
+  for (var index = 0; index < innerTokens.length; index++) {
+    var names = parseSubgridLineNames(innerTokens[index]!);
+    if (names === null) return null;
+    patterns.push(names);
+  }
+  return { count: count, patterns: patterns };
+}
+
+interface SubgridEntry {
+  repeat: boolean;
+  count: string;
+  patterns: string[];
+}
+
+function parseSubgridEntries(source: string): SubgridEntry[] | null {
+  var tokens = splitGridTokens(stripComments(source).trim());
+  if (tokens.length === 0 || tokens[0]!.toLowerCase() !== 'subgrid') return null;
+  var entries: SubgridEntry[] = [];
+  for (var index = 1; index < tokens.length; index++) {
+    var token = tokens[index]!;
+    if (token.slice(0, 7).toLowerCase() === 'repeat(') {
+      var repeat = parseSubgridRepeat(token);
+      if (repeat === null) return null;
+      entries.push({ repeat: true, count: repeat.count, patterns: repeat.patterns });
+      continue;
+    }
+    var names = parseSubgridLineNames(token);
+    if (names === null) return null;
+    entries.push({ repeat: false, count: '', patterns: [names] });
+  }
+  return entries;
+}
+
+export function parseSubgrid(text: string): string | null {
+  var entries = parseSubgridEntries(text);
+  if (entries === null) return null;
+  var parts = ['subgrid'];
+  for (var index = 0; index < entries.length; index++) {
+    var entry = entries[index]!;
+    if (entry.repeat) {
+      var groups: string[] = [];
+      for (var inner = 0; inner < entry.patterns.length; inner++) {
+        groups.push('[' + entry.patterns[inner]! + ']');
+      }
+      parts.push('repeat(' + entry.count + ', ' + groups.join(' ') + ')');
+    } else {
+      parts.push('[' + entry.patterns[0]! + ']');
+    }
+  }
+  return parts.join(' ');
+}
+
+export function computeSubgridValue(text: string, lineCount: number): string | null {
+  var entries = parseSubgridEntries(text);
+  if (entries === null || lineCount < 1) return null;
+  var expanded: string[] = [];
+  var fixedCount = 0;
+  for (var index = 0; index < entries.length; index++) {
+    var entry = entries[index]!;
+    if (entry.repeat) {
+      if (entry.count === 'auto-fill') continue;
+      var copies = parseInt(entry.count, 10);
+      for (var copy = 0; copy < copies; copy++) {
+        for (var p = 0; p < entry.patterns.length; p++) expanded.push(entry.patterns[p]!);
+      }
+      fixedCount += copies * entry.patterns.length;
+    } else {
+      expanded.push(entry.patterns[0]!);
+      fixedCount++;
+    }
+  }
+  var autoEntries = entries.filter(function (entry: SubgridEntry): boolean {
+    return entry.repeat && entry.count === 'auto-fill';
+  });
+  if (autoEntries.length > 0) {
+    var remaining = Math.max(0, lineCount - fixedCount);
+    var resultLines: string[] = [];
+    var autoExpanded: string[] = [];
+    for (var auto = 0; auto < autoEntries.length; auto++) {
+      var patterns = autoEntries[auto]!.patterns;
+      var guard = 0;
+      while (autoExpanded.length < remaining && guard < lineCount * 4) {
+        for (var pi = 0; pi < patterns.length; pi++) {
+          if (autoExpanded.length >= remaining) break;
+          autoExpanded.push(patterns[pi]!);
+        }
+        guard++;
+      }
+    }
+    var before = 0;
+    for (var e = 0; e < entries.length; e++) {
+      var entry = entries[e]!;
+      if (entry.repeat && entry.count === 'auto-fill') {
+        for (var ai = before; ai < autoExpanded.length; ai++) resultLines.push(autoExpanded[ai]!);
+        before = autoExpanded.length;
+        continue;
+      }
+      if (entry.repeat) {
+        var copies2 = parseInt(entry.count, 10);
+        for (var c = 0; c < copies2; c++) {
+          for (var q = 0; q < entry.patterns.length; q++) resultLines.push(entry.patterns[q]!);
+        }
+      } else {
+        resultLines.push(entry.patterns[0]!);
+      }
+    }
+    expanded = resultLines;
+  }
+  var out: string[] = [];
+  for (var line = 0; line < lineCount; line++) {
+    out.push('[' + (line < expanded.length ? expanded[line]! : '') + ']');
+  }
+  return 'subgrid ' + out.join(' ');
+}
+
 export function parseTrackTemplate(
   text: string,
   mode: string,
@@ -264,6 +409,8 @@ export function prepareGridValue(name: string, text: string): string | null {
     return parseTrackList(trimmed, 'specified', null);
   }
   if (name === 'grid-template-columns' || name === 'grid-template-rows') {
+    var subgrid = parseSubgrid(trimmed);
+    if (subgrid !== null) return subgrid;
     var rowMath = parseTrackTemplate(trimmed, 'specified', null);
     if (rowMath !== null) return rowMath;
     if (/^(?:calc|min|max|clamp|round|mod|rem|abs|sign)\(/i.test(lower) && balanced(trimmed)) {

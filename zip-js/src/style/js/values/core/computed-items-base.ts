@@ -29,7 +29,7 @@ export function applyBaseComputedValues(
     viewport: { width: globalThis.innerWidth || 1024, height: globalThis.innerHeight || 768 },
   };
   computeGapLengths(items, lengthCtx);
-  computeGridTracks(items, lengthCtx);
+  computeGridTracks(items, lengthCtx, element);
   var zoomPosition = find(items, 'zoom');
   if (zoomPosition === -1) {
     put(items, 'zoom', '1', false);
