@@ -54,6 +54,7 @@ export var TRANSITION_CANDIDATES = [
   'stroke-opacity',
   'visibility',
   'display',
+  'interactivity',
 ];
 
 export var ANIMATION_DEFAULTS: Record<string, string> = {

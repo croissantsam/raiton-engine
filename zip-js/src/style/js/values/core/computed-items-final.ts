@@ -15,6 +15,7 @@ import {
 import { computeBorderValue } from './border-values';
 import { computeTextShadow } from './text-shadow';
 import { computeTextDecorationValue } from './text-decoration';
+import { computeUiValue } from './ui-props';
 import { computeBorderSpacing } from './border-spacing';
 import { computeContainIntrinsic } from './contain-intrinsic';
 import { computeVerticalAlignValue } from './inline-values';
@@ -329,6 +330,26 @@ export function finalizeComputedItems(
       flexCtx,
       element,
     );
+  }
+  var uiComputedNames = [
+    'caret-color',
+    'outline-color',
+    'outline-width',
+    'outline-offset',
+    'cursor',
+  ];
+  for (var uiIndex = 0; uiIndex < uiComputedNames.length; uiIndex++) {
+    var uiName = uiComputedNames[uiIndex]!;
+    var uiPosition = find(items, uiName);
+    if (uiPosition === -1) continue;
+    var uiComputed = computeUiValue(
+      uiName,
+      String(items[uiPosition]!.value),
+      flexCtx,
+      element,
+      items,
+    );
+    if (uiComputed !== null) items[uiPosition]!.value = uiComputed;
   }
   var verticalAlignPosition = find(items, 'vertical-align');
   if (verticalAlignPosition !== -1) {

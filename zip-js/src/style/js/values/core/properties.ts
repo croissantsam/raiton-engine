@@ -290,6 +290,25 @@ function splitDeclarations(source: string): string[] {
   return parts;
 }
 
+function validOpenGradientCursor(value: string): boolean {
+  var lower = value.toLowerCase();
+  if (lower.indexOf('linear-gradient(') !== 0 && lower.indexOf('conic-gradient(') !== 0) {
+    return false;
+  }
+  var depth = 0;
+  for (var i = 0; i < value.length; i++) {
+    if (value.charAt(i) === '(') depth++;
+    else if (value.charAt(i) === ')') depth--;
+    if (depth < 0) return false;
+  }
+  if (depth !== 1) return false;
+  var comma = value.lastIndexOf(',');
+  if (comma === -1) return false;
+  return /^(?:auto|none|pointer|crosshair|default|text|move|help|wait|progress);?$/i.test(
+    value.slice(comma + 1).trim(),
+  );
+}
+
 function validValueSyntax(value: string): boolean {
   var quote = '';
   var parens = 0;
@@ -447,7 +466,17 @@ export function parse(text: unknown, keepPageSize?: boolean): StyleItem[] {
         if (normalizedImage === null) continue;
         value = normalizedImage;
       }
-      if (hasOutsideBlock(value) || !validValueSyntax(value) || value.charAt(0) === ':') {
+      if (
+        name === 'cursor' &&
+        validOpenGradientCursor(value) &&
+        value.charAt(value.length - 1) === ';'
+      ) {
+        value = cssTrim(value.slice(0, -1));
+      }
+      if (
+        (hasOutsideBlock(value) || !validValueSyntax(value) || value.charAt(0) === ':') &&
+        !(name === 'cursor' && validOpenGradientCursor(value))
+      ) {
         continue;
       }
       if (!envSyntaxValid(value)) continue;

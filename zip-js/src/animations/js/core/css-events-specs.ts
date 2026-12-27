@@ -227,6 +227,27 @@ export function readAnimationSpecs(element: CssElement): AnimationSpec[] {
   return filtered;
 }
 
+function splitTransitionTokens(part: string): string[] {
+  var tokens: string[] = [];
+  var current = '';
+  var depth = 0;
+  for (var index = 0; index < part.length; index++) {
+    var ch = part.charAt(index);
+    if (ch === '(') depth++;
+    else if (ch === ')' && depth > 0) depth--;
+    if (depth === 0 && /\s/.test(ch)) {
+      if (current !== '') {
+        tokens.push(current);
+        current = '';
+      }
+      continue;
+    }
+    current += ch;
+  }
+  if (current !== '') tokens.push(current);
+  return tokens;
+}
+
 function parseTransitionPart(part: string): TransitionSpec {
   var spec: TransitionSpec = {
     property: 'all',
@@ -235,9 +256,7 @@ function parseTransitionPart(part: string): TransitionSpec {
     easing: 'ease',
     allowDiscrete: false,
   };
-  var tokens = part.split(/\s+/).filter(function (token) {
-    return token !== '';
-  });
+  var tokens = splitTransitionTokens(part);
   var times: number[] = [];
   for (var i = 0; i < tokens.length; i++) {
     var token = tokens[i]!;

@@ -33,6 +33,7 @@ import { prepareTextBoxEdgeValue, prepareTextBoxTrimValue } from './text-box';
 import { prepareTextShadow } from './text-shadow';
 import { prepareTextDecorationDeclaration } from './text-decoration';
 import { prepareAnchorPositionDeclaration } from './anchor-position';
+import { prepareUiDeclaration } from './ui-props';
 import { prepareAspectRatio } from './aspect-ratio';
 import { prepareBorderSpacing } from './border-spacing';
 import { prepareContainIntrinsic } from './contain-intrinsic';
@@ -397,6 +398,10 @@ export function prepareDeclaration(
   // U+000B is a delimiter token, not CSS whitespace, and no standard property
   // value grammar accepts it inside a numeric or keyword value.
   if (text.indexOf('\u000b') !== -1) return null;
+  if (name === 'cursor') {
+    var cursorValue = prepareUiDeclaration('cursor', text);
+    if (cursorValue !== null) return cursorValue;
+  }
   if (hasOutsideBlock(text)) return null;
   if (name === 'content') return checkContent(text);
   if (name === 'quotes') return checkQuotes(text);
@@ -522,6 +527,8 @@ export function prepareDeclaration(
   if (textDecorationPrepared !== undefined) return textDecorationPrepared;
   var anchorPositionPrepared = prepareAnchorPositionDeclaration(name, text);
   if (anchorPositionPrepared !== undefined) return anchorPositionPrepared;
+  var uiPrepared = prepareUiDeclaration(name, text);
+  if (uiPrepared !== undefined) return uiPrepared;
   if (name === 'text-box-edge') return prepareTextBoxEdgeValue(text);
   if (name === 'text-box-trim') return prepareTextBoxTrimValue(text);
   var borderValue = prepareBorderValue(name, text);

@@ -224,18 +224,19 @@ export function checkOutlineOffset(text: string): string | null {
   var lower = text.toLowerCase();
   if (WIDE_KEYWORDS[lower] === true) return lower;
   if (/var\(|env\(|attr\(/i.test(lower)) return text;
+  if (lower === 'inset') return 'inset';
   if (MATH_FUNCTION.test(lower)) {
     if (!balanced(text)) return null;
     if (mathType(text) !== 'length') return null;
     if (!isValidLengthMath(text, { fontSize: 16 })) return null;
-    return text;
+    return canonicalMathValue(text) ?? text;
   }
   var match = numericToken(text);
   if (match === null) return null;
   var number = Number(match[1]);
   var unit = match[2]!.toLowerCase();
   if (!isFinite(number)) return null;
-  if (unit === '') return number === 0 ? text : null;
+  if (unit === '') return number === 0 ? '0px' : null;
   if (unit === '%') return null;
   if (unit !== 'px' && lengthFactor(unit, { fontSize: 16 }) === null) return null;
   return text;

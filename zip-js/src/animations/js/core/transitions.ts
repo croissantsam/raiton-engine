@@ -33,6 +33,7 @@ export var DISCRETE_PROPERTIES: Record<string, boolean> = {
   'text-orientation': true,
   visibility: true,
   'paint-order': true,
+  interactivity: true,
 };
 
 export function transitionValue(element: BasicElement, prop: string): string | null {
