@@ -21,8 +21,23 @@ pub(crate) use writes::{
 };
 
 use crate::realm_local::RealmLocal;
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use v8::{FunctionCallbackArguments, PinScope, ReturnValue, Value};
+
+/// The number of HTML parses that are active in this realm.
+static HTML_PARSERS: RealmLocal<Cell<usize>> = RealmLocal::new(Default::default);
+
+pub(crate) fn html_parser_active() -> bool {
+    HTML_PARSERS.with(|count| count.get() > 0)
+}
+
+pub(super) fn enter_html_parser() {
+    HTML_PARSERS.with(|count| count.set(count.get() + 1));
+}
+
+pub(super) fn leave_html_parser() {
+    HTML_PARSERS.with(|count| count.set(count.get().saturating_sub(1)));
+}
 
 /// The selects the HTML parser has opened and not yet closed. A script that
 /// runs inside such a select sees no selectedcontent copy until its end tag.

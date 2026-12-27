@@ -59,6 +59,24 @@ pub(crate) fn upgrade_nodes(scope: &mut PinScope<'_, '_>, nodes: &[NodeId]) {
     call_nodes_hook(scope, "__zipCustomElementUpgrade", nodes);
 }
 
+static THROW_ON_DYNAMIC_MARKUP_INSERTION: crate::realm_local::RealmLocal<Cell<usize>> =
+    crate::realm_local::RealmLocal::new(Default::default);
+
+/// Reports whether a parser is creating custom elements now.
+pub(crate) fn throw_on_dynamic_markup_insertion() -> bool {
+    THROW_ON_DYNAMIC_MARKUP_INSERTION.with(|count| count.get() > 0)
+}
+
+/// Upgrades parser-created nodes with the dynamic markup insertion counter set.
+pub(crate) fn upgrade_parser_nodes(scope: &mut PinScope<'_, '_>, nodes: &[NodeId]) {
+    if !active() || nodes.is_empty() {
+        return;
+    }
+    THROW_ON_DYNAMIC_MARKUP_INSERTION.with(|count| count.set(count.get() + 1));
+    upgrade_nodes(scope, nodes);
+    THROW_ON_DYNAMIC_MARKUP_INSERTION.with(|count| count.set(count.get().saturating_sub(1)));
+}
+
 /// Reports whether a customized built-in definition extends `local_name`.
 pub(crate) fn builtin_defined(name: &str, local_name: &str) -> bool {
     DEFINED_BUILTINS.with(|set| {

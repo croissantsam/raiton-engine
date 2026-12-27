@@ -7989,11 +7989,9 @@ fail html/webappapis/dynamic-markup-insertion/html-unsafe-methods/Document-parse
 fail html/webappapis/dynamic-markup-insertion/html-unsafe-methods/setHTMLUnsafe-CEReactions.html @wpt.html 2 tests, 0 passed, 2 failed, 0 timed out, 0.4s
 fail html/webappapis/dynamic-markup-insertion/html-unsafe-methods/setHTMLUnsafe-runScripts.html @wpt.html 28 tests, 25 passed, 3 failed, 0 timed out, 0.8s
 fail html/webappapis/dynamic-markup-insertion/html-unsafe-methods/setHTMLUnsafe.html @wpt.html 5 tests, 4 passed, 1 failed, 0 timed out, 0.5s
-fail html/webappapis/dynamic-markup-insertion/opening-the-input-stream/002.html @wpt.html 1 tests, 0 passed, 1 failed, 0 timed out, 0.4s
 skip html/webappapis/dynamic-markup-insertion/opening-the-input-stream/011-1.html @wpt.html 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
 skip html/webappapis/dynamic-markup-insertion/opening-the-input-stream/012-1.html @wpt.html 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
 skip html/webappapis/dynamic-markup-insertion/opening-the-input-stream/013-1.html @wpt.html 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
-fail html/webappapis/dynamic-markup-insertion/opening-the-input-stream/013.html @wpt.html 1 tests, 0 passed, 0 failed, 1 timed out, 1.1s
 skip html/webappapis/dynamic-markup-insertion/opening-the-input-stream/014-1.html @wpt.html 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
 skip html/webappapis/dynamic-markup-insertion/opening-the-input-stream/015-1.html @wpt.html 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
 skip html/webappapis/dynamic-markup-insertion/opening-the-input-stream/016-1.html @wpt.html 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
@@ -8009,13 +8007,10 @@ fail html/webappapis/dynamic-markup-insertion/opening-the-input-stream/bailout-e
 fail html/webappapis/dynamic-markup-insertion/opening-the-input-stream/bailout-side-effects-ignore-opens-during-unload.window.js @wpt.html needs the document stream and scripting model; stopped at 5s limit
 skip html/webappapis/dynamic-markup-insertion/opening-the-input-stream/bailout-side-effects-same-origin-domain.sub.window.js @wpt.html 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
 fail html/webappapis/dynamic-markup-insertion/opening-the-input-stream/bailout-side-effects-synchronous-script.window.js @wpt.html 1 tests, 0 passed, 0 failed, 1 timed out, 1.8s
-fail html/webappapis/dynamic-markup-insertion/opening-the-input-stream/custom-element.window.js @wpt.html 2 tests, 1 passed, 1 failed, 0 timed out, 0.6s
 skip html/webappapis/dynamic-markup-insertion/opening-the-input-stream/document.open-03-frame.html @wpt.html 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
-fail html/webappapis/dynamic-markup-insertion/opening-the-input-stream/encoding.window.js @wpt.html 1 tests, 0 passed, 1 failed, 0 timed out, 0.9s
 fail html/webappapis/dynamic-markup-insertion/opening-the-input-stream/event-listeners.window.js @wpt.html 18 tests, 7 passed, 11 failed, 0 timed out, 3.7s
 fail html/webappapis/dynamic-markup-insertion/opening-the-input-stream/form-control-state.html @wpt.html 2 tests, 0 passed, 0 failed, 2 timed out, 1.5s
 fail html/webappapis/dynamic-markup-insertion/opening-the-input-stream/ignore-opens-during-unload.window.js @wpt.html needs the document stream and scripting model; stopped at 5s limit
-fail html/webappapis/dynamic-markup-insertion/opening-the-input-stream/location-set-and-document-open.html @wpt.html 1 tests, 0 passed, 1 failed, 0 timed out, 1.2s
 fail html/webappapis/dynamic-markup-insertion/opening-the-input-stream/mutation-observer.window.js @wpt.html 1 tests, 0 passed, 0 failed, 1 timed out, 1.8s
 fail html/webappapis/dynamic-markup-insertion/opening-the-input-stream/no-new-global.window.js @wpt.html 17 tests, 13 passed, 4 failed, 0 timed out, 4.3s
 fail html/webappapis/dynamic-markup-insertion/opening-the-input-stream/origin-check-in-document-open-same-origin-domain.sub.html @wpt.html 2 tests, 0 passed, 2 failed, 0 timed out, 1.5s

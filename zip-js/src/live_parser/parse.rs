@@ -17,6 +17,7 @@ use zip_dom::{Document, NodeId};
 /// The final tree replaces the document of the session. A script that throws
 /// reports its error through the harness hook and the parse continues.
 pub(crate) fn parse_html_live(scope: &mut PinScope<'_, '_>, input: &str) {
+    super::enter_html_parser();
     crate::realm::reset_document_wrappers(scope);
     crate::live_parser::clear_parsing_selects();
     let _ = crate::js_modules::run(scope, "src/live_parser/hooks.js");
@@ -66,6 +67,7 @@ pub(crate) fn parse_html_live(scope: &mut PinScope<'_, '_>, input: &str) {
     crate::live_parser::clear_parsing_selects();
     scope.perform_microtask_checkpoint();
     crate::connection::mark_subtree(root);
+    super::leave_html_parser();
 }
 
 /// The XML parser hooks of a live parse.

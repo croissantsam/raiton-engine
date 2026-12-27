@@ -363,10 +363,12 @@ export function windowOf(frame: FrameElement): FrameWindow | null {
 }
 
 export function fire(frame: FrameElement, source: string): void {
+  if (sourceOf(frame) !== source) return;
   // The load of a frame builds its document, so a handler that runs now
   // already reads it. A source the host does not have builds none, and the
   // frame stays empty.
   documentOf(frame);
+  if (sourceOf(frame) !== source) return;
   var deferredDocument = DOCUMENTS.get(frame) as
     | (FrameDocument & { __zipScriptsDeferred?: boolean })
     | undefined;
@@ -378,6 +380,7 @@ export function fire(frame: FrameElement, source: string): void {
     delete deferredDocument.__zipScriptsDeferred;
     runScripts(frame);
   }
+  if (sourceOf(frame) !== source) return;
   if (frame.__zipJavascriptBlocked === true) {
     delete frame.__zipJavascriptBlocked;
     return;
@@ -419,7 +422,7 @@ export function fire(frame: FrameElement, source: string): void {
       (frameDocument as unknown as { __zipFrameLoaded?: boolean }).__zipFrameLoaded = true;
       frameDocument.__zipReadyState = 'interactive';
       frameDocument.dispatchEvent(new window_.Event('readystatechange'));
-      frameDocument.dispatchEvent(new window_.Event('DOMContentLoaded'));
+      frameDocument.dispatchEvent(new window_.Event('DOMContentLoaded', { bubbles: true }));
       frameDocument.__zipReadyState = 'complete';
       frameDocument.dispatchEvent(new window_.Event('readystatechange'));
     }

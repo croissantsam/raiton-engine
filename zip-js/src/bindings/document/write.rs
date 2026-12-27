@@ -127,13 +127,13 @@ pub(crate) fn document_write_text(
         let Some((snapshot, script)) = crate::live_parser::parser_write_state() else {
             return;
         };
-        let (run_scripts, added_scripts) = with_session_mut(|session| {
+        let (run_scripts, added_scripts, added_nodes) = with_session_mut(|session| {
             let document = &mut session.document;
             crate::live_parser::discard_parser_writes(document, false);
             let Some((target, context, created_body)) =
                 parser_write_location(document, root, script)
             else {
-                return (Vec::new(), Vec::new());
+                return (Vec::new(), Vec::new(), Vec::new());
             };
             let before: Vec<NodeId> = document
                 .node(target)
@@ -176,8 +176,9 @@ pub(crate) fn document_write_text(
                 }
                 run.push(*node);
             }
+            let added_nodes = added.clone();
             crate::live_parser::record_parser_write_nodes(added, created_body);
-            (run, scripts)
+            (run, scripts, added_nodes)
         })
         .unwrap_or_default();
         let added_count = added_scripts.len();
@@ -188,6 +189,7 @@ pub(crate) fn document_write_text(
             }
         }
         let _ = added_count;
+        crate::custom_elements::upgrade_parser_nodes(scope, &added_nodes);
         for node in run_scripts {
             let generation = crate::live_parser::parser_write_generation();
             crate::live_parser::note_written_script_executed();
@@ -347,7 +349,17 @@ pub(crate) fn document_write_text(
                 let compat = if quirks { "BackCompat" } else { "CSS1Compat" };
                 set_document_string(scope, receiver, "__zipCompatMode", compat);
             }
-            if !is_page {
+            let nodes = with_session(|session| {
+                session
+                    .document
+                    .node(root)
+                    .map(|node| node.children().to_vec())
+                    .unwrap_or_default()
+            })
+            .unwrap_or_default();
+            if is_page {
+                crate::custom_elements::upgrade_parser_nodes(scope, &nodes);
+            } else {
                 let snapshot = with_session(|session| {
                     let document = &session.document;
                     let root_body = document.find_element_of(root, "body").unwrap_or(root);
@@ -357,15 +369,7 @@ pub(crate) fn document_write_text(
                 with_session_mut(|session| {
                     session.write_snapshots.insert(root, snapshot);
                 });
-                let nodes = with_session(|session| {
-                    session
-                        .document
-                        .node(root)
-                        .map(|node| node.children().to_vec())
-                        .unwrap_or_default()
-                })
-                .unwrap_or_default();
-                crate::custom_elements::upgrade_nodes(scope, &nodes);
+                crate::custom_elements::upgrade_parser_nodes(scope, &nodes);
                 if let Some(key) = string(scope, "__zipDocumentConnected")
                     && let Some(hook) = global
                         .get(scope, key.into())
@@ -541,6 +545,14 @@ pub(crate) fn document_open(
         );
         return;
     }
+    if crate::custom_elements::throw_on_dynamic_markup_insertion() {
+        throw_dom_exception(
+            scope,
+            "InvalidStateError",
+            "the document is not allowed to open now",
+        );
+        return;
+    }
     if arguments.length() >= 3 {
         let Some(view) = document_default_view(scope, receiver) else {
             throw_dom_exception(scope, "InvalidAccessError", "the document has no window");
@@ -568,6 +580,13 @@ pub(crate) fn document_open(
         }
         return;
     }
+    let is_page = with_session(|session| root == session.page).unwrap_or(false);
+    if is_page && crate::live_parser::html_parser_active() {
+        return_value.set(receiver.into());
+        return;
+    }
+    let charset =
+        noted_string(scope, receiver, "__zipCharset").or_else(|| declared_charset(scope, receiver));
     update_document_url_from_entry(scope, receiver);
     let cleared = with_session_mut(|session| {
         session.write_inputs.remove(&root);
@@ -590,6 +609,9 @@ pub(crate) fn document_open(
     }
     set_document_string(scope, receiver, "__zipReadyState", "loading");
     set_document_string(scope, receiver, "__zipCompatMode", "CSS1Compat");
+    if let Some(charset) = charset {
+        set_document_string(scope, receiver, "__zipCharset", &charset);
+    }
     set_write_stream_open(scope, receiver, true);
     set_write_stream_used(scope, receiver, true);
     let global = scope.get_current_context().global(scope);
@@ -664,7 +686,7 @@ pub(crate) fn document_close(
                     .unwrap_or_default()
             })
             .unwrap_or_default();
-            crate::custom_elements::upgrade_nodes(scope, &nodes);
+            crate::custom_elements::upgrade_parser_nodes(scope, &nodes);
         }
         None => {}
     }

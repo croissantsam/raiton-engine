@@ -186,11 +186,18 @@ import { host as zipHost } from 'zip:host';
       } catch (error) {}
       if (!opaque) {
         try {
+          var windowOrigin = (globalThis as unknown as { origin?: unknown }).origin;
+          if (typeof windowOrigin === 'string' && windowOrigin !== '' && windowOrigin !== 'null') {
+            origin = windowOrigin;
+          }
+        } catch (error) {}
+        try {
           var locationObject = (globalThis as unknown as { location?: unknown }).location as
             | { origin?: unknown }
             | null
             | undefined;
           if (
+            origin === '' &&
             typeof locationObject === 'object' &&
             locationObject !== null &&
             typeof locationObject.origin === 'string' &&
