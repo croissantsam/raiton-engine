@@ -463,7 +463,13 @@ export function finishFrameNavigation(input: FrameFinishInput): void {
     historyMode,
     historyTargetIndex,
   );
-  runScripts(frame);
+  if (frame.__zipPopupOpener !== undefined && frame.__zipPopupOpener !== null) {
+    // A popup opens before its opener script returns, as a browser navigation
+    // starts as a task; its scripts run when its load fires.
+    (document_ as unknown as { __zipScriptsDeferred?: boolean }).__zipScriptsDeferred = true;
+  } else {
+    runScripts(frame);
+  }
   // Child frames belong to the realm of this document, so their parent and
   // event source are this frame, not the page that built the outer frame.
   if (typeof window_.__zipPrimeFrames === 'function') {

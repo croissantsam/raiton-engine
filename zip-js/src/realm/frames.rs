@@ -204,7 +204,12 @@ pub(crate) fn eval_in_frame_realm(
 
 /// Announces one frame script node to the mutation observers of the frame
 /// realm, as the parser adds it before the script runs.
-pub(crate) fn announce_frame_script(scope: &mut PinScope<'_, '_>, root: NodeId, script: NodeId) {
+pub(crate) fn announce_frame_script(
+    scope: &mut PinScope<'_, '_>,
+    root: NodeId,
+    script: NodeId,
+    allow_checkpoint: bool,
+) {
     let index =
         FRAME_REALMS.with(|cell| cell.borrow().iter().position(|(id, _)| *id == root.get()));
     let Some(index) = index else {
@@ -242,7 +247,7 @@ pub(crate) fn announce_frame_script(scope: &mut PinScope<'_, '_>, root: NodeId, 
             false
         }
     };
-    if announced {
+    if announced && allow_checkpoint {
         scope.perform_microtask_checkpoint();
     }
 }

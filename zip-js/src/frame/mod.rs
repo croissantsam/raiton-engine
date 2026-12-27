@@ -215,9 +215,10 @@ fn frame_script_parsed(
     else {
         return;
     };
+    let allow_checkpoint = arguments.get(1).boolean_value(scope);
     let root = crate::with_session(|session| session.document.document_of(script)).flatten();
     if let Some(root) = root {
-        super::realm::announce_frame_script(scope, root, script);
+        super::realm::announce_frame_script(scope, root, script, allow_checkpoint);
     }
 }
 

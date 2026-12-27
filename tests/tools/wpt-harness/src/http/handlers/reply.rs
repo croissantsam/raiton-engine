@@ -81,6 +81,8 @@ pub(super) fn content_type(file: &Path) -> &'static str {
         Some("jpg") | Some("jpeg") => "image/jpeg",
         Some("bmp") => "image/bmp",
         Some("webp") => "image/webp",
+        Some("mp4") => "video/mp4",
+        Some("webm") => "video/webm",
         _ => "application/octet-stream",
     }
 }

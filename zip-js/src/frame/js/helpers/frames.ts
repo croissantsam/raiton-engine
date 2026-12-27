@@ -222,7 +222,10 @@ export function runScripts(frame: FrameElement, deferExternal = false): void {
         }
       }
       if (typeof zipHost.__zipFrameScriptParsed === 'function') {
-        zipHost.__zipFrameScriptParsed(script);
+        zipHost.__zipFrameScriptParsed(
+          script,
+          (document_ as unknown as { __zipFrameLoaded?: boolean }).__zipFrameLoaded === true,
+        );
         if (script.isConnected !== true) continue;
       }
       SCRIPTED_SCRIPTS.add(script);
@@ -364,6 +367,17 @@ export function fire(frame: FrameElement, source: string): void {
   // already reads it. A source the host does not have builds none, and the
   // frame stays empty.
   documentOf(frame);
+  var deferredDocument = DOCUMENTS.get(frame) as
+    | (FrameDocument & { __zipScriptsDeferred?: boolean })
+    | undefined;
+  if (
+    deferredDocument !== undefined &&
+    deferredDocument !== null &&
+    deferredDocument.__zipScriptsDeferred === true
+  ) {
+    delete deferredDocument.__zipScriptsDeferred;
+    runScripts(frame);
+  }
   if (frame.__zipJavascriptBlocked === true) {
     delete frame.__zipJavascriptBlocked;
     return;
