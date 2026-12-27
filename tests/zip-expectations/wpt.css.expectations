@@ -722,35 +722,6 @@ fail css/css-borders/corner-shape/corner-top-left-valid.html @wpt.css 23 tests, 
 fail css/css-borders/corner-shape/corner-top-valid.html @wpt.css 23 tests, 0 passed, 23 failed, 0 timed out, 0.3s
 fail css/css-borders/corner-shape/corner-valid.html @wpt.css 67 tests, 0 passed, 67 failed, 0 timed out, 0.4s
 fail css/css-borders/outline-offset-rounding.tentative.html @wpt.css 30 tests, 28 passed, 2 failed, 0 timed out, 0.2s
-fail css/css-borders/parsing/border-color-computed.html @wpt.css 8 tests, 0 passed, 8 failed, 0 timed out, 0.2s
-fail css/css-borders/parsing/border-color-shorthand.html @wpt.css 20 tests, 0 passed, 20 failed, 0 timed out, 0.2s
-fail css/css-borders/parsing/border-image-outset-computed.html @wpt.css 7 tests, 0 passed, 7 failed, 0 timed out, 0.2s
-fail css/css-borders/parsing/border-image-outset-valid.html @wpt.css 3 tests, 0 passed, 3 failed, 0 timed out, 0.2s
-fail css/css-borders/parsing/border-image-repeat-computed.html @wpt.css 3 tests, 0 passed, 3 failed, 0 timed out, 0.2s
-fail css/css-borders/parsing/border-image-repeat-valid.html @wpt.css 3 tests, 0 passed, 3 failed, 0 timed out, 0.2s
-fail css/css-borders/parsing/border-image-shorthand.sub.html @wpt.css not triaged
-fail css/css-borders/parsing/border-image-slice-computed.html @wpt.css 7 tests, 0 passed, 7 failed, 0 timed out, 0.2s
-fail css/css-borders/parsing/border-image-slice-valid.html @wpt.css 4 tests, 0 passed, 4 failed, 0 timed out, 0.2s
-fail css/css-borders/parsing/border-image-source-computed.sub.html @wpt.css not triaged
-fail css/css-borders/parsing/border-image-source-valid.html @wpt.css 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
-fail css/css-borders/parsing/border-image-valid.html @wpt.css 30 tests, 0 passed, 30 failed, 0 timed out, 0.3s
-fail css/css-borders/parsing/border-image-width-computed.html @wpt.css 12 tests, 0 passed, 12 failed, 0 timed out, 0.2s
-fail css/css-borders/parsing/border-image-width-valid.html @wpt.css 5 tests, 0 passed, 5 failed, 0 timed out, 0.2s
-fail css/css-borders/parsing/border-invalid.html @wpt.css 3 tests, 0 passed, 3 failed, 0 timed out, 0.2s
-fail css/css-borders/parsing/border-radius-computed.html @wpt.css 14 tests, 0 passed, 14 failed, 0 timed out, 0.2s
-fail css/css-borders/parsing/border-radius-invalid.html @wpt.css not triaged
-fail css/css-borders/parsing/border-radius-shorthand.html @wpt.css 50 tests, 0 passed, 50 failed, 0 timed out, 0.5s
-fail css/css-borders/parsing/border-radius-valid.html @wpt.css 23 tests, 0 passed, 23 failed, 0 timed out, 0.3s
-fail css/css-borders/parsing/border-shorthand.html @wpt.css 36 tests, 0 passed, 36 failed, 0 timed out, 0.3s
-fail css/css-borders/parsing/border-style-computed.html @wpt.css 8 tests, 0 passed, 8 failed, 0 timed out, 0.2s
-fail css/css-borders/parsing/border-style-invalid.html @wpt.css not triaged
-fail css/css-borders/parsing/border-style-shorthand.html @wpt.css 20 tests, 0 passed, 20 failed, 0 timed out, 0.2s
-fail css/css-borders/parsing/border-style-valid.html @wpt.css 8 tests, 0 passed, 8 failed, 0 timed out, 0.2s
-fail css/css-borders/parsing/border-valid.html @wpt.css 6 tests, 1 passed, 5 failed, 0 timed out, 0.2s
-fail css/css-borders/parsing/border-width-computed.html @wpt.css 11 tests, 0 passed, 11 failed, 0 timed out, 0.2s
-fail css/css-borders/parsing/border-width-invalid.html @wpt.css not triaged
-fail css/css-borders/parsing/border-width-shorthand.html @wpt.css 20 tests, 0 passed, 20 failed, 0 timed out, 0.3s
-fail css/css-borders/parsing/webkit-border-radius-valid.html @wpt.css 25 tests, 0 passed, 25 failed, 0 timed out, 0.2s
 fail css/css-box/animation/margin-bottom-composition.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
 fail css/css-box/animation/margin-interpolation.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
 fail css/css-box/animation/margin-left-composition.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s

@@ -58,6 +58,12 @@ import {
   isGapDecorationsShorthand,
 } from './gap-values';
 import {
+  expandBorderShorthand,
+  borderLonghands,
+  borderShorthandValueFor,
+  isBorderShorthand,
+} from './border-values';
+import {
   expandLogicalShorthand,
   isLogicalShorthand,
   logicalLonghands,
@@ -80,6 +86,11 @@ var WEBKIT_ALIASES: Record<string, string> = {
   '-webkit-flex-wrap': 'flex-wrap',
   '-webkit-justify-content': 'justify-content',
   '-webkit-order': 'order',
+  '-webkit-border-radius': 'border-radius',
+  '-webkit-border-top-left-radius': 'border-top-left-radius',
+  '-webkit-border-top-right-radius': 'border-top-right-radius',
+  '-webkit-border-bottom-right-radius': 'border-bottom-right-radius',
+  '-webkit-border-bottom-left-radius': 'border-bottom-left-radius',
 };
 
 export function canonicalProperty(name: string): string {
@@ -134,6 +145,7 @@ export function isShorthand(name: string): boolean {
     name === 'timeline-trigger' ||
     name === 'timeline-trigger-activation-range' ||
     name === 'timeline-trigger-active-range' ||
+    isBorderShorthand(name) ||
     isLogicalShorthand(name) ||
     isGapDecorationsShorthand(name) ||
     isGridShorthand(name)
@@ -141,6 +153,7 @@ export function isShorthand(name: string): boolean {
 }
 
 export function shorthandLonghands(name: string): string[] | null {
+  if (isBorderShorthand(name)) return borderLonghands(name);
   var logicalLonghandNames = logicalLonghands(name);
   if (logicalLonghandNames !== null) return logicalLonghandNames;
   var gapLonghands = gapDecorationsLonghands(name);
@@ -499,6 +512,10 @@ export function shorthandFromValues(
   get: (longhand: string) => string,
   computed?: boolean,
 ): string {
+  if (isBorderShorthand(name)) {
+    var borderValue = borderShorthandValueFor(name, get);
+    if (borderValue !== null) return borderValue;
+  }
   var logicalValue = logicalShorthandValue(name, get, computed);
   if (logicalValue !== null) return logicalValue;
   var gapValue = gapDecorationsShorthandValue(name, get, computed === true);
@@ -1120,6 +1137,7 @@ export function expandShorthand(name: string, text: string): Array<[string, stri
   var trimmed = text.trim();
   var lower = trimmed.toLowerCase();
   if (lower === '') return null;
+  if (isBorderShorthand(name)) return expandBorderShorthand(name, trimmed);
   var logicalExpansion = expandLogicalShorthand(name, trimmed);
   if (logicalExpansion !== undefined) return logicalExpansion;
   var gapExpansion = expandGapDecorationsShorthand(name, trimmed);

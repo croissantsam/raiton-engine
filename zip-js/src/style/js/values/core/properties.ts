@@ -39,7 +39,7 @@ export var PROPERTIES = (
   'border-inline-end-width border-inline-end-style border-inline-end-color ' +
   'contain contain-intrinsic-inline-size contain-intrinsic-block-size ' +
   'container container-name container-type ' +
-  'border-radius border-right border-spacing border-style border-top border-width ' +
+  'border-image border-radius border-right border-spacing border-style border-top border-width ' +
   'bottom box-shadow box-sizing break-after break-before break-inside box-decoration-break ' +
   'caption-side clear clip clip-path clip-rule color color-adjust ' +
   'color-interpolation color-scheme column-count column-fill columns ' +
@@ -89,7 +89,8 @@ export var PROPERTIES = (
   'text-emphasis-color text-emphasis-position text-emphasis-style text-decoration-skip-ink ' +
   '-webkit-text-fill-color -webkit-text-stroke-color -webkit-text-stroke-width ' +
   'background-clip background-origin background-repeat background-size background-position background-attachment ' +
-  'border-top-color border-right-color border-bottom-color border-left-color'
+  'border-top-color border-right-color border-bottom-color border-left-color ' +
+  '-webkit-border-radius -webkit-border-top-left-radius -webkit-border-top-right-radius -webkit-border-bottom-right-radius -webkit-border-bottom-left-radius'
 ).split(' ');
 
 // Every property with a known initial value also has a declaration getter.

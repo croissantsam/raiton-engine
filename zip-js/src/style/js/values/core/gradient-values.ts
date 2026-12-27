@@ -430,7 +430,17 @@ function canonicalAngle(
   if (!isFinite(value)) return null;
   if (unit === '' && value === 0) return '0deg';
   if (ANGLE_UNITS[unit] === undefined) return null;
-  return fmtNum(value * ANGLE_UNITS[unit]!) + 'deg';
+  return fmtGradientAngleDegrees(value * ANGLE_UNITS[unit]!) + 'deg';
+}
+
+function fmtGradientAngleDegrees(value: number): string {
+  if (!isFinite(value) || value === 0) return '0';
+  var abs = Math.abs(value);
+  var decimals = Math.max(0, 6 - Math.floor(Math.log10(abs)) - 1);
+  var factor = Math.pow(10, decimals);
+  var rounded = Math.round(value * factor) / factor;
+  if (Object.is(rounded, -0)) rounded = 0;
+  return String(rounded);
 }
 
 function canonicalRadialSize(

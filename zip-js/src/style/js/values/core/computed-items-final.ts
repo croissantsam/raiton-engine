@@ -12,7 +12,7 @@ import {
   computeShapeImageThresholdValue,
   computeShapeOutsideValue,
 } from './shapes-values';
-import { computeBorderValue } from './border-values';
+import { computeBorderValue, finalizeBorderValues } from './border-values';
 import { computeTextShadow } from './text-shadow';
 import { computeTextDecorationValue } from './text-decoration';
 import { computeUiValue } from './ui-props';
@@ -173,6 +173,7 @@ export function finalizeComputedItems(
   finalizeScrollSnapValues(items, flexCtx, element);
   finalizeGapRuleValues(items, flexCtx, element);
   finalizeLogicalValues(items, flexCtx, element);
+  finalizeBorderValues(items, flexCtx, element);
   var columnLengthNames = ['column-width', 'column-height'];
   for (var clIndex = 0; clIndex < columnLengthNames.length; clIndex++) {
     var clName = columnLengthNames[clIndex]!;
