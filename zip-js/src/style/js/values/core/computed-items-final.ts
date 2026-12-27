@@ -43,6 +43,7 @@ import { finalizeScrollSnapValues } from './scroll-snap-values';
 import { computeBackgroundImageValue } from './gradient-values';
 import { finalizeGapRuleValues } from './gap-values';
 import { finalizeLogicalValues } from './logical-values';
+import { finalizeBackgroundValues } from './background-values';
 
 var CQ_LENGTH_PROPERTIES: Record<string, boolean> = {
   'padding-top': true,
@@ -174,6 +175,7 @@ export function finalizeComputedItems(
   finalizeGapRuleValues(items, flexCtx, element);
   finalizeLogicalValues(items, flexCtx, element);
   finalizeBorderValues(items, flexCtx, element);
+  finalizeBackgroundValues(items, flexCtx, element);
   var columnLengthNames = ['column-width', 'column-height'];
   for (var clIndex = 0; clIndex < columnLengthNames.length; clIndex++) {
     var clName = columnLengthNames[clIndex]!;

@@ -64,6 +64,13 @@ import {
   isBorderShorthand,
 } from './border-values';
 import {
+  backgroundLonghands,
+  backgroundPositionFromValues,
+  backgroundShorthandFromValues,
+  expandBackgroundShorthand,
+  isBackgroundShorthand,
+} from './background-values';
+import {
   expandLogicalShorthand,
   isLogicalShorthand,
   logicalLonghands,
@@ -145,6 +152,7 @@ export function isShorthand(name: string): boolean {
     name === 'timeline-trigger' ||
     name === 'timeline-trigger-activation-range' ||
     name === 'timeline-trigger-active-range' ||
+    isBackgroundShorthand(name) ||
     isBorderShorthand(name) ||
     isLogicalShorthand(name) ||
     isGapDecorationsShorthand(name) ||
@@ -153,6 +161,7 @@ export function isShorthand(name: string): boolean {
 }
 
 export function shorthandLonghands(name: string): string[] | null {
+  if (isBackgroundShorthand(name)) return backgroundLonghands(name);
   if (isBorderShorthand(name)) return borderLonghands(name);
   var logicalLonghandNames = logicalLonghands(name);
   if (logicalLonghandNames !== null) return logicalLonghandNames;
@@ -512,6 +521,8 @@ export function shorthandFromValues(
   get: (longhand: string) => string,
   computed?: boolean,
 ): string {
+  if (name === 'background') return backgroundShorthandFromValues(get);
+  if (name === 'background-position') return backgroundPositionFromValues(get);
   if (isBorderShorthand(name)) {
     var borderValue = borderShorthandValueFor(name, get);
     if (borderValue !== null) return borderValue;
@@ -1137,6 +1148,11 @@ export function expandShorthand(name: string, text: string): Array<[string, stri
   var trimmed = text.trim();
   var lower = trimmed.toLowerCase();
   if (lower === '') return null;
+  if (isBackgroundShorthand(name)) {
+    var backgroundExpansion = expandBackgroundShorthand(name, trimmed);
+    if (backgroundExpansion !== null) return backgroundExpansion;
+    return null;
+  }
   if (isBorderShorthand(name)) return expandBorderShorthand(name, trimmed);
   var logicalExpansion = expandLogicalShorthand(name, trimmed);
   if (logicalExpansion !== undefined) return logicalExpansion;

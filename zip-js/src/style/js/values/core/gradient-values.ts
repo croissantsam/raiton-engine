@@ -10,6 +10,7 @@ import type { MathNode } from './math-canonical-types';
 import { normalizeColor, namedColorToRgb, parseRelativeRgbColor } from './normalize-color';
 import { computedColorOf } from './computed-values-color';
 import { formatPositionForMode } from './shapes-values';
+import { evaluateLengthText } from './zoom-value';
 import type { StyleCtx } from './state';
 
 var GRADIENT_NAMES: Record<string, boolean> = {
@@ -202,7 +203,7 @@ export function computeColorMix(text: string): string | null {
   var open = text.indexOf('(');
   if (open === -1 || text.charAt(text.length - 1) !== ')') return null;
   var args = splitArgs(text.slice(open + 1, -1));
-  if (args === null || args.length < 2) return null;
+  if (args === null || args.length < 1) return null;
   var space = args[0]!.trim().toLowerCase().replace(/\s+/g, ' ');
   if (space !== 'in srgb') return null;
   var components: Array<{ color: [number, number, number, number]; percent: number | null }> = [];
@@ -417,6 +418,12 @@ function canonicalAngle(
   if (token.kind === 'function') {
     if (mathValueKind(token.raw) !== 'angle') return null;
     if (mode === 'computed') {
+      if (kind === 'length') {
+        var resolvedSize = evaluateLengthText(token.raw, ctx, null);
+        if (resolvedSize !== null && isFinite(resolvedSize)) {
+          return fmtNum(Math.max(0, resolvedSize)) + 'px';
+        }
+      }
       var computed = computedMathValue(token.raw, ctx);
       if (computed !== null) return computed;
     }
@@ -452,6 +459,12 @@ function canonicalRadialSize(
     var kind = mathValueKind(token.raw);
     if (kind !== 'length' && kind !== 'percentage' && kind !== 'mixed') return null;
     if (mode === 'computed') {
+      if (kind === 'length') {
+        var resolvedSize = evaluateLengthText(token.raw, ctx, null);
+        if (resolvedSize !== null && isFinite(resolvedSize)) {
+          return fmtNum(Math.max(0, resolvedSize)) + 'px';
+        }
+      }
       var computed = computedMathValue(token.raw, ctx);
       if (computed !== null) return computed;
     }
@@ -632,6 +645,12 @@ function parseRadialHead(
   }
   if (sizes.length > 2) return null;
   if (shape === 'circle' && sizes.length > 1) return null;
+  if (shape === 'ellipse' && sizes.length === 1) return null;
+  if (shape === 'circle') {
+    for (var cs = 0; cs < sizes.length; cs++) {
+      if (sizes[cs]!.indexOf('%') !== -1) return null;
+    }
+  }
   var position: string | null = null;
   if (after.length > 0) {
     position = formatPositionForMode(
@@ -648,8 +667,7 @@ function parseRadialHead(
     if (mode === 'computed' && position === '50% 50%') position = null;
   }
   var headParts: string[] = [];
-  if (shape === 'circle') headParts.push('circle');
-  else if (shape === 'ellipse' && sizes.length === 0) headParts.push('ellipse');
+  if (shape === 'circle' && sizes.length === 0) headParts.push('circle');
   if (extent !== '' && extent !== 'farthest-corner') headParts.push(extent);
   if (sizes.length > 0) headParts.push(sizes.join(' '));
   if (position !== null) headParts.push('at ' + position);
@@ -755,7 +773,7 @@ function parseGradientStops(
       stops.push(positions[0]!);
     }
   }
-  if (colorCount < 2) return null;
+  if (colorCount < 1) return null;
   return { stops: stops, nonLegacy: nonLegacy, colorCount: colorCount };
 }
 
@@ -766,7 +784,7 @@ function parseGradient(
   element: Element | null,
 ): string | null {
   var args = splitArgs(token.inner);
-  if (args === null || args.length < 2) return null;
+  if (args === null || args.length < 1) return null;
   var name = token.name;
   var conic = name.indexOf('conic-gradient') !== -1;
   var radial = name.indexOf('radial-gradient') !== -1;
@@ -851,6 +869,149 @@ export function canonicalizeImageFunction(
   return 'image(' + inner + ')';
 }
 
+function canonicalizeImageValueToken(
+  token: CvToken,
+  mode: 'specified' | 'computed',
+  ctx: StyleCtx,
+  element: Element | null,
+): string | null {
+  if (token.raw.charAt(token.raw.length - 1) !== ')') return null;
+  if (GRADIENT_NAMES[token.name] === true) return parseGradient(token, mode, ctx, element);
+  if (token.name === 'image') return canonicalizeImageFunction(token.raw, mode, ctx, element);
+  if (token.name === 'url') return normalizeUrlToken(token);
+  if (token.name === 'image-set') return canonicalizeImageSet(token, mode, ctx, element);
+  if (token.name === 'cross-fade') return canonicalizeCrossFade(token, mode, ctx, element);
+  if (token.name === 'light-dark') return canonicalizeLightDark(token, mode, ctx, element);
+  return null;
+}
+
+function canonicalizeImageSetArg(
+  arg: string,
+  mode: 'specified' | 'computed',
+  ctx: StyleCtx,
+  element: Element | null,
+): string | null {
+  var tokens = scanTokens(arg.trim());
+  if (tokens === null || tokens.length < 1) return null;
+  var end = tokens.length;
+  if (end > 1) {
+    var last = tokens[end - 1]!;
+    if (
+      (last.kind === 'delim' && /^\d*\.?\d+(?:x|dppx|dpi|dpcm)$/i.test(last.raw)) ||
+      (last.kind === 'function' && last.name === 'type')
+    ) {
+      end--;
+    }
+  }
+  if (end !== 1) return null;
+  var imageToken = tokens[0]!;
+  var image: string | null;
+  if (imageToken.kind === 'string') image = imageToken.raw;
+  else if (imageToken.kind === 'function') {
+    image = canonicalizeImageValueToken(imageToken, mode, ctx, element);
+  } else {
+    image = null;
+  }
+  if (image === null) return null;
+  if (end < tokens.length) {
+    return image + ' ' + tokens[tokens.length - 1]!.raw;
+  }
+  return image;
+}
+
+function canonicalizeImageSet(
+  token: CvToken,
+  mode: 'specified' | 'computed',
+  ctx: StyleCtx,
+  element: Element | null,
+): string | null {
+  var args = splitArgs(token.inner);
+  if (args === null || args.length < 1) return null;
+  var out: string[] = [];
+  for (var i = 0; i < args.length; i++) {
+    var item = canonicalizeImageSetArg(args[i]!, mode, ctx, element);
+    if (item === null) return null;
+    out.push(item);
+  }
+  return 'image-set(' + out.join(', ') + ')';
+}
+
+function canonicalizeCrossFadeItem(
+  token: CvToken,
+  mode: 'specified' | 'computed',
+  ctx: StyleCtx,
+  element: Element | null,
+): string | null {
+  if (token.kind === 'function') {
+    var image = canonicalizeImageValueToken(token, mode, ctx, element);
+    if (image !== null) return image;
+  }
+  if (mode === 'computed') return computedStopColor(token.raw, element);
+  return checkColorToken(token.raw);
+}
+
+function canonicalizeCrossFade(
+  token: CvToken,
+  mode: 'specified' | 'computed',
+  ctx: StyleCtx,
+  element: Element | null,
+): string | null {
+  var args = splitArgs(token.inner);
+  if (args === null || args.length < 2) return null;
+  var out: string[] = [];
+  for (var i = 0; i < args.length; i++) {
+    var tokens = scanTokens(args[i]!.trim());
+    if (tokens === null || tokens.length < 1 || tokens.length > 2) return null;
+    var image: string | null = null;
+    var percentage: string | null = null;
+    for (var t = 0; t < tokens.length; t++) {
+      var part = tokens[t]!;
+      var percentMatch = /^\+?(?:\d+(?:\.\d+)?|\.\d+)%$/.exec(part.raw);
+      if (part.kind === 'delim' && percentMatch !== null) {
+        if (percentage !== null) return null;
+        var value = Number(part.raw.slice(0, -1));
+        if (!isFinite(value) || value < 0 || value > 100) return null;
+        percentage = fmtNum(value) + '%';
+        continue;
+      }
+      var canonical = canonicalizeCrossFadeItem(part, mode, ctx, element);
+      if (canonical === null || image !== null) return null;
+      image = canonical;
+    }
+    if (image === null) return null;
+    out.push(image + (percentage === null ? '' : ' ' + percentage));
+  }
+  return 'cross-fade(' + out.join(', ') + ')';
+}
+
+function canonicalizeLightDark(
+  token: CvToken,
+  mode: 'specified' | 'computed',
+  ctx: StyleCtx,
+  element: Element | null,
+): string | null {
+  var args = splitArgs(token.inner);
+  if (args === null || args.length !== 2) return null;
+  var images: string[] = [];
+  for (var i = 0; i < args.length; i++) {
+    var tokens = scanTokens(args[i]!.trim());
+    if (tokens === null || tokens.length !== 1) return null;
+    var part = tokens[0]!;
+    if (part.kind === 'ident' && part.name === 'none') {
+      images.push('none');
+      continue;
+    }
+    if (part.kind !== 'function') return null;
+    var image = canonicalizeImageValueToken(part, mode, ctx, element);
+    if (image === null) return null;
+    images.push(image);
+  }
+  if (mode === 'computed' && images[0] === 'none' && images[1] === 'none') {
+    return 'image(rgba(0, 0, 0, 0))';
+  }
+  return 'light-dark(' + images.join(', ') + ')';
+}
+
 function rewriteBackgroundLayer(
   layer: string,
   mode: 'specified' | 'computed',
@@ -860,20 +1021,15 @@ function rewriteBackgroundLayer(
   var trimmed = layer.trim();
   if (trimmed === '') return null;
   var tokens = scanTokens(trimmed);
-  if (tokens === null || tokens.length !== 1) return { text: layer, changed: false };
+  if (tokens === null || tokens.length !== 1) return null;
   var token = tokens[0]!;
-  if (token.kind !== 'function') return { text: layer, changed: false };
-  if (GRADIENT_NAMES[token.name] === true) {
-    var gradient = parseGradient(token, mode, ctx, element);
-    if (gradient === null) return null;
-    return { text: gradient, changed: true };
+  if (token.kind === 'ident' && token.name === 'none') {
+    return { text: 'none', changed: trimmed !== 'none' };
   }
-  if (token.name === 'image') {
-    var image = canonicalizeImageFunction(trimmed, mode, ctx, element);
-    if (image === null) return null;
-    return { text: image, changed: true };
-  }
-  return { text: layer, changed: false };
+  if (token.kind !== 'function') return null;
+  var canonical = canonicalizeImageValueToken(token, mode, ctx, element);
+  if (canonical === null) return null;
+  return { text: canonical, changed: canonical !== trimmed };
 }
 
 export function prepareBackgroundImageValue(text: string): string | null {

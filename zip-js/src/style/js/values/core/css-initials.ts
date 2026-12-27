@@ -56,6 +56,8 @@ export var INITIAL_VALUES: Record<string, string> = {
   'background-image': 'none',
   'background-origin': 'padding-box',
   'background-position': '0% 0%',
+  'background-position-x': '0%',
+  'background-position-y': '0%',
   'background-repeat': 'repeat',
   'background-size': 'auto',
   'block-step-align': 'auto',

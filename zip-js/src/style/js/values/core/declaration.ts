@@ -29,6 +29,7 @@ import {
   prepareShapeOutsideValue,
 } from './shapes-values';
 import { prepareBorderValue } from './border-values';
+import { prepareBackgroundDeclaration } from './background-values';
 import { prepareTextBoxEdgeValue, prepareTextBoxTrimValue } from './text-box';
 import { prepareTextShadow } from './text-shadow';
 import { prepareTextDecorationDeclaration } from './text-decoration';
@@ -537,6 +538,8 @@ export function prepareDeclaration(
   if (imagePrepared !== undefined) return imagePrepared;
   if (name === 'text-box-edge') return prepareTextBoxEdgeValue(text);
   if (name === 'text-box-trim') return prepareTextBoxTrimValue(text);
+  var backgroundValue = prepareBackgroundDeclaration(name, text);
+  if (backgroundValue !== undefined) return backgroundValue;
   var borderValue = prepareBorderValue(name, text);
   if (borderValue !== undefined) return borderValue;
   if (name === 'clip') return prepareClipValue(text);

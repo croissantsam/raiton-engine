@@ -627,36 +627,6 @@ fail css/css-backgrounds/background-shorthand-clip.html @wpt.css 4 tests, 0 pass
 fail css/css-backgrounds/background-shorthand-keyword.html @wpt.css 2 tests, 1 passed, 1 failed, 0 timed out, 0.2s
 fail css/css-backgrounds/background-size-001.html @wpt.css 20 tests, 0 passed, 20 failed, 0 timed out, 0.3s
 fail css/css-backgrounds/inheritance.sub.html @wpt.css not triaged
-fail css/css-backgrounds/parsing/background-attachment-invalid.html @wpt.css not triaged
-fail css/css-backgrounds/parsing/background-clip-computed.html @wpt.css 11 tests, 0 passed, 11 failed, 0 timed out, 0.2s
-fail css/css-backgrounds/parsing/background-clip-invalid.html @wpt.css not triaged
-fail css/css-backgrounds/parsing/background-clip-valid.html @wpt.css 9 tests, 0 passed, 9 failed, 0 timed out, 0.2s
-fail css/css-backgrounds/parsing/background-color-computed.html @wpt.css 7 tests, 0 passed, 7 failed, 0 timed out, 0.2s
-fail css/css-backgrounds/parsing/background-computed.html @wpt.css 39 tests, 0 passed, 39 failed, 0 timed out, 0.3s
-fail css/css-backgrounds/parsing/background-image-computed.sub.html @wpt.css not triaged
-fail css/css-backgrounds/parsing/background-image-invalid.html @wpt.css not triaged
-fail css/css-backgrounds/parsing/background-image-valid.html @wpt.css 35 tests, 0 passed, 35 failed, 0 timed out, 0.3s
-fail css/css-backgrounds/parsing/background-invalid.html @wpt.css 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
-fail css/css-backgrounds/parsing/background-origin-invalid.html @wpt.css not triaged
-fail css/css-backgrounds/parsing/background-position-computed.html @wpt.css 32 tests, 0 passed, 32 failed, 0 timed out, 0.2s
-fail css/css-backgrounds/parsing/background-position-invalid.html @wpt.css not triaged
-fail css/css-backgrounds/parsing/background-position-valid.html @wpt.css 31 tests, 0 passed, 31 failed, 0 timed out, 0.3s
-fail css/css-backgrounds/parsing/background-position-x-computed.html @wpt.css 19 tests, 0 passed, 19 failed, 0 timed out, 0.1s
-fail css/css-backgrounds/parsing/background-position-x-valid.html @wpt.css 15 tests, 0 passed, 15 failed, 0 timed out, 0.2s
-fail css/css-backgrounds/parsing/background-position-y-computed.html @wpt.css 19 tests, 0 passed, 19 failed, 0 timed out, 0.1s
-fail css/css-backgrounds/parsing/background-position-y-valid.html @wpt.css 15 tests, 0 passed, 15 failed, 0 timed out, 0.2s
-fail css/css-backgrounds/parsing/background-repeat-computed.html @wpt.css 13 tests, 0 passed, 13 failed, 0 timed out, 0.2s
-fail css/css-backgrounds/parsing/background-repeat-invalid.html @wpt.css not triaged
-fail css/css-backgrounds/parsing/background-repeat-valid.html @wpt.css 8 tests, 1 passed, 7 failed, 0 timed out, 0.2s
-fail css/css-backgrounds/parsing/background-shorthand-serialization.html @wpt.css 24 tests, 1 passed, 23 failed, 0 timed out, 0.2s
-fail css/css-backgrounds/parsing/background-shorthand.html @wpt.css 54 tests, 0 passed, 54 failed, 0 timed out, 0.3s
-fail css/css-backgrounds/parsing/background-size-computed.html @wpt.css 16 tests, 0 passed, 16 failed, 0 timed out, 0.2s
-fail css/css-backgrounds/parsing/background-size-invalid.html @wpt.css not triaged
-fail css/css-backgrounds/parsing/background-size-valid.html @wpt.css 9 tests, 0 passed, 9 failed, 0 timed out, 0.2s
-fail css/css-backgrounds/parsing/background-valid.html @wpt.css 46 tests, 1 passed, 45 failed, 0 timed out, 0.3s
-fail css/css-backgrounds/parsing/box-shadow-computed.html @wpt.css 4 tests, 0 passed, 4 failed, 0 timed out, 0.2s
-fail css/css-backgrounds/parsing/box-shadow-invalid.html @wpt.css not triaged
-fail css/css-backgrounds/parsing/box-shadow-valid.html @wpt.css 38 tests, 0 passed, 38 failed, 0 timed out, 0.3s
 fail css/css-borders/animations/border-bottom-left-radius-composition.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
 fail css/css-borders/animations/border-bottom-right-radius-composition.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
 fail css/css-borders/animations/border-bottom-width-composition.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
