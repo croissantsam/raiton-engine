@@ -1070,3 +1070,5 @@ down as a gap and the next cluster starts.
 - HDR color parsing (2026-12-27): added `color()` support for `rec2100-pq`, `rec2100-hlg` and `rec2100-linear`, with percentage normalization, `none`, alpha clamping, and math evaluation for specified and computed values. All `css/css-color-hdr/parsing` files pass. The `css/` count moves to 17,806 pass and 15,361 fail; the global count moves to 33,813 pass and 25,740 fail.
 
 - Position parsing (2026-12-27): added `position` keyword validation, logical inset longhands and `inset-block` / `inset-inline` shorthands. Computed pure-length offset math now resolves to pixels. All `css/css-position/parsing` files pass. The `css/` count moves to 17,916 pass and 15,251 fail; the global count moves to 33,923 pass and 25,630 fail.
+
+- Multi-column parsing (2026-12-27): added `column-fill` validation, the `column-rule` and `columns` shorthands, `column-height`, column width math, `::column` computed style, and `::before::column` / `::column::scroll-marker` selectors. All `css/css-multicol/parsing` files pass. The `css/` count moves to 18,016 pass and 15,151 fail; the global count moves to 34,023 pass and 25,530 fail.

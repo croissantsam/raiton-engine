@@ -2,6 +2,7 @@ import { S } from './state';
 import type { StyleItem } from './computed-values-types';
 import { setupComputedItems } from './computed-items-setup';
 import { parentComputedValue } from './computed-items-lookup';
+import { computedFor } from './computed-style';
 import { applyBaseComputedValues } from './computed-items-base';
 import { applyAppearanceValues } from './computed-items-appearance';
 import { applyMathmlTextValues } from './computed-items-mathml';
@@ -14,6 +15,9 @@ import { namedColorToRgb, normalizeColor } from './normalize-color';
 import { finalizeContentValues } from './content-values';
 import { finalizeListValues } from './list-values';
 import { stylesheetItems } from './trees';
+import { expandShorthandItems } from './shorthands';
+import { evaluateLengthText } from './zoom-value';
+import { fmtNum } from './normalize-length';
 import { cascadePut, find } from './properties';
 
 export function computedItemsInner(element: Element, pseudo: string): StyleItem[] {
@@ -91,6 +95,53 @@ export function computedItemsInner(element: Element, pseudo: string): StyleItem[
         }
       }
       return markerFiltered;
+    }
+    if (pseudo === '::column') {
+      var columnItems = stylesheetItems(element, pseudo).slice();
+      expandShorthandItems(columnItems);
+      var rootDocElement = element.ownerDocument ? element.ownerDocument.documentElement : null;
+      var columnRootFontSize =
+        rootDocElement === null || rootDocElement === undefined
+          ? 16
+          : computedFontSizeFor(rootDocElement);
+      var columnFontSize = computedFontSizeFor(element);
+      for (var columnIndex = 0; columnIndex < columnItems.length; columnIndex++) {
+        var columnItem = columnItems[columnIndex]!;
+        var columnValue = String(columnItem.value).trim();
+        var columnValueLower = columnValue.toLowerCase();
+        if (columnValueLower === 'inherit') {
+          var inheritedColumnValue = computedFor(element, '').getPropertyValue(columnItem.name);
+          if (inheritedColumnValue !== '') columnItem.value = inheritedColumnValue;
+        }
+        if (columnItem.name === 'font-size') {
+          var columnPx = evaluateLengthText(
+            columnValue,
+            {
+              fontSize: columnFontSize,
+              rootFontSize: columnRootFontSize,
+              lineHeight: columnFontSize * 1.2,
+              rootLineHeight: columnRootFontSize * 1.2,
+              viewport: {
+                width: globalThis.innerWidth || 1024,
+                height: globalThis.innerHeight || 768,
+              },
+            },
+            element,
+          );
+          if (columnPx !== null && columnPx > 0) {
+            columnFontSize = columnPx;
+            columnItem.value = fmtNum(columnPx) + 'px';
+          }
+        }
+      }
+      finalizeComputedItems(element, columnItems, {
+        fontSize: columnFontSize,
+        rootFontSize: columnRootFontSize,
+        lineHeight: columnFontSize * 1.2,
+        rootLineHeight: columnRootFontSize * 1.2,
+        viewport: { width: globalThis.innerWidth || 1024, height: globalThis.innerHeight || 768 },
+      });
+      return columnItems;
     }
     return [];
   }

@@ -40,7 +40,7 @@ import { expandListStyleShorthand, listStyleShorthandValue } from './list-values
 import { MASK_SHORTHAND_LONGHANDS, expandMaskShorthand, maskShorthandValue } from './mask-values';
 import { containerShorthandValue, expandContainerShorthand } from './container-values';
 import { blockStepShorthandValue, expandBlockStepShorthand } from './block-step';
-import { SIZE_PROPERTIES, checkSizeToken } from './declaration-grammars';
+import { SIZE_PROPERTIES, checkColorToken, checkSizeToken } from './declaration-grammars';
 import { expandScrollSnapShorthand, scrollSnapShorthandValue } from './scroll-snap-values';
 import { expandTextBoxShorthand, textBoxShorthandValue } from './text-box';
 
@@ -103,6 +103,8 @@ export function isShorthand(name: string): boolean {
     name === 'size' ||
     name === 'min-size' ||
     name === 'max-size' ||
+    name === 'columns' ||
+    name === 'column-rule' ||
     name === 'text-box' ||
     name === 'timeline-trigger' ||
     name === 'timeline-trigger-activation-range' ||
@@ -113,6 +115,9 @@ export function isShorthand(name: string): boolean {
 
 export function shorthandLonghands(name: string): string[] | null {
   if (name === 'gap') return ['row-gap', 'column-gap'];
+  if (name === 'columns') return ['column-width', 'column-count', 'column-height'];
+  if (name === 'column-rule')
+    return ['column-rule-width', 'column-rule-style', 'column-rule-color'];
   if (name === 'inset-block') return ['inset-block-start', 'inset-block-end'];
   if (name === 'inset-inline') return ['inset-inline-start', 'inset-inline-end'];
   if (name === 'place-content') return ['align-content', 'justify-content'];
@@ -242,7 +247,214 @@ export function gapShorthandValue(row: string, column: string): string {
   return row + ' ' + column;
 }
 
+var COLUMN_RULE_STYLE_KEYWORDS: Record<string, boolean> = {
+  none: true,
+  hidden: true,
+  dotted: true,
+  dashed: true,
+  solid: true,
+  double: true,
+  groove: true,
+  ridge: true,
+  inset: true,
+  outset: true,
+};
+
+function prepareColumnLength(text: string, allowAuto: boolean): string | null {
+  var lower = text.toLowerCase();
+  if (allowAuto && lower === 'auto') return 'auto';
+  if (lower === 'thin' || lower === 'medium' || lower === 'thick') {
+    return allowAuto ? null : lower;
+  }
+  return normalizeLength(
+    {
+      kind: 'length',
+      initial: allowAuto ? 'auto' : 'medium',
+      allowPercent: false,
+      allowUnitlessZero: true,
+      nonneg: true,
+    },
+    text,
+    'specified',
+  );
+}
+
+function expandColumnRule(text: string): Array<[string, string]> | null {
+  var lower = text.toLowerCase();
+  if (WIDE.test(lower)) {
+    return [
+      ['column-rule-width', lower],
+      ['column-rule-style', lower],
+      ['column-rule-color', lower],
+    ];
+  }
+  var tokens = splitValueTokens(text);
+  if (tokens.length === 0 || tokens.length > 3) return null;
+  var width = 'medium';
+  var style = 'none';
+  var color = 'currentcolor';
+  var seenWidth = false;
+  var seenStyle = false;
+  var seenColor = false;
+  for (var i = 0; i < tokens.length; i++) {
+    var token = tokens[i]!;
+    var tokenLower = token.toLowerCase();
+    if (WIDE.test(tokenLower)) return null;
+    var matched = false;
+    if (!seenWidth) {
+      var parsedWidth = prepareColumnLength(token, false);
+      if (parsedWidth !== null) {
+        width = parsedWidth;
+        seenWidth = true;
+        matched = true;
+      }
+    }
+    if (!matched && !seenStyle && COLUMN_RULE_STYLE_KEYWORDS[tokenLower] === true) {
+      style = tokenLower;
+      seenStyle = true;
+      matched = true;
+    }
+    if (!matched && !seenColor) {
+      var parsedColor = checkColorToken(token);
+      if (parsedColor !== null) {
+        color = parsedColor;
+        seenColor = true;
+        matched = true;
+      }
+    }
+    if (!matched) return null;
+  }
+  return [
+    ['column-rule-width', width],
+    ['column-rule-style', style],
+    ['column-rule-color', color],
+  ];
+}
+
+function classifyColumnsToken(token: string): { kind: string; value: string } | null {
+  var lower = token.toLowerCase();
+  if (lower === 'auto') return { kind: 'auto', value: 'auto' };
+  if (/^\+?\d+$/.test(lower) && Number(lower) >= 1) {
+    return { kind: 'count', value: String(Number(lower)) };
+  }
+  var length = prepareColumnLength(token, false);
+  if (length !== null) return { kind: 'width', value: length };
+  return null;
+}
+
+function expandColumns(text: string): Array<[string, string]> | null {
+  var lower = text.toLowerCase();
+  if (WIDE.test(lower)) {
+    return [
+      ['column-width', lower],
+      ['column-count', lower],
+      ['column-height', lower],
+    ];
+  }
+  var slashParts = text.split('/');
+  if (slashParts.length > 2) return null;
+  var leftText = slashParts[0]!.trim();
+  if (leftText === '') return null;
+  var tokens = splitValueTokens(leftText);
+  if (tokens.length === 0 || tokens.length > 2) return null;
+  var width = 'auto';
+  var count = 'auto';
+  if (tokens.length === 1) {
+    var singleClass = classifyColumnsToken(tokens[0]!);
+    if (singleClass === null) return null;
+    if (singleClass.kind === 'width') width = singleClass.value;
+    else if (singleClass.kind === 'count') count = singleClass.value;
+  } else {
+    var firstClass = classifyColumnsToken(tokens[0]!);
+    var secondClass = classifyColumnsToken(tokens[1]!);
+    if (firstClass === null || secondClass === null) return null;
+    if (firstClass.kind === 'auto' && secondClass.kind === 'auto') {
+      width = 'auto';
+      count = 'auto';
+    } else if (firstClass.kind === 'count' && secondClass.kind === 'width') {
+      count = firstClass.value;
+      width = secondClass.value;
+    } else if (firstClass.kind === 'width' && secondClass.kind === 'count') {
+      width = firstClass.value;
+      count = secondClass.value;
+    } else if (firstClass.kind === 'auto' && secondClass.kind === 'count') {
+      count = secondClass.value;
+    } else if (firstClass.kind === 'auto' && secondClass.kind === 'width') {
+      width = secondClass.value;
+    } else if (firstClass.kind === 'count' && secondClass.kind === 'auto') {
+      count = firstClass.value;
+    } else if (firstClass.kind === 'width' && secondClass.kind === 'auto') {
+      width = firstClass.value;
+    } else {
+      return null;
+    }
+  }
+  var height = 'auto';
+  if (slashParts.length === 2) {
+    var rightText = slashParts[1]!.trim();
+    if (rightText === '') return null;
+    var heightTokens = splitValueTokens(rightText);
+    if (heightTokens.length !== 1) return null;
+    var parsedHeight = prepareColumnLength(heightTokens[0]!, true);
+    if (parsedHeight === null) return null;
+    height = parsedHeight;
+  }
+  return [
+    ['column-width', width],
+    ['column-count', count],
+    ['column-height', height],
+  ];
+}
+
+export function columnRuleShorthandValue(
+  get: (longhand: string) => string,
+  computed?: boolean,
+): string {
+  var width = get('column-rule-width');
+  var style = get('column-rule-style');
+  var color = get('column-rule-color');
+  if (width === '' || style === '' || color === '') return '';
+  var widthLower = width.toLowerCase();
+  var styleLower = style.toLowerCase();
+  var colorLower = color.toLowerCase();
+  if (WIDE.test(widthLower) || WIDE.test(styleLower) || WIDE.test(colorLower)) {
+    return widthLower === styleLower && styleLower === colorLower ? width : '';
+  }
+  var parts: string[] = [];
+  if (computed === true) {
+    if (!(widthLower === 'medium' && styleLower === 'none')) parts.push(width);
+    if (styleLower !== 'none') parts.push(style);
+    if (colorLower !== 'currentcolor') parts.push(color);
+  } else {
+    if (widthLower !== 'medium') parts.push(width);
+    if (styleLower !== 'none') parts.push(style);
+    if (colorLower !== 'currentcolor') parts.push(color);
+  }
+  return parts.length === 0 ? 'medium' : parts.join(' ');
+}
+
+function columnsShorthandValue(get: (longhand: string) => string): string {
+  var width = get('column-width');
+  var count = get('column-count');
+  var height = get('column-height');
+  if (width === '' || count === '' || height === '') return '';
+  var widthLower = width.toLowerCase();
+  var countLower = count.toLowerCase();
+  var heightLower = height.toLowerCase();
+  if (WIDE.test(widthLower) || WIDE.test(countLower) || WIDE.test(heightLower)) {
+    return widthLower === countLower && countLower === heightLower ? width : '';
+  }
+  var base = 'auto';
+  if (widthLower !== 'auto' && countLower !== 'auto') base = width + ' ' + count;
+  else if (widthLower !== 'auto') base = width;
+  else if (countLower !== 'auto') base = count;
+  if (heightLower !== 'auto') base += ' / ' + height;
+  return base;
+}
+
 export function shorthandFromValues(name: string, get: (longhand: string) => string): string {
+  if (name === 'column-rule') return columnRuleShorthandValue(get);
+  if (name === 'columns') return columnsShorthandValue(get);
   if (name === 'container') return containerShorthandValue(get);
   if (name === 'text-box') return textBoxShorthandValue(get);
   if (isGridShorthand(name)) return gridShorthandValue(name, get);
@@ -858,6 +1070,8 @@ export function expandShorthand(name: string, text: string): Array<[string, stri
     return expandSizeShorthand(name, trimmed, lower);
   }
   if (isGridShorthand(name)) return expandGridShorthand(name, trimmed);
+  if (name === 'column-rule') return expandColumnRule(trimmed);
+  if (name === 'columns') return expandColumns(trimmed);
   if (name === 'container') return expandContainerShorthand(trimmed);
   if (name === 'text-box') return expandTextBoxShorthand(trimmed);
   if (name === 'flex') return expandFlexValue(trimmed, lower);

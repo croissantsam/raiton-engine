@@ -21,7 +21,7 @@ import { computeSizeValue, isSizingComputedProperty } from './sizing-values';
 import { calcExpression } from './normalize-length';
 import { splitValueTokens } from './env';
 import { parseTransformList } from './normalize-svg';
-import { fmtComputedNumber, fmtNum, numericToken } from './normalize-length';
+import { fmtComputedNumber, fmtNum, normalizeLength, numericToken } from './normalize-length';
 import { normalizeEasing } from './easing';
 import { canonicalMathValue, mathValueKind } from './math-canonical';
 import {
@@ -157,6 +157,35 @@ export function finalizeComputedItems(
   }
   finalizeMaskValues(items, flexCtx, element);
   finalizeScrollSnapValues(items, flexCtx, element);
+  var columnLengthNames = ['column-width', 'column-height', 'column-rule-width'];
+  for (var clIndex = 0; clIndex < columnLengthNames.length; clIndex++) {
+    var clName = columnLengthNames[clIndex]!;
+    var clPosition = find(items, clName);
+    if (clPosition === -1) continue;
+    var clRaw = String(items[clPosition]!.value).trim();
+    var clLower = clRaw.toLowerCase();
+    if (WIDE_COMPUTED_LOWER[clLower] === true) continue;
+    if (
+      clName === 'column-rule-width' &&
+      (clLower === 'thin' || clLower === 'medium' || clLower === 'thick')
+    )
+      continue;
+    var clIsWidth = clName === 'column-rule-width';
+    var clComputed = normalizeLength(
+      {
+        kind: 'length',
+        initial: clIsWidth ? 'medium' : 'auto',
+        allowAuto: !clIsWidth,
+        allowPercent: false,
+        allowUnitlessZero: true,
+        nonneg: true,
+      },
+      clRaw,
+      'computed',
+      flexCtx,
+    );
+    if (clComputed !== null) items[clPosition]!.value = clComputed;
+  }
   var displayPosition = find(items, 'display');
   if (displayPosition !== -1) {
     var blockified = false;
@@ -218,6 +247,7 @@ export function finalizeComputedItems(
     );
   }
   var borderValueNames = [
+    'column-rule-color',
     'border-clip',
     'border-top-radius',
     'border-right-radius',

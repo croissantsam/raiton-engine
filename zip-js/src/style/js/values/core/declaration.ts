@@ -624,6 +624,38 @@ export function prepareDeclaration(
   if (name === 'color-scheme') return checkColorScheme(text);
   if (name === 'tab-size') return checkTabSize(text);
   if (name === 'letter-spacing') return checkLetterSpacing(text);
+  if (name === 'column-width' || name === 'column-height' || name === 'column-rule-width') {
+    var columnLower = text.toLowerCase();
+    if (WIDE_KEYWORDS[columnLower] === true) return columnLower;
+    if (name === 'column-rule-width') {
+      if (columnLower === 'thin' || columnLower === 'medium' || columnLower === 'thick') {
+        return columnLower;
+      }
+      return normalizeLength(
+        {
+          kind: 'length',
+          initial: 'medium',
+          allowPercent: false,
+          allowUnitlessZero: true,
+          nonneg: true,
+        },
+        text,
+        'specified',
+      );
+    }
+    if (columnLower === 'auto') return 'auto';
+    return normalizeLength(
+      {
+        kind: 'length',
+        initial: 'auto',
+        allowPercent: false,
+        allowUnitlessZero: true,
+        nonneg: true,
+      },
+      text,
+      'specified',
+    );
+  }
   if (LENGTH_MATH_PROPERTIES[name] !== undefined && MATH_FUNCTION.test(text.toLowerCase())) {
     if (!balanced(text)) return null;
     var lengthKind = mathValueKind(text);

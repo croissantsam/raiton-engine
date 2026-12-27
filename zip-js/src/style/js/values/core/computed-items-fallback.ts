@@ -4,7 +4,12 @@ import { elementOf, find, parse, serialize, textOf } from './properties';
 import { INITIAL_VALUES } from './css-initials';
 import type { CSSStyleDeclaration } from './declaration';
 import { isInheritedProperty } from './computed-keywords';
-import { canonicalProperty, isShorthand, shorthandFromValues } from './shorthands';
+import {
+  canonicalProperty,
+  columnRuleShorthandValue,
+  isShorthand,
+  shorthandFromValues,
+} from './shorthands';
 import { computedCacheKey } from './computed-items-cache';
 import { registeredPropertiesFor } from './trees';
 import { computedItems } from './computed-items';
@@ -25,12 +30,14 @@ export function computedFallbackValue(element: Element, name: string): string {
     return computedFallbackValue(element, canonical);
   }
   if (isShorthand(canonical)) {
-    return shorthandFromValues(canonical, function (longhand: string): string {
+    var computedLonghand = function (longhand: string): string {
       var elementItems = computedItems(element, '');
       var longhandPosition = find(elementItems, longhand);
       if (longhandPosition !== -1) return String(elementItems[longhandPosition]!.value);
       return computedFallbackValue(element, longhand);
-    });
+    };
+    if (canonical === 'column-rule') return columnRuleShorthandValue(computedLonghand, true);
+    return shorthandFromValues(canonical, computedLonghand);
   }
   if (name.slice(0, 2) === '--') {
     var customRegistration = registeredPropertiesFor(element).get(name);

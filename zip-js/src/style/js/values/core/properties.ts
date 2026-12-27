@@ -36,7 +36,7 @@ export var PROPERTIES = (
   'border-radius border-right border-spacing border-style border-top border-width ' +
   'bottom box-shadow box-sizing break-after break-before break-inside box-decoration-break ' +
   'caption-side clear clip clip-path clip-rule color color-adjust ' +
-  'color-interpolation color-scheme column-count ' +
+  'color-interpolation color-scheme column-count column-fill columns ' +
   'content-visibility ' +
   'baseline-source baseline-shift column-gap content cursor cx cy d direction display ' +
   'dominant-baseline dynamic-range-limit empty-cells ' +

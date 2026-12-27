@@ -119,7 +119,7 @@ export var INITIAL_VALUES: Record<string, string> = {
   'column-gap': 'normal',
   'column-height': 'auto',
   'column-rule-break': 'normal',
-  'column-rule-color': 'black',
+  'column-rule-color': 'currentcolor',
   'column-rule-inset-cap-end': '0px',
   'column-rule-inset-cap-start': '0px',
   'column-rule-inset-end': '0px',

@@ -362,6 +362,7 @@ export function computeBorderValue(
   element: Element | null,
 ): string | null {
   if (RADIUS_SIDE_PROPERTIES[name] === true) return computeRadiusSide(value, ctx);
+  if (name === 'column-rule-color') return computedColorItem(value, element);
   if (name === 'border-clip') return computeBorderClip(value, ctx, element);
   if (BOX_SHADOW_PROPERTIES[name] !== true) return null;
   if (name === 'box-shadow-blur') return computeShadowLengthList(value, true, ctx, element);

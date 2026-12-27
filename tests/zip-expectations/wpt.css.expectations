@@ -3072,25 +3072,6 @@ fail css/css-multicol/multicol-shrink-to-fit-wrappable-content.tentative.html @w
 fail css/css-multicol/multicol-span-all-016.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
 fail css/css-multicol/nested-non-auto-inline-size-offset-top.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
 fail css/css-multicol/offsetProps-001.html @wpt.css 4 tests, 0 passed, 4 failed, 0 timed out, 0.2s
-fail css/css-multicol/parsing/column-count-computed.html @wpt.css 4 tests, 0 passed, 4 failed, 0 timed out, 0.2s
-fail css/css-multicol/parsing/column-fill-computed.html @wpt.css 3 tests, 0 passed, 3 failed, 0 timed out, 0.2s
-fail css/css-multicol/parsing/column-fill-valid.html @wpt.css 3 tests, 0 passed, 3 failed, 0 timed out, 0.1s
-fail css/css-multicol/parsing/column-pseudo-computed.html @wpt.css 4 tests, 0 passed, 4 failed, 0 timed out, 0.2s
-fail css/css-multicol/parsing/column-pseudo-valid.html @wpt.css 4 tests, 0 passed, 4 failed, 0 timed out, 0.2s
-fail css/css-multicol/parsing/column-rule-color-computed.html @wpt.css 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
-fail css/css-multicol/parsing/column-rule-computed.html @wpt.css 6 tests, 0 passed, 6 failed, 0 timed out, 0.2s
-fail css/css-multicol/parsing/column-rule-invalid.html @wpt.css not triaged
-fail css/css-multicol/parsing/column-rule-shorthand.html @wpt.css 12 tests, 0 passed, 12 failed, 0 timed out, 0.2s
-fail css/css-multicol/parsing/column-rule-style-invalid.html @wpt.css not triaged
-fail css/css-multicol/parsing/column-rule-valid.html @wpt.css 5 tests, 0 passed, 5 failed, 0 timed out, 0.2s
-fail css/css-multicol/parsing/column-rule-width-computed.html @wpt.css 3 tests, 0 passed, 3 failed, 0 timed out, 0.2s
-fail css/css-multicol/parsing/column-rule-width-invalid.html @wpt.css not triaged
-fail css/css-multicol/parsing/column-rule-width-valid.html @wpt.css 5 tests, 0 passed, 5 failed, 0 timed out, 0.1s
-fail css/css-multicol/parsing/column-width-computed.html @wpt.css 3 tests, 0 passed, 3 failed, 0 timed out, 0.2s
-fail css/css-multicol/parsing/column-width-invalid.html @wpt.css not triaged
-fail css/css-multicol/parsing/column-width-valid.html @wpt.css 3 tests, 0 passed, 3 failed, 0 timed out, 0.1s
-fail css/css-multicol/parsing/columns-computed.html @wpt.css 27 tests, 0 passed, 27 failed, 0 timed out, 0.1s
-fail css/css-multicol/parsing/columns-valid.html @wpt.css 24 tests, 0 passed, 24 failed, 0 timed out, 0.1s
 fail css/css-multicol/resize-multicol-with-fixed-size-children-003.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
 fail css/css-multicol/scroll-width-height.tentative.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.1s
 fail css/css-multicol/subpixel-column-progression.html @wpt.css 4 tests, 0 passed, 4 failed, 0 timed out, 0.1s

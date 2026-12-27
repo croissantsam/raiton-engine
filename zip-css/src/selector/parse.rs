@@ -150,6 +150,7 @@ impl<'t, 'a> Parser<'t, 'a> {
         let mut after_file_selector_button = false;
         let mut after_highlight = false;
         let mut after_tree_abiding = false;
+        let mut after_column = false;
         let (mut index, _) = self.skip_trivia(start);
         loop {
             index = self.skip_comments(index);
@@ -215,9 +216,12 @@ impl<'t, 'a> Parser<'t, 'a> {
                             return Err(SelectorError::UnexpectedToken);
                         }
                         if is_pseudo_element {
-                            let tree_marker = after_tree_abiding
-                                && is_named_pseudo_element_value(&pseudo, "marker");
-                            let allowed = after_part || tree_marker;
+                            let tree_follow = after_tree_abiding
+                                && (is_named_pseudo_element_value(&pseudo, "marker")
+                                    || is_named_pseudo_element_value(&pseudo, "column"));
+                            let column_marker = after_column
+                                && is_named_pseudo_element_value(&pseudo, "scroll-marker");
+                            let allowed = after_part || tree_follow || column_marker;
                             if !allowed || after_file_selector_button || after_highlight {
                                 return Err(SelectorError::UnexpectedToken);
                             }
@@ -225,6 +229,7 @@ impl<'t, 'a> Parser<'t, 'a> {
                             after_file_selector_button = is_file_selector_button_element(&pseudo);
                             after_highlight = is_search_text_element(&pseudo);
                             after_tree_abiding = false;
+                            after_column = is_named_pseudo_element_value(&pseudo, "column");
                         } else if after_file_selector_button {
                             if !is_file_selector_button_pseudo(&pseudo) {
                                 return Err(SelectorError::UnexpectedToken);
@@ -248,6 +253,7 @@ impl<'t, 'a> Parser<'t, 'a> {
                         after_file_selector_button = is_file_selector_button_element(&pseudo);
                         after_highlight = is_search_text_element(&pseudo);
                         after_tree_abiding = is_tree_abiding_element(&pseudo);
+                        after_column = is_named_pseudo_element_value(&pseudo, "column");
                     }
                     simples.push(SimpleSelector::Pseudo(pseudo));
                     index = next;

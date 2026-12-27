@@ -18,6 +18,8 @@ var KEYWORD_PROPERTIES: Record<string, string> = {
   'box-sizing': 'content-box border-box',
   'caption-side': 'top bottom',
   clear: 'none left right both inline-start inline-end',
+  'column-fill': 'auto balance balance-all',
+  'column-rule-style': 'none hidden dotted dashed solid double groove ridge inset outset',
   'column-span': 'none all auto',
   direction: 'ltr rtl',
   'dominant-baseline':
