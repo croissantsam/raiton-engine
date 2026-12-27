@@ -1,6 +1,12 @@
 import { WIDE, splitGridTokens, splitTopLevel, stripComments } from './grid-tokens';
-import { impliedEnd, isSingleIdent, parseGridLine } from './grid-lines';
-import { isQuotedToken, parseTrackList, parseTrackSize, parseTrackTemplate } from './grid-tracks';
+import { impliedEnd, isSingleIdent, parseAreaCells, parseGridLine } from './grid-lines';
+import {
+  isQuotedToken,
+  parseLanesDirection,
+  parseTrackList,
+  parseTrackSize,
+  parseTrackTemplate,
+} from './grid-tracks';
 import {
   gridAllShorthandValue,
   gridTemplateShorthandValue,
@@ -109,10 +115,155 @@ export function expandGrid(text: string, lower: string): Array<[string, string]>
   return template.concat(GRID_INITIAL_AUTO);
 }
 
+function expandGridLanesShorthand(text: string): Array<[string, string]> | null {
+  var trimmed = stripComments(text).trim();
+  var lower = trimmed.toLowerCase();
+  if (trimmed === '') return null;
+  if (WIDE.test(lower)) {
+    return [
+      ['grid-template-rows', lower],
+      ['grid-template-columns', lower],
+      ['grid-template-areas', lower],
+      ['grid-lanes-direction', lower],
+    ];
+  }
+  if (/var\(|env\(|attr\(/i.test(lower)) return null;
+  var tokens = splitGridTokens(trimmed);
+  if (tokens.length === 0) return null;
+  var axis = '';
+  var fill = false;
+  var track = false;
+  var normal = false;
+  var reverses: string[] = [];
+  var areaCells: string[] | null = null;
+  var trackTokens: string[] = [];
+  for (var index = 0; index < tokens.length; index++) {
+    var token = tokens[index]!;
+    var tokLower = token.toLowerCase();
+    if (tokLower === 'normal') {
+      if (normal || axis !== '' || fill || track) return null;
+      normal = true;
+      continue;
+    }
+    if (tokLower === 'row' || tokLower === 'column') {
+      if (normal || axis !== '') return null;
+      axis = tokLower;
+      continue;
+    }
+    if (tokLower === 'fill-reverse') {
+      if (normal || fill) return null;
+      fill = true;
+      reverses.push(tokLower);
+      continue;
+    }
+    if (tokLower === 'track-reverse') {
+      if (normal || track) return null;
+      track = true;
+      reverses.push(tokLower);
+      continue;
+    }
+    if (isQuotedToken(token)) {
+      if (areaCells !== null) return null;
+      areaCells = parseAreaCells(token.slice(1, -1));
+      if (areaCells === null) return null;
+      continue;
+    }
+    trackTokens.push(token);
+  }
+  if ((fill || track) && axis === '' && !normal) return null;
+  if (normal && (fill || track || axis !== '')) return null;
+  var rowsAxis = axis === 'row';
+  var directionParts: string[] = [];
+  if (normal) directionParts.push('normal');
+  else directionParts.push(rowsAxis ? 'row' : 'column', ...reverses);
+  var direction = directionParts.join(' ');
+  var templateText = trackTokens.join(' ');
+  var template = 'none';
+  if (templateText !== '') {
+    var parsedTemplate = parseTrackTemplate(templateText, 'specified', null);
+    if (parsedTemplate === null) return null;
+    template = parsedTemplate;
+  }
+  var areas = 'none';
+  if (areaCells !== null) {
+    if (rowsAxis && axis !== '') {
+      areas = areaCells
+        .map(function (cell: string): string {
+          return '"' + cell + '"';
+        })
+        .join(' ');
+    } else {
+      areas = '"' + areaCells.join(' ') + '"';
+    }
+  }
+  if (rowsAxis && axis !== '') {
+    return [
+      ['grid-template-rows', template],
+      ['grid-template-columns', 'none'],
+      ['grid-template-areas', areas],
+      ['grid-lanes-direction', direction],
+    ];
+  }
+  return [
+    ['grid-template-rows', 'none'],
+    ['grid-template-columns', template],
+    ['grid-template-areas', areas],
+    ['grid-lanes-direction', direction],
+  ];
+}
+
+export function gridLanesShorthandValue(get: (longhand: string) => string): string {
+  var rows = get('grid-template-rows');
+  var cols = get('grid-template-columns');
+  var areas = get('grid-template-areas');
+  var direction = get('grid-lanes-direction');
+  if (rows === '' || cols === '' || areas === '' || direction === '') return '';
+  var all = [rows, cols, areas, direction];
+  var allWide = true;
+  for (var wi = 0; wi < all.length; wi++) {
+    if (!WIDE.test(all[wi]!.toLowerCase())) {
+      allWide = false;
+      break;
+    }
+  }
+  if (allWide) {
+    for (var si = 1; si < all.length; si++) {
+      if (all[si] !== rows) return '';
+    }
+    return rows;
+  }
+  for (var mi = 0; mi < all.length; mi++) {
+    if (WIDE.test(all[mi]!.toLowerCase())) return '';
+  }
+  var normalizedDirection = parseLanesDirection(direction);
+  if (normalizedDirection === null) return '';
+  var directionTokens = splitGridTokens(normalizedDirection);
+  var isNormal = directionTokens[0]!.toLowerCase() === 'normal';
+  var rowsAxis = directionTokens[0]!.toLowerCase() === 'row';
+  var template = rowsAxis && !isNormal ? rows : cols;
+  var parts: string[] = [];
+  if (areas !== 'none') {
+    var areaTokens = splitGridTokens(areas);
+    var cells: string[] = [];
+    for (var ai = 0; ai < areaTokens.length; ai++) {
+      var areaToken = areaTokens[ai]!;
+      if (!isQuotedToken(areaToken)) return '';
+      var rowCells = parseAreaCells(areaToken.slice(1, -1));
+      if (rowCells === null) return '';
+      for (var ci = 0; ci < rowCells.length; ci++) cells.push(rowCells[ci]!);
+    }
+    if (cells.length > 0) parts.push('"' + cells.join(' ') + '"');
+  }
+  if (template !== 'none') parts.push(template);
+  parts.push(normalizedDirection);
+  return parts.join(' ');
+}
+
 export function expandGridShorthand(name: string, text: string): Array<[string, string]> | null {
   var trimmed = stripComments(text).trim();
   var lower = trimmed.toLowerCase();
   if (trimmed === '') return null;
+  if (name === 'grid-lanes') return expandGridLanesShorthand(trimmed);
   if (name === 'grid') {
     if (WIDE.test(lower)) {
       return [
@@ -208,6 +359,7 @@ export function expandGridShorthand(name: string, text: string): Array<[string, 
 export function gridShorthandValue(name: string, get: (longhand: string) => string): string {
   if (name === 'grid') return gridAllShorthandValue(get);
   if (name === 'grid-template') return gridTemplateShorthandValue(get);
+  if (name === 'grid-lanes') return gridLanesShorthandValue(get);
   var names =
     name === 'grid-row'
       ? ['grid-row-start', 'grid-row-end']

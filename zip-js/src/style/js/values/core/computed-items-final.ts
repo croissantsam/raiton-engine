@@ -472,6 +472,34 @@ export function finalizeComputedItems(
       items[adPosition]!.value = fmtComputedNumber(adSeconds) + 's';
     }
   }
+  var lanesDirectionPosition = find(items, 'grid-lanes-direction');
+  if (lanesDirectionPosition !== -1) {
+    var lanesDirectionRaw = String(items[lanesDirectionPosition]!.value).trim().toLowerCase();
+    var lanesParts = lanesDirectionRaw.split(/\s+/);
+    if (lanesParts[0] === 'row' || lanesParts[0] === 'column') {
+      var canonicalDirection = [lanesParts[0]];
+      if (lanesParts.indexOf('fill-reverse') !== -1) canonicalDirection.push('fill-reverse');
+      if (lanesParts.indexOf('track-reverse') !== -1) canonicalDirection.push('track-reverse');
+      items[lanesDirectionPosition]!.value = canonicalDirection.join(' ');
+    }
+  }
+  var fitPosition = find(items, 'fit-tolerance');
+  if (fitPosition !== -1) {
+    var fitRaw = String(items[fitPosition]!.value).trim();
+    var fitLower = fitRaw.toLowerCase();
+    if (
+      fitLower !== 'normal' &&
+      fitLower !== 'infinite' &&
+      WIDE_COMPUTED_LOWER[fitLower] !== true &&
+      /^(?:calc|min|max|clamp)\(/i.test(fitRaw) &&
+      fitRaw.indexOf('%') === -1
+    ) {
+      var fitPx = evaluateLengthText(fitRaw, flexCtx, element);
+      if (fitPx !== null) {
+        items[fitPosition]!.value = fmtComputedNumber(Math.max(0, fitPx)) + 'px';
+      }
+    }
+  }
   var resolutionPosition = find(items, 'image-resolution');
   if (resolutionPosition !== -1) {
     var resolutionRaw = String(items[resolutionPosition]!.value).trim();

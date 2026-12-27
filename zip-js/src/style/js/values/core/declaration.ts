@@ -462,6 +462,28 @@ export function prepareDeclaration(
   if (isTimelineProperty(name)) return prepareTimelineDeclaration(name, text);
   if (name === 'row-gap' || name === 'column-gap') return prepareGapValue(text);
   if (name === 'flex-basis') return prepareFlexBasis(text);
+  if (name === 'fit-tolerance') {
+    var fitLower = text.toLowerCase();
+    if (WIDE_KEYWORDS[fitLower] === true) return fitLower;
+    if (fitLower === 'normal' || fitLower === 'infinite') return fitLower;
+    if (MATH_FUNCTION.test(fitLower)) {
+      if (!balanced(text)) return null;
+      var fitKind = mathValueKind(text);
+      if (fitKind !== 'length' && fitKind !== 'percentage' && fitKind !== 'mixed') return null;
+      return canonicalMathValue(text);
+    }
+    return normalizeLength(
+      {
+        kind: 'length',
+        initial: '0px',
+        allowPercent: true,
+        allowUnitlessZero: true,
+        nonneg: true,
+      },
+      text,
+      'specified',
+    );
+  }
   if (isGridLonghand(name)) return prepareGridValue(name, text);
   if (name === 'writing-mode') return writingModeValue(text);
   var blockStepValue = prepareBlockStepDeclaration(name, text);

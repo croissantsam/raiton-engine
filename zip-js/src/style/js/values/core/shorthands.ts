@@ -161,6 +161,14 @@ export function shorthandLonghands(name: string): string[] | null {
   if (name === 'grid-template') {
     return ['grid-template-rows', 'grid-template-columns', 'grid-template-areas'];
   }
+  if (name === 'grid-lanes') {
+    return [
+      'grid-template-rows',
+      'grid-template-columns',
+      'grid-template-areas',
+      'grid-lanes-direction',
+    ];
+  }
   if (name === 'scroll-timeline') return ['scroll-timeline-name', 'scroll-timeline-axis'];
   if (name === 'view-timeline') {
     return ['view-timeline-name', 'view-timeline-axis', 'view-timeline-inset'];

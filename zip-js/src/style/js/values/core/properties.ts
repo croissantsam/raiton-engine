@@ -45,9 +45,9 @@ export var PROPERTIES = (
   'font font-family font-feature-settings font-kerning font-size font-size-adjust ' +
   'font-stretch font-style font-variant font-variant-caps font-variant-east-asian ' +
   'font-variant-ligatures font-variant-numeric font-variant-position font-weight ' +
-  'font-synthesis font-synthesis-small-caps font-synthesis-style font-synthesis-weight frame-sizing ' +
+  'font-synthesis font-synthesis-small-caps font-synthesis-style font-synthesis-weight fit-tolerance frame-sizing ' +
   'gap grid-gap grid-row-gap grid-column-gap place-content place-items place-self ' +
-  'glyph-orientation-vertical grid grid-area grid-column grid-row grid-template ' +
+  'glyph-orientation-vertical grid grid-area grid-column grid-row grid-template grid-lanes grid-lanes-direction grid-lanes-pack ' +
   'height image-rendering inline-size isolation justify-content left letter-spacing ' +
   'lighting-color line-height link-parameters list-style ' +
   'list-style-type margin margin-bottom margin-left margin-right margin-top margin-trim ' +

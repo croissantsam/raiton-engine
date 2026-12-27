@@ -2399,15 +2399,6 @@ fail css/css-grid/grid-lanes/subgrid/grid-subgridded-to-grid-lanes/track-sizing/
 fail css/css-grid/grid-lanes/subgrid/grid-subgridded-to-grid-lanes/track-sizing/row-subgrid-auto-repeat-auto-004.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
 fail css/css-grid/grid-lanes/tentative/intrinsic-sizing/grid-lanes-baseline-alignment-affects-intrinsic-size-006.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
 fail css/css-grid/grid-lanes/tentative/intrinsic-sizing/grid-lanes-baseline-alignment-affects-intrinsic-size-009.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
-fail css/css-grid/grid-lanes/tentative/parsing/fit-tolerance-computed.html @wpt.css 7 tests, 0 passed, 7 failed, 0 timed out, 0.2s
-fail css/css-grid/grid-lanes/tentative/parsing/fit-tolerance-valid.html @wpt.css 8 tests, 0 passed, 8 failed, 0 timed out, 0.1s
-fail css/css-grid/grid-lanes/tentative/parsing/grid-lanes-direction-computed.html @wpt.css 11 tests, 0 passed, 11 failed, 0 timed out, 0.2s
-fail css/css-grid/grid-lanes/tentative/parsing/grid-lanes-direction-valid.html @wpt.css 11 tests, 0 passed, 11 failed, 0 timed out, 0.1s
-fail css/css-grid/grid-lanes/tentative/parsing/grid-lanes-pack-computed.html @wpt.css 2 tests, 0 passed, 2 failed, 0 timed out, 0.1s
-fail css/css-grid/grid-lanes/tentative/parsing/grid-lanes-pack-valid.html @wpt.css 2 tests, 0 passed, 2 failed, 0 timed out, 0.1s
-fail css/css-grid/grid-lanes/tentative/parsing/grid-lanes-shorthand-computed.html @wpt.css 14 tests, 0 passed, 14 failed, 0 timed out, 0.1s
-fail css/css-grid/grid-lanes/tentative/parsing/grid-lanes-shorthand-serialization.html @wpt.css 15 tests, 0 passed, 15 failed, 0 timed out, 0.1s
-fail css/css-grid/grid-lanes/tentative/parsing/grid-lanes-shorthand-valid.html @wpt.css 57 tests, 0 passed, 57 failed, 0 timed out, 0.4s
 fail css/css-grid/grid-lanes/track-sizing/auto-repeat/auto-fit-spanning-item-track-sizing-001.html @wpt.css 5 tests, 0 passed, 5 failed, 0 timed out, 0.1s
 fail css/css-grid/grid-lanes/track-sizing/auto-repeat/column-auto-repeat-008.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.1s
 fail css/css-grid/grid-lanes/track-sizing/auto-repeat/column-auto-repeat-009.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s

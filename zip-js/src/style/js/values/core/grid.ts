@@ -7,8 +7,10 @@
 
 import type { StyleCtx } from './state';
 import type { StyleItem } from './computed-values';
-import { WIDE } from './grid-tokens';
+import { WIDE, splitGridTokens } from './grid-tokens';
 import { computeSubgridValue, parseTrackList } from './grid-tracks';
+import { evaluateLengthText } from './zoom-value';
+import { fmtComputedNumber } from './normalize-length';
 import { parentComputedValue } from './computed-items-lookup';
 
 var LONGHANDS = [
@@ -22,10 +24,19 @@ var LONGHANDS = [
   'grid-template-areas',
   'grid-template-columns',
   'grid-template-rows',
+  'grid-lanes-direction',
+  'grid-lanes-pack',
 ];
 
 export var GRID_LONGHANDS = LONGHANDS;
-export var GRID_SHORTHANDS = ['grid-row', 'grid-column', 'grid-area', 'grid-template', 'grid'];
+export var GRID_SHORTHANDS = [
+  'grid-row',
+  'grid-column',
+  'grid-area',
+  'grid-template',
+  'grid',
+  'grid-lanes',
+];
 
 export function isGridLonghand(name: string): boolean {
   return LONGHANDS.indexOf(name) !== -1;
@@ -41,6 +52,16 @@ export { expandGridShorthand, gridShorthandValue } from './grid-shorthands';
 // Resolves the computed `<track-size>` lengths of the auto tracks against the
 // element font size.
 export function computeGridTracks(items: StyleItem[], ctx: StyleCtx, element?: Element): void {
+  var flexCtx = {
+    fontSize: ctx.fontSize ?? 16,
+    rootFontSize: ctx.rootFontSize ?? 16,
+    lineHeight: ctx.lineHeight ?? (ctx.fontSize ?? 16) * 1.2,
+    rootLineHeight: ctx.rootLineHeight ?? (ctx.rootFontSize ?? 16) * 1.2,
+    viewport: ctx.viewport ?? {
+      width: globalThis.innerWidth || 1024,
+      height: globalThis.innerHeight || 768,
+    },
+  };
   for (var index = 0; index < items.length; index++) {
     var item = items[index]!;
     if (item.name !== 'grid-auto-columns' && item.name !== 'grid-auto-rows') continue;
@@ -48,6 +69,33 @@ export function computeGridTracks(items: StyleItem[], ctx: StyleCtx, element?: E
     if (WIDE.test(raw.toLowerCase()) || /var\(|env\(|attr\(/i.test(raw)) continue;
     var computed = parseTrackList(raw, 'computed', ctx);
     if (computed !== null) item.value = computed;
+  }
+  for (var templateCalcIndex = 0; templateCalcIndex < items.length; templateCalcIndex++) {
+    var templateCalcItem = items[templateCalcIndex]!;
+    if (
+      templateCalcItem.name !== 'grid-template-columns' &&
+      templateCalcItem.name !== 'grid-template-rows'
+    )
+      continue;
+    var templateCalcRaw = String(templateCalcItem.value).trim();
+    if (!/calc\(/i.test(templateCalcRaw) || templateCalcRaw.indexOf('%') !== -1) continue;
+    if (/^subgrid(?:\s|$)/i.test(templateCalcRaw)) continue;
+    var calcTokens = splitGridTokens(templateCalcRaw);
+    var calcOut: string[] = [];
+    var calcChanged = false;
+    for (var calcIndex = 0; calcIndex < calcTokens.length; calcIndex++) {
+      var calcToken = calcTokens[calcIndex]!;
+      if (/^(?:calc|min|max|clamp)\(/i.test(calcToken) && element !== undefined) {
+        var calcPx = evaluateLengthText(calcToken, flexCtx, element);
+        if (calcPx !== null) {
+          calcOut.push(fmtComputedNumber(calcPx) + 'px');
+          calcChanged = true;
+          continue;
+        }
+      }
+      calcOut.push(calcToken);
+    }
+    if (calcChanged) templateCalcItem.value = calcOut.join(' ');
   }
   if (element === undefined) return;
   var rowPosition = -1;

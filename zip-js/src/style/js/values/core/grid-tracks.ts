@@ -272,6 +272,45 @@ function parseSubgridEntries(source: string): SubgridEntry[] | null {
   return entries;
 }
 
+export function parseLanesDirection(text: string): string | null {
+  var tokens = splitGridTokens(stripComments(text).trim());
+  if (tokens.length === 0) return null;
+  var normal = false;
+  var axis = '';
+  var fill = false;
+  var track = false;
+  var reverses: string[] = [];
+  for (var index = 0; index < tokens.length; index++) {
+    var token = tokens[index]!.toLowerCase();
+    if (token === 'normal') {
+      if (tokens.length !== 1) return null;
+      normal = true;
+      continue;
+    }
+    if (token === 'row' || token === 'column') {
+      if (axis !== '') return null;
+      axis = token;
+      continue;
+    }
+    if (token === 'fill-reverse') {
+      if (fill) return null;
+      fill = true;
+      reverses.push(token);
+      continue;
+    }
+    if (token === 'track-reverse') {
+      if (track) return null;
+      track = true;
+      reverses.push(token);
+      continue;
+    }
+    return null;
+  }
+  if (normal) return 'normal';
+  if (axis === '') return null;
+  return [axis].concat(reverses).join(' ');
+}
+
 export function parseSubgrid(text: string): string | null {
   var entries = parseSubgridEntries(text);
   if (entries === null) return null;
@@ -403,6 +442,10 @@ export function prepareGridValue(name: string, text: string): string | null {
   if (lower === '') return null;
   if (WIDE.test(lower)) return lower;
   if (/var\(|env\(|attr\(/i.test(lower)) return trimmed;
+  if (name === 'grid-lanes-pack') {
+    return lower === 'normal' || lower === 'dense' ? lower : null;
+  }
+  if (name === 'grid-lanes-direction') return parseLanesDirection(trimmed);
   if (name === 'grid-auto-flow') return parseGridAutoFlow(trimmed);
   if (name === 'grid-template-areas') return parseGridAreas(trimmed);
   if (name === 'grid-auto-columns' || name === 'grid-auto-rows') {
