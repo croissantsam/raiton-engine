@@ -702,6 +702,7 @@ export function prepareDeclaration(
         initial: '0px',
         allowPercent: lengthRule.allowPercent,
         allowAuto: name.indexOf('margin-') === 0,
+        allowUnitlessZero: true,
         nonneg: name.indexOf('padding-') === 0 || name.slice(-6) === '-width',
       },
       text,

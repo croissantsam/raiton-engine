@@ -42,6 +42,7 @@ import { finalizeMaskValues } from './mask-values';
 import { finalizeScrollSnapValues } from './scroll-snap-values';
 import { computeBackgroundImageValue } from './gradient-values';
 import { finalizeGapRuleValues } from './gap-values';
+import { finalizeLogicalValues } from './logical-values';
 
 var CQ_LENGTH_PROPERTIES: Record<string, boolean> = {
   'padding-top': true,
@@ -131,10 +132,18 @@ export function finalizeComputedItems(
     'margin-right',
     'margin-bottom',
     'margin-left',
+    'margin-block-start',
+    'margin-block-end',
+    'margin-inline-start',
+    'margin-inline-end',
     'padding-top',
     'padding-right',
     'padding-bottom',
     'padding-left',
+    'padding-block-start',
+    'padding-block-end',
+    'padding-inline-start',
+    'padding-inline-end',
   ];
   for (var boxIndex = 0; boxIndex < boxNames.length; boxIndex++) {
     var boxName = boxNames[boxIndex]!;
@@ -163,6 +172,7 @@ export function finalizeComputedItems(
   finalizeMaskValues(items, flexCtx, element);
   finalizeScrollSnapValues(items, flexCtx, element);
   finalizeGapRuleValues(items, flexCtx, element);
+  finalizeLogicalValues(items, flexCtx, element);
   var columnLengthNames = ['column-width', 'column-height'];
   for (var clIndex = 0; clIndex < columnLengthNames.length; clIndex++) {
     var clName = columnLengthNames[clIndex]!;

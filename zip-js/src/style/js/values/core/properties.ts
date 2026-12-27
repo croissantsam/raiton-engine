@@ -29,8 +29,14 @@ export var PROPERTIES = (
   'border-bottom-width border-left-width border-right-width border-top-width ' +
   'block-size inline-size min-block-size max-block-size min-inline-size max-inline-size ' +
   'block-step block-step-align block-step-insert block-step-round block-step-size ' +
-  'padding-block-start padding-block-end padding-inline-start padding-inline-end ' +
-  'margin-block-start margin-block-end margin-inline-start margin-inline-end ' +
+  'padding-block padding-block-start padding-block-end padding-inline padding-inline-start padding-inline-end ' +
+  'margin-block margin-block-start margin-block-end margin-inline margin-inline-start margin-inline-end ' +
+  'border-block border-block-start border-block-end border-inline border-inline-start border-inline-end ' +
+  'border-block-width border-block-style border-block-color border-inline-width border-inline-style border-inline-color ' +
+  'border-block-start-width border-block-start-style border-block-start-color ' +
+  'border-block-end-width border-block-end-style border-block-end-color ' +
+  'border-inline-start-width border-inline-start-style border-inline-start-color ' +
+  'border-inline-end-width border-inline-end-style border-inline-end-color ' +
   'contain contain-intrinsic-inline-size contain-intrinsic-block-size ' +
   'container container-name container-type ' +
   'border-radius border-right border-spacing border-style border-top border-width ' +

@@ -85,7 +85,8 @@ export function applySvgValues(
           propertyName === 'width' ||
           propertyName === 'height' ||
           propertyName === 'transform' ||
-          propertyName === 'letter-spacing'
+          propertyName === 'letter-spacing' ||
+          propertyName === 'inline-size'
         )
           continue;
         var inlinePosition = find(items, propertyName!);

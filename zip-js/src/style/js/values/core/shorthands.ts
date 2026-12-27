@@ -57,6 +57,12 @@ import {
   gapDecorationsShorthandValue,
   isGapDecorationsShorthand,
 } from './gap-values';
+import {
+  expandLogicalShorthand,
+  isLogicalShorthand,
+  logicalLonghands,
+  logicalShorthandValue,
+} from './logical-values';
 
 var WIDE = /^(?:inherit|initial|unset|revert|revert-layer)$/;
 
@@ -128,12 +134,15 @@ export function isShorthand(name: string): boolean {
     name === 'timeline-trigger' ||
     name === 'timeline-trigger-activation-range' ||
     name === 'timeline-trigger-active-range' ||
+    isLogicalShorthand(name) ||
     isGapDecorationsShorthand(name) ||
     isGridShorthand(name)
   );
 }
 
 export function shorthandLonghands(name: string): string[] | null {
+  var logicalLonghandNames = logicalLonghands(name);
+  if (logicalLonghandNames !== null) return logicalLonghandNames;
   var gapLonghands = gapDecorationsLonghands(name);
   if (gapLonghands !== null) return gapLonghands;
   if (name === 'gap') return ['row-gap', 'column-gap'];
@@ -490,6 +499,8 @@ export function shorthandFromValues(
   get: (longhand: string) => string,
   computed?: boolean,
 ): string {
+  var logicalValue = logicalShorthandValue(name, get, computed);
+  if (logicalValue !== null) return logicalValue;
   var gapValue = gapDecorationsShorthandValue(name, get, computed === true);
   if (gapValue !== null) return gapValue;
   if (name === 'column-rule') return columnRuleShorthandValue(get);
@@ -1109,6 +1120,8 @@ export function expandShorthand(name: string, text: string): Array<[string, stri
   var trimmed = text.trim();
   var lower = trimmed.toLowerCase();
   if (lower === '') return null;
+  var logicalExpansion = expandLogicalShorthand(name, trimmed);
+  if (logicalExpansion !== undefined) return logicalExpansion;
   var gapExpansion = expandGapDecorationsShorthand(name, trimmed);
   if (gapExpansion !== undefined) return gapExpansion;
   if (name === 'size' || name === 'min-size' || name === 'max-size') {
