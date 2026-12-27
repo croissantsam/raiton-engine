@@ -9,6 +9,7 @@ import { canonicalMathValue, mathValueKind } from './math-canonical';
 import { evaluateMathNumberText, isValidLengthMath, simplifyMathNumberText } from './zoom-value';
 import { mathType } from './shorthands';
 import { MATH_FUNCTION, WIDE_KEYWORDS, balanced, colorTokens } from './declaration-grammars';
+import { prepareBackgroundImageValue } from './gradient-values';
 
 export function checkOpacity(text: string): string | null {
   var lower = text.toLowerCase();
@@ -483,7 +484,8 @@ export function prepareBackgroundImage(text: string): string | null {
     if (rewritten === null) return null;
     result = rewritten;
   }
-  return normalizePaintFunctions(normalizeUrlTokens(result));
+  var normalized = normalizePaintFunctions(normalizeUrlTokens(result));
+  return prepareBackgroundImageValue(normalized);
 }
 
 export function checkScale(text: string): string | null {

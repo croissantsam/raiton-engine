@@ -6,6 +6,7 @@ import { fmtNum } from './normalize-length';
 import { evaluateLengthText, evaluateMathNumberText } from './zoom-value';
 import { WIDE_KEYWORDS } from './declaration-grammars';
 import { computedMathValue } from './math-canonical';
+import { canonicalizeImageFunction } from './gradient-values';
 import type { StyleCtx } from './state';
 
 function splitTopLevel(text: string, separator: (ch: string) => boolean): string[] | null {
@@ -1164,6 +1165,9 @@ function parseShapeOutside(
   if (tokens === null || tokens.length === 0 || tokens.length > 2) return null;
   if (tokens.length === 1) {
     if (isBox(tokens[0]!)) return tokens[0]!.toLowerCase();
+    if (tokens[0]!.toLowerCase().slice(0, 6) === 'image(') {
+      return canonicalizeImageFunction(tokens[0]!, mode, ctx, element);
+    }
     return parseShapeToken(tokens[0]!, mode, ctx, element);
   }
   var firstIsBox = isBox(tokens[0]!);

@@ -8,6 +8,7 @@ import { find } from './properties';
 import type { StyleItem } from './computed-values-types';
 import type { StyleCtx } from './state';
 import { predefinedCounterStyleName } from './counter-rules';
+import { canonicalizeImageFunction } from './gradient-values';
 
 var WIDE = /^(?:inherit|initial|unset|revert|revert-layer)$/;
 
@@ -162,6 +163,9 @@ function normalizeListImageToken(token: CvToken): string | null {
   if (token.name === 'url') {
     var inner = token.inner.trim();
     return inner === '' ? null : 'url(' + inner + ')';
+  }
+  if (token.name === 'image') {
+    return canonicalizeImageFunction(token.raw, 'specified', { fontSize: 16 }, null);
   }
   if (GRADIENT_NAMES[token.name] === true) return normalizeSpecifiedGradient(token);
   return null;

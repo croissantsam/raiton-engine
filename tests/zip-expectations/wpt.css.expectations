@@ -2626,18 +2626,6 @@ fail css/css-images/object-fit-svg-pointer-events.html @wpt.css 2 tests, 0 passe
 fail css/css-images/object-fit-svg-scroll-into-view.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
 fail css/css-images/object-view-box-parsing.html @wpt.css 12 tests, 6 passed, 6 failed, 0 timed out, 0.2s
 fail css/css-images/object-view-box-transition-mutation.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
-fail css/css-images/parsing/conic-gradient-calc-angle-percentage-invalid.html @wpt.css not triaged
-fail css/css-images/parsing/conic-gradient-calc-angle-percentage-valid.html @wpt.css 6 tests, 0 passed, 6 failed, 0 timed out, 0.2s
-fail css/css-images/parsing/gradient-color-mix-variadic-computed.html @wpt.css 4 tests, 0 passed, 4 failed, 0 timed out, 0.2s
-fail css/css-images/parsing/gradient-interpolation-method-computed.html @wpt.css 932 tests, 0 passed, 932 failed, 0 timed out, 3.4s
-fail css/css-images/parsing/gradient-interpolation-method-invalid.html @wpt.css not triaged
-fail css/css-images/parsing/gradient-interpolation-method-valid.html @wpt.css 1398 tests, 0 passed, 1398 failed, 0 timed out, 4.6s
-fail css/css-images/parsing/gradient-position-computed.html @wpt.css 46 tests, 0 passed, 46 failed, 0 timed out, 0.4s
-fail css/css-images/parsing/gradient-position-invalid.html @wpt.css not triaged
-fail css/css-images/parsing/gradient-position-valid.html @wpt.css 22 tests, 0 passed, 22 failed, 0 timed out, 0.1s
-fail css/css-images/parsing/image-function-computed.html @wpt.css 3 tests, 0 passed, 3 failed, 0 timed out, 0.1s
-fail css/css-images/parsing/image-function-invalid.html @wpt.css not triaged
-fail css/css-images/parsing/image-function-valid.html @wpt.css 14 tests, 0 passed, 14 failed, 0 timed out, 0.1s
 fail css/css-inline/animation/initial-letter-no-interpolation.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
 fail css/css-inline/atomic-inline-intrinsic-size-001.html @wpt.css 12 tests, 0 passed, 12 failed, 0 timed out, 0.1s
 fail css/css-inline/baseline-shift/baseline-shift-sub-super-svg.html @wpt.css 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s

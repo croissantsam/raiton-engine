@@ -40,6 +40,7 @@ import type { StyleItem } from './computed-values-types';
 import { computeDynamicRangeLimit } from './dynamic-range';
 import { finalizeMaskValues } from './mask-values';
 import { finalizeScrollSnapValues } from './scroll-snap-values';
+import { computeBackgroundImageValue } from './gradient-values';
 
 var CQ_LENGTH_PROPERTIES: Record<string, boolean> = {
   'padding-top': true,
@@ -715,7 +716,12 @@ export function finalizeComputedItems(
   }
   var resolvedBgImage = find(items, 'background-image');
   if (resolvedBgImage !== -1) {
-    items[resolvedBgImage]!.value = absolutizeCssUrls(items[resolvedBgImage]!.value, element);
+    var computedBgImage = computeBackgroundImageValue(
+      String(items[resolvedBgImage]!.value),
+      flexCtx,
+      element,
+    );
+    items[resolvedBgImage]!.value = absolutizeCssUrls(computedBgImage, element);
   }
   // The user agent stylesheet forces `overflow: hidden !important` on a
   // marquee, so an author rule or inline style cannot change it.

@@ -2,6 +2,7 @@
 
 import { WIDE_KEYWORDS } from './declaration-grammars';
 import { computedContentFromRaw } from './content-values';
+import { canonicalizeImageFunction } from './gradient-values';
 import {
   canonicalMaskLength,
   normalizeMaskPositionLayer,
@@ -69,6 +70,7 @@ var BOX_KEYWORDS: Record<string, boolean> = {
 
 var MASK_IMAGES: Record<string, boolean> = {
   url: true,
+  image: true,
   'image-set': true,
   '-webkit-image-set': true,
   'cross-fade': true,
@@ -420,6 +422,12 @@ function canonicalImageList(text: string): string | null {
       continue;
     }
     if (!isFunctionImage(layer)) return null;
+    if (lower.slice(0, 6) === 'image(') {
+      var canonicalImage = canonicalizeImageFunction(layer, 'specified', SPECIFIED_CTX, null);
+      if (canonicalImage === null) return null;
+      out.push(canonicalImage);
+      continue;
+    }
     out.push(quoteUrlToken(layer));
   }
   return out.join(', ');
