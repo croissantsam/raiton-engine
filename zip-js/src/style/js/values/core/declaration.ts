@@ -32,6 +32,7 @@ import { prepareBorderValue } from './border-values';
 import { prepareTextBoxEdgeValue, prepareTextBoxTrimValue } from './text-box';
 import { prepareTextShadow } from './text-shadow';
 import { prepareTextDecorationDeclaration } from './text-decoration';
+import { prepareAnchorPositionDeclaration } from './anchor-position';
 import { prepareAspectRatio } from './aspect-ratio';
 import { prepareBorderSpacing } from './border-spacing';
 import { prepareContainIntrinsic } from './contain-intrinsic';
@@ -519,6 +520,8 @@ export function prepareDeclaration(
   if (name === 'text-shadow') return prepareTextShadow(text);
   var textDecorationPrepared = prepareTextDecorationDeclaration(name, text);
   if (textDecorationPrepared !== undefined) return textDecorationPrepared;
+  var anchorPositionPrepared = prepareAnchorPositionDeclaration(name, text);
+  if (anchorPositionPrepared !== undefined) return anchorPositionPrepared;
   if (name === 'text-box-edge') return prepareTextBoxEdgeValue(text);
   if (name === 'text-box-trim') return prepareTextBoxTrimValue(text);
   var borderValue = prepareBorderValue(name, text);

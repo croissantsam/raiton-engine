@@ -365,16 +365,6 @@ fail css/css-anchor-position/last-successful-intermediate-ignored.html @wpt.css 
 fail css/css-anchor-position/last-successful-pseudo-element-basic.html @wpt.css 3 tests, 0 passed, 3 failed, 0 timed out, 0.2s
 fail css/css-anchor-position/last-successful-pseudo-element-fallbacks.html @wpt.css 3 tests, 0 passed, 3 failed, 0 timed out, 0.2s
 fail css/css-anchor-position/mixed-dependency-chain.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.1s
-fail css/css-anchor-position/parsing/anchor-scope-computed.html @wpt.css 10 tests, 0 passed, 10 failed, 0 timed out, 0.2s
-fail css/css-anchor-position/parsing/anchor-scope-parsing.html @wpt.css 17 tests, 6 passed, 11 failed, 0 timed out, 0.2s
-fail css/css-anchor-position/parsing/position-try-computed.html @wpt.css 9 tests, 0 passed, 9 failed, 0 timed out, 0.2s
-fail css/css-anchor-position/parsing/position-try-fallbacks-computed.html @wpt.css 24 tests, 0 passed, 24 failed, 0 timed out, 0.2s
-fail css/css-anchor-position/parsing/position-try-fallbacks-parsing.html @wpt.css 57 tests, 18 passed, 39 failed, 0 timed out, 0.3s
-fail css/css-anchor-position/parsing/position-try-order-computed.html @wpt.css 7 tests, 0 passed, 7 failed, 0 timed out, 0.2s
-fail css/css-anchor-position/parsing/position-try-order-parsing.html @wpt.css 12 tests, 3 passed, 9 failed, 0 timed out, 0.2s
-fail css/css-anchor-position/parsing/position-try-parsing.html @wpt.css 35 tests, 4 passed, 31 failed, 0 timed out, 0.1s
-fail css/css-anchor-position/parsing/position-visibility-computed.html @wpt.css 19 tests, 0 passed, 19 failed, 0 timed out, 0.2s
-fail css/css-anchor-position/parsing/position-visibility-parsing.html @wpt.css 30 tests, 10 passed, 20 failed, 0 timed out, 0.2s
 fail css/css-anchor-position/popover-anchor-backdrop-transition.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
 fail css/css-anchor-position/popover-implicit-anchor.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
 fail css/css-anchor-position/position-anchor-003.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s

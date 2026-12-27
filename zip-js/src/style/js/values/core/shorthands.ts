@@ -49,6 +49,7 @@ import {
   textDecorationShorthandValue,
   textEmphasisShorthandValue,
 } from './text-decoration';
+import { expandPositionTryShorthand, positionTryShorthandValue } from './anchor-position';
 
 var WIDE = /^(?:inherit|initial|unset|revert|revert-layer)$/;
 
@@ -113,6 +114,7 @@ export function isShorthand(name: string): boolean {
     name === 'column-rule' ||
     name === 'text-decoration' ||
     name === 'text-emphasis' ||
+    name === 'position-try' ||
     name === 'text-box' ||
     name === 'timeline-trigger' ||
     name === 'timeline-trigger-activation-range' ||
@@ -135,6 +137,7 @@ export function shorthandLonghands(name: string): string[] | null {
     ];
   }
   if (name === 'text-emphasis') return ['text-emphasis-style', 'text-emphasis-color'];
+  if (name === 'position-try') return ['position-try-order', 'position-try-fallbacks'];
   if (name === 'inset-block') return ['inset-block-start', 'inset-block-end'];
   if (name === 'inset-inline') return ['inset-inline-start', 'inset-inline-end'];
   if (name === 'place-content') return ['align-content', 'justify-content'];
@@ -474,6 +477,7 @@ export function shorthandFromValues(name: string, get: (longhand: string) => str
   if (name === 'columns') return columnsShorthandValue(get);
   if (name === 'text-decoration') return textDecorationShorthandValue(get);
   if (name === 'text-emphasis') return textEmphasisShorthandValue(get);
+  if (name === 'position-try') return positionTryShorthandValue(get);
   if (name === 'container') return containerShorthandValue(get);
   if (name === 'text-box') return textBoxShorthandValue(get);
   if (isGridShorthand(name)) return gridShorthandValue(name, get);
@@ -1093,6 +1097,7 @@ export function expandShorthand(name: string, text: string): Array<[string, stri
   if (name === 'columns') return expandColumns(trimmed);
   if (name === 'text-decoration') return expandTextDecoration(trimmed);
   if (name === 'text-emphasis') return expandTextEmphasis(trimmed);
+  if (name === 'position-try') return expandPositionTryShorthand(trimmed);
   if (name === 'container') return expandContainerShorthand(trimmed);
   if (name === 'text-box') return expandTextBoxShorthand(trimmed);
   if (name === 'flex') return expandFlexValue(trimmed, lower);
