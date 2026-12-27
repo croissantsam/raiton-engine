@@ -35,6 +35,7 @@ var KEYWORD_PROPERTIES: Record<string, string> = {
   'list-style-position': 'inside outside',
   'mix-blend-mode':
     'normal multiply screen overlay darken lighten color-dodge color-burn hard-light soft-light difference exclusion hue saturation color luminosity plus-darker plus-lighter',
+  'image-orientation': 'from-image none',
   'object-fit': 'fill contain cover none scale-down',
   'outline-style': 'auto none dotted dashed solid double groove ridge inset outset',
   'reading-flow': 'normal source-order flex-visual flex-flow grid-rows grid-columns grid-order',

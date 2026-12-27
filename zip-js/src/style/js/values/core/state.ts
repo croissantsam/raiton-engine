@@ -166,6 +166,7 @@ export var SVG_DEFS: Record<string, SvgDef> = {
       'high-quality',
       'pixelated',
       'crispedges',
+      'crisp-edges',
     ],
     initial: 'auto',
     inherited: true,

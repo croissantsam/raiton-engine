@@ -194,6 +194,7 @@ export var INITIAL_VALUES: Record<string, string> = {
   'hanging-punctuation': 'none',
   height: 'auto',
   hyphens: 'manual',
+  'image-orientation': 'from-image',
   'image-rendering': 'auto',
   'image-resolution': '1dppx',
   'justify-content': 'normal',

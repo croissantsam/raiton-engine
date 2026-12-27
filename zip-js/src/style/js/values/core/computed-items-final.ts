@@ -16,6 +16,7 @@ import { computeBorderValue } from './border-values';
 import { computeTextShadow } from './text-shadow';
 import { computeTextDecorationValue } from './text-decoration';
 import { computeUiValue } from './ui-props';
+import { computeImageValue } from './image-values';
 import { computeBorderSpacing } from './border-spacing';
 import { computeContainIntrinsic } from './contain-intrinsic';
 import { computeVerticalAlignValue } from './inline-values';
@@ -600,6 +601,21 @@ export function finalizeComputedItems(
       var fitPx = evaluateLengthText(fitRaw, flexCtx, element);
       if (fitPx !== null) {
         items[fitPosition]!.value = fmtComputedNumber(Math.max(0, fitPx)) + 'px';
+      }
+    }
+  }
+  var objectPositionPosition = find(items, 'object-position');
+  if (objectPositionPosition !== -1) {
+    var objectPositionRaw = String(items[objectPositionPosition]!.value).trim();
+    if (WIDE_COMPUTED_LOWER[objectPositionRaw.toLowerCase()] !== true) {
+      var objectPositionComputed = computeImageValue(
+        'object-position',
+        objectPositionRaw,
+        flexCtx,
+        element,
+      );
+      if (objectPositionComputed !== null) {
+        items[objectPositionPosition]!.value = objectPositionComputed;
       }
     }
   }

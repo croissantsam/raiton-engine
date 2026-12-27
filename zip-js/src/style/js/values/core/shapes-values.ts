@@ -321,7 +321,7 @@ function computedPositionTokens(
   return [x, y];
 }
 
-function formatPositionForMode(
+export function formatPositionForMode(
   text: string,
   mode: 'specified' | 'computed',
   ctx: StyleCtx,

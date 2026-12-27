@@ -2638,15 +2638,6 @@ fail css/css-images/parsing/gradient-position-valid.html @wpt.css 22 tests, 0 pa
 fail css/css-images/parsing/image-function-computed.html @wpt.css 3 tests, 0 passed, 3 failed, 0 timed out, 0.1s
 fail css/css-images/parsing/image-function-invalid.html @wpt.css not triaged
 fail css/css-images/parsing/image-function-valid.html @wpt.css 14 tests, 0 passed, 14 failed, 0 timed out, 0.1s
-fail css/css-images/parsing/image-orientation-computed.html @wpt.css 2 tests, 0 passed, 2 failed, 0 timed out, 0.1s
-fail css/css-images/parsing/image-orientation-valid.html @wpt.css 2 tests, 0 passed, 2 failed, 0 timed out, 0.1s
-fail css/css-images/parsing/image-rendering-computed.html @wpt.css 5 tests, 0 passed, 5 failed, 0 timed out, 0.1s
-fail css/css-images/parsing/image-rendering-valid.html @wpt.css 5 tests, 0 passed, 5 failed, 0 timed out, 0.1s
-fail css/css-images/parsing/image-resolution-valid.html @wpt.css 11 tests, 0 passed, 11 failed, 0 timed out, 0.2s
-fail css/css-images/parsing/object-fit-computed.html @wpt.css 6 tests, 5 passed, 1 failed, 0 timed out, 0.1s
-fail css/css-images/parsing/object-fit-valid.html @wpt.css 9 tests, 0 passed, 9 failed, 0 timed out, 0.1s
-fail css/css-images/parsing/object-position-computed.html @wpt.css 16 tests, 0 passed, 16 failed, 0 timed out, 0.2s
-fail css/css-images/parsing/object-position-valid.html @wpt.css 18 tests, 0 passed, 18 failed, 0 timed out, 0.2s
 fail css/css-inline/animation/initial-letter-no-interpolation.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
 fail css/css-inline/atomic-inline-intrinsic-size-001.html @wpt.css 12 tests, 0 passed, 12 failed, 0 timed out, 0.1s
 fail css/css-inline/baseline-shift/baseline-shift-sub-super-svg.html @wpt.css 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
