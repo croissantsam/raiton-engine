@@ -14,6 +14,7 @@ import {
 } from './shapes-values';
 import { computeBorderValue } from './border-values';
 import { computeTextShadow } from './text-shadow';
+import { computeTextDecorationValue } from './text-decoration';
 import { computeBorderSpacing } from './border-spacing';
 import { computeContainIntrinsic } from './contain-intrinsic';
 import { computeVerticalAlignValue } from './inline-values';
@@ -295,6 +296,31 @@ export function finalizeComputedItems(
       flexCtx,
       element,
     );
+  }
+  var textDecorationNames = [
+    'text-decoration-inset',
+    'text-decoration-thickness',
+    'text-decoration-line',
+    'text-decoration-style',
+    'text-decoration-color',
+    'text-decoration-skip-spaces',
+    'text-emphasis-style',
+    'text-emphasis-color',
+    'text-emphasis-position',
+    'text-underline-position',
+  ];
+  for (var tdIndex = 0; tdIndex < textDecorationNames.length; tdIndex++) {
+    var tdName = textDecorationNames[tdIndex]!;
+    var tdPosition = find(items, tdName);
+    if (tdPosition === -1) continue;
+    var tdComputed = computeTextDecorationValue(
+      tdName,
+      String(items[tdPosition]!.value),
+      flexCtx,
+      element,
+      items,
+    );
+    if (tdComputed !== null) items[tdPosition]!.value = tdComputed;
   }
   var textShadowPosition = find(items, 'text-shadow');
   if (textShadowPosition !== -1) {

@@ -4419,26 +4419,6 @@ fail css/css-text-decor/animations/discrete-no-interpolation.html @wpt.css 0 tes
 fail css/css-text-decor/animations/text-decoration-thickness-interpolation.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
 fail css/css-text-decor/animations/text-underline-offset-interpolation.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
 fail css/css-text-decor/inheritance.html @wpt.css 18 tests, 0 passed, 18 failed, 0 timed out, 0.3s
-fail css/css-text-decor/parsing/text-decoration-computed.html @wpt.css 14 tests, 0 passed, 14 failed, 0 timed out, 0.2s
-fail css/css-text-decor/parsing/text-decoration-inset-computed.html @wpt.css 16 tests, 0 passed, 16 failed, 0 timed out, 0.2s
-fail css/css-text-decor/parsing/text-decoration-inset-invalid.html @wpt.css not triaged
-fail css/css-text-decor/parsing/text-decoration-inset-valid.html @wpt.css 16 tests, 0 passed, 16 failed, 0 timed out, 0.1s
-fail css/css-text-decor/parsing/text-decoration-invalid.html @wpt.css not triaged
-fail css/css-text-decor/parsing/text-decoration-line-valid.html @wpt.css 67 tests, 0 passed, 67 failed, 0 timed out, 0.4s
-fail css/css-text-decor/parsing/text-decoration-shorthand.html @wpt.css 5 tests, 0 passed, 5 failed, 0 timed out, 0.2s
-fail css/css-text-decor/parsing/text-decoration-skip-ink-computed.html @wpt.css 3 tests, 0 passed, 3 failed, 0 timed out, 0.2s
-fail css/css-text-decor/parsing/text-decoration-skip-ink-valid.html @wpt.css 3 tests, 0 passed, 3 failed, 0 timed out, 0.2s
-fail css/css-text-decor/parsing/text-decoration-skip-spaces-computed.html @wpt.css 5 tests, 0 passed, 5 failed, 0 timed out, 0.2s
-fail css/css-text-decor/parsing/text-decoration-skip-spaces-valid.html @wpt.css 6 tests, 0 passed, 6 failed, 0 timed out, 0.2s
-fail css/css-text-decor/parsing/text-decoration-valid.html @wpt.css 17 tests, 0 passed, 17 failed, 0 timed out, 0.2s
-fail css/css-text-decor/parsing/text-emphasis-computed.html @wpt.css 7 tests, 0 passed, 7 failed, 0 timed out, 0.2s
-fail css/css-text-decor/parsing/text-emphasis-position-computed.html @wpt.css 7 tests, 0 passed, 7 failed, 0 timed out, 0.2s
-fail css/css-text-decor/parsing/text-emphasis-position-invalid.html @wpt.css not triaged
-fail css/css-text-decor/parsing/text-emphasis-position-valid.html @wpt.css 5 tests, 0 passed, 5 failed, 0 timed out, 0.2s
-fail css/css-text-decor/parsing/text-emphasis-style-computed-vertical-lr.html @wpt.css 9 tests, 0 passed, 9 failed, 0 timed out, 0.2s
-fail css/css-text-decor/parsing/text-emphasis-style-computed.html @wpt.css 9 tests, 0 passed, 9 failed, 0 timed out, 0.2s
-fail css/css-text-decor/parsing/text-underline-position-computed.html @wpt.css 7 tests, 0 passed, 7 failed, 0 timed out, 0.2s
-fail css/css-text-decor/parsing/text-underline-position-valid.html @wpt.css 9 tests, 0 passed, 9 failed, 0 timed out, 0.2s
 skip css/css-text-decor/text-decoration-001-manual.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
 skip css/css-text-decor/text-decoration-002-manual.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
 skip css/css-text-decor/text-decoration-003-manual.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s

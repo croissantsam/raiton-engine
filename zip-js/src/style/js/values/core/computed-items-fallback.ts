@@ -10,6 +10,7 @@ import {
   isShorthand,
   shorthandFromValues,
 } from './shorthands';
+import { textDecorationShorthandValue, textEmphasisShorthandValue } from './text-decoration';
 import { computedCacheKey } from './computed-items-cache';
 import { registeredPropertiesFor } from './trees';
 import { computedItems } from './computed-items';
@@ -37,6 +38,10 @@ export function computedFallbackValue(element: Element, name: string): string {
       return computedFallbackValue(element, longhand);
     };
     if (canonical === 'column-rule') return columnRuleShorthandValue(computedLonghand, true);
+    if (canonical === 'text-decoration') {
+      return textDecorationShorthandValue(computedLonghand, true, computedLonghand('color'));
+    }
+    if (canonical === 'text-emphasis') return textEmphasisShorthandValue(computedLonghand, true);
     return shorthandFromValues(canonical, computedLonghand);
   }
   if (name.slice(0, 2) === '--') {

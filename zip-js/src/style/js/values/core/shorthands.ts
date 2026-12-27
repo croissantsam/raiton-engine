@@ -43,6 +43,12 @@ import { blockStepShorthandValue, expandBlockStepShorthand } from './block-step'
 import { SIZE_PROPERTIES, checkColorToken, checkSizeToken } from './declaration-grammars';
 import { expandScrollSnapShorthand, scrollSnapShorthandValue } from './scroll-snap-values';
 import { expandTextBoxShorthand, textBoxShorthandValue } from './text-box';
+import {
+  expandTextDecoration,
+  expandTextEmphasis,
+  textDecorationShorthandValue,
+  textEmphasisShorthandValue,
+} from './text-decoration';
 
 var WIDE = /^(?:inherit|initial|unset|revert|revert-layer)$/;
 
@@ -105,6 +111,8 @@ export function isShorthand(name: string): boolean {
     name === 'max-size' ||
     name === 'columns' ||
     name === 'column-rule' ||
+    name === 'text-decoration' ||
+    name === 'text-emphasis' ||
     name === 'text-box' ||
     name === 'timeline-trigger' ||
     name === 'timeline-trigger-activation-range' ||
@@ -118,6 +126,15 @@ export function shorthandLonghands(name: string): string[] | null {
   if (name === 'columns') return ['column-width', 'column-count', 'column-height'];
   if (name === 'column-rule')
     return ['column-rule-width', 'column-rule-style', 'column-rule-color'];
+  if (name === 'text-decoration') {
+    return [
+      'text-decoration-line',
+      'text-decoration-thickness',
+      'text-decoration-style',
+      'text-decoration-color',
+    ];
+  }
+  if (name === 'text-emphasis') return ['text-emphasis-style', 'text-emphasis-color'];
   if (name === 'inset-block') return ['inset-block-start', 'inset-block-end'];
   if (name === 'inset-inline') return ['inset-inline-start', 'inset-inline-end'];
   if (name === 'place-content') return ['align-content', 'justify-content'];
@@ -455,6 +472,8 @@ function columnsShorthandValue(get: (longhand: string) => string): string {
 export function shorthandFromValues(name: string, get: (longhand: string) => string): string {
   if (name === 'column-rule') return columnRuleShorthandValue(get);
   if (name === 'columns') return columnsShorthandValue(get);
+  if (name === 'text-decoration') return textDecorationShorthandValue(get);
+  if (name === 'text-emphasis') return textEmphasisShorthandValue(get);
   if (name === 'container') return containerShorthandValue(get);
   if (name === 'text-box') return textBoxShorthandValue(get);
   if (isGridShorthand(name)) return gridShorthandValue(name, get);
@@ -1072,6 +1091,8 @@ export function expandShorthand(name: string, text: string): Array<[string, stri
   if (isGridShorthand(name)) return expandGridShorthand(name, trimmed);
   if (name === 'column-rule') return expandColumnRule(trimmed);
   if (name === 'columns') return expandColumns(trimmed);
+  if (name === 'text-decoration') return expandTextDecoration(trimmed);
+  if (name === 'text-emphasis') return expandTextEmphasis(trimmed);
   if (name === 'container') return expandContainerShorthand(trimmed);
   if (name === 'text-box') return expandTextBoxShorthand(trimmed);
   if (name === 'flex') return expandFlexValue(trimmed, lower);

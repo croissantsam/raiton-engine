@@ -1072,3 +1072,5 @@ down as a gap and the next cluster starts.
 - Position parsing (2026-12-27): added `position` keyword validation, logical inset longhands and `inset-block` / `inset-inline` shorthands. Computed pure-length offset math now resolves to pixels. All `css/css-position/parsing` files pass. The `css/` count moves to 17,916 pass and 15,251 fail; the global count moves to 33,923 pass and 25,630 fail.
 
 - Multi-column parsing (2026-12-27): added `column-fill` validation, the `column-rule` and `columns` shorthands, `column-height`, column width math, `::column` computed style, and `::before::column` / `::column::scroll-marker` selectors. All `css/css-multicol/parsing` files pass. The `css/` count moves to 18,016 pass and 15,151 fail; the global count moves to 34,023 pass and 25,530 fail.
+
+- Text decoration parsing (2026-12-27): added the `text-decoration` and `text-emphasis` shorthands, canonical line ordering, `text-decoration-inset`, emphasis style and position values, skip-spaces, and `text-underline-position`. All `css/css-text-decor/parsing` files pass. The `css/` count moves to 18,161 pass and 15,006 fail; the global count moves to 34,168 pass and 25,385 fail.

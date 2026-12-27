@@ -61,8 +61,8 @@ export var PROPERTIES = (
   'stroke-linecap stroke-linejoin stroke-miterlimit stroke-opacity stroke-width ' +
   'table-layout text-align text-align-all text-align-last text-anchor text-decoration ' +
   'text-box text-box-edge text-box-trim ' +
-  'text-decoration-color text-decoration-line text-decoration-style text-indent ' +
-  'text-orientation text-overflow text-rendering text-shadow text-transform top transform ' +
+  'text-decoration-color text-decoration-line text-decoration-style text-decoration-skip-spaces text-indent ' +
+  'text-orientation text-overflow text-rendering text-shadow text-transform top transform text-underline-position ' +
   'math-depth math-shift math-style ' +
   'transform-box transform-origin transition transition-behavior transition-delay translate ' +
   'transition-duration transition-property transition-timing-function ' +
