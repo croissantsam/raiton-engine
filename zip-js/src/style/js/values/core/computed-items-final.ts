@@ -38,6 +38,7 @@ import {
 import { WIDE_COMPUTED_LOWER } from './computed-items-helpers';
 import type { StyleItem } from './computed-values-types';
 import { computeDynamicRangeLimit } from './dynamic-range';
+import { finalizeTextProperties } from './text-props';
 import { finalizeMaskValues } from './mask-values';
 import { finalizeScrollSnapValues } from './scroll-snap-values';
 import { computeBackgroundImageValue } from './gradient-values';
@@ -173,6 +174,7 @@ export function finalizeComputedItems(
   finalizeMaskValues(items, flexCtx, element);
   finalizeScrollSnapValues(items, flexCtx, element);
   finalizeGapRuleValues(items, flexCtx, element);
+  finalizeTextProperties(items, flexCtx, element);
   finalizeLogicalValues(items, flexCtx, element);
   finalizeBorderValues(items, flexCtx, element);
   finalizeBackgroundValues(items, flexCtx, element);

@@ -156,12 +156,11 @@ export function checkTabSize(text: string): string | null {
   var lower = text.toLowerCase();
   if (WIDE_KEYWORDS[lower] === true) return lower;
   if (/var\(|env\(|attr\(/.test(lower)) return text;
-  if (lower.slice(0, 5) === 'calc(' && text.charAt(text.length - 1) === ')') {
-    if (!balanced(lower)) return null;
-    var tabExpr = calcExpression(text.slice(5, -1), true, { fontSize: 16 });
-    if (tabExpr === null) return null;
-    if (!tabExpr.length) return text;
-    return tabExpr.pct !== 0 ? null : text;
+  if (MATH_FUNCTION.test(lower)) {
+    if (!balanced(text)) return null;
+    var tabKind = mathValueKind(text);
+    if (tabKind !== 'number' && tabKind !== 'length') return null;
+    return canonicalMathValue(text);
   }
   var match = /^([+]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?)(%?|[a-z]*)$/i.exec(lower);
   if (match === null) return null;
@@ -180,32 +179,22 @@ export function checkLetterSpacing(text: string): string | null {
   if (WIDE_KEYWORDS[lower] === true) return lower;
   if (/var\(|env\(|attr\(/.test(lower)) return text;
   if (lower === 'normal') return lower;
-  if (lower.slice(0, 5) === 'calc(' && text.charAt(text.length - 1) === ')') {
-    if (!balanced(lower)) return null;
-    if (
-      /(?:min|max|clamp|progress|abs|sign|round|mod|rem|pow|sqrt|hypot|log|exp|sin|cos|tan)\(/i.test(
-        lower,
-      )
-    ) {
-      var calcSpacingKind = mathValueKind(text);
-      if (
-        calcSpacingKind !== 'length' &&
-        calcSpacingKind !== 'percentage' &&
-        calcSpacingKind !== 'mixed'
-      ) {
-        return null;
-      }
-      return canonicalMathValue(text);
+  if (
+    /^(?:calc|min|max|clamp|progress|abs|sign|round|mod|rem|pow|sqrt|hypot|log|exp|sin|cos|tan|asin|acos|atan|atan2)\(/i.test(
+      lower,
+    )
+  ) {
+    var closedSpacing = text;
+    var openSpacing = 0;
+    for (var spacingIndex = 0; spacingIndex < closedSpacing.length; spacingIndex++) {
+      if (closedSpacing.charAt(spacingIndex) === '(') openSpacing++;
+      else if (closedSpacing.charAt(spacingIndex) === ')') openSpacing--;
     }
-    var spacingExpr = calcExpression(text.slice(5, -1), true, { fontSize: 16 });
-    if (spacingExpr === null || !spacingExpr.length) return null;
-    return text;
-  }
-  if (MATH_FUNCTION.test(lower)) {
-    if (!balanced(text)) return null;
-    var spacingType = mathValueKind(text);
+    while (openSpacing-- > 0) closedSpacing += ')';
+    if (!balanced(closedSpacing)) return null;
+    var spacingType = mathValueKind(closedSpacing);
     if (spacingType === 'length' || spacingType === 'percentage' || spacingType === 'mixed') {
-      return canonicalMathValue(text);
+      return canonicalMathValue(closedSpacing);
     }
     return null;
   }
@@ -214,7 +203,7 @@ export function checkLetterSpacing(text: string): string | null {
   var spacingNumber = Number(spacingMatch[1]);
   if (!isFinite(spacingNumber)) return null;
   var spacingUnit = spacingMatch[2]!;
-  if (spacingUnit === '') return spacingNumber === 0 ? text : null;
+  if (spacingUnit === '') return spacingNumber === 0 ? '0px' : null;
   if (spacingUnit !== '%' && lengthFactor(spacingUnit, { fontSize: 16 }) === null) return null;
   return text;
 }

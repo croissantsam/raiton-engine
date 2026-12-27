@@ -15,6 +15,7 @@ import { WIDE_KEYWORDS } from './declaration-grammars';
 import type { StyleItem } from './computed-values-types';
 import { textCombineUprightValue, textOrientationValue, writingModeValue } from './writing-modes';
 import { prepareBlockStepDeclaration } from './block-step';
+import { prepareTextProperty } from './text-props';
 import { prepareDynamicRangeLimit } from './dynamic-range';
 import { preparePageProperty } from './page';
 import { prepareContainValue } from './contain-values';
@@ -498,6 +499,8 @@ export function prepareDeclaration(
   }
   if (isGridLonghand(name)) return prepareGridValue(name, text);
   if (name === 'writing-mode') return writingModeValue(text);
+  var textPropertyValue = prepareTextProperty(name, text);
+  if (textPropertyValue !== undefined) return textPropertyValue;
   var blockStepValue = prepareBlockStepDeclaration(name, text);
   if (blockStepValue !== undefined) return blockStepValue;
   if (name === 'dynamic-range-limit') return prepareDynamicRangeLimit(text);
@@ -679,8 +682,15 @@ export function prepareDeclaration(
     );
   }
   if (LENGTH_MATH_PROPERTIES[name] !== undefined && MATH_FUNCTION.test(text.toLowerCase())) {
-    if (!balanced(text)) return null;
-    var lengthKind = mathValueKind(text);
+    var lengthMathText = text;
+    var lengthOpen = 0;
+    for (var lengthIndex = 0; lengthIndex < lengthMathText.length; lengthIndex++) {
+      if (lengthMathText.charAt(lengthIndex) === '(') lengthOpen++;
+      else if (lengthMathText.charAt(lengthIndex) === ')') lengthOpen--;
+    }
+    while (lengthOpen-- > 0) lengthMathText += ')';
+    if (!balanced(lengthMathText)) return null;
+    var lengthKind = mathValueKind(lengthMathText);
     var lengthRule = LENGTH_MATH_PROPERTIES[name]!;
     if (
       lengthKind !== 'length' &&
@@ -688,7 +698,7 @@ export function prepareDeclaration(
     ) {
       return null;
     }
-    return canonicalMathValue(text);
+    return canonicalMathValue(lengthMathText);
   }
   if (LENGTH_MATH_PROPERTIES[name] !== undefined) {
     var lengthRule = LENGTH_MATH_PROPERTIES[name]!;

@@ -40,6 +40,12 @@ import { expandListStyleShorthand, listStyleShorthandValue } from './list-values
 import { MASK_SHORTHAND_LONGHANDS, expandMaskShorthand, maskShorthandValue } from './mask-values';
 import { containerShorthandValue, expandContainerShorthand } from './container-values';
 import { blockStepShorthandValue, expandBlockStepShorthand } from './block-step';
+import {
+  expandTextWrapShorthand,
+  expandWhiteSpaceShorthand,
+  textWrapShorthandValue,
+  whiteSpaceShorthandValue,
+} from './text-props';
 import { SIZE_PROPERTIES, checkColorToken, checkSizeToken } from './declaration-grammars';
 import { expandScrollSnapShorthand, scrollSnapShorthandValue } from './scroll-snap-values';
 import { expandTextBoxShorthand, textBoxShorthandValue } from './text-box';
@@ -139,6 +145,8 @@ export function isShorthand(name: string): boolean {
     name === 'scroll-padding-block' ||
     name === 'scroll-padding-inline' ||
     name === 'block-step' ||
+    name === 'text-wrap' ||
+    name === 'white-space' ||
     name === 'size' ||
     name === 'min-size' ||
     name === 'max-size' ||
@@ -221,6 +229,10 @@ export function shorthandLonghands(name: string): string[] | null {
     return ['scroll-padding-inline-start', 'scroll-padding-inline-end'];
   if (name === 'block-step') {
     return ['block-step-size', 'block-step-insert', 'block-step-align', 'block-step-round'];
+  }
+  if (name === 'text-wrap') return ['text-wrap-mode', 'text-wrap-style'];
+  if (name === 'white-space') {
+    return ['white-space-collapse', 'text-wrap-mode', 'white-space-trim'];
   }
   if (name === 'text-box') return ['text-box-trim', 'text-box-edge'];
   if (name === 'size') return ['width', 'height'];
@@ -558,6 +570,8 @@ export function shorthandFromValues(
     return scrollSnapShorthandValue(name, get);
   }
   if (name === 'block-step') return blockStepShorthandValue(get);
+  if (name === 'text-wrap') return textWrapShorthandValue(get);
+  if (name === 'white-space') return whiteSpaceShorthandValue(get);
   if (name === 'timeline-trigger') return timelineTriggerShorthand(get);
   if (name === 'timeline-trigger-activation-range') return activationRangeShorthand(get);
   if (name === 'timeline-trigger-active-range') return activeRangeShorthand(get);
@@ -1193,6 +1207,8 @@ export function expandShorthand(name: string, text: string): Array<[string, stri
     return expandScrollSnapShorthand(name, trimmed);
   }
   if (name === 'block-step') return expandBlockStepShorthand(trimmed);
+  if (name === 'text-wrap') return expandTextWrapShorthand(trimmed);
+  if (name === 'white-space') return expandWhiteSpaceShorthand(trimmed);
   if (name === 'timeline-trigger') return expandTimelineTrigger(trimmed);
   if (name === 'timeline-trigger-activation-range') {
     return expandTimelineTriggerActivationRange(trimmed);

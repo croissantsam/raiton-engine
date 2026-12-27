@@ -4,8 +4,9 @@
 // line heights; `inherit` and `initial` resolve through `parentValue`.
 
 import { calcExpression, fmtNum, normalizeLength } from './normalize-length';
-import { evaluateLengthText } from './zoom-value';
-import { mathValueKind } from './math-canonical';
+import { evaluateLengthText, evaluateMathNumberText } from './zoom-value';
+import { splitValueTokens } from './env';
+import { computedMathValue, mathValueKind } from './math-canonical';
 import { find, put } from './properties';
 import type { SvgDef } from './state';
 import { lineHeightPx } from './computed-values';
@@ -104,7 +105,6 @@ export function computedTextLengths(
   var ownLinePx = ownLinePosition === -1 ? null : pxValue(items[ownLinePosition]!.value);
   if (ownLinePx !== null) textCtx.lineHeight = ownLinePx;
   var textLengthNames: Array<{ name: string; initial: string; allowNormal: boolean }> = [
-    { name: 'text-indent', initial: '0px', allowNormal: false },
     { name: 'word-spacing', initial: '0px', allowNormal: true },
     { name: 'letter-spacing', initial: 'normal', allowNormal: true },
   ];
@@ -119,17 +119,79 @@ export function computedTextLengths(
     if (rawLength === null) continue;
     var lowerLength = rawLength.trim().toLowerCase();
     if (lowerLength === 'normal' && entry.allowNormal) {
-      put(items, entry.name, 'normal', false);
+      put(items, entry.name, entry.name === 'word-spacing' ? '0px' : 'normal', false);
       continue;
+    }
+    if (/^[a-z-]+\(/i.test(rawLength.trim())) {
+      var foldedMath = computedMathValue(rawLength.trim(), {
+        fontSize: textCtx.fontSize,
+        rootFontSize: textCtx.rootFontSize,
+        lineHeight: textCtx.lineHeight,
+        rootLineHeight: textCtx.rootLineHeight,
+      });
+      if (foldedMath !== null) {
+        put(items, entry.name, foldedMath, false);
+        continue;
+      }
     }
     var def: SvgDef = {
       kind: 'length',
       initial: entry.initial,
       allowUnitlessZero: true,
-      allowPercent: entry.name !== 'letter-spacing' && entry.name !== 'word-spacing',
+      allowPercent: false,
     };
     var normalizedLength = normalizeLength(def, rawLength, 'computed', textCtx);
-    if (normalizedLength !== null) put(items, entry.name, normalizedLength, false);
+    if (normalizedLength !== null) {
+      if (entry.name === 'letter-spacing' && normalizedLength === '0px') {
+        put(items, entry.name, 'normal', false);
+      } else {
+        put(items, entry.name, normalizedLength, false);
+      }
+    }
+  }
+  var indentPosition = find(items, 'text-indent');
+  var indentRaw = resolved(
+    indentPosition === -1 ? null : items[indentPosition]!.value,
+    'text-indent',
+    '0px',
+  );
+  if (indentRaw !== null) {
+    var indentTokens = splitValueTokens(indentRaw.trim());
+    var indentLength: string | null = null;
+    var indentHanging = false;
+    var indentEachLine = false;
+    for (var it = 0; it < indentTokens.length; it++) {
+      var indentToken = indentTokens[it]!;
+      var indentLower = indentToken.toLowerCase();
+      if (indentLower === 'hanging') {
+        indentHanging = true;
+        continue;
+      }
+      if (indentLower === 'each-line') {
+        indentEachLine = true;
+        continue;
+      }
+      if (indentLength === null) indentLength = indentToken;
+    }
+    if (indentLength !== null) {
+      var indentNormalized = normalizeLength(
+        {
+          kind: 'length',
+          initial: '0px',
+          allowUnitlessZero: true,
+          allowPercent: true,
+        },
+        indentLength,
+        'computed',
+        textCtx,
+      );
+      if (indentNormalized !== null) {
+        var indentOut = indentNormalized;
+        if (indentHanging) indentOut += ' hanging';
+        if (indentEachLine) indentOut += ' each-line';
+        put(items, 'text-indent', indentOut, false);
+      }
+    }
   }
   var tabPosition = find(items, 'tab-size');
   if (tabPosition !== -1) {
@@ -138,20 +200,27 @@ export function computedTextLengths(
       var lowerTab = tabRaw.trim().toLowerCase();
       if (/^[+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(lowerTab)) {
         put(items, 'tab-size', fmtNum(Number(lowerTab)), false);
-      } else {
-        var tabCalc = /^calc\(([\s\S]*)\)$/i.exec(lowerTab);
-        var tabValue = tabCalc === null ? null : calcExpression(tabCalc[1]!, true, textCtx);
-        if (tabValue !== null && !tabValue.length) {
-          put(items, 'tab-size', fmtNum(Math.max(0, tabValue.num!)), false);
-        } else {
-          var tabLength = normalizeLength(
-            { kind: 'length', initial: '8', allowUnitlessZero: true },
-            tabRaw,
-            'computed',
-            textCtx,
-          );
-          if (tabLength !== null) put(items, 'tab-size', tabLength, false);
+      } else if (mathValueKind(tabRaw.trim()) !== null) {
+        var tabMathKind = mathValueKind(tabRaw.trim());
+        if (tabMathKind === 'number') {
+          var tabNumber = evaluateMathNumberText(tabRaw.trim(), textCtx, element, false);
+          if (tabNumber !== null) {
+            put(items, 'tab-size', fmtNum(Math.max(0, tabNumber)), false);
+          }
+        } else if (tabMathKind === 'length') {
+          var tabPx = evaluateLengthText(tabRaw.trim(), textCtx, element);
+          if (tabPx !== null) {
+            put(items, 'tab-size', fmtNum(Math.max(0, tabPx)) + 'px', false);
+          }
         }
+      } else {
+        var tabLength = normalizeLength(
+          { kind: 'length', initial: '8', allowUnitlessZero: true },
+          tabRaw,
+          'computed',
+          textCtx,
+        );
+        if (tabLength !== null) put(items, 'tab-size', tabLength, false);
       }
     }
   }

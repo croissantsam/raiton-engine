@@ -4449,65 +4449,6 @@ fail css/css-text/overflow-wrap/overflow-wrap-break-word-keep-all-001.html @wpt.
 fail css/css-text/overflow-wrap/overflow-wrap-break-word-nowrap-span-001.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
 fail css/css-text/overflow-wrap/overflow-wrap-break-word-span-002.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
 fail css/css-text/overflow-wrap/word-wrap-alias.html @wpt.css 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
-fail css/css-text/parsing/hanging-punctuation-valid.html @wpt.css 18 tests, 0 passed, 18 failed, 0 timed out, 0.3s
-fail css/css-text/parsing/hyphenate-character-computed.html @wpt.css 5 tests, 0 passed, 5 failed, 0 timed out, 0.2s
-fail css/css-text/parsing/hyphenate-character-valid.html @wpt.css 5 tests, 0 passed, 5 failed, 0 timed out, 0.7s
-fail css/css-text/parsing/hyphenate-limit-chars-computed.html @wpt.css 11 tests, 0 passed, 11 failed, 0 timed out, 0.4s
-fail css/css-text/parsing/hyphenate-limit-chars-valid.html @wpt.css 11 tests, 0 passed, 11 failed, 0 timed out, 0.6s
-fail css/css-text/parsing/hyphenate-limit-lines-computed.html @wpt.css 5 tests, 0 passed, 5 failed, 0 timed out, 0.4s
-fail css/css-text/parsing/hyphenate-limit-lines-valid.html @wpt.css 3 tests, 0 passed, 3 failed, 0 timed out, 0.2s
-fail css/css-text/parsing/hyphens-invalid.html @wpt.css not triaged
-fail css/css-text/parsing/letter-spacing-computed.html @wpt.css 9 tests, 0 passed, 9 failed, 0 timed out, 0.2s
-fail css/css-text/parsing/letter-spacing-invalid.html @wpt.css not triaged
-fail css/css-text/parsing/letter-spacing-valid.html @wpt.css 9 tests, 0 passed, 9 failed, 0 timed out, 0.2s
-fail css/css-text/parsing/line-break-computed.html @wpt.css 5 tests, 0 passed, 5 failed, 0 timed out, 0.2s
-fail css/css-text/parsing/line-break-valid.html @wpt.css 5 tests, 0 passed, 5 failed, 0 timed out, 0.2s
-fail css/css-text/parsing/overflow-wrap-computed.html @wpt.css 3 tests, 0 passed, 3 failed, 0 timed out, 0.2s
-fail css/css-text/parsing/overflow-wrap-valid.html @wpt.css 3 tests, 0 passed, 3 failed, 0 timed out, 0.2s
-fail css/css-text/parsing/tab-size-computed.html @wpt.css 10 tests, 0 passed, 10 failed, 0 timed out, 0.3s
-fail css/css-text/parsing/text-align-all-invalid.html @wpt.css not triaged
-fail css/css-text/parsing/text-align-computed.html @wpt.css 7 tests, 0 passed, 7 failed, 0 timed out, 0.2s
-fail css/css-text/parsing/text-align-invalid.html @wpt.css not triaged
-fail css/css-text/parsing/text-align-last-invalid.html @wpt.css not triaged
-fail css/css-text/parsing/text-autospace-computed.html @wpt.css 32 tests, 0 passed, 32 failed, 0 timed out, 0.4s
-fail css/css-text/parsing/text-autospace-size-computed.html @wpt.css 5 tests, 0 passed, 5 failed, 0 timed out, 0.2s
-fail css/css-text/parsing/text-autospace-size-valid.html @wpt.css 4 tests, 0 passed, 4 failed, 0 timed out, 0.2s
-fail css/css-text/parsing/text-autospace-valid.html @wpt.css 31 tests, 0 passed, 31 failed, 0 timed out, 0.3s
-fail css/css-text/parsing/text-fit-computed.html @wpt.css 10 tests, 0 passed, 10 failed, 0 timed out, 0.2s
-fail css/css-text/parsing/text-fit-valid.html @wpt.css 10 tests, 0 passed, 10 failed, 0 timed out, 0.8s
-fail css/css-text/parsing/text-group-align-valid.html @wpt.css 11 tests, 0 passed, 11 failed, 0 timed out, 0.5s
-fail css/css-text/parsing/text-indent-computed.html @wpt.css 10 tests, 0 passed, 10 failed, 0 timed out, 0.4s
-fail css/css-text/parsing/text-indent-invalid.html @wpt.css not triaged
-fail css/css-text/parsing/text-indent-valid.html @wpt.css 14 tests, 0 passed, 14 failed, 0 timed out, 0.3s
-fail css/css-text/parsing/text-justify-computed-legacy.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
-fail css/css-text/parsing/text-justify-computed.html @wpt.css 4 tests, 0 passed, 4 failed, 0 timed out, 0.2s
-fail css/css-text/parsing/text-justify-valid.html @wpt.css 4 tests, 0 passed, 4 failed, 0 timed out, 0.2s
-fail css/css-text/parsing/text-spacing-computed.html @wpt.css 16 tests, 0 passed, 16 failed, 0 timed out, 0.2s
-fail css/css-text/parsing/text-spacing-trim-computed.html @wpt.css 7 tests, 0 passed, 7 failed, 0 timed out, 0.2s
-fail css/css-text/parsing/text-spacing-trim-valid.html @wpt.css 7 tests, 0 passed, 7 failed, 0 timed out, 0.2s
-fail css/css-text/parsing/text-spacing-valid.html @wpt.css 15 tests, 0 passed, 15 failed, 0 timed out, 0.2s
-fail css/css-text/parsing/text-transform-invalid.html @wpt.css not triaged
-fail css/css-text/parsing/text-transform-valid.html @wpt.css 19 tests, 0 passed, 19 failed, 0 timed out, 0.1s
-fail css/css-text/parsing/text-wrap-computed.html @wpt.css 17 tests, 0 passed, 17 failed, 0 timed out, 0.2s
-fail css/css-text/parsing/text-wrap-mode-computed.html @wpt.css 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
-fail css/css-text/parsing/text-wrap-mode-valid.html @wpt.css 7 tests, 0 passed, 7 failed, 0 timed out, 0.2s
-fail css/css-text/parsing/text-wrap-pretty.html @wpt.css 14 tests, 0 passed, 14 failed, 0 timed out, 0.2s
-fail css/css-text/parsing/text-wrap-style-computed.html @wpt.css 3 tests, 0 passed, 3 failed, 0 timed out, 0.2s
-fail css/css-text/parsing/text-wrap-style-valid.html @wpt.css 8 tests, 0 passed, 8 failed, 0 timed out, 0.2s
-fail css/css-text/parsing/text-wrap-valid.html @wpt.css 22 tests, 0 passed, 22 failed, 0 timed out, 0.3s
-fail css/css-text/parsing/white-space-collapse-invalid.html @wpt.css not triaged
-fail css/css-text/parsing/white-space-shorthand-longhands.html @wpt.css 19 tests, 0 passed, 19 failed, 0 timed out, 0.2s
-fail css/css-text/parsing/white-space-shorthand-text-wrap.html @wpt.css 6 tests, 0 passed, 6 failed, 0 timed out, 0.2s
-fail css/css-text/parsing/white-space-shorthand.html @wpt.css 96 tests, 12 passed, 84 failed, 0 timed out, 0.5s
-fail css/css-text/parsing/white-space-trim-computed.html @wpt.css 7 tests, 0 passed, 7 failed, 0 timed out, 0.2s
-fail css/css-text/parsing/white-space-trim-valid.html @wpt.css 11 tests, 0 passed, 11 failed, 0 timed out, 0.2s
-fail css/css-text/parsing/word-space-transform-computed.html @wpt.css 5 tests, 0 passed, 5 failed, 0 timed out, 0.2s
-fail css/css-text/parsing/word-space-transform-valid.html @wpt.css 7 tests, 0 passed, 7 failed, 0 timed out, 0.2s
-fail css/css-text/parsing/word-spacing-computed.html @wpt.css 9 tests, 0 passed, 9 failed, 0 timed out, 0.2s
-fail css/css-text/parsing/word-spacing-invalid.html @wpt.css not triaged
-fail css/css-text/parsing/word-spacing-valid.html @wpt.css 9 tests, 0 passed, 9 failed, 0 timed out, 0.2s
-fail css/css-text/parsing/wrap-inside-computed.html @wpt.css 4 tests, 0 passed, 4 failed, 0 timed out, 0.2s
-fail css/css-text/parsing/wrap-inside-valid.html @wpt.css 9 tests, 0 passed, 9 failed, 0 timed out, 0.2s
 fail css/css-text/tab-size/tab-size.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
 fail css/css-text/text-align/text-align-last-interpolation.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.3s
 fail css/css-text/text-align/text-align-match-parent-002.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s

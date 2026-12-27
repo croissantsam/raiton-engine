@@ -441,6 +441,9 @@ export function installPart3(): void {
     }
     if (name === 'mask') return prepareDeclaration('mask', text, null) !== null;
     if (name === 'border-spacing') return prepareDeclaration('border-spacing', text, null) !== null;
+    if (name === 'white-space' || name === 'text-wrap') {
+      return expandShorthand(name, text) !== null;
+    }
     if (SVG_DEFS[name] === undefined) {
       return PROPERTIES.indexOf(name) !== -1 && prepareDeclaration(name, text, null) !== null;
     }
