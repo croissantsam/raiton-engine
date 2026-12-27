@@ -44,6 +44,7 @@ var KEYWORD_PROPERTIES: Record<string, string> = {
   'print-color-adjust': 'economy exact',
   'ruby-align': 'start center space-between space-around',
   'scroll-behavior': 'auto smooth',
+  'frame-sizing': 'auto content-width content-height content-inline-size content-block-size',
   'scroll-initial-target': 'none nearest',
   'ruby-merge': 'separate merge auto',
   'ruby-overhang': 'auto spaces none',

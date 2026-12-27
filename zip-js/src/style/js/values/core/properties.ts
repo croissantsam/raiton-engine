@@ -44,7 +44,7 @@ export var PROPERTIES = (
   'flex-direction flex-grow flex-shrink flex-wrap float flood-color flood-opacity ' +
   'font font-family font-feature-settings font-kerning font-size font-size-adjust ' +
   'font-stretch font-style font-variant font-variant-caps font-variant-east-asian ' +
-  'font-variant-ligatures font-variant-numeric font-variant-position font-weight ' +
+  'font-variant-ligatures font-variant-numeric font-variant-position font-weight frame-sizing ' +
   'gap grid-gap grid-row-gap grid-column-gap place-content place-items place-self ' +
   'glyph-orientation-vertical grid grid-area grid-column grid-row grid-template ' +
   'height image-rendering inline-size isolation justify-content left letter-spacing ' +

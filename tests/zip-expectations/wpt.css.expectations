@@ -4283,8 +4283,6 @@ fail css/css-sizing/replaced-fractional-height-from-aspect-ratio-2.html @wpt.css
 fail css/css-sizing/replaced-fractional-height-from-aspect-ratio.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
 fail css/css-sizing/replaced-keyword-max-width-contribution.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
 fail css/css-sizing/replaced-min-width-greater-than-max-width.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
-fail css/css-sizing/responsive-iframe/parsing/frame-sizing-computed.html @wpt.css 5 tests, 0 passed, 5 failed, 0 timed out, 0.2s
-fail css/css-sizing/responsive-iframe/parsing/frame-sizing-valid.html @wpt.css 5 tests, 0 passed, 5 failed, 0 timed out, 0.2s
 fail css/css-sizing/responsive-iframe/responsive-iframe-allow-origins.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
 skip css/css-sizing/responsive-iframe/responsive-iframe-cross-origin-no-match-element.sub.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
 skip css/css-sizing/responsive-iframe/responsive-iframe-cross-origin-not-embedded-sized.sub.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s

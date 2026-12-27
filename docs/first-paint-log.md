@@ -1258,3 +1258,5 @@ For the current full-run numbers, see [`conformance/README.md`](conformance/READ
   compute absolute lengths.
 
 - 2026-12-26: finished the `css/css-forms/parsing` files. `::picker(select)` now accepts only the lowercase-canonical `select` argument and allows a following pseudo-element. The `css/` count moves to 17,187 pass and 15,882 fail; the global count moves to 33,194 pass and 26,261 fail.
+
+- 2026-12-26: finished the `css/css-sizing/responsive-iframe/parsing` files. `frame-sizing` now accepts `auto` and the four `content-*` keywords. The `css/` count moves to 17,197 pass and 15,872 fail; the global count moves to 33,204 pass and 26,251 fail.

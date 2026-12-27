@@ -167,6 +167,7 @@ export var INITIAL_VALUES: Record<string, string> = {
   'font-size': 'medium',
   'font-style': 'normal',
   'font-weight': '400',
+  'frame-sizing': 'auto',
   'grid-auto-columns': 'auto',
   'grid-auto-flow': 'row',
   'grid-auto-rows': 'auto',

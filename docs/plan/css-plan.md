@@ -1058,3 +1058,5 @@ down as a gap and the next cluster starts.
   and 26,313 fail.
 
 - Form pseudo-element parsing (2026-12-26): `::picker(select)` now accepts only `select` as its argument, canonicalizes it to lowercase and allows a following pseudo-element. `::checkmark` and `::picker-icon` also parse as form pseudo-elements. All recorded `css/css-forms/parsing` files pass. The `css/` count moves to 17,187 pass and 15,882 fail; the global count moves to 33,194 pass and 26,261 fail.
+
+- Responsive iframe parsing (2026-12-26): `frame-sizing` accepts `auto` and the `content-width`, `content-height`, `content-inline-size` and `content-block-size` keywords. All recorded `css/css-sizing/responsive-iframe/parsing` files pass. The `css/` count moves to 17,197 pass and 15,872 fail; the global count moves to 33,204 pass and 26,251 fail.
