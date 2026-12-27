@@ -112,11 +112,17 @@ function parseAnimationItem(text: string): AnimationItem | null {
       seenTiming = true;
       continue;
     }
-    if (lower === 'infinite' || NUMBER.test(token)) {
+    if (lower === 'infinite') {
+      if (seenIteration) return null;
+      item.iteration = 'infinite';
+      seenIteration = true;
+      continue;
+    }
+    if (NUMBER.test(token)) {
       if (seenIteration) return null;
       var number = Number(token);
       if (!isFinite(number) || number < 0) return null;
-      item.iteration = lower === 'infinite' ? 'infinite' : token;
+      item.iteration = token;
       seenIteration = true;
       continue;
     }

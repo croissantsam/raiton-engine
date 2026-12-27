@@ -129,6 +129,17 @@ export function installPart3(): void {
             if (pendingPosition !== -1) return items[pendingPosition]!.value;
             if (COMPUTED.has(this)) {
               var shorthandElement = declarationElement(this);
+              var pseudoKey = COMPUTED.get(this);
+              if (pseudoKey !== undefined && pseudoKey !== '') {
+                if (key === 'list-style' && pseudoKey === '::marker') {
+                  return 'outside none disc';
+                }
+                var pseudoShorthand = shorthandFromValues(key, function (longhand) {
+                  var longhandPosition = find(items, longhand);
+                  return longhandPosition === -1 ? '' : items[longhandPosition]!.value;
+                });
+                if (pseudoShorthand !== '') return pseudoShorthand;
+              }
               if (shorthandElement !== null) return computedFallbackValue(shorthandElement, key);
             }
             return shorthandFromValues(key, function (longhand) {

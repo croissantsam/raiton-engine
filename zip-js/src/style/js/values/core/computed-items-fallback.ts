@@ -120,8 +120,13 @@ export function commit(target: CSSStyleDeclaration, items: StyleItem[]): void {
       for (var index = 0; index < items.length; index++) stored.push(items[index]!);
     }
     var rule = RULE_DECL_RULES.get(target);
-    if (rule !== undefined && typeof zipHost.__zipRuleDeclarationChanged === 'function') {
-      zipHost.__zipRuleDeclarationChanged(rule);
+    var changed =
+      typeof zipHost.__zipRuleDeclarationChanged === 'function'
+        ? zipHost.__zipRuleDeclarationChanged
+        : (globalThis as unknown as { __zipRuleDeclarationChanged?: (rule: object) => void })
+            .__zipRuleDeclarationChanged;
+    if (rule !== undefined && typeof changed === 'function') {
+      changed(rule);
     }
     return;
   }

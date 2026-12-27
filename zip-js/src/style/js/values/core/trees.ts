@@ -86,7 +86,6 @@ export function sheetRulesForNode(node: Element): unknown[] {
   return [];
 }
 
-var SHEET_NODES = new WeakMap<object, { revision: number; nodes: Element[] }>();
 var SHEET_KEY_CACHE = new WeakMap<
   object,
   {
@@ -122,17 +121,9 @@ function styleRootFor(element: Element): Document | ShadowRoot {
 }
 
 function sheetNodes(document_: Document | ShadowRoot): Element[] {
-  var revisionHook = (zipHost as unknown as { __zipDocumentRevision?: () => number })
-    .__zipDocumentRevision;
-  var revision = typeof revisionHook === 'function' ? revisionHook() : -1;
-  var cached = SHEET_NODES.get(document_ as object);
-  if (revision !== -1 && cached !== undefined && cached.revision === revision) {
-    return cached.nodes;
-  }
   var found = document_.querySelectorAll('style,link');
   var nodes: Element[] = [];
   for (var index = 0; index < found.length; index++) nodes.push(found[index]!);
-  if (revision !== -1) SHEET_NODES.set(document_ as object, { revision: revision, nodes: nodes });
   return nodes;
 }
 
@@ -2664,7 +2655,7 @@ export function stylesheetItems(element: Element, pseudo?: string): StyleItem[] 
         if (pseudoText !== '') {
           if (!selector.endsWith(pseudoText)) continue;
           matchSelector = selector.slice(0, selector.length - pseudoText.length).trim();
-          if (matchSelector === '') matchSelector = ':scope';
+          if (matchSelector === '') matchSelector = '*';
           if (matchSelector.endsWith('::before') || matchSelector.endsWith('::after')) continue;
         }
         try {

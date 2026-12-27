@@ -44,7 +44,8 @@ export var PROPERTIES = (
   'flex-direction flex-grow flex-shrink flex-wrap float flood-color flood-opacity ' +
   'font font-family font-feature-settings font-kerning font-size font-size-adjust ' +
   'font-stretch font-style font-variant font-variant-caps font-variant-east-asian ' +
-  'font-variant-ligatures font-variant-numeric font-variant-position font-weight frame-sizing ' +
+  'font-variant-ligatures font-variant-numeric font-variant-position font-weight ' +
+  'font-synthesis font-synthesis-small-caps font-synthesis-style font-synthesis-weight frame-sizing ' +
   'gap grid-gap grid-row-gap grid-column-gap place-content place-items place-self ' +
   'glyph-orientation-vertical grid grid-area grid-column grid-row grid-template ' +
   'height image-rendering inline-size isolation justify-content left letter-spacing ' +
@@ -76,7 +77,7 @@ export var PROPERTIES = (
   'row-rule-inset-cap-start row-rule-inset-cap-end row-rule-inset-junction-start row-rule-inset-junction-end ' +
   'column-rule-inset-cap-start column-rule-inset-cap-end column-rule-inset-junction-start column-rule-inset-junction-end ' +
   'inset scroll-padding scroll-padding-block scroll-padding-inline scroll-behavior scroll-initial-target scroll-margin scroll-margin-block scroll-margin-inline scroll-snap-align scroll-snap-stop scroll-snap-type tab-size caret-color accent-color text-decoration-thickness text-underline-offset text-emphasis ' +
-  'text-emphasis-color text-emphasis-position text-emphasis-style ' +
+  'text-emphasis-color text-emphasis-position text-emphasis-style text-decoration-skip-ink ' +
   '-webkit-text-fill-color -webkit-text-stroke-color -webkit-text-stroke-width ' +
   'background-clip background-origin background-repeat background-size background-position background-attachment ' +
   'border-top-color border-right-color border-bottom-color border-left-color'

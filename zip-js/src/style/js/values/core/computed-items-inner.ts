@@ -52,6 +52,46 @@ export function computedItemsInner(element: Element, pseudo: string): StyleItem[
       }
       return pseudoItems;
     }
+    if (pseudo === '::marker') {
+      var markerItems = stylesheetItems(element, pseudo).slice();
+      var markerSupported: Record<string, boolean> = {
+        font: true,
+        'line-height': true,
+        'white-space': true,
+        color: true,
+        'text-combine-upright': true,
+        'unicode-bidi': true,
+        direction: true,
+        content: true,
+        quotes: true,
+        hyphens: true,
+        'letter-spacing': true,
+        'line-break': true,
+        'overflow-wrap': true,
+        'tab-size': true,
+        'text-transform': true,
+        'word-break': true,
+        'word-spacing': true,
+        'text-decoration-skip-ink': true,
+        'text-shadow': true,
+        cursor: true,
+      };
+      var markerFiltered: StyleItem[] = [];
+      for (var markerIndex = 0; markerIndex < markerItems.length; markerIndex++) {
+        var markerItem = markerItems[markerIndex]!;
+        var markerName = markerItem.name;
+        if (
+          markerSupported[markerName] === true ||
+          markerName.indexOf('font-') === 0 ||
+          markerName.indexOf('animation') === 0 ||
+          markerName.indexOf('transition') === 0 ||
+          markerName.indexOf('text-emphasis') === 0
+        ) {
+          markerFiltered.push(markerItem);
+        }
+      }
+      return markerFiltered;
+    }
     return [];
   }
   var setup = setupComputedItems(element, function (name: string): string | null {

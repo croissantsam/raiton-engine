@@ -143,11 +143,13 @@ impl<'t, 'a> Parser<'t, 'a> {
     fn parse_compound(&self, start: usize) -> Result<(CompoundSelector, usize), SelectorError> {
         let mut simples = Vec::new();
         let mut first = true;
-        // True once the compound holds a pseudo-element. Only `::part(...)`
-        // and `::slotted(...)` let pseudo-classes and one more pseudo-element
-        // follow.
+        // True once the compound holds a pseudo-element. Only some pseudo-elements
+        // let pseudo-classes or one more pseudo-element follow.
         let mut pseudo_element = false;
         let mut after_part = false;
+        let mut after_file_selector_button = false;
+        let mut after_highlight = false;
+        let mut after_tree_abiding = false;
         let (mut index, _) = self.skip_trivia(start);
         loop {
             index = self.skip_comments(index);
@@ -155,9 +157,6 @@ impl<'t, 'a> Parser<'t, 'a> {
                 break;
             };
             if pseudo_element && token.kind != TokenKind::Colon {
-                return Err(SelectorError::UnexpectedToken);
-            }
-            if pseudo_element && !after_part {
                 return Err(SelectorError::UnexpectedToken);
             }
             match token.kind {
@@ -211,23 +210,44 @@ impl<'t, 'a> Parser<'t, 'a> {
                         return Err(SelectorError::UnexpectedToken);
                     }
                     if pseudo_element {
-                        // Only `::part(...)` admits what follows. A second
-                        // pseudo-element ends the compound, and `:has()` may
-                        // never follow.
+                        // `:has()` may never follow a pseudo-element.
                         if matches!(pseudo, PseudoClass::Has(_)) {
                             return Err(SelectorError::UnexpectedToken);
                         }
-                        if self.strict && !is_pseudo_element && is_logical_pseudo(&pseudo) {
-                            require_pseudo_only_arguments(&pseudo)?;
-                        }
                         if is_pseudo_element {
+                            let tree_marker = after_tree_abiding
+                                && is_named_pseudo_element_value(&pseudo, "marker");
+                            let allowed = after_part || tree_marker;
+                            if !allowed || after_file_selector_button || after_highlight {
+                                return Err(SelectorError::UnexpectedToken);
+                            }
                             after_part = false;
+                            after_file_selector_button = is_file_selector_button_element(&pseudo);
+                            after_highlight = is_search_text_element(&pseudo);
+                            after_tree_abiding = false;
+                        } else if after_file_selector_button {
+                            if !is_file_selector_button_pseudo(&pseudo) {
+                                return Err(SelectorError::UnexpectedToken);
+                            }
+                        } else if after_highlight {
+                            if !is_search_text_pseudo(&pseudo) {
+                                return Err(SelectorError::UnexpectedToken);
+                            }
+                        } else if after_part {
+                            if self.strict && is_logical_pseudo(&pseudo) {
+                                require_pseudo_only_arguments(&pseudo)?;
+                            }
+                        } else {
+                            return Err(SelectorError::UnexpectedToken);
                         }
                     } else if is_pseudo_element {
                         pseudo_element = true;
                         after_part = is_part_pseudo(&pseudo)
                             || is_slotted_pseudo(&pseudo)
                             || is_picker_pseudo(&pseudo);
+                        after_file_selector_button = is_file_selector_button_element(&pseudo);
+                        after_highlight = is_search_text_element(&pseudo);
+                        after_tree_abiding = is_tree_abiding_element(&pseudo);
                     }
                     simples.push(SimpleSelector::Pseudo(pseudo));
                     index = next;
@@ -386,6 +406,10 @@ impl<'t, 'a> Parser<'t, 'a> {
                 "after" => PseudoClass::PseudoElement(PseudoElement::After),
                 "first-line" => PseudoClass::PseudoElement(PseudoElement::FirstLine),
                 "first-letter" => PseudoClass::PseudoElement(PseudoElement::FirstLetter),
+                "current" => PseudoClass::Named {
+                    name,
+                    arguments: None,
+                },
                 // User-action, input-state and media state pseudo-classes.
                 // They are valid selectors, but Zip tracks no interaction or
                 // media state for them, so they match no element yet. Keep
@@ -575,6 +599,7 @@ fn is_named_pseudo_element(name: &str) -> bool {
             | "details-content"
             | "picker-icon"
             | "checkmark"
+            | "search-text"
             | "column"
             | "scroll-marker"
             | "scroll-marker-group"
@@ -694,4 +719,83 @@ fn is_picker_pseudo(pseudo: &PseudoClass) -> bool {
         pseudo,
         PseudoClass::PseudoElementNamed { name, arguments } if name == "picker" && arguments.is_some()
     )
+}
+
+/// Reports whether a pseudo-element has the given name.
+fn is_named_pseudo_element_value(pseudo: &PseudoClass, wanted: &str) -> bool {
+    matches!(
+        pseudo,
+        PseudoClass::PseudoElementNamed { name, .. } if name == wanted
+    )
+}
+
+/// Reports whether a pseudo-element is `::file-selector-button`.
+fn is_file_selector_button_element(pseudo: &PseudoClass) -> bool {
+    is_named_pseudo_element_value(pseudo, "file-selector-button")
+}
+
+/// Reports whether a pseudo-element is `::search-text`.
+fn is_search_text_element(pseudo: &PseudoClass) -> bool {
+    is_named_pseudo_element_value(pseudo, "search-text")
+}
+
+/// Reports whether a pseudo-element lets `::marker` follow as a tree-abiding
+/// pseudo-element.
+fn is_tree_abiding_element(pseudo: &PseudoClass) -> bool {
+    matches!(
+        pseudo,
+        PseudoClass::PseudoElement(PseudoElement::Before | PseudoElement::After)
+    )
+}
+
+/// Reports whether a pseudo-class is allowed after `::file-selector-button`.
+fn is_file_selector_button_pseudo(pseudo: &PseudoClass) -> bool {
+    match pseudo {
+        PseudoClass::Named {
+            name,
+            arguments: None,
+        } => {
+            matches!(name.as_str(), "hover" | "focus" | "active")
+        }
+        PseudoClass::Is(list) => list.selectors().iter().all(|selector| {
+            selector.compounds().len() == 1
+                && selector.compounds()[0].simples().len() == 1
+                && selector.compounds()[0]
+                    .simples()
+                    .iter()
+                    .all(|simple| match simple {
+                        SimpleSelector::Pseudo(inner) => is_file_selector_button_pseudo(inner),
+                        _ => false,
+                    })
+        }),
+        _ => false,
+    }
+}
+
+/// Reports whether a pseudo-class is `:current`.
+fn is_current_pseudo(pseudo: &PseudoClass) -> bool {
+    matches!(
+        pseudo,
+        PseudoClass::Named { name, arguments: None } if name == "current"
+    )
+}
+
+/// Reports whether a pseudo-class is allowed after `::search-text`:
+/// `:current` or `:not(:current)`.
+fn is_search_text_pseudo(pseudo: &PseudoClass) -> bool {
+    if is_current_pseudo(pseudo) {
+        return true;
+    }
+    match pseudo {
+        PseudoClass::Not(list) => {
+            list.selectors().len() == 1
+                && list.selectors()[0].compounds().len() == 1
+                && list.selectors()[0].compounds()[0].simples().len() == 1
+                && matches!(
+                    list.selectors()[0].compounds()[0].simples()[0],
+                    SimpleSelector::Pseudo(ref inner) if is_current_pseudo(inner)
+                )
+        }
+        _ => false,
+    }
 }
