@@ -602,7 +602,16 @@ export function prepareDeclaration(
     }
     return borderChanged ? borderTokens.join(' ') : text;
   }
-  if (name === 'left' || name === 'right' || name === 'top' || name === 'bottom') {
+  if (
+    name === 'left' ||
+    name === 'right' ||
+    name === 'top' ||
+    name === 'bottom' ||
+    name === 'inset-block-start' ||
+    name === 'inset-block-end' ||
+    name === 'inset-inline-start' ||
+    name === 'inset-inline-end'
+  ) {
     return checkInsetOffset(text);
   }
   if (name === 'translate') return checkTranslate(text);

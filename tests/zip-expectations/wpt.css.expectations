@@ -3454,19 +3454,6 @@ fail css/css-position/overlay/overlay-computed.html @wpt.css 6 tests, 0 passed, 
 fail css/css-position/overlay/overlay-invalid.html @wpt.css not triaged
 fail css/css-position/overlay/overlay-transition.html @wpt.css 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
 fail css/css-position/overlay/overlay-user-agent-rules.html @wpt.css 4 tests, 0 passed, 4 failed, 0 timed out, 0.2s
-fail css/css-position/parsing/bottom-computed.html @wpt.css 5 tests, 0 passed, 5 failed, 0 timed out, 0.2s
-fail css/css-position/parsing/bottom-invalid.html @wpt.css 3 tests, 0 passed, 3 failed, 0 timed out, 0.2s
-fail css/css-position/parsing/inset-computed.html @wpt.css 20 tests, 0 passed, 20 failed, 0 timed out, 0.2s
-fail css/css-position/parsing/inset-valid.html @wpt.css 50 tests, 0 passed, 50 failed, 0 timed out, 0.3s
-fail css/css-position/parsing/left-computed.html @wpt.css 5 tests, 0 passed, 5 failed, 0 timed out, 0.2s
-fail css/css-position/parsing/left-invalid.html @wpt.css 3 tests, 0 passed, 3 failed, 0 timed out, 0.2s
-fail css/css-position/parsing/position-invalid.html @wpt.css 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
-fail css/css-position/parsing/right-computed.html @wpt.css 5 tests, 0 passed, 5 failed, 0 timed out, 0.2s
-fail css/css-position/parsing/right-invalid.html @wpt.css 3 tests, 0 passed, 3 failed, 0 timed out, 0.2s
-fail css/css-position/parsing/top-computed.html @wpt.css 5 tests, 0 passed, 5 failed, 0 timed out, 0.2s
-fail css/css-position/parsing/top-invalid.html @wpt.css 3 tests, 0 passed, 3 failed, 0 timed out, 0.2s
-fail css/css-position/parsing/z-index-computed.html @wpt.css 3 tests, 0 passed, 3 failed, 0 timed out, 0.2s
-fail css/css-position/parsing/z-index-positioned-computed.html @wpt.css 3 tests, 0 passed, 3 failed, 0 timed out, 0.2s
 fail css/css-position/position-absolute-abspos-table-dynamic.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
 fail css/css-position/position-absolute-container-dynamic-002.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
 fail css/css-position/position-absolute-crash-chrome-005.html @wpt.css 1 tests, 0 passed, 0 failed, 1 timed out, 0.2s

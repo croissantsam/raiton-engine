@@ -327,6 +327,32 @@ export function finalizeComputedItems(
       }
     }
   }
+  var insetComputedNames = [
+    'top',
+    'right',
+    'bottom',
+    'left',
+    'inset-block-start',
+    'inset-block-end',
+    'inset-inline-start',
+    'inset-inline-end',
+  ];
+  for (
+    var insetComputedIndex = 0;
+    insetComputedIndex < insetComputedNames.length;
+    insetComputedIndex++
+  ) {
+    var insetComputedName = insetComputedNames[insetComputedIndex]!;
+    var insetComputedPosition = find(items, insetComputedName);
+    if (insetComputedPosition === -1) continue;
+    var insetComputedRaw = String(items[insetComputedPosition]!.value).trim();
+    if (!/^(?:calc|min|max|clamp)\(/i.test(insetComputedRaw)) continue;
+    if (mathValueKind(insetComputedRaw) !== 'length') continue;
+    var insetComputedPx = evaluateLengthText(insetComputedRaw, flexCtx, element);
+    if (insetComputedPx !== null) {
+      items[insetComputedPosition]!.value = fmtComputedNumber(insetComputedPx) + 'px';
+    }
+  }
   var blockStepSizePosition = find(items, 'block-step-size');
   if (blockStepSizePosition !== -1) {
     var blockStepSizeRaw = String(items[blockStepSizePosition]!.value).trim();

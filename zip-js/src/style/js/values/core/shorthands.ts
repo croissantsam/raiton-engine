@@ -12,7 +12,7 @@ import {
   normalizeLength,
   numericToken,
 } from './normalize-length';
-import { canonicalMathFunction } from './math-canonical';
+import { canonicalMathFunction, canonicalMathValue, mathValueKind } from './math-canonical';
 import type { StyleCtx, SvgDef } from './state';
 import type { StyleItem } from './computed-values';
 import {
@@ -82,6 +82,8 @@ export function isShorthand(name: string): boolean {
     name === 'padding' ||
     name === 'container' ||
     name === 'grid-template' ||
+    name === 'inset-block' ||
+    name === 'inset-inline' ||
     name === 'scroll-timeline' ||
     name === 'view-timeline' ||
     name === 'overflow' ||
@@ -111,6 +113,8 @@ export function isShorthand(name: string): boolean {
 
 export function shorthandLonghands(name: string): string[] | null {
   if (name === 'gap') return ['row-gap', 'column-gap'];
+  if (name === 'inset-block') return ['inset-block-start', 'inset-block-end'];
+  if (name === 'inset-inline') return ['inset-inline-start', 'inset-inline-end'];
   if (name === 'place-content') return ['align-content', 'justify-content'];
   if (name === 'place-items') return ['align-items', 'justify-items'];
   if (name === 'place-self') return ['align-self', 'justify-self'];
@@ -824,6 +828,28 @@ function expandSizeShorthand(
   ];
 }
 
+function prepareInsetComponent(text: string): string | null {
+  var lower = text.toLowerCase();
+  if (WIDE.test(lower)) return lower;
+  if (/var\(|env\(|attr\(/.test(lower)) return text;
+  if (lower === 'auto') return 'auto';
+  if (/^(?:calc|min|max|clamp|progress)\(/i.test(text)) {
+    if (!balanced(text) || text.charAt(text.length - 1) !== ')') return null;
+    var kind = mathValueKind(text);
+    if (kind !== 'length' && kind !== 'percentage' && kind !== 'mixed') return null;
+    var canonical = canonicalMathValue(text);
+    return canonical === null ? text : canonical;
+  }
+  var match = numericToken(text);
+  if (match === null) return null;
+  var number = Number(match[1]);
+  if (!isFinite(number)) return null;
+  var unit = match[2]!.toLowerCase();
+  if (unit === '') return number === 0 ? '0px' : null;
+  if (unit !== '%' && !isLengthUnit(unit)) return null;
+  return fmtNum(number) + unit;
+}
+
 export function expandShorthand(name: string, text: string): Array<[string, string]> | null {
   var trimmed = text.trim();
   var lower = trimmed.toLowerCase();
@@ -863,6 +889,28 @@ export function expandShorthand(name: string, text: string): Array<[string, stri
   }
   if (name === 'timeline-trigger-active-range') {
     return expandTimelineTriggerActiveRange(trimmed);
+  }
+  if (name === 'inset-block' || name === 'inset-inline') {
+    var insetNames = shorthandLonghands(name)!;
+    if (WIDE.test(lower)) {
+      return [
+        [insetNames[0]!, lower],
+        [insetNames[1]!, lower],
+      ];
+    }
+    var insetTokens = splitValueTokens(trimmed);
+    if (insetTokens.length === 0 || insetTokens.length > 2) return null;
+    var insetValues: string[] = [];
+    for (var ii = 0; ii < insetTokens.length; ii++) {
+      if (WIDE.test(insetTokens[ii]!.toLowerCase())) return null;
+      var preparedInset = prepareInsetComponent(insetTokens[ii]!);
+      if (preparedInset === null) return null;
+      insetValues.push(preparedInset);
+    }
+    return [
+      [insetNames[0]!, insetValues[0]!],
+      [insetNames[1]!, insetValues.length > 1 ? insetValues[1]! : insetValues[0]!],
+    ];
   }
   if (name === 'margin' || name === 'padding') {
     if (WIDE.test(lower)) {

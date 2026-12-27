@@ -1068,3 +1068,5 @@ down as a gap and the next cluster starts.
 - Grid-lanes parsing (2026-12-27): added `fit-tolerance`, `grid-lanes-direction`, `grid-lanes-pack` and the `grid-lanes` shorthand. Added computed values, track `calc()` normalization and shorthand serialization. All 15 testharness files in `css/css-grid/grid-lanes/tentative/parsing` pass. The `css/` count moves to 17,543 pass and 15,624 fail; the global count moves to 33,550 pass and 26,003 fail.
 
 - HDR color parsing (2026-12-27): added `color()` support for `rec2100-pq`, `rec2100-hlg` and `rec2100-linear`, with percentage normalization, `none`, alpha clamping, and math evaluation for specified and computed values. All `css/css-color-hdr/parsing` files pass. The `css/` count moves to 17,806 pass and 15,361 fail; the global count moves to 33,813 pass and 25,740 fail.
+
+- Position parsing (2026-12-27): added `position` keyword validation, logical inset longhands and `inset-block` / `inset-inline` shorthands. Computed pure-length offset math now resolves to pixels. All `css/css-position/parsing` files pass. The `css/` count moves to 17,916 pass and 15,251 fail; the global count moves to 33,923 pass and 25,630 fail.
