@@ -232,6 +232,7 @@ function byProperty(frames: ComputedKeyframe[]): Record<string, KeyframeRecord[]
         offset: frame.computedOffset,
         value: value === undefined || value === null ? null : String(value),
         composite: frame.composite,
+        easing: frame.easing,
       });
     }
   }

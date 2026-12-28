@@ -164,6 +164,68 @@ function decodeCssString(text: string): string {
   return out;
 }
 
+// Returns true when a code point is a non-ASCII ident code point from CSS
+// Syntax Level 3 (the ranges added for non-ASCII identifiers).
+function isNonAsciiIdentCodePoint(cp: number): boolean {
+  return (
+    cp === 0xb7 ||
+    (cp >= 0xc0 && cp <= 0xd6) ||
+    (cp >= 0xd8 && cp <= 0xf6) ||
+    (cp >= 0xf8 && cp <= 0x37d) ||
+    (cp >= 0x37f && cp <= 0x1fff) ||
+    (cp >= 0x200c && cp <= 0x200d) ||
+    (cp >= 0x203f && cp <= 0x2040) ||
+    (cp >= 0x2070 && cp <= 0x218f) ||
+    (cp >= 0x2c00 && cp <= 0x2fef) ||
+    (cp >= 0x3001 && cp <= 0xd7ff) ||
+    (cp >= 0xf900 && cp <= 0xfdcf) ||
+    (cp >= 0xfdf0 && cp <= 0xfffd) ||
+    (cp >= 0x10000 && cp <= 0x1ffff)
+  );
+}
+
+// Validates a CSS ident sequence, allowing the non-ASCII ident code points.
+function isCssIdent(text: string): boolean {
+  if (text === '') return false;
+  var cp = text.codePointAt(0)!;
+  var index: number;
+  if (text.charAt(0) === '-') {
+    if (text.length === 1) return false;
+    if (text.charAt(1) === '-') {
+      index = 2;
+      while (index < text.length) {
+        var next = text.codePointAt(index)!;
+        var size = next > 0xffff ? 2 : 1;
+        if (!/[A-Za-z0-9_-]/.test(String.fromCodePoint(next)) && !isNonAsciiIdentCodePoint(next)) {
+          return false;
+        }
+        index += size;
+      }
+      return true;
+    }
+    cp = text.codePointAt(1)!;
+    index = 1;
+    if (!/[A-Za-z_]/.test(String.fromCodePoint(cp)) && !isNonAsciiIdentCodePoint(cp)) {
+      return false;
+    }
+    index += cp > 0xffff ? 2 : 1;
+  } else {
+    if (!/[A-Za-z_]/.test(String.fromCodePoint(cp)) && !isNonAsciiIdentCodePoint(cp)) {
+      return false;
+    }
+    index = cp > 0xffff ? 2 : 1;
+  }
+  while (index < text.length) {
+    var code = text.codePointAt(index)!;
+    var width = code > 0xffff ? 2 : 1;
+    if (!/[A-Za-z0-9_-]/.test(String.fromCodePoint(code)) && !isNonAsciiIdentCodePoint(code)) {
+      return false;
+    }
+    index += width;
+  }
+  return true;
+}
+
 function prepareKeyframesNamePart(part: string): string | null {
   if (part === '') return null;
   var first = part.charAt(0);
@@ -183,7 +245,7 @@ function prepareKeyframesNamePart(part: string): string | null {
     if (KEYFRAMES_RESERVED[unescapedLower] === true) return null;
     return escapeIdentifier(unescaped);
   }
-  if (!/^(?:--|-?[A-Za-z_])[A-Za-z0-9_-]*$/.test(part)) return null;
+  if (!isCssIdent(part)) return null;
   var lower = part.toLowerCase();
   if (lower === 'none') return 'none';
   if (KEYFRAMES_RESERVED[lower] === true) return null;

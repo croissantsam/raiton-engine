@@ -1,5 +1,6 @@
 import { host as zipHost } from 'zip:host';
 import type { ColorValue, EvalFrame, NumericToken } from './types';
+import { parseEasing } from './timing';
 
 export var NAMED_COLORS: Record<string, number[]> = {
   black: [0, 0, 0],
@@ -358,5 +359,8 @@ export function evaluateFrames(
   }
   if (left.offset === right.offset) return effective(right);
   var local = (progress - left.offset) / (right.offset - left.offset);
+  if (local !== 1 && left.easing !== undefined && left.easing !== null && left.easing !== '') {
+    local = parseEasing(left.easing)(local);
+  }
   return interpolateValues(effective(left), effective(right), local, prop);
 }

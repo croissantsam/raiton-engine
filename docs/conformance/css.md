@@ -2,7 +2,7 @@
 
 [Back to the conformance index](README.md)
 
-34,954 test files: 20,672 pass, 12,509 fail, 1,623 skip, 150 not run. Remaining: 14,282 (50.9 % of all remaining).
+34,954 test files: 20,728 pass, 12,453 fail, 1,623 skip, 150 not run. Remaining: 14,226 (50.8 % of all remaining).
 
 Run of 2026-12-28 at WPT `3d7a5a5`. The scope and rules are in the [conformance index](README.md).
 
@@ -37,7 +37,7 @@ From the recorded area results. Each scope runs alone with `tests/tools/run-subd
 | `css/css-counter-styles` | 336 / 63 / 24 | 0 / 16 / 0 |
 | `css/css-device-adapt` | — | 7 / 0 / 0 |
 | `css/css-display` | 70 / 153 / 3 | 10 / 37 / 0 |
-| `css/css-easing` | — | 1 / 12 / 0 |
+| `css/css-easing` | — | 13 / 0 / 0 |
 | `css/css-env` | — | 13 / 0 / 0 |
 | `css/css-exclusions` | 0 / 4 / 0 | 0 / 8 / 0 |
 | `css/css-flexbox` | 667 / 318 / 46 | 59 / 334 / 0 |
@@ -79,7 +79,7 @@ From the recorded area results. Each scope runs alone with `tests/tools/run-subd
 | `css/css-size-adjust` | — | 4 / 1 / 0 |
 | `css/css-sizing` | 311 / 215 / 92 | 16 / 209 / 4 |
 | `css/css-style-attr` | 13 / 1 / 2 | — |
-| `css/css-syntax` | 1 / 0 / 0 | 2 / 44 / 0 |
+| `css/css-syntax` | 1 / 0 / 0 | 46 / 0 / 0 |
 | `css/css-tables` | 107 / 65 / 6 | 17 / 128 / 0 |
 | `css/css-text` | 1119 / 418 / 63 | 151 / 233 / 0 |
 | `css/css-text-decor` | 144 / 182 / 13 | 13 / 35 / 0 |
@@ -103,7 +103,7 @@ From the recorded area results. Each scope runs alone with `tests/tools/run-subd
 | `css/motion` | 61 / 46 / 0 | 6 / 41 / 0 |
 | `css/printing` | 25 / 9 / 8 | — |
 | `css/selectors` | 154 / 58 / 17 | 27 / 284 / 4 |
-| **Total** | **15250 / 9800 / 1547** | **1123 / 6962 / 463** |
+| **Total** | **15250 / 9800 / 1547** | **1179 / 6906 / 463** |
 
 </details>
 

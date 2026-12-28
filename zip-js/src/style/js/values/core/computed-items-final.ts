@@ -32,7 +32,7 @@ import {
   computeScale,
 } from './transform-props';
 import { fmtComputedNumber, fmtNum, normalizeLength, numericToken } from './normalize-length';
-import { normalizeEasing } from './easing';
+import { computedEasing } from './easing';
 import { canonicalMathValue, mathValueKind } from './math-canonical';
 import {
   evaluateAngleDegrees,
@@ -495,35 +495,18 @@ export function finalizeComputedItems(
     var tfPos = find(items, timingNames[tf]!);
     if (tfPos === -1) continue;
     var tfRaw = String(items[tfPos]!.value).trim();
-    if (tfRaw.indexOf('(') === -1) continue;
-    var tfParts = tfRaw.split(/,(?![^(]*\))/);
-    var tfOut: string[] = [];
-    var tfChanged = false;
-    for (var tfi = 0; tfi < tfParts.length; tfi++) {
-      var tfPart = tfParts[tfi]!.trim();
-      if (tfPart.toLowerCase().indexOf('steps(') === 0) {
-        var open = tfPart.indexOf('(');
-        var inner = tfPart.slice(open + 1, -1);
-        var comma = inner.indexOf(',');
-        var countText = (comma === -1 ? inner : inner.slice(0, comma)).trim();
-        var rest = comma === -1 ? '' : inner.slice(comma);
-        if (countText.indexOf('(') !== -1) {
-          var evaluatedCount = evaluateMathNumberText(countText, flexCtx, element, true);
-          if (evaluatedCount !== null && isFinite(evaluatedCount)) {
-            var countValue = Math.max(1, Math.trunc(evaluatedCount));
-            if (rest.toLowerCase().indexOf('jump-none') !== -1 && countValue < 2) countValue = 2;
-            var rebuilt = normalizeEasing('steps(' + countValue + rest + ')');
-            if (rebuilt !== null) {
-              tfOut.push(rebuilt);
-              tfChanged = true;
-              continue;
-            }
-          }
-        }
-      }
-      tfOut.push(tfPart);
-    }
-    if (tfChanged) items[tfPos]!.value = tfOut.join(', ');
+    if (WIDE_COMPUTED_LOWER[tfRaw.toLowerCase()] === true) continue;
+    var tfComputed = computedEasing(
+      tfRaw,
+      function (raw: string): number | null {
+        return evaluateMathNumberText(raw, flexCtx, element, false);
+      },
+      function (raw: string): number | null {
+        var percent = evaluateMathNumberText(raw, flexCtx, element, true);
+        return percent === null ? null : percent * 100;
+      },
+    );
+    if (tfComputed !== null) items[tfPos]!.value = tfComputed;
   }
   var iterationPosition = find(items, 'animation-iteration-count');
   if (iterationPosition !== -1) {

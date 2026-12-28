@@ -14,6 +14,7 @@ function splitDescriptorList(source: string): string[] {
   var brackets = 0;
   var braces = 0;
   var quote = '';
+  var fresh = true;
   while (index < source.length) {
     var ch = source.charAt(index);
     if (quote !== '') {
@@ -30,6 +31,60 @@ function splitDescriptorList(source: string): string[] {
       index = close === -1 ? source.length : close + 2;
       continue;
     }
+    if (ch === ' ' || ch === '\t' || ch === '\n' || ch === '\r' || ch === '\f') {
+      index++;
+      continue;
+    }
+    // An at-rule inside a descriptor list is skipped up to its `;` or the end
+    // of its block; the descriptors after it still parse.
+    if (fresh && ch === '@') {
+      index++;
+      var atParens = 0;
+      var atBrackets = 0;
+      var atBraces = 0;
+      var atQuote = '';
+      while (index < source.length) {
+        var atChar = source.charAt(index);
+        if (atQuote !== '') {
+          if (atChar === '\\') {
+            index += 2;
+            continue;
+          }
+          if (atChar === atQuote) atQuote = '';
+          index++;
+          continue;
+        }
+        if (source.slice(index, index + 2) === '/*') {
+          var atClose = source.indexOf('*/', index + 2);
+          index = atClose === -1 ? source.length : atClose + 2;
+          continue;
+        }
+        if (atChar === '"' || atChar === "'") {
+          atQuote = atChar;
+          index++;
+          continue;
+        }
+        if (atChar === '(') atParens++;
+        else if (atChar === ')') atParens = Math.max(0, atParens - 1);
+        else if (atChar === '[') atBrackets++;
+        else if (atChar === ']') atBrackets = Math.max(0, atBrackets - 1);
+        else if (atChar === '{') atBraces++;
+        else if (atChar === '}') {
+          if (atBraces > 0) atBraces--;
+          index++;
+          if (atBraces === 0 && atParens === 0 && atBrackets === 0) break;
+          continue;
+        } else if (atChar === ';' && atParens === 0 && atBrackets === 0 && atBraces === 0) {
+          index++;
+          break;
+        }
+        index++;
+      }
+      start = index;
+      fresh = true;
+      continue;
+    }
+    fresh = false;
     if (ch === '"' || ch === "'") {
       quote = ch;
       index++;
@@ -48,6 +103,7 @@ function splitDescriptorList(source: string): string[] {
     if (ch === ';' && parens === 0 && brackets === 0 && braces === 0) {
       parts.push(source.slice(start, index));
       start = index + 1;
+      fresh = true;
     }
     index++;
   }

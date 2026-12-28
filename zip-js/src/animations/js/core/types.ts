@@ -16,11 +16,13 @@ export interface KeyframeRecord {
   offset: number;
   value: unknown;
   composite: string;
+  easing?: string;
 }
 export interface EvalFrame {
   offset: number;
   value: unknown;
   composite?: string | null;
+  easing?: string | null;
 }
 export interface KeyframeFrame {
   offset: number;

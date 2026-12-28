@@ -61,6 +61,41 @@ export function animationsApply(element: HookElement): boolean {
   );
 }
 
+function resolveMapVars(map: Record<string, string>): void {
+  var names = Object.keys(map);
+  var hasVar = false;
+  for (var n = 0; n < names.length; n++) {
+    if (map[names[n]!]!.indexOf('var(') !== -1) {
+      hasVar = true;
+      break;
+    }
+  }
+  if (!hasVar) return;
+  var pattern = /var\(\s*(--[A-Za-z0-9_-]+)\s*(?:,\s*([^()]*(?:\([^()]*\)[^()]*)*))?\)/g;
+  for (var pass = 0; pass < 8; pass++) {
+    var changed = false;
+    for (var i = 0; i < names.length; i++) {
+      var key = names[i]!;
+      if (key.slice(0, 2) === '--') continue;
+      var value = map[key]!;
+      if (value.indexOf('var(') === -1) continue;
+      var replaced = value.replace(
+        pattern,
+        function (_match: string, name: string, fallback?: string) {
+          if (map[name] !== undefined) return map[name]!;
+          if (fallback !== undefined) return fallback.trim();
+          return '';
+        },
+      );
+      if (replaced !== value) {
+        map[key] = replaced;
+        changed = true;
+      }
+    }
+    if (!changed) break;
+  }
+}
+
 export function animMap(
   element: HookElement,
   inlineMap: (target: HookElement | null | undefined) => Record<string, string>,
@@ -74,6 +109,7 @@ export function animMap(
       if (map[name] === undefined) map[name] = sheetMap[name]!;
     }
   }
+  resolveMapVars(map);
   expandAnimationShorthand(map);
   return map;
 }
