@@ -1,3 +1,4 @@
+import { host as zipHost } from 'zip:host';
 import { S } from './state';
 import type { StyleItem } from './computed-values-types';
 import { setupComputedItems } from './computed-items-setup';
@@ -39,6 +40,28 @@ export function computedItemsInner(element: Element, pseudo: string): StyleItem[
         if (pseudoItems[pseudoIndex]!.name === 'content') hasContent = true;
       }
       if (!hasContent) cascadePut(pseudoItems, 'content', 'none', false);
+      if (typeof zipHost.__zipSvgAnimatedValue === 'function') {
+        for (var animPseudoIndex = 0; animPseudoIndex < pseudoItems.length; animPseudoIndex++) {
+          var animPseudoItem = pseudoItems[animPseudoIndex]!;
+          try {
+            var animPseudoRaw = (
+              zipHost.__zipSvgAnimatedValue as unknown as (
+                target: Element,
+                property: string,
+                pseudo: string,
+              ) => string | null
+            )(element, animPseudoItem.name, pseudo);
+            if (
+              animPseudoRaw !== null &&
+              animPseudoRaw !== undefined &&
+              String(animPseudoRaw).trim() !== '' &&
+              !animPseudoItem.important
+            ) {
+              animPseudoItem.value = String(animPseudoRaw).trim();
+            }
+          } catch (error) {}
+        }
+      }
       var pseudoColor = find(pseudoItems, 'color');
       if (pseudoColor !== -1) {
         var rawColor = String(pseudoItems[pseudoColor]!.value).trim();

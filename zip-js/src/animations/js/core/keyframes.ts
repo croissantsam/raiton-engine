@@ -100,9 +100,13 @@ export function cssKeyframesFor(element: KeyframeOwner, name: string): KeyframeF
   return null;
 }
 
-export function stylesheetAnimationMap(element: KeyframeOwner): Record<string, string> | null {
+export function stylesheetAnimationMap(
+  element: KeyframeOwner,
+  pseudo?: string,
+): Record<string, string> | null {
   var document_ = element.ownerDocument || globalThis.document;
   if (!document_ || typeof document_.querySelectorAll !== 'function') return null;
+  var pseudoText = pseudo === undefined ? '' : pseudo;
   var map = Object.create(null) as Record<string, string>;
   var found = false;
   var styleText = documentStyleText(document_ as unknown as { querySelectorAll(selectors: string): NodeListOf<Element> });
@@ -144,6 +148,12 @@ export function stylesheetAnimationMap(element: KeyframeOwner): Record<string, s
       for (var s = 0; s < selectors.length; s++) {
         var selector = selectors[s]!.trim();
         if (selector === '') continue;
+        if (pseudoText !== '') {
+          if (selector.slice(-pseudoText.length) !== pseudoText) continue;
+          selector = selector.slice(0, selector.length - pseudoText.length).trim();
+          if (selector === '') selector = '*';
+          if (selector.slice(-8) === '::before' || selector.slice(-7) === '::after') continue;
+        }
         try {
           if (typeof element.matches === 'function' && element.matches(selector)) {
             matched = true;
@@ -201,20 +211,19 @@ export function expandAnimationShorthand(map: Record<string, string>): void {
       lower === 'ease-in-out'
     ) {
       timing = token;
+    } else if (lower === 'paused' || lower === 'running') {
+      if (map['animation-play-state'] === undefined) map['animation-play-state'] = lower;
+    } else if (lower === 'infinite') {
+      if (map['animation-iteration-count'] === undefined) map['animation-iteration-count'] = lower;
     } else if (
-      lower === 'paused' ||
-      lower === 'running' ||
-      lower === 'infinite' ||
       lower === 'normal' ||
       lower === 'reverse' ||
       lower === 'alternate' ||
-      lower === 'alternate-reverse' ||
-      lower === 'forwards' ||
-      lower === 'backwards' ||
-      lower === 'both' ||
-      lower === 'none'
+      lower === 'alternate-reverse'
     ) {
-      continue;
+      if (map['animation-direction'] === undefined) map['animation-direction'] = lower;
+    } else if (lower === 'forwards' || lower === 'backwards' || lower === 'both' || lower === 'none') {
+      if (map['animation-fill-mode'] === undefined) map['animation-fill-mode'] = lower;
     } else {
       name = token;
     }

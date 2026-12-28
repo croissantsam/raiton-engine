@@ -10,12 +10,18 @@ import { rawCurrent } from './lifecycle';
 import type { AnimationInternal } from './animation-types';
 import { syncCssAnimations } from './css-animations';
 
-export function webAnimationValue(element: BasicElement, prop: string): string | null {
-  syncCssAnimations(element);
+export function webAnimationValue(
+  element: BasicElement,
+  prop: string,
+  pseudo?: string,
+): string | null {
+  syncCssAnimations(element, pseudo);
+  var wantedPseudo = pseudo === undefined ? '' : pseudo;
   var records = WA.get(element) as unknown as
     | Array<{
         _effect?: {
           _byProperty?: Record<string, unknown>;
+          _pseudoElement?: string | null;
         } | null;
         _timeline?: { _progress?: unknown } | null;
         _rangeStart?: number;
@@ -28,6 +34,8 @@ export function webAnimationValue(element: BasicElement, prop: string): string |
     var animation = records[index]!;
     var effect = animation._effect;
     if (effect === undefined || effect === null || !effect._byProperty) continue;
+    var effectPseudo = effect._pseudoElement || '';
+    if (effectPseudo !== wantedPseudo) continue;
     var propertyFrames = effect._byProperty[prop] as
       | Parameters<typeof evaluateFrames>[0]
       | undefined;

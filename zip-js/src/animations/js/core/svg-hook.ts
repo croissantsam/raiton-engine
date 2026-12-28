@@ -11,11 +11,13 @@ import { hasCssAnimations } from './css-animations';
 export function animatedValue(
   element: BasicElement | null | undefined,
   name: unknown,
+  pseudo?: string,
 ): string | null {
   if (!element || typeof element !== 'object' || element.nodeType !== 1) return null;
   var prop = hookName(name);
-  var value = webAnimationValue(element, prop);
+  var value = webAnimationValue(element, prop, pseudo);
   if (value !== null && value !== undefined) return value;
+  if (pseudo !== undefined && pseudo !== '') return null;
   if ((zipHost.__zipSkipCssAnimationLookup as unknown as boolean) === true) return null;
   if (!hasCssAnimations(element)) value = cssAnimationValue(element, prop);
   else value = null;

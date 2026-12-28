@@ -1223,7 +1223,6 @@ fail css/css-contain/content-visibility/media-events-deferred-in-skipped-iframe.
 fail css/css-contain/content-visibility/media-events-deferred-while-skipped.html @wpt.css 2 tests, 0 passed, 2 failed, 0 timed out, 0.1s
 fail css/css-contain/content-visibility/media-events-not-deferred-for-auto.html @wpt.css 1 tests, 0 passed, 0 failed, 1 timed out, 0.1s
 fail css/css-contain/inheritance.html @wpt.css 2 tests, 0 passed, 2 failed, 0 timed out, 0.1s
-fail css/css-content/content-animation.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
 fail css/css-content/content-no-interpolation.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
 skip css/css-counter-styles/counter-style-at-rule/speak-as-manual.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.0s
 fail css/css-display/accessibility/display-contents-role-and-label.html @wpt.css 112 tests, 0 passed, 112 failed, 0 timed out, 6.3s
@@ -2640,10 +2639,7 @@ fail css/css-link-params/link-parameters-typed.html @wpt.css 15 tests, 4 passed,
 fail css/css-link-params/url-modifier-param-typed.html @wpt.css 3 tests, 1 passed, 2 failed, 0 timed out, 0.1s
 fail css/css-lists/animations/list-style-image-interpolation.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
 fail css/css-lists/css-lists-no-interpolation.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.1s
-fail css/css-lists/list-and-margin-collapse-001.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
-fail css/css-lists/list-and-margin-collapse-002.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s
 fail css/css-lists/list-style-type-transition-tree-scope-custom-ident.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
-fail css/css-lists/list-style-type-transition-tree-scope-keyword.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
 fail css/css-logical/animation-001.html @wpt.css 24 tests, 0 passed, 24 failed, 0 timed out, 0.2s
 fail css/css-logical/animation-002.html @wpt.css 15 tests, 0 passed, 15 failed, 0 timed out, 0.2s
 fail css/css-logical/animation-003.tentative.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
@@ -2668,8 +2664,6 @@ fail css/css-logical/logicalprops-block-size-vlr.html @wpt.css 8 tests, 0 passed
 fail css/css-logical/logicalprops-block-size.html @wpt.css 8 tests, 0 passed, 8 failed, 0 timed out, 0.2s
 fail css/css-logical/logicalprops-inline-size-vlr.html @wpt.css 8 tests, 0 passed, 8 failed, 0 timed out, 0.2s
 fail css/css-logical/logicalprops-inline-size.html @wpt.css 8 tests, 0 passed, 8 failed, 0 timed out, 0.3s
-fail css/css-logical/logicalprops-with-variables-revert.html @wpt.css 6 tests, 0 passed, 6 failed, 0 timed out, 0.1s
-fail css/css-logical/logicalprops-with-variables.html @wpt.css 12 tests, 0 passed, 12 failed, 0 timed out, 0.1s
 fail css/css-masking/animations/clip-composition.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
 fail css/css-masking/animations/clip-interpolation.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.1s
 fail css/css-masking/animations/clip-path-composition.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.1s

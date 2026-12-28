@@ -238,6 +238,28 @@ export function placeInlineHtml(
   layoutHtmlChildren(child, box, childPositioned, boxes, viewport);
 }
 
+function hasListMarker(element: TreeNode): boolean {
+  if (styleValue(element, 'display').toLowerCase() !== 'list-item') return false;
+  var image = styleValue(element, 'list-style-image').toLowerCase();
+  if (image !== '' && image !== 'none') return true;
+  var type = styleValue(element, 'list-style-type').toLowerCase();
+  return type !== 'none';
+}
+
+function collapsesTopMargin(parent: TreeNode, parentBox: FlowBox): boolean {
+  if (parent.namespaceURI !== HTML_NS) return false;
+  if (parentBox.border.top > 0 || parentBox.padding.top > 0) return false;
+  var display = styleValue(parent, 'display').toLowerCase();
+  if (display !== '' && display !== 'block' && display !== 'list-item') return false;
+  var height = styleValue(parent, 'height').toLowerCase();
+  if (height !== '' && height !== 'auto') return false;
+  var overflow = styleValue(parent, 'overflow').toLowerCase();
+  if (overflow !== '' && overflow !== 'visible' && overflow !== 'visible visible') return false;
+  var overflowY = styleValue(parent, 'overflow-y').toLowerCase();
+  if (overflowY !== '' && overflowY !== 'visible') return false;
+  return true;
+}
+
 export function layoutHtmlChildren(
   parent: TreeNode,
   parentBox: FlowBox,
@@ -355,23 +377,54 @@ export function layoutHtmlChildren(
         continue;
       }
       flushLine();
+      var collapseFirstChild = false;
       if (!childOutOfFlow) {
         var childMargin = parseSides(child, 'margin', parentBox.contentWidth, 0);
         if (child.localName === 'body' && !hasMarginDeclaration(child)) {
           childMargin = { top: 8, right: 8, bottom: 8, left: 8 };
         }
-        if (havePrevious) {
-          flowY -= Math.min(previousBottom, childMargin.top);
+        if (
+          !havePrevious &&
+          line.items.length === 0 &&
+          flowY === parentBox.contentY &&
+          collapsesTopMargin(parent, parentBox)
+        ) {
+          flowY -= childMargin.top;
+          collapseFirstChild = true;
         }
+      }
+      var flowBefore = flowY;
+      if (!childOutOfFlow && havePrevious) {
+        flowY -= Math.min(previousBottom, childMargin.top);
       }
       var nextFlowY = layoutBlock(child, parentBox, flowY, positionedAncestor, boxes, viewport);
       if (!childOutOfFlow) {
-        flowY = nextFlowY;
         var ownMargin = parseSides(child, 'margin', parentBox.contentWidth, 0);
         if (child.localName === 'body' && !hasMarginDeclaration(child)) {
           ownMargin = { top: 8, right: 8, bottom: 8, left: 8 };
         }
-        previousBottom = ownMargin.bottom;
+        var childBox = boxes.get(child);
+        var collapsesThrough =
+          !collapseFirstChild &&
+          childBox !== undefined &&
+          childBox.height === 0 &&
+          childBox.border.top === 0 &&
+          childBox.border.bottom === 0 &&
+          childBox.padding.top === 0 &&
+          childBox.padding.bottom === 0 &&
+          !hasListMarker(child);
+        if (collapsesThrough) {
+          var combinedBottom = Math.max(
+            havePrevious ? previousBottom : 0,
+            childMargin === undefined ? 0 : childMargin.top,
+            ownMargin.bottom,
+          );
+          flowY = flowBefore - (havePrevious ? previousBottom : 0) + combinedBottom;
+          previousBottom = combinedBottom;
+        } else {
+          flowY = nextFlowY;
+          previousBottom = ownMargin.bottom;
+        }
         havePrevious = true;
       }
     }

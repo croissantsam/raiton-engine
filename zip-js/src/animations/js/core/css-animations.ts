@@ -32,6 +32,26 @@ interface CssAnimationRecord {
 }
 
 var CSS_RECORDS = new WeakMap<object, CssAnimationRecord>();
+var CSS_RECORDS_PSEUDO = new WeakMap<object, Record<string, CssAnimationRecord>>();
+
+function recordFor(element: object, pseudo: string): CssAnimationRecord | undefined {
+  if (pseudo === '') return CSS_RECORDS.get(element);
+  var map = CSS_RECORDS_PSEUDO.get(element);
+  return map === undefined ? undefined : map[pseudo];
+}
+
+function setRecord(element: object, pseudo: string, record: CssAnimationRecord): void {
+  if (pseudo === '') {
+    CSS_RECORDS.set(element, record);
+    return;
+  }
+  var map = CSS_RECORDS_PSEUDO.get(element);
+  if (map === undefined) {
+    map = Object.create(null) as Record<string, CssAnimationRecord>;
+    CSS_RECORDS_PSEUDO.set(element, map);
+  }
+  map[pseudo] = record;
+}
 
 function splitList(value: string | undefined): string[] {
   if (value === undefined || value === '') return [];
@@ -76,7 +96,19 @@ function shorthandName(value: string | undefined, axisToken: string | undefined)
   return '';
 }
 
-function mapFor(element: Element): Record<string, string> {
+function mapFor(element: Element, pseudo?: string): Record<string, string> {
+  if (pseudo !== undefined && pseudo !== '') {
+    return animMap(
+      element as never,
+      function () {
+        return {};
+      } as never,
+      function (target: unknown) {
+        return stylesheetAnimationMap(target as never, pseudo);
+      } as never,
+      expandAnimationShorthand,
+    );
+  }
   return animMap(element as never, inlineMap as never, stylesheetAnimationMap as never, expandAnimationShorthand);
 }
 
@@ -271,6 +303,8 @@ function needsWebAnimation(map: Record<string, string>): boolean {
   }
   var duration = (map['animation-duration'] || '').trim();
   if (duration.toLowerCase() === 'auto' || duration.endsWith('%')) return true;
+  var playState = (map['animation-play-state'] || '').trim().toLowerCase();
+  if (playState.indexOf('paused') !== -1) return true;
   return false;
 }
 
@@ -284,29 +318,35 @@ function cancelRecord(record: CssAnimationRecord): void {
 
 var CSS_SYNCING = new WeakSet<object>();
 
-export function syncCssAnimations(rawElement: unknown): void {
+export function syncCssAnimations(rawElement: unknown, pseudo?: string): void {
   if (rawElement === null || rawElement === undefined || typeof rawElement !== 'object') return;
   var key = rawElement as object;
   if (CSS_SYNCING.has(key)) return;
   CSS_SYNCING.add(key);
   try {
-    syncCssAnimationsInner(rawElement);
+    if (pseudo === undefined) {
+      syncCssAnimationsInner(rawElement, '');
+      syncCssAnimationsInner(rawElement, '::before');
+      syncCssAnimationsInner(rawElement, '::after');
+    } else {
+      syncCssAnimationsInner(rawElement, pseudo);
+    }
   } finally {
     CSS_SYNCING.delete(key);
   }
 }
 
-function syncCssAnimationsInner(rawElement: unknown): void {
+function syncCssAnimationsInner(rawElement: unknown, pseudo: string): void {
   if (rawElement === null || rawElement === undefined || typeof rawElement !== 'object') return;
   var element = rawElement as Element;
   if ((element as unknown as { nodeType?: number }).nodeType !== 1) return;
-  var map = mapFor(element);
+  var map = mapFor(element, pseudo);
   var names = animNames(map);
   if (names.length === 0) {
-    var old = CSS_RECORDS.get(element as object);
-    if (old !== undefined) {
-      cancelRecord(old);
-      CSS_RECORDS.set(element as object, { signature: '', animations: [] });
+    var oldEmpty = recordFor(element as object, pseudo);
+    if (oldEmpty !== undefined) {
+      cancelRecord(oldEmpty);
+      setRecord(element as object, pseudo, { signature: '', animations: [] });
     }
     return;
   }
@@ -353,7 +393,7 @@ function syncCssAnimationsInner(rawElement: unknown): void {
   );
   var baseSignature = signatureParts.join('\u0001');
   var signature = baseSignature + '\u0001' + rangeStartText + '\u0001' + rangeEndText;
-  var existing = CSS_RECORDS.get(element as object);
+  var existing = recordFor(element as object, pseudo);
   if (existing !== undefined && existing.signature === signature) return;
   if (
     existing !== undefined &&
@@ -414,6 +454,8 @@ function syncCssAnimationsInner(rawElement: unknown): void {
     ) => unknown)(element, keyframes, timing);
     try {
       (effect as { _composite?: string })._composite = pick(compositions, index, 'replace');
+      (effect as { _pseudoElement?: string | null })._pseudoElement =
+        pseudo === '' ? null : pseudo;
     } catch (error) {}
     var timeline = resolveTimeline(element, timelineText);
     var animation = new (Animation as unknown as new (
@@ -449,7 +491,7 @@ function syncCssAnimationsInner(rawElement: unknown): void {
     }
     created.push(animation);
   }
-  CSS_RECORDS.set(element as object, {
+  setRecord(element as object, pseudo, {
     signature: signature,
     baseSignature: baseSignature,
     animations: created,

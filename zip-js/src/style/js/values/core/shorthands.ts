@@ -589,6 +589,13 @@ export function shorthandFromValues(
   get: (longhand: string) => string,
   computed?: boolean,
 ): string {
+  if (computed !== true) {
+    var rawGet = get;
+    get = function (longhand: string): string {
+      var value = rawGet(longhand);
+      return /var\(|env\(|attr\(/i.test(value) ? '' : value;
+    };
+  }
   if (name === 'background') return backgroundShorthandFromValues(get);
   if (name === 'background-position') return backgroundPositionFromValues(get);
   if (isBorderShorthand(name)) {
@@ -1432,7 +1439,7 @@ export function setShorthand(
     for (var clear = 0; clear < names.length; clear++) removeItem(items, names[clear]!);
     return true;
   }
-  if ((name === 'flex' || name === 'flex-flow') && /var\(|env\(|attr\(/i.test(text)) {
+  if (/var\(|env\(|attr\(/i.test(text)) {
     removeItem(items, name);
     for (var pending = 0; pending < names.length; pending++) removeItem(items, names[pending]!);
     putItem(items, name, text.trim(), important);

@@ -1872,8 +1872,8 @@
     ],
     [
      "css/css-content",
-     10,
-     2,
+     11,
+     1,
      0
     ],
     [
@@ -1992,14 +1992,14 @@
     ],
     [
      "css/css-lists",
-     35,
-     3,
+     38,
+     0,
      0
     ],
     [
      "css/css-logical",
-     59,
-     27,
+     61,
+     25,
      6
     ],
     [
@@ -5264,18 +5264,18 @@
  "service-workers": [
   {
    "filename": "wpt.service-workers.results",
-   "label": "",
+   "label": "testharness",
    "rows": [
     [
      "service-workers/cache-storage",
-     2,
-     3,
+     1,
+     4,
      1
     ],
     [
      "service-workers/service-worker",
-     67,
-     205,
+     92,
+     180,
      9
     ]
    ]

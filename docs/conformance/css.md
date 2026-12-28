@@ -2,7 +2,7 @@
 
 [Back to the conformance index](README.md)
 
-34,954 test files: 20,735 pass, 12,446 fail, 1,623 skip, 150 not run. Remaining: 14,219 (50.7 % of all remaining).
+34,954 test files: 20,741 pass, 12,440 fail, 1,623 skip, 150 not run. Remaining: 14,213 (50.7 % of all remaining).
 
 Run of 2026-12-28 at WPT `3d7a5a5`. The scope and rules are in the [conformance index](README.md).
 
@@ -33,7 +33,7 @@ From the recorded area results. Each scope runs alone with `tests/tools/run-subd
 | `css/css-color-hdr` | 0 / 18 / 0 | 0 / 7 / 0 |
 | `css/css-conditional` | 71 / 48 / 54 | 2 / 241 / 2 |
 | `css/css-contain` | 186 / 213 / 45 | 10 / 101 / 2 |
-| `css/css-content` | 44 / 19 / 4 | 10 / 2 / 0 |
+| `css/css-content` | 44 / 19 / 4 | 11 / 1 / 0 |
 | `css/css-counter-styles` | 336 / 63 / 24 | 0 / 16 / 0 |
 | `css/css-device-adapt` | — | 7 / 0 / 0 |
 | `css/css-display` | 70 / 153 / 3 | 10 / 37 / 0 |
@@ -53,8 +53,8 @@ From the recorded area results. Each scope runs alone with `tests/tools/run-subd
 | `css/css-inline` | 63 / 150 / 3 | 11 / 49 / 0 |
 | `css/css-layout-api` | 0 / 4 / 131 | 0 / 0 / 154 |
 | `css/css-link-params` | — | 1 / 8 / 0 |
-| `css/css-lists` | 147 / 46 / 12 | 35 / 3 / 0 |
-| `css/css-logical` | 2 / 4 / 0 | 59 / 27 / 6 |
+| `css/css-lists` | 147 / 46 / 12 | 38 / 0 / 0 |
+| `css/css-logical` | 2 / 4 / 0 | 61 / 25 / 6 |
 | `css/css-masking` | 199 / 127 / 77 | 10 / 63 / 5 |
 | `css/css-mixins` | — | 2 / 66 / 0 |
 | `css/css-multicol` | 213 / 257 / 5 | 12 / 88 / 2 |
@@ -103,7 +103,7 @@ From the recorded area results. Each scope runs alone with `tests/tools/run-subd
 | `css/motion` | 61 / 46 / 0 | 6 / 41 / 0 |
 | `css/printing` | 25 / 9 / 8 | — |
 | `css/selectors` | 154 / 58 / 17 | 27 / 284 / 4 |
-| **Total** | **15250 / 9800 / 1547** | **1186 / 6899 / 463** |
+| **Total** | **15250 / 9800 / 1547** | **1192 / 6893 / 463** |
 
 </details>
 

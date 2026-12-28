@@ -338,6 +338,25 @@ export function shadowSelectorMatches(
   if (/::part\s*\(/i.test(selector)) {
     return matchesPartSelector(element, selector, kind, scopeRoot);
   }
+  var hostPrefix = /^:host(?![A-Za-z0-9_-])/i.exec(selector.trim());
+  if (hostPrefix !== null) {
+    var rest = selector.trim().slice(hostPrefix[0].length);
+    var combined = rest;
+    if (rest.charAt(0) === '(') {
+      var hostCall = readCall(selector.trim(), ':host'.length);
+      if (hostCall === null) return false;
+      combined = selector.trim().slice(hostCall.end);
+    }
+    if (combined !== '' && /^[\s>]/.test(combined)) {
+      var host = hostOfRoot(scopeRoot);
+      if (host === null || kind !== 'own') return false;
+      var condition = selector.trim().slice(0, selector.trim().length - combined.length);
+      if (!hostConditionMatches(host, condition)) return false;
+      var descendant = combined.replace(/^\s*>\s*/, '').trim();
+      if (descendant === '') return false;
+      return matchesBase(element, descendant);
+    }
+  }
   var trimmed = selector.trim();
   var hostRoot = (scopeRoot as ShadowRoot).host;
   if (hostRoot !== null && hostRoot !== undefined) {
