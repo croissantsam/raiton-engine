@@ -76,6 +76,7 @@ import {
   checkColorScheme,
   checkInsetOffset,
   checkLetterSpacing,
+  checkLinkParameters,
   checkOpacity,
   checkOutlineOffset,
   checkScale,
@@ -738,6 +739,7 @@ export function prepareDeclaration(
   if (name === 'zoom') return checkZoom(text);
   if (name === 'opacity') return checkOpacity(text);
   if (name === 'text-size-adjust') return checkTextSizeAdjust(text);
+  if (name === 'link-parameters') return checkLinkParameters(text);
   if (name === 'will-change') return checkWillChange(text);
   if (name === 'color-scheme') return checkColorScheme(text);
   if (name === 'tab-size') return checkTabSize(text);

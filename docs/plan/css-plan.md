@@ -98,7 +98,10 @@ Rules that do not change ([`07-testing.md`](../07-testing.md), §16):
   `cssom/margin-001.html` and `page-rule-declarations-002.html` pass), and the
   stale records of
   `css/css-env`, `css/css-parser-api` and `css/css-device-adapt` are cleaned
-  up. Start the next step from the queue,
+  up, and `link-parameters` validates and serializes `param()` lists with typed
+  parameters and URL modifiers in `background-image` and resolves inherited
+  `var()` values (8 of 9 `css/css-link-params` files pass; the interpolation
+  file still times out). Start the next step from the queue,
   not from those done.
 
 - The computed-style harness work (writing modes, logical sizes, initials,

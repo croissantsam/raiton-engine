@@ -56,6 +56,222 @@ export function checkTextSizeAdjust(text: string): string | null {
   return fmtNum(amount) + '%';
 }
 
+var LINK_PARAM_TYPES: Record<string, boolean> = {
+  color: true,
+  length: true,
+  percentage: true,
+  number: true,
+  integer: true,
+  angle: true,
+  time: true,
+  resolution: true,
+  string: true,
+  url: true,
+  image: true,
+  'custom-ident': true,
+  'dashed-ident': true,
+  ident: true,
+  frequency: true,
+  flex: true,
+  'length-percentage': true,
+};
+
+function linkParamName(name: string): boolean {
+  if (name === 'color' || name === 'accent-color') return true;
+  return /^--[A-Za-z0-9_\-\u0080-\uffff]*$/.test(name);
+}
+
+function bareLinkParamType(token: string): string | null {
+  var trimmed = token.trim();
+  if (trimmed.charAt(0) !== '<' || trimmed.charAt(trimmed.length - 1) !== '>') return null;
+  var name = trimmed.slice(1, -1).trim().toLowerCase();
+  if (LINK_PARAM_TYPES[name] !== true) return null;
+  return '<' + name + '>';
+}
+
+function linkParamType(text: string): string | null {
+  var trimmed = text.trim();
+  if (trimmed === '') return '';
+  if (trimmed.slice(0, 5).toLowerCase() === 'type(' && trimmed.charAt(trimmed.length - 1) === ')') {
+    var inner = trimmed.slice(5, -1).trim();
+    if (inner === '') return null;
+    var parts = inner.split('|');
+    var components: string[] = [];
+    for (var index = 0; index < parts.length; index++) {
+      var component = bareLinkParamType(parts[index]!);
+      if (component === null) return null;
+      components.push(component);
+    }
+    if (components.length === 1) return components[0];
+    return 'type(' + components.join(' | ') + ')';
+  }
+  return bareLinkParamType(trimmed);
+}
+
+function matchingLinkParen(text: string, open: number): number {
+  var depth = 0;
+  var quote = '';
+  for (var index = open; index < text.length; index++) {
+    var ch = text.charAt(index);
+    if (quote !== '') {
+      if (ch === '\\') index++;
+      else if (ch === quote) quote = '';
+      continue;
+    }
+    if (ch === '"' || ch === "'") quote = ch;
+    else if (ch === '(') depth++;
+    else if (ch === ')') {
+      depth--;
+      if (depth === 0) return index;
+    }
+  }
+  return -1;
+}
+
+function linkParamColon(text: string): number {
+  var depth = 0;
+  var quote = '';
+  for (var index = 0; index < text.length; index++) {
+    var ch = text.charAt(index);
+    if (quote !== '') {
+      if (ch === '\\') index++;
+      else if (ch === quote) quote = '';
+      continue;
+    }
+    if (ch === '"' || ch === "'") quote = ch;
+    else if (ch === '(') depth++;
+    else if (ch === ')') depth--;
+    else if (ch === ':' && depth === 0) return index;
+  }
+  return -1;
+}
+
+function linkParamFunction(
+  text: string,
+  start: number,
+): { end: number; canonical: string } | null {
+  if (text.slice(start, start + 6).toLowerCase() !== 'param(') return null;
+  var close = matchingLinkParen(text, start + 5);
+  if (close === -1) return null;
+  var inner = text.slice(start + 6, close).trim();
+  var colon = linkParamColon(inner);
+  if (colon === -1) return null;
+  var head = inner.slice(0, colon).trim();
+  var value = inner.slice(colon + 1).trim();
+  var name = '';
+  var rest = '';
+  if (head.slice(0, 6).toLowerCase() === 'ident(') {
+    var nameClose = matchingLinkParen(head, 5);
+    if (nameClose === -1) return null;
+    var quoted = head.slice(6, nameClose).trim();
+    var quote = quoted.charAt(0);
+    if (
+      (quote !== '"' && quote !== "'") ||
+      quoted.length < 2 ||
+      quoted.charAt(quoted.length - 1) !== quote
+    ) {
+      return null;
+    }
+    name = quoted.slice(1, -1);
+    rest = head.slice(nameClose + 1).trim();
+  } else {
+    var space = head.search(/\s/);
+    if (space === -1) name = head;
+    else {
+      name = head.slice(0, space);
+      rest = head.slice(space).trim();
+    }
+  }
+  if (!linkParamName(name)) return null;
+  var type = linkParamType(rest);
+  if (type === null) return null;
+  var canonical = 'param(' + name + (type === '' ? '' : ' ' + type) + ': ' + value + ')';
+  return { end: close + 1, canonical: canonical };
+}
+
+function splitLinkParamList(text: string): string[] | null {
+  var parts: string[] = [];
+  var current = '';
+  var depth = 0;
+  var quote = '';
+  for (var index = 0; index < text.length; index++) {
+    var ch = text.charAt(index);
+    current += ch;
+    if (quote !== '') {
+      if (ch === '\\' && index + 1 < text.length) {
+        index++;
+        current += text.charAt(index);
+      } else if (ch === quote) quote = '';
+      continue;
+    }
+    if (ch === '"' || ch === "'") quote = ch;
+    else if (ch === '(') depth++;
+    else if (ch === ')') {
+      depth--;
+      if (depth < 0) return null;
+    } else if (ch === ',' && depth === 0) {
+      parts.push(current.slice(0, -1));
+      current = '';
+    }
+  }
+  if (depth !== 0 || quote !== '') return null;
+  parts.push(current);
+  return parts;
+}
+
+// `link-parameters` takes `none` or a comma-separated list of `param()`
+// functions. Each has a dashed-ident or `ident()` name, an optional type and a
+// colon before its value; the value may be empty.
+export function checkLinkParameters(text: string): string | null {
+  if (text.toLowerCase() === 'none') return 'none';
+  var parts = splitLinkParamList(text);
+  if (parts === null || parts.length === 0) return null;
+  var out: string[] = [];
+  for (var index = 0; index < parts.length; index++) {
+    var part = parts[index]!.trim();
+    if (part === '') return null;
+    var parsed = linkParamFunction(part, 0);
+    if (parsed === null || parsed.end !== part.length) return null;
+    out.push(parsed.canonical);
+  }
+  return out.join(', ');
+}
+
+// Canonicalizes `param()` URL modifiers and rejects an invalid modifier.
+export function normalizeLinkParamModifiers(text: string): string | null {
+  var out = '';
+  var index = 0;
+  var quote = '';
+  while (index < text.length) {
+    var ch = text.charAt(index);
+    if (quote !== '') {
+      out += ch;
+      if (ch === '\\' && index + 1 < text.length) {
+        index++;
+        out += text.charAt(index);
+      } else if (ch === quote) quote = '';
+      index++;
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+      out += ch;
+      index++;
+      continue;
+    }
+    if (text.slice(index, index + 6).toLowerCase() === 'param(') {
+      var parsed = linkParamFunction(text, index);
+      if (parsed === null) return null;
+      out += parsed.canonical;
+      index = parsed.end;
+      continue;
+    }
+    out += ch;
+    index++;
+  }
+  return out;
+}
+
 // `will-change` takes `auto`, or a comma-separated list of animateable
 // features: `scroll-position`, `contents` or a `<custom-ident>`. The list
 // excludes the CSS-wide keywords, `default` and the property's own keywords.
@@ -474,7 +690,9 @@ export function prepareBackgroundImage(text: string): string | null {
     result = rewritten;
   }
   var normalized = normalizePaintFunctions(normalizeUrlTokens(result));
-  return prepareBackgroundImageValue(normalized);
+  var modifiers = normalizeLinkParamModifiers(normalized);
+  if (modifiers === null) return null;
+  return prepareBackgroundImageValue(modifiers);
 }
 
 export function checkScale(text: string): string | null {

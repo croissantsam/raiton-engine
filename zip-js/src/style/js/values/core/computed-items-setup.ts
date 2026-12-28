@@ -209,7 +209,8 @@ export function setupComputedItems(
       continue;
     }
     var resolvedValue = resolveVariableFunctions(String(varItem2.value), function (name) {
-      return customValues[name] === undefined ? null : customValues[name]!;
+      if (customValues[name] !== undefined) return customValues[name]!;
+      return parentValue(name);
     });
     if (resolvedValue === null) {
       items.splice(varIndex2, 1);
