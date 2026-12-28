@@ -159,6 +159,9 @@ impl<'t, 'a> Parser<'t, 'a> {
                 break;
             };
             if pseudo_element && token.kind != TokenKind::Colon {
+                if token.kind == TokenKind::Comma {
+                    break;
+                }
                 return Err(SelectorError::UnexpectedToken);
             }
             match token.kind {

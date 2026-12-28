@@ -532,6 +532,7 @@ export var INHERITED_PROPERTIES: Record<string, boolean> = {
   'text-indent': true,
   'text-justify': true,
   'text-orientation': true,
+  'text-rendering': true,
   'text-shadow': true,
   'text-size-adjust': true,
   'text-spacing': true,

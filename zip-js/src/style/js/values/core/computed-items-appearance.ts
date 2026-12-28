@@ -1,5 +1,5 @@
 import { MATHML_NS } from './state';
-import { canvasDimension, find, hiddenUntilFound, put } from './properties';
+import { canvasDimension, defaultDisplay, find, hiddenUntilFound, put } from './properties';
 import {
   backgroundShorthandImage,
   canvasColor,
@@ -160,10 +160,106 @@ export function applyAppearanceValues(
       items[flexNumberPosition]!.value = fmtNum(Math.max(0, flexNumberValue));
     }
   }
+  applyBaseAppearanceDefaults(element, items);
   return {
     flexCtx: flexCtx,
     preFontSize: preFontSize,
     preRootFontSize: preRootFontSize,
     computedColor: computedColor,
   };
+}
+
+export function controlTag(element: Element): string {
+  if (element.namespaceURI !== 'http://www.w3.org/1999/xhtml') return '';
+  return String(element.localName || '').toLowerCase();
+}
+
+export function controlType(element: Element): string {
+  if (controlTag(element) !== 'input') return '';
+  var raw = typeof element.getAttribute === 'function' ? element.getAttribute('type') : null;
+  var lower = raw === null || raw === undefined ? '' : String(raw).trim().toLowerCase();
+  return lower === '' ? 'text' : lower;
+}
+
+export function controlDisabled(element: Element): boolean {
+  return typeof element.hasAttribute === 'function' && element.hasAttribute('disabled');
+}
+
+export function putDefault(
+  items: StyleItem[],
+  name: string,
+  value: string,
+): void {
+  if (find(items, name) === -1) put(items, name, value, false);
+}
+
+// The control cursor of the CSS Forms base appearance: text-entry controls
+// use `text`, other controls use `default` and disabled controls `not-allowed`.
+export function controlCursor(element: Element, tag: string, type: string): string {
+  if (controlDisabled(element)) return 'not-allowed';
+  if (tag === 'textarea') return 'text';
+  if (tag === 'input') {
+    if (
+      type === 'text' ||
+      type === 'search' ||
+      type === 'tel' ||
+      type === 'url' ||
+      type === 'email' ||
+      type === 'password' ||
+      type === 'number'
+    ) {
+      return 'text';
+    }
+  }
+  return 'default';
+}
+
+function applyBaseAppearanceDefaults(element: Element, items: StyleItem[]): void {
+  var tag = controlTag(element);
+  if (tag === '') return;
+  var type = controlType(element);
+  if (tag === 'label') putDefault(items, 'cursor', 'default');
+  if (tag === 'input' && type === 'range') putDefault(items, 'cursor', 'default');
+  var appearancePosition = find(items, 'appearance');
+  if (
+    appearancePosition === -1 ||
+    String(items[appearancePosition]!.value).trim().toLowerCase() !== 'base'
+  ) {
+    return;
+  }
+  var isControl =
+    tag === 'input' ||
+    tag === 'button' ||
+    tag === 'select' ||
+    tag === 'textarea' ||
+    tag === 'meter' ||
+    tag === 'progress';
+  if (!isControl) return;
+  putDefault(items, 'box-sizing', 'border-box');
+  if (tag === 'input' && type === 'hidden') return;
+  var baseDisplayPosition = find(items, 'display');
+  if (baseDisplayPosition === -1) {
+    put(items, 'display', 'inline-block', false);
+  } else if (
+    String(items[baseDisplayPosition]!.value).trim().toLowerCase() ===
+    defaultDisplay(element).toLowerCase()
+  ) {
+    items[baseDisplayPosition]!.value = 'inline-block';
+  }
+  putDefault(items, 'user-select', 'auto');
+  putDefault(items, 'cursor', controlCursor(element, tag, type));
+  var textEntry =
+    tag === 'textarea' ||
+    (tag === 'input' && controlCursor(element, tag, type) === 'text');
+  if (!textEntry) return;
+  var sides = ['top', 'right', 'bottom', 'left'];
+  for (var sideIndex = 0; sideIndex < sides.length; sideIndex++) {
+    var side = sides[sideIndex]!;
+    putDefault(items, 'border-' + side + '-width', '1px');
+    putDefault(items, 'border-' + side + '-style', 'solid');
+    putDefault(items, 'border-' + side + '-color', 'currentcolor');
+  }
+  putDefault(items, 'text-indent', '0px');
+  putDefault(items, 'text-transform', 'none');
+  putDefault(items, 'text-align', 'start');
 }

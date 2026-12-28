@@ -5,7 +5,13 @@ import { setupComputedItems } from './computed-items-setup';
 import { parentComputedValue } from './computed-items-lookup';
 import { computedFor } from './computed-style';
 import { applyBaseComputedValues } from './computed-items-base';
-import { applyAppearanceValues } from './computed-items-appearance';
+import {
+  applyAppearanceValues,
+  controlCursor,
+  controlTag,
+  controlType,
+  putDefault,
+} from './computed-items-appearance';
 import { applyMathmlTextValues } from './computed-items-mathml';
 import { applyLogicalSizes } from './computed-items-sizes';
 import { applyAnimatedPropertyValues, applySvgValues } from './computed-items-svg';
@@ -354,6 +360,59 @@ export function computedItemsInner(element: Element, pseudo: string): StyleItem[
         }
       }
       return markerFiltered;
+    }
+    if (pseudo === '::file-selector-button' || pseudo === '::picker(select)') {
+      var controlItems = stylesheetItems(element, pseudo).slice();
+      expandShorthandItems(controlItems);
+      var controlOriginAppearance =
+        controlTag(element) === 'input'
+          ? computedFor(element, '').getPropertyValue('appearance')
+          : '';
+      if (pseudo === '::file-selector-button') {
+        if (String(controlOriginAppearance).trim().toLowerCase() === 'base') {
+          var controlTagName = controlTag(element);
+          var controlTypeName = controlType(element);
+          putDefault(controlItems, 'display', 'inline-flex');
+          putDefault(controlItems, 'box-sizing', 'border-box');
+          putDefault(controlItems, 'background-color', 'rgba(0, 0, 0, 0)');
+          var buttonSides = ['top', 'right', 'bottom', 'left'];
+          for (var buttonSideIndex = 0; buttonSideIndex < buttonSides.length; buttonSideIndex++) {
+            var buttonSide = buttonSides[buttonSideIndex]!;
+            putDefault(controlItems, 'border-' + buttonSide + '-width', '1px');
+            putDefault(controlItems, 'border-' + buttonSide + '-style', 'solid');
+            putDefault(controlItems, 'border-' + buttonSide + '-color', 'currentcolor');
+          }
+          putDefault(controlItems, 'border-top-left-radius', '0.5em');
+          putDefault(controlItems, 'border-top-right-radius', '0.5em');
+          putDefault(controlItems, 'border-bottom-right-radius', '0.5em');
+          putDefault(controlItems, 'border-bottom-left-radius', '0.5em');
+          putDefault(controlItems, 'padding-block-start', '0.25em');
+          putDefault(controlItems, 'padding-block-end', '0.25em');
+          putDefault(controlItems, 'padding-inline-start', '0.5em');
+          putDefault(controlItems, 'padding-inline-end', '0.5em');
+          putDefault(controlItems, 'cursor', controlCursor(element, controlTagName, controlTypeName));
+        }
+        var controlFontSize = computedFontSizeFor(element);
+        var controlDocRoot = element.ownerDocument ? element.ownerDocument.documentElement : null;
+        var controlRootFontSize =
+          controlDocRoot === null || controlDocRoot === undefined
+            ? 16
+            : computedFontSizeFor(controlDocRoot);
+        finalizeComputedItems(element, controlItems, {
+          fontSize: controlFontSize,
+          rootFontSize: controlRootFontSize,
+          lineHeight: controlFontSize * 1.2,
+          rootLineHeight: controlRootFontSize * 1.2,
+          viewport: { width: globalThis.innerWidth || 1024, height: globalThis.innerHeight || 768 },
+        });
+        return controlItems;
+      }
+      putDefault(
+        controlItems,
+        'cursor',
+        controlCursor(element, controlTag(element), controlType(element)),
+      );
+      return controlItems;
     }
     if (pseudo === '::column') {
       var columnItems = stylesheetItems(element, pseudo).slice();
