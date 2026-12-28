@@ -37,6 +37,17 @@ export var DISCRETE_PROPERTIES: Record<string, boolean> = {
   'link-parameters': true,
 };
 
+export function isDiscreteTransition(property: string, from: string, to: string): boolean {
+  if (DISCRETE_PROPERTIES[property] === true) return true;
+  if (property === 'text-size-adjust') {
+    return (
+      !/^\s*(?:\d+(?:\.\d*)?|\.\d+)%\s*$/.test(from) ||
+      !/^\s*(?:\d+(?:\.\d*)?|\.\d+)%\s*$/.test(to)
+    );
+  }
+  return false;
+}
+
 export function transitionValue(element: BasicElement, prop: string): string | null {
   var list = TRANSITIONS.get(element);
   if (list === undefined) return null;
@@ -99,13 +110,13 @@ export function installTransitionHook() {
             if (prop.indexOf('transition-') === 0 || prop.indexOf('animation-') === 0) continue;
             if (oldMap[prop] === newMap[prop]) continue;
             if (properties.indexOf('all') === -1 && properties.indexOf(prop) === -1) continue;
-            if (DISCRETE_PROPERTIES[prop] === true && !allowDiscrete) continue;
             var last = LAST.get(element);
             var from = oldMap[prop];
             if (from === undefined && last !== undefined && last[prop] !== undefined) {
               from = last[prop];
             }
             if (from === undefined || from === '') continue;
+            if (isDiscreteTransition(prop, from, newMap[prop]!) && !allowDiscrete) continue;
             var list = TRANSITIONS.get(element);
             if (list === undefined) {
               list = [];

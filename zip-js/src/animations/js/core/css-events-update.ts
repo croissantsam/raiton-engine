@@ -1,5 +1,5 @@
 import { host as zipHost } from 'zip:host';
-import { DISCRETE_PROPERTIES } from './transitions';
+import { isDiscreteTransition } from './transitions';
 import type {
   AnimationState,
   CssElement,
@@ -310,8 +310,7 @@ function updateElementInner(rawElement: CssElement): void {
       var spec = currentTransitionSpec(transitionSpecs, property);
       if (spec === null || spec.duration <= 0) continue;
       if (spec.property !== 'all' && spec.property !== property) continue;
-      if (property === 'display' && spec.allowDiscrete !== true) continue;
-      if (DISCRETE_PROPERTIES[property] === true && spec.allowDiscrete !== true) continue;
+      if (isDiscreteTransition(property, before, current) && spec.allowDiscrete !== true) continue;
       // A new transition on a property cancels the one still running.
       var existing = CSS_TRANSITIONS.get(element);
       if (existing !== undefined) {
