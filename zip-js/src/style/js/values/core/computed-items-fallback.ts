@@ -9,6 +9,7 @@ import { textDecorationShorthandValue, textEmphasisShorthandValue } from './text
 import { computedCacheKey } from './computed-items-cache';
 import { registeredPropertiesFor } from './trees';
 import { computedItems } from './computed-items';
+import { computedFor } from './computed-style';
 import type { StyleItem } from './computed-values-types';
 
 // Initial and inherited computed values of the writing modes properties when
@@ -20,6 +21,12 @@ var FALLBACK_NAMES: Record<string, boolean> = {
   'text-combine-upright': true,
 };
 
+function fallbackElementItems(element: Element): StyleItem[] {
+  var cached = COMPUTED_ITEMS.get(computedFor(element, ''));
+  if (cached !== undefined) return cached.items;
+  return computedItems(element, '');
+}
+
 export function computedFallbackValue(element: Element, name: string): string {
   var canonical = canonicalProperty(name);
   if (canonical !== name && !isShorthand(canonical)) {
@@ -27,7 +34,7 @@ export function computedFallbackValue(element: Element, name: string): string {
   }
   if (isShorthand(canonical)) {
     var computedLonghand = function (longhand: string): string {
-      var elementItems = computedItems(element, '');
+      var elementItems = fallbackElementItems(element);
       var longhandPosition = find(elementItems, longhand);
       if (longhandPosition !== -1) return String(elementItems[longhandPosition]!.value);
       return computedFallbackValue(element, longhand);
@@ -52,7 +59,7 @@ export function computedFallbackValue(element: Element, name: string): string {
       if (customHost !== null && customHost !== undefined) customParent = customHost;
     }
     if (customParent !== null && customParent !== undefined && customParent.nodeType === 1) {
-      var parentCustomItems = computedItems(customParent as Element, '');
+      var parentCustomItems = itemsOf(computedFor(customParent as Element, ''));
       var parentCustomPosition = find(parentCustomItems, name);
       if (parentCustomPosition !== -1) {
         return String(parentCustomItems[parentCustomPosition]!.value);
@@ -83,7 +90,7 @@ export function computedFallbackValue(element: Element, name: string): string {
       if (host !== null && host !== undefined) parent = host;
     }
     if (parent !== null && parent !== undefined && parent.nodeType === 1) {
-      var parentItems = computedItems(parent as Element, '');
+      var parentItems = itemsOf(computedFor(parent as Element, ''));
       var parentPosition = find(parentItems, name);
       var parentValue =
         parentPosition !== -1
@@ -125,6 +132,27 @@ export function listingItemsOf(target: CSSStyleDeclaration): StyleItem[] {
 export function itemsOf(target: CSSStyleDeclaration): StyleItem[] {
   if (COMPUTED.has(target)) {
     var element = elementOf(target);
+    var hostState = zipHost as unknown as {
+      __zipInReadBase?: boolean;
+      __zipReadBaseBatch?: { items?: Map<Element, StyleItem[]> };
+    };
+    var batch = hostState.__zipReadBaseBatch;
+    if (batch !== undefined && hostState.__zipInReadBase === true) {
+      if (batch.items === undefined) batch.items = new Map();
+      var batchHit = batch.items.get(element);
+      if (batchHit !== undefined) return batchHit;
+      var batchKey = computedCacheKey(element);
+      var batchCached = COMPUTED_ITEMS.get(target);
+      var batchItems: StyleItem[];
+      if (batchCached !== undefined && batchCached.key === batchKey) {
+        batchItems = batchCached.items;
+      } else {
+        batchItems = computedItems(element, COMPUTED.get(target));
+        COMPUTED_ITEMS.set(target, { key: batchKey, items: batchItems });
+      }
+      batch.items.set(element, batchItems);
+      return batchItems;
+    }
     var key = computedCacheKey(element);
     var cached = COMPUTED_ITEMS.get(target);
     if (cached !== undefined && cached.key === key) {

@@ -11,6 +11,16 @@ export function elementOf(value: unknown): CssElement | null {
 }
 
 function computedOf(element: CssElement): CSSStyleDeclaration | null {
+  var host = zipHost as unknown as {
+    __zipComputedStyleFor?: (element: Element, pseudo?: string | null) => CSSStyleDeclaration;
+  };
+  if (typeof host.__zipComputedStyleFor === 'function') {
+    try {
+      return host.__zipComputedStyleFor(element as unknown as Element, '') ?? null;
+    } catch (error) {
+      return null;
+    }
+  }
   var get = (
     globalThis as unknown as { getComputedStyle?: (element: Element) => CSSStyleDeclaration }
   ).getComputedStyle;
@@ -23,9 +33,14 @@ function computedOf(element: CssElement): CSSStyleDeclaration | null {
 }
 
 export function readBase(element: CssElement, name: string): string {
-  var host = zipHost as unknown as { __zipSkipCssAnimationLookup?: unknown };
+  var host = zipHost as unknown as {
+    __zipSkipCssAnimationLookup?: unknown;
+    __zipInReadBase?: unknown;
+  };
   var previous = host.__zipSkipCssAnimationLookup;
+  var previousReadBase = host.__zipInReadBase;
   host.__zipSkipCssAnimationLookup = true;
+  host.__zipInReadBase = true;
   try {
     var style = computedOf(element);
     if (style === null) return '';
@@ -43,6 +58,7 @@ export function readBase(element: CssElement, name: string): string {
     return value.trim();
   } finally {
     host.__zipSkipCssAnimationLookup = previous;
+    host.__zipInReadBase = previousReadBase;
   }
 }
 

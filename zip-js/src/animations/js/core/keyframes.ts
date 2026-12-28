@@ -101,6 +101,53 @@ export function cssKeyframesFor(element: KeyframeOwner, name: string): KeyframeF
   return null;
 }
 
+var ANIMATION_RULE_CACHE = new WeakMap<object, { text: string; has: boolean }>();
+
+function styleTextHasAnimationRule(document_: Document, styleText: string): boolean {
+  var cached = ANIMATION_RULE_CACHE.get(document_ as object);
+  if (cached !== undefined && cached.text === styleText) return cached.has;
+  var has = false;
+  var textParts = styleText.split('\u0000');
+  for (var n = 0; n < textParts.length && !has; n++) {
+    var text = String(textParts[n] || '');
+    var index = 0;
+    while (index < text.length) {
+      while (index < text.length && /\s/.test(text.charAt(index))) index++;
+      if (index >= text.length) break;
+      if (text.slice(index, index + 10) === '@keyframes') {
+        var keyOpen = text.indexOf('{', index);
+        if (keyOpen === -1) break;
+        var keyDepth = 1;
+        var keyCursor = keyOpen + 1;
+        while (keyCursor < text.length && keyDepth > 0) {
+          if (text.charAt(keyCursor) === '{') keyDepth++;
+          else if (text.charAt(keyCursor) === '}') keyDepth--;
+          keyCursor++;
+        }
+        index = keyCursor;
+        continue;
+      }
+      var open = text.indexOf('{', index);
+      if (open === -1) break;
+      var depth = 1;
+      var cursor = open + 1;
+      while (cursor < text.length && depth > 0) {
+        if (text.charAt(cursor) === '{') depth++;
+        else if (text.charAt(cursor) === '}') depth--;
+        cursor++;
+      }
+      var body = text.slice(open + 1, cursor - 1);
+      if (/(?:^|[;{])\s*animation(?:-[a-z-]+)?\s*:/i.test(body)) {
+        has = true;
+        break;
+      }
+      index = cursor;
+    }
+  }
+  ANIMATION_RULE_CACHE.set(document_ as object, { text: styleText, has: has });
+  return has;
+}
+
 export function stylesheetAnimationMap(
   element: KeyframeOwner,
   pseudo?: string,
@@ -111,6 +158,7 @@ export function stylesheetAnimationMap(
   var map = Object.create(null) as Record<string, string>;
   var found = false;
   var styleText = documentStyleText(document_ as unknown as { querySelectorAll(selectors: string): NodeListOf<Element> });
+  if (!styleTextHasAnimationRule(document_, styleText)) return null;
   var textParts = styleText.split('\u0000');
   for (var n = 0; n < textParts.length; n++) {
     var text = String(textParts[n] || '');

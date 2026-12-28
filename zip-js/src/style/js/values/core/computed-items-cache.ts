@@ -132,9 +132,18 @@ export function computedCacheKey(element: Element): string {
   try {
     designMode = String((document_ as unknown as { designMode?: unknown }).designMode || '');
   } catch (error) {}
+  var hostState = zipHost as unknown as {
+    __zipSkipCssAnimationLookup?: boolean;
+    __zipSkipAllAnimationLookup?: boolean;
+  };
+  var styleText = textOf(element) as string;
+  var mayAnimate =
+    hostState.__zipSkipAllAnimationLookup === true ||
+    (styleText !== '' && /animation|transition/i.test(styleText)) ||
+    element.namespaceURI === 'http://www.w3.org/2000/svg';
   var parts: string[] = [
     stylesheetKey(document_),
-    textOf(element) as string,
+    styleText,
     element.localName || '',
     element.namespaceURI || '',
     dialogState,
@@ -166,7 +175,10 @@ export function computedCacheKey(element: Element): string {
   if (typeof zipHost.__zipSmilCacheKey === 'function') {
     try {
       var smilKey = zipHost.__zipSmilCacheKey(element);
-      if (smilKey !== '') parts.push(smilKey as string);
+      if (smilKey !== '') {
+        mayAnimate = true;
+        parts.push(smilKey as string);
+      }
     } catch (error) {}
   }
   if (
@@ -177,8 +189,19 @@ export function computedCacheKey(element: Element): string {
       var animationKey = (
         zipHost as unknown as { __zipAnimationCacheKey: (target: Element) => string }
       ).__zipAnimationCacheKey(element);
-      if (animationKey !== '') parts.push(animationKey as string);
+      if (animationKey !== '') {
+        mayAnimate = true;
+        parts.push(animationKey as string);
+      }
     } catch (error) {}
+  }
+  if (mayAnimate) {
+    parts.push(
+      'skip=' +
+        String(hostState.__zipSkipCssAnimationLookup === true) +
+        ':' +
+        String(hostState.__zipSkipAllAnimationLookup === true),
+    );
   }
   var node: Node | null = element.parentNode;
   var depth = 0;

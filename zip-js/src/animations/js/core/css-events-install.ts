@@ -121,13 +121,15 @@ export function installCssEvents(): void {
         if (PREVIOUS.get(record) === undefined) initializePrevious(record);
         return;
       }
+      var needsBaseline = PREVIOUS.get(record) === undefined;
       if (
         DIRTY.size > 0 ||
-        PREVIOUS.get(record) === undefined ||
+        needsBaseline ||
         CSS_ANIMATIONS.has(record) ||
         CSS_TRANSITIONS.has(record)
       ) {
-        flush(record);
+        if (needsBaseline && !DIRTY.has(record)) flush(record);
+        else flush();
       }
     };
   (zipHost as unknown as { __zipElementHasAnimations: unknown }).__zipElementHasAnimations =

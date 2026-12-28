@@ -34,6 +34,7 @@ export var DISCRETE_PROPERTIES: Record<string, boolean> = {
   visibility: true,
   'paint-order': true,
   interactivity: true,
+  'link-parameters': true,
 };
 
 export function transitionValue(element: BasicElement, prop: string): string | null {

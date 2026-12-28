@@ -30,6 +30,8 @@ export function computedFor(
   return proxy;
 }
 
+(zipHost as unknown as { __zipComputedStyleFor?: unknown }).__zipComputedStyleFor = computedFor;
+
 export function getComputedStyle(element: Element, pseudo?: string | null): CSSStyleDeclaration {
   if (!element || typeof element !== 'object' || element.nodeType !== 1) {
     throw new TypeError(

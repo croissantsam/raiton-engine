@@ -1,3 +1,4 @@
+import { host as zipHost } from 'zip:host';
 import { DISCRETE_PROPERTIES } from './transitions';
 import type {
   AnimationState,
@@ -233,6 +234,19 @@ export function initializePrevious(element: CssElement): Record<string, string> 
 }
 
 export function updateElement(rawElement: CssElement): void {
+  var host = zipHost as unknown as {
+    __zipReadBaseBatch?: { items?: Map<Element, unknown> };
+  };
+  var previousBatch = host.__zipReadBaseBatch;
+  host.__zipReadBaseBatch = {};
+  try {
+    updateElementInner(rawElement);
+  } finally {
+    host.__zipReadBaseBatch = previousBatch;
+  }
+}
+
+function updateElementInner(rawElement: CssElement): void {
   if (CSS_EVENTS_CLOCK.flushing === false) return;
   var element = rawElement;
   var display = readBase(element, 'display');

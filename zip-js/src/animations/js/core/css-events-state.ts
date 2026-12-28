@@ -46,6 +46,7 @@ export var TRANSITION_CANDIDATES = [
   'box-shadow',
   'font-size',
   'line-height',
+  'link-parameters',
   'fill',
   'stroke',
   'stroke-width',

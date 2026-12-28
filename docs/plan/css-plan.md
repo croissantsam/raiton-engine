@@ -100,8 +100,9 @@ Rules that do not change ([`07-testing.md`](../07-testing.md), §16):
   `css/css-env`, `css/css-parser-api` and `css/css-device-adapt` are cleaned
   up, and `link-parameters` validates and serializes `param()` lists with typed
   parameters and URL modifiers in `background-image` and resolves inherited
-  `var()` values (8 of 9 `css/css-link-params` files pass; the interpolation
-  file still times out). Start the next step from the queue,
+  `var()` values (all 9 `css/css-link-params` files pass; the shared
+  computed-style and transition performance fix removed the interpolation
+  timeout). Start the next step from the queue,
   not from those done.
 
 - The computed-style harness work (writing modes, logical sizes, initials,
@@ -1108,3 +1109,5 @@ down as a gap and the next cluster starts.
 - Scrollbar properties (2026-12-28): `scrollbar-width` validates its keywords, and `scrollbar-color` parses, inherits and computes two colors with `currentcolor` resolution. The `css/css-scrollbars/inheritance.html`, `scrollbar-color-parsing.html` and `scrollbar-width-parsing.html` files pass. The `css/` count moves to 20,859 pass and 12,322 fail; the global count moves to 36,866 pass and 22,701 fail.
 - Base appearance UA styles (2026-12-28): added CSS Forms base appearance defaults for controls and `::file-selector-button` / `::picker(select)`, fixed control cursors, inherited `text-rendering`, and fixed selector-list parsing after a pseudo-element. Four `css/css-forms` files pass. The `css/` count moves to 20,863 pass and 12,318 fail; the global count moves to 36,870 pass and 22,697 fail.
 - Checkmark pseudo-element animations (2026-12-28): `Element.animate` stores `pseudoElement`, and computed style resolves `::checkmark` with animated color values. Two `css/css-forms` files pass; all `css/css-forms` testharness files now pass. The `css/` count moves to 20,865 pass and 12,316 fail; the global count moves to 36,872 pass and 22,695 fail.
+
+- Shared computed-style and transition performance (2026-12-28): transition baseline reads batch computed items per flush, `readBase` bypasses the public `getComputedStyle` path, elements without animations reuse one computed-style cache key across animation-skip flags, and stylesheet animation lookup skips stylesheets without animation declarations. `link-parameters-no-interpolation.html` passes all 42 tests in about 1 s and all 9 `css/css-link-params` files pass; `text-size-adjust-interpolation.html` now completes in about 12.7 s (184 of 196 tests pass, leaving 12 value-discrete transition failures for keyword starts). The `css/` count moves to 20,873 pass and 12,308 fail; the global count moves to 36,880 pass and 22,687 fail.
