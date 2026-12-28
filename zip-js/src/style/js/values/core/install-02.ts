@@ -710,6 +710,21 @@ export function installPart2(): void {
           );
           if (pseudoShorthand !== '') return pseudoShorthand;
         }
+        if (
+          key === 'font' &&
+          shorthandElement !== null &&
+          find(items, 'font-size') !== -1 &&
+          find(items, 'font-family') !== -1
+        ) {
+          return shorthandFromValues(
+            'font',
+            function (longhand) {
+              var fontPosition = find(items, longhand);
+              return fontPosition === -1 ? '' : items[fontPosition]!.value;
+            },
+            true,
+          );
+        }
         if (shorthandElement !== null) return computedFallbackValue(shorthandElement, key);
       }
       return shorthandFromValues(

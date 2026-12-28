@@ -279,6 +279,19 @@ export function presentationalHints(element: Element): [string, unknown][] {
   ) {
     add('direction', zipHost.__zipDirectionality(element));
   }
+  if (tag === 'font' && htmlAttribute(element, 'size') !== null) {
+    var fontAttrSize = String(htmlAttribute(element, 'size') || '').trim();
+    var fontSizeMap: Record<string, string> = {
+      '1': 'x-small',
+      '2': 'small',
+      '3': 'medium',
+      '4': 'large',
+      '5': 'x-large',
+      '6': 'xx-large',
+      '7': 'xxx-large',
+    };
+    if (fontSizeMap[fontAttrSize] !== undefined) add('font-size', fontSizeMap[fontAttrSize]);
+  }
   if (tag === 'del') add('text-decoration-line', 'line-through');
   if (tag === 'ins') add('text-decoration-line', 'underline');
   var DIMENSIONS: Record<string, Record<string, boolean>> = {

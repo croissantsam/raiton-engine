@@ -6,6 +6,7 @@ import { makeRule } from './cssom-rules';
 import { ruleState } from './cssom-state';
 import type { RuleState } from './cssom-state';
 import { CSSStyleDeclaration, ruleDeclaration } from './declaration';
+import { encodeCssIdentifier } from './font-props';
 
 function declItemsFor(rule: object, state: RuleState, body: string): StyleItem[] {
   if (state.items === undefined) {
@@ -127,6 +128,17 @@ function groupPrelude(rule: object, state: RuleState): string {
 
 export function ruleCssText(rule: object): string {
   var state = ruleState(rule);
+  if (state.kind === 'font-palette-values') {
+    var paletteItems = declItemsFor(rule, state, state.body);
+    var paletteName = String((state.extra && state.extra.name) || '');
+    return (
+      '@font-palette-values ' +
+      encodeCssIdentifier(paletteName) +
+      ' { ' +
+      serialize(paletteItems) +
+      ' }'
+    );
+  }
   if (state.kind === 'style') {
     if (state.items === undefined) state.items = parse('');
     var bodyText = serialize(state.items);

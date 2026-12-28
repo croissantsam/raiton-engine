@@ -14,6 +14,7 @@ import {
   splitPageBody,
 } from './page';
 import { atPropertyDefinition, syntaxStringForRule } from './registered-properties';
+import { fontPaletteRuleName, parseFontFaceBody, parseFontPaletteBody } from './font-descriptors';
 import { canonicalLocationRule, canonicalNavigationRule } from './navigation-rules';
 import { parse } from './properties';
 import type { StyleItem } from './computed-values';
@@ -22,6 +23,7 @@ import {
   CSSConditionRule,
   CSSContainerRule,
   CSSFontFaceRule,
+  CSSFontPaletteValuesRule,
   CSSGroupingRule,
   CSSMarginRule,
   CSSNestedDeclarations,
@@ -415,10 +417,27 @@ export function makeRule(
         rawCss: raw.cssText || prelude + ' {' + body + '}',
         prelude: prelude,
         body: body,
+        items: parseFontFaceBody(body),
         parentRule: parentRule,
         parentStyleSheet: parentSheet,
       });
       return fontRule;
+    }
+    if (name === 'font-palette-values') {
+      var paletteRule = Object.create(CSSFontPaletteValuesRule.prototype);
+      var paletteName = fontPaletteRuleName(prelude) || '';
+      RULE_STATE.set(paletteRule, {
+        kind: 'font-palette-values',
+        type: 0,
+        rawCss: raw.cssText || prelude + ' {' + body + '}',
+        prelude: prelude,
+        body: body,
+        items: parseFontPaletteBody(body),
+        parentRule: parentRule,
+        parentStyleSheet: parentSheet,
+        extra: { name: paletteName },
+      });
+      return paletteRule;
     }
     if (name === 'page') {
       var pageRule = Object.create(CSSPageRule.prototype);

@@ -4,6 +4,7 @@ import type { StyleItem } from './computed-values';
 import { canonicalNestedSelector, canonicalSelector } from './selector-text';
 import { validLocationPrelude, validNavigationPrelude } from './navigation-rules';
 import { parseContainerAtPrelude } from './container-query';
+import { fontPaletteRuleName } from './font-descriptors';
 import { atPropertyDefinition, syntaxStringForRule } from './registered-properties';
 import { isMarginAtName, validPagePrelude } from './page';
 
@@ -1295,7 +1296,8 @@ export function parseRules(text: unknown, validateSelectors = true): ParsedRule[
     } else if (/^@[a-z-]+/i.test(prelude)) {
       if (
         validAtRulePrelude(prelude) &&
-        (!/^@property\b/i.test(prelude) || validAtPropertyPrelude(prelude, body))
+        (!/^@property\b/i.test(prelude) || validAtPropertyPrelude(prelude, body)) &&
+        (!/^@font-palette-values\b/i.test(prelude) || fontPaletteRuleName(prelude) !== null)
       ) {
         rules.push({
           atPrelude: prelude,

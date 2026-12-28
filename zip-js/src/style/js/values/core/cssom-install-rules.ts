@@ -13,6 +13,7 @@ import {
   CSSContainerRule,
   CSSConditionRule,
   CSSFontFaceRule,
+  CSSFontPaletteValuesRule,
   CSSGroupingRule,
   CSSKeyframeRule,
   CSSKeyframesRule,
@@ -59,6 +60,7 @@ export function installRulePrototypesAndAccessors(): void {
   Object.setPrototypeOf(CSSContainerRule.prototype, CSSConditionRule.prototype);
   Object.setPrototypeOf(CSSNamespaceRule.prototype, CSSRule.prototype);
   Object.setPrototypeOf(CSSFontFaceRule.prototype, CSSRule.prototype);
+  Object.setPrototypeOf(CSSFontPaletteValuesRule.prototype, CSSRule.prototype);
   Object.setPrototypeOf(CSSPageRule.prototype, CSSRule.prototype);
   Object.setPrototypeOf(CSSMarginRule.prototype, CSSRule.prototype);
   Object.setPrototypeOf(CSSKeyframesRule.prototype, CSSRule.prototype);
@@ -80,6 +82,7 @@ export function installRulePrototypesAndAccessors(): void {
     [CSSNestedDeclarations, CSSRule],
     [CSSNamespaceRule, CSSRule],
     [CSSFontFaceRule, CSSRule],
+    [CSSFontPaletteValuesRule, CSSRule],
     [CSSPageRule, CSSRule],
     [CSSMarginRule, CSSRule],
     [CSSKeyframesRule, CSSRule],
@@ -353,6 +356,45 @@ export function installRulePrototypesAndAccessors(): void {
   defineAccessor(CSSFontFaceRule.prototype, 'style', function () {
     return ownDeclaration(this).decl;
   });
+  defineAccessor(CSSFontPaletteValuesRule.prototype, 'name', function () {
+    return String(ruleState(this).extra?.['name'] || '');
+  });
+  defineAccessor(
+    CSSFontPaletteValuesRule.prototype,
+    'fontFamily',
+    function () {
+      var items = ruleState(this).items || [];
+      for (var i = 0; i < items.length; i++) {
+        if (items[i]!.name === 'font-family') return String(items[i]!.value);
+      }
+      return '';
+    },
+    function () {},
+  );
+  defineAccessor(
+    CSSFontPaletteValuesRule.prototype,
+    'basePalette',
+    function () {
+      var items = ruleState(this).items || [];
+      for (var i = 0; i < items.length; i++) {
+        if (items[i]!.name === 'base-palette') return String(items[i]!.value);
+      }
+      return '';
+    },
+    function () {},
+  );
+  defineAccessor(
+    CSSFontPaletteValuesRule.prototype,
+    'overrideColors',
+    function () {
+      var items = ruleState(this).items || [];
+      for (var i = 0; i < items.length; i++) {
+        if (items[i]!.name === 'override-colors') return String(items[i]!.value);
+      }
+      return '';
+    },
+    function () {},
+  );
   defineAccessor(
     CSSPageRule.prototype,
     'selectorText',

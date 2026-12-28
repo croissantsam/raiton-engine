@@ -1,6 +1,11 @@
 import { host as zipHost } from 'zip:host';
 import { COMPUTED, COMPUTED_CACHE, ELEMENTS } from './state';
 import { CSSStyleDeclaration, handler, method } from './declaration';
+import { documentHasAnimations } from './trees';
+
+// First read initializes the transition baseline. Later reads only need the
+// animation flush when the element or its document can animate.
+var FLUSH_BASELINE = new WeakSet<Element>();
 
 export function computedFor(
   element: Element,
@@ -34,7 +39,25 @@ export function getComputedStyle(element: Element, pseudo?: string | null): CSSS
   var before = (zipHost as unknown as { __zipBeforeComputedStyle?: unknown })
     .__zipBeforeComputedStyle;
   if (typeof before === 'function') {
-    (before as (target: Element) => void)(element);
+    var shouldFlush = !FLUSH_BASELINE.has(element);
+    if (!shouldFlush) {
+      var styleAttribute =
+        typeof element.getAttribute === 'function' ? element.getAttribute('style') : null;
+      shouldFlush = styleAttribute !== null && /animation|transition/i.test(String(styleAttribute));
+      if (!shouldFlush) {
+        var document_ = element.ownerDocument || globalThis.document;
+        shouldFlush = document_ ? documentHasAnimations(document_) : false;
+      }
+      if (!shouldFlush && typeof element.getAnimations === 'function') {
+        try {
+          shouldFlush = element.getAnimations().length > 0;
+        } catch (error) {}
+      }
+    }
+    if (shouldFlush) {
+      FLUSH_BASELINE.add(element);
+      (before as (target: Element) => void)(element);
+    }
   }
   return computedFor(element, pseudo);
 }

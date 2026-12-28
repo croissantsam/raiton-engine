@@ -8,6 +8,7 @@ export {
   CSSContainerRule,
   CSSConditionRule,
   CSSFontFaceRule,
+  CSSFontPaletteValuesRule,
   CSSGroupingRule,
   CSSKeyframeRule,
   CSSKeyframesRule,

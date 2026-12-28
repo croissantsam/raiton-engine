@@ -9,13 +9,21 @@ import {
   prepareGapValue,
   setShorthand,
 } from './shorthands';
-import { cssTrim, find, hasOutsideBlock, normalizeEscapedEof, put } from './properties';
+import {
+  cssTrim,
+  find,
+  hasOutsideBlock,
+  normalizeEscapedEof,
+  put,
+  stripCssComments,
+} from './properties';
 import { fmtNum, normalizeLength } from './normalize-length';
 import { WIDE_KEYWORDS } from './declaration-grammars';
 import type { StyleItem } from './computed-values-types';
 import { textCombineUprightValue, textOrientationValue, writingModeValue } from './writing-modes';
 import { prepareBlockStepDeclaration } from './block-step';
 import { prepareTextProperty } from './text-props';
+import { prepareFontProperty } from './font-props';
 import { prepareDynamicRangeLimit } from './dynamic-range';
 import { preparePageProperty } from './page';
 import { prepareContainValue } from './contain-values';
@@ -382,7 +390,7 @@ export function prepareDeclaration(
   name = canonicalProperty(String(name).toLowerCase());
   if (name.startsWith('--')) return normalizeEscapedEof(cssTrim(String(raw)));
   if (name === 'unicode-range') return parseUnicodeRange(String(raw));
-  var text = cssTrim(String(raw).replace(/\/\*[\s\S]*?\*\//g, ' '));
+  var text = cssTrim(stripCssComments(String(raw)));
   if (name === 'all') {
     var allLower = text.toLowerCase();
     if (
@@ -501,6 +509,8 @@ export function prepareDeclaration(
   if (name === 'writing-mode') return writingModeValue(text);
   var textPropertyValue = prepareTextProperty(name, text);
   if (textPropertyValue !== undefined) return textPropertyValue;
+  var fontPropertyValue = prepareFontProperty(name, text);
+  if (fontPropertyValue !== undefined) return fontPropertyValue;
   var blockStepValue = prepareBlockStepDeclaration(name, text);
   if (blockStepValue !== undefined) return blockStepValue;
   if (name === 'dynamic-range-limit') return prepareDynamicRangeLimit(text);

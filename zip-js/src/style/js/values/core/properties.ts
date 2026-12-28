@@ -49,9 +49,10 @@ export var PROPERTIES = (
   'fill fill-opacity fill-rule filter flex flex-basis flex-flow ' +
   'flex-direction flex-grow flex-shrink flex-wrap float flood-color flood-opacity ' +
   'font font-family font-feature-settings font-kerning font-size font-size-adjust ' +
-  'font-stretch font-style font-variant font-variant-caps font-variant-east-asian ' +
-  'font-variant-ligatures font-variant-numeric font-variant-position font-weight ' +
-  'font-synthesis font-synthesis-small-caps font-synthesis-style font-synthesis-weight fit-tolerance frame-sizing ' +
+  'font-width font-stretch font-style font-variant font-variant-alternates font-variant-caps font-variant-east-asian ' +
+  'font-variant-emoji font-variant-ligatures font-variant-numeric font-variant-position font-weight ' +
+  'font-language-override font-optical-sizing font-palette ' +
+  'font-synthesis font-synthesis-position font-synthesis-small-caps font-synthesis-style font-synthesis-weight fit-tolerance frame-sizing ' +
   'gap grid-gap grid-row-gap grid-column-gap place-content place-items place-self ' +
   'glyph-orientation-vertical grid grid-area grid-column grid-row grid-template grid-lanes grid-lanes-direction grid-lanes-pack ' +
   'height image-rendering inline-size isolation justify-content left letter-spacing ' +
@@ -190,6 +191,40 @@ export function hasOutsideBlock(text: string): boolean {
   if (braces !== 0) return true;
   if (braceStart === -1) return false;
   return braceStart !== 0 || braceEnd !== text.length - 1;
+}
+
+// Removes CSS comments outside strings, keeping a `/*` inside a string as
+// text. Comment tokens are replaced by one space so adjacent identifiers stay
+// separate.
+export function stripCssComments(text: string): string {
+  var out = '';
+  var quote = '';
+  for (var index = 0; index < text.length; index++) {
+    var ch = text.charAt(index);
+    if (quote !== '') {
+      out += ch;
+      if (ch === '\\' && index + 1 < text.length) {
+        index++;
+        out += text.charAt(index);
+      } else if (ch === quote) {
+        quote = '';
+      }
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+      out += ch;
+      continue;
+    }
+    if (ch === '/' && text.charAt(index + 1) === '*') {
+      var close = text.indexOf('*/', index + 2);
+      out += ' ';
+      index = close === -1 ? text.length : close + 1;
+      continue;
+    }
+    out += ch;
+  }
+  return out;
 }
 
 // Splits a declaration list at top-level semicolons, skipping strings, comments
@@ -470,7 +505,7 @@ export function parse(text: unknown, keepPageSize?: boolean): StyleItem[] {
     var custom = name.startsWith('--');
     var value = cssTrim(part.slice(colon + 1));
     if (!custom) {
-      value = cssTrim(value.replace(/\/\*[\s\S]*?(?:\*\/|$)/g, ' '));
+      value = cssTrim(stripCssComments(value));
       if (name === 'background-image') {
         var normalizedImage = prepareBackgroundImage(value);
         if (normalizedImage === null) continue;

@@ -41,6 +41,10 @@ export function CSSFontFaceRule(): void {
   throw new TypeError('Illegal constructor');
 }
 
+export function CSSFontPaletteValuesRule(): void {
+  throw new TypeError('Illegal constructor');
+}
+
 export function CSSPageRule(): void {
   throw new TypeError('Illegal constructor');
 }

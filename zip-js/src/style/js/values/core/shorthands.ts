@@ -47,6 +47,12 @@ import {
   whiteSpaceShorthandValue,
 } from './text-props';
 import { SIZE_PROPERTIES, checkColorToken, checkSizeToken } from './declaration-grammars';
+import {
+  expandFontShorthand,
+  expandFontVariantShorthand,
+  fontShorthandValue,
+  fontVariantShorthandValue,
+} from './font-props';
 import { expandScrollSnapShorthand, scrollSnapShorthandValue } from './scroll-snap-values';
 import { expandTextBoxShorthand, textBoxShorthandValue } from './text-box';
 import {
@@ -110,6 +116,7 @@ export function canonicalProperty(name: string): string {
   if (name === 'grid-row-gap') return 'row-gap';
   if (name === 'grid-column-gap') return 'column-gap';
   if (name === 'grid-gap') return 'gap';
+  if (name === 'font-stretch') return 'font-width';
   if (name === 'color-adjust') return 'print-color-adjust';
   var alias = WEBKIT_ALIASES[name];
   return alias === undefined ? name : alias;
@@ -136,6 +143,8 @@ export function isShorthand(name: string): boolean {
     name === 'animation-range' ||
     name === 'animation' ||
     name === 'transition' ||
+    name === 'font' ||
+    name === 'font-variant' ||
     name === 'list-style' ||
     name === 'mask' ||
     name === 'scroll-margin' ||
@@ -179,6 +188,44 @@ export function shorthandLonghands(name: string): string[] | null {
   if (name === 'columns') return ['column-width', 'column-count', 'column-height'];
   if (name === 'column-rule')
     return ['column-rule-width', 'column-rule-style', 'column-rule-color'];
+  if (name === 'font') {
+    return [
+      'font-style',
+      'font-variant-caps',
+      'font-variant-ligatures',
+      'font-variant-numeric',
+      'font-variant-east-asian',
+      'font-variant-alternates',
+      'font-variant-position',
+      'font-weight',
+      'font-width',
+      'font-size',
+      'line-height',
+      'font-family',
+      'font-feature-settings',
+      'font-variation-settings',
+      'font-language-override',
+      'font-kerning',
+      'font-optical-sizing',
+      'font-size-adjust',
+      'font-palette',
+      'font-synthesis',
+      'font-synthesis-position',
+      'font-synthesis-small-caps',
+      'font-synthesis-style',
+      'font-synthesis-weight',
+    ];
+  }
+  if (name === 'font-variant') {
+    return [
+      'font-variant-caps',
+      'font-variant-ligatures',
+      'font-variant-numeric',
+      'font-variant-east-asian',
+      'font-variant-alternates',
+      'font-variant-position',
+    ];
+  }
   if (name === 'text-decoration') {
     return [
       'text-decoration-line',
@@ -544,6 +591,8 @@ export function shorthandFromValues(
   var gapValue = gapDecorationsShorthandValue(name, get, computed === true);
   if (gapValue !== null) return gapValue;
   if (name === 'column-rule') return columnRuleShorthandValue(get);
+  if (name === 'font') return fontShorthandValue(get);
+  if (name === 'font-variant') return fontVariantShorthandValue(get);
   if (name === 'columns') return columnsShorthandValue(get);
   if (name === 'text-decoration') return textDecorationShorthandValue(get);
   if (name === 'text-emphasis') return textEmphasisShorthandValue(get);
@@ -1178,6 +1227,8 @@ export function expandShorthand(name: string, text: string): Array<[string, stri
   if (isGridShorthand(name)) return expandGridShorthand(name, trimmed);
   if (name === 'column-rule') return expandColumnRule(trimmed);
   if (name === 'columns') return expandColumns(trimmed);
+  if (name === 'font') return expandFontShorthand(trimmed);
+  if (name === 'font-variant') return expandFontVariantShorthand(trimmed);
   if (name === 'text-decoration') return expandTextDecoration(trimmed);
   if (name === 'text-emphasis') return expandTextEmphasis(trimmed);
   if (name === 'position-try') return expandPositionTryShorthand(trimmed);
