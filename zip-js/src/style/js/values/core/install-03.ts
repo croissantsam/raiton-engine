@@ -72,6 +72,9 @@ import {
   styleMapDeclaration,
 } from './computed-style';
 import type { KeywordCtor, KeywordValue, StyleMap, UnitCtor, UnitValue } from './computed-style';
+import { installTypedOmNumeric } from './typed-om-numeric';
+import { installTypedOmColor } from './typed-om-color';
+import { installTypedOmTransform } from './typed-om-transform';
 
 function styleMapSplitList(text: string): string[] {
   var parts: string[] = [];
@@ -672,6 +675,17 @@ export function installPart3(): void {
   (globalThis as unknown as { CSSStyleDeclaration: unknown }).CSSStyleDeclaration =
     CSSStyleDeclaration;
 
+  Object.defineProperty(CSSKeywordValue.prototype, 'value', {
+    configurable: true,
+    get: function (this: KeywordValue) {
+      return this._value;
+    },
+    set: function (this: KeywordValue, next: unknown) {
+      var text = String(next);
+      if (text === '') throw new TypeError('The keyword value cannot be empty.');
+      this._value = text;
+    },
+  });
   CSSKeywordValue.prototype.toString = function (this: KeywordValue) {
     return this.value;
   };
@@ -825,6 +839,9 @@ export function installPart3(): void {
     };
   }
 
+  installTypedOmNumeric();
+  installTypedOmColor();
+  installTypedOmTransform();
   (globalThis as unknown as { CSSStyleValue: unknown }).CSSStyleValue = CSSStyleValue;
   Object.defineProperty(CSSStyleValue.prototype, Symbol.toStringTag, {
     value: 'CSSStyleValue',
@@ -864,6 +881,27 @@ export function installPart3(): void {
       );
     },
   });
+  Object.defineProperty(CSSVariableReferenceValue.prototype, 'variable', {
+    configurable: true,
+    get: function (this: { _variable?: string }) {
+      return this._variable;
+    },
+    set: function (this: { _variable?: string }, next: unknown) {
+      var name = String(next);
+      if (!/^--[^\s]+$/.test(name)) {
+        throw new TypeError('The variable name must be a valid custom property name.');
+      }
+      this._variable = name;
+    },
+  });
+  CSSVariableReferenceValue.prototype.toString = function (this: {
+    variable?: string;
+    fallback?: { toString?: () => string } | null;
+  }) {
+    return (
+      'var(' + String(this.variable) + (this.fallback ? ', ' + String(this.fallback) : '') + ')'
+    );
+  };
   Object.defineProperty(CSSVariableReferenceValue.prototype, Symbol.toStringTag, {
     value: 'CSSVariableReferenceValue',
     configurable: true,

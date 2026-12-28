@@ -153,9 +153,13 @@ export function installGlobals(): void {
     configurable: true,
   });
 
-  (globalThis as unknown as Record<string, unknown>)['CSSRGB'] = CSSRGB;
+  if (typeof globalThis.CSSRGB !== 'function') {
+    (globalThis as unknown as Record<string, unknown>)['CSSRGB'] = CSSRGB;
+  }
 
-  (globalThis as unknown as Record<string, unknown>)['CSSHSL'] = CSSHSL;
+  if (typeof globalThis.CSSHSL !== 'function') {
+    (globalThis as unknown as Record<string, unknown>)['CSSHSL'] = CSSHSL;
+  }
 
   (globalThis as unknown as Record<string, unknown>)['CanvasGradient'] = CanvasGradient;
 

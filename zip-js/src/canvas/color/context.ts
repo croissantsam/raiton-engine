@@ -270,7 +270,8 @@ export function cssFraction(value: unknown): number | null {
     typeof (value as { value?: unknown }).value === 'number' &&
     isFinite((value as { value: number }).value)
   ) {
-    return (value as { unit?: unknown }).unit === '%'
+    var unitName = (value as { unit?: unknown }).unit;
+    return unitName === '%' || unitName === 'percent'
       ? (value as { value: number }).value / 100
       : (value as { value: number }).value;
   }
@@ -298,7 +299,8 @@ export function cssAngle(value: unknown): number | null {
 
 export function colorFromColorObject(value: unknown): ColorValue | null {
   if (value === null || typeof value !== 'object' || Array.isArray(value)) return null;
-  if (value instanceof (CSSRGB as unknown as CSSColorConstructor)) {
+  var typedName = (value as { constructor?: { name?: string } }).constructor?.name;
+  if (value instanceof (CSSRGB as unknown as CSSColorConstructor) || typedName === 'CSSRGB') {
     var red = cssFraction(value.r),
       green = cssFraction(value.g),
       blue = cssFraction(value.b);
@@ -311,7 +313,7 @@ export function colorFromColorObject(value: unknown): ColorValue | null {
       a: clampFraction(alpha),
     };
   }
-  if (value instanceof (CSSHSL as unknown as CSSColorConstructor)) {
+  if (value instanceof (CSSHSL as unknown as CSSColorConstructor) || typedName === 'CSSHSL') {
     var hue = cssAngle(value.h);
     var saturation = cssFraction(value.s);
     var lightness = cssFraction(value.l);

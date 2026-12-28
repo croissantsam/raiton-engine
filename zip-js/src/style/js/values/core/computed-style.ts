@@ -70,6 +70,7 @@ export function getComputedStyle(element: Element, pseudo?: string | null): CSSS
 
 export interface KeywordValue {
   value: string;
+  _value?: string;
 }
 
 export interface UnitValue {
@@ -94,6 +95,7 @@ export interface UnparsedValue {
 
 export interface VariableReference {
   variable: string;
+  _variable?: string;
   fallback: UnparsedValue | null;
 }
 
@@ -111,11 +113,30 @@ export function CSSUnparsedValue(this: UnparsedValue, members: unknown) {
     var count = typeof iterable.length === 'number' ? iterable.length : 0;
     for (var index = 0; index < count; index++) {
       var token = iterable[index];
-      tokens.push(typeof token === 'string' ? token : String(token));
+      tokens.push(typeof token === 'string' ? token : token);
     }
   }
   for (var at = 0; at < tokens.length; at++) this[at] = tokens[at];
-  this.length = tokens.length;
+  Object.defineProperty(this, 'length', {
+    value: tokens.length,
+    writable: true,
+    configurable: true,
+  });
+  return new Proxy(this, {
+    set: function (target, key, value) {
+      if (typeof key === 'string' && /^(?:0|[1-9][0-9]*)$/.test(key)) {
+        var position = Number(key);
+        if (position < 0 || position > target.length) {
+          throw new RangeError('The index is out of range.');
+        }
+        if (position === target.length) target.length = position + 1;
+        (target as unknown as Record<string, unknown>)[key] = value;
+        return true;
+      }
+      (target as unknown as Record<string, unknown>)[key as string] = value;
+      return true;
+    },
+  });
 }
 
 export function CSSVariableReferenceValue(
@@ -129,10 +150,10 @@ export function CSSVariableReferenceValue(
     );
   }
   var name = String(variable);
-  if (!name.startsWith('--')) {
-    throw new TypeError("The variable name must start with '--'.");
+  if (!/^--[^\s]+$/.test(name)) {
+    throw new TypeError('The variable name must be a valid custom property name.');
   }
-  this.variable = name;
+  this._variable = name;
   this.fallback = fallback === null || fallback === undefined ? null : (fallback as UnparsedValue);
 }
 
@@ -148,15 +169,71 @@ export function CSSKeywordValue(this: KeywordValue, value: unknown) {
   if (!(this instanceof CSSKeywordValue)) {
     throw new TypeError("Failed to construct 'CSSKeywordValue': Please use the 'new' operator.");
   }
-  this.value = String(value);
+  var text = String(value);
+  if (text === '') throw new TypeError('The keyword value cannot be empty.');
+  this._value = text;
 }
+
+var UNIT_NAMES: Record<string, boolean> = {
+  number: true,
+  percent: true,
+  em: true,
+  ex: true,
+  ch: true,
+  ic: true,
+  rem: true,
+  lh: true,
+  rlh: true,
+  vw: true,
+  vh: true,
+  vi: true,
+  vb: true,
+  vmin: true,
+  vmax: true,
+  cm: true,
+  mm: true,
+  q: true,
+  in: true,
+  pt: true,
+  pc: true,
+  px: true,
+  deg: true,
+  grad: true,
+  rad: true,
+  turn: true,
+  s: true,
+  ms: true,
+  hz: true,
+  khz: true,
+  dpi: true,
+  dpcm: true,
+  dppx: true,
+  fr: true,
+  svw: true,
+  svh: true,
+  lvw: true,
+  lvh: true,
+  dvw: true,
+  dvh: true,
+  cqw: true,
+  cqh: true,
+  cqi: true,
+  cqb: true,
+  cqmin: true,
+  cqmax: true,
+  cap: true,
+};
 
 export function CSSUnitValue(this: UnitValue, value: unknown, unit: unknown) {
   if (!(this instanceof CSSUnitValue)) {
     throw new TypeError("Failed to construct 'CSSUnitValue': Please use the 'new' operator.");
   }
+  var name = String(unit).toLowerCase();
+  if (!UNIT_NAMES[name]) {
+    throw new TypeError("'" + String(unit) + "' is not a valid unit.");
+  }
   this.value = Number(value);
-  this.unit = String(unit);
+  this.unit = name;
 }
 
 export function StylePropertyMap() {
