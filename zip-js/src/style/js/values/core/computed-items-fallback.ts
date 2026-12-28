@@ -1,6 +1,6 @@
 import { host as zipHost } from 'zip:host';
 import { COMPUTED, COMPUTED_ITEMS, RULE_DECLS, RULE_DECL_RULES, SVG_DEFS } from './state';
-import { elementOf, find, parse, serialize, textOf } from './properties';
+import { PROPERTIES, elementOf, find, parse, serialize, textOf } from './properties';
 import { INITIAL_VALUES } from './css-initials';
 import type { CSSStyleDeclaration } from './declaration';
 import { isInheritedProperty } from './computed-keywords';
@@ -97,6 +97,29 @@ export function computedFallbackValue(element: Element, name: string): string {
   if (exclusiveInitial !== undefined) return exclusiveInitial;
   if (def === undefined) return '';
   return def.initial;
+}
+
+export function listingItemsOf(target: CSSStyleDeclaration): StyleItem[] {
+  var items = itemsOf(target);
+  if (!COMPUTED.has(target)) return items;
+  var seen: Record<string, boolean> = Object.create(null) as Record<string, boolean>;
+  var result: StyleItem[] = items.slice();
+  for (var itemIndex = 0; itemIndex < items.length; itemIndex++) {
+    seen[items[itemIndex]!.name] = true;
+  }
+  for (var propertyIndex = 0; propertyIndex < PROPERTIES.length; propertyIndex++) {
+    var propertyName = PROPERTIES[propertyIndex]!;
+    if (seen[propertyName] === true) continue;
+    if (isShorthand(propertyName) || canonicalProperty(propertyName) !== propertyName) continue;
+    seen[propertyName] = true;
+    result.push({ name: propertyName, value: '', important: false });
+  }
+  for (var svgName in SVG_DEFS) {
+    if (seen[svgName] === true) continue;
+    seen[svgName] = true;
+    result.push({ name: svgName, value: '', important: false });
+  }
+  return result;
 }
 
 export function itemsOf(target: CSSStyleDeclaration): StyleItem[] {

@@ -3,7 +3,7 @@ import type { BasicElement, EvalFrame, KeyframeFrame, KeyframeOwner } from './ty
 import { CSS_START, attributeOrInline, inlineMap, now, parseDeclarations } from './state';
 import { parseEasing, parseTime } from './timing';
 import { evaluateFrames } from './values';
-import { animMap, animNames, animationsApply } from '../style-hook';
+import { animMap, animNames, animationsApply, documentStyleText } from '../style-hook';
 
 // ----- CSS @keyframes ---------------------------------------------------
 
@@ -83,23 +83,18 @@ export function parseKeyframeBody(body: string): KeyframeFrame[] {
 export function cssKeyframesFor(element: KeyframeOwner, name: string): KeyframeFrame[] | null {
   var document_ = element.ownerDocument || globalThis.document;
   if (!document_ || typeof document_.querySelectorAll !== 'function') return null;
-  var nodes = document_.querySelectorAll('style');
   var cache = KEYFRAMES_CACHE.get(document_);
   if (cache === undefined) {
     cache = Object.create(null) as Record<string, KeyframeFrame[] | null>;
     KEYFRAMES_CACHE.set(document_, cache);
   }
-  var key = name + '\u0001';
-  for (var s = 0; s < nodes.length; s++) {
-    key += (nodes[s]!.textContent || '') + '\u0000';
-  }
+  var styleText = documentStyleText(document_ as unknown as { querySelectorAll(selectors: string): NodeListOf<Element> });
+  var key = name + '\u0001' + styleText;
   if (cache[key] !== undefined) return cache[key]!;
-  for (var n = 0; n < nodes.length; n++) {
-    var found = parseKeyframes(nodes[n]!.textContent || '', name);
-    if (found !== null) {
-      cache[key] = found;
-      return found;
-    }
+  var found = parseKeyframes(styleText, name);
+  if (found !== null) {
+    cache[key] = found;
+    return found;
   }
   cache[key] = null;
   return null;
@@ -108,11 +103,12 @@ export function cssKeyframesFor(element: KeyframeOwner, name: string): KeyframeF
 export function stylesheetAnimationMap(element: KeyframeOwner): Record<string, string> | null {
   var document_ = element.ownerDocument || globalThis.document;
   if (!document_ || typeof document_.querySelectorAll !== 'function') return null;
-  var nodes = document_.querySelectorAll('style');
   var map = Object.create(null) as Record<string, string>;
   var found = false;
-  for (var n = 0; n < nodes.length; n++) {
-    var text = String(nodes[n]!.textContent || '');
+  var styleText = documentStyleText(document_ as unknown as { querySelectorAll(selectors: string): NodeListOf<Element> });
+  var textParts = styleText.split('\u0000');
+  for (var n = 0; n < textParts.length; n++) {
+    var text = String(textParts[n] || '');
     var index = 0;
     while (index < text.length) {
       while (index < text.length && /\s/.test(text.charAt(index))) index++;

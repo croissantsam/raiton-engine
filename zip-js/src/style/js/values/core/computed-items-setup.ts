@@ -242,7 +242,7 @@ export function setupComputedItems(
     ) {
       continue;
     }
-    if (wideLower !== 'initial' && wideLower !== 'revert' && wideLower !== 'revert-layer') {
+    if (wideLower !== 'initial' && wideLower !== 'revert-layer') {
       if (wideLower === 'inherit' || isInheritedProperty(wideItem.name)) {
         var wideParent = parentValue(wideItem.name);
         if (

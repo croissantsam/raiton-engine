@@ -386,6 +386,12 @@ var BORDER_RADIUS_CORNERS = [
   'border-bottom-right-radius',
   'border-bottom-left-radius',
 ];
+var LOGICAL_RADIUS_CORNERS = [
+  'border-start-start-radius',
+  'border-start-end-radius',
+  'border-end-end-radius',
+  'border-end-start-radius',
+];
 var BORDER_IMAGE_LONGHANDS = [
   'border-image-source',
   'border-image-slice',
@@ -1339,8 +1345,9 @@ export function finalizeBorderValues(
       }
     }
   }
-  for (var cornerIndex = 0; cornerIndex < BORDER_RADIUS_CORNERS.length; cornerIndex++) {
-    var cornerName = BORDER_RADIUS_CORNERS[cornerIndex]!;
+  var allCorners = BORDER_RADIUS_CORNERS.concat(LOGICAL_RADIUS_CORNERS);
+  for (var cornerIndex = 0; cornerIndex < allCorners.length; cornerIndex++) {
+    var cornerName = allCorners[cornerIndex]!;
     var cornerPosition = itemIndex(items, cornerName);
     if (cornerPosition === -1) continue;
     var cornerRaw = String(items[cornerPosition]!.value).trim();
@@ -1407,7 +1414,8 @@ export function finalizeBorderValues(
 export function prepareBorderValue(name: string, text: string): string | null | undefined {
   if (RADIUS_SIDE_PROPERTIES[name] === true) return prepareRadiusSide(text);
   if (name === 'border-clip') return prepareBorderClip(text);
-  if (BORDER_RADIUS_CORNERS.indexOf(name) !== -1) return prepareCornerRadius(text);
+  if (BORDER_RADIUS_CORNERS.indexOf(name) !== -1 || LOGICAL_RADIUS_CORNERS.indexOf(name) !== -1)
+    return prepareCornerRadius(text);
   if (name === 'border-image-source') return prepareBorderImageSource(text);
   if (name === 'border-image-slice') return prepareBorderImageSlice(text);
   if (name === 'border-image-width') return prepareBorderImageWidth(text);

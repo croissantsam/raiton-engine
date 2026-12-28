@@ -714,6 +714,7 @@ export function evaluateCalcNumber(
   var text = String(raw).trim().toLowerCase();
   if (text.slice(0, 5) !== 'calc(' || text.charAt(text.length - 1) !== ')') return null;
   var container: number | null = null;
+  var metrics = containerMetricsOf(element);
   var result = evaluate(
     text.slice(5, -1),
     ctx,
@@ -722,6 +723,11 @@ export function evaluateCalcNumber(
       return container;
     },
     siblingIndexFor(element),
+    'keep',
+    0,
+    function () {
+      return metrics;
+    },
   );
   if (result === null || result.kind !== 'number' || !isFinite(result.value)) return null;
   return result.value;
@@ -737,6 +743,7 @@ export function evaluateCalcLength(
   var text = String(raw).trim().toLowerCase();
   if (text.slice(0, 5) !== 'calc(' || text.charAt(text.length - 1) !== ')') return null;
   var container: number | null = null;
+  var metrics = containerMetricsOf(element);
   var result = evaluate(
     text.slice(5, -1),
     ctx,
@@ -745,6 +752,11 @@ export function evaluateCalcLength(
       return container;
     },
     siblingIndexFor(element),
+    'keep',
+    0,
+    function () {
+      return metrics;
+    },
   );
   if (result === null || result.kind !== 'length' || !isFinite(result.value)) return null;
   return result.value;
@@ -762,10 +774,21 @@ export function computedZoomValue(
   var value: number | null = null;
   if (text.slice(0, 5) === 'calc(' && text.charAt(text.length - 1) === ')') {
     var container: number | null = null;
-    var result = evaluate(text.slice(5, -1), ctx, function () {
-      if (container === null) container = containerWidthOf(element);
-      return container;
-    });
+    var zoomMetrics = containerMetricsOf(element);
+    var result = evaluate(
+      text.slice(5, -1),
+      ctx,
+      function () {
+        if (container === null) container = containerWidthOf(element);
+        return container;
+      },
+      siblingIndexFor(element),
+      'keep',
+      0,
+      function () {
+        return zoomMetrics;
+      },
+    );
     if (result === null) return null;
     if (result.kind === 'number') value = result.value;
     else if (result.kind === 'percentage') value = result.value / 100;

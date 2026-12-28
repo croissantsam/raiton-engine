@@ -1,6 +1,6 @@
 import { COMPUTED, SVG_DEFS } from './state';
 import { toUnsignedLong } from './properties';
-import { itemsOf } from './computed-items';
+import { listingItemsOf } from './computed-items';
 
 export function CSSStyleDeclaration() {
   throw new TypeError('Illegal constructor');
@@ -34,7 +34,7 @@ export function method(
 export var handler: ProxyHandler<CSSStyleDeclaration> = {
   get: function (target: CSSStyleDeclaration, key: string | symbol, receiver: CSSStyleDeclaration) {
     if (typeof key === 'string' && /^(0|[1-9][0-9]*)$/.test(key)) {
-      var items = itemsOf(receiver);
+      var items = listingItemsOf(receiver);
       var position = toUnsignedLong(key);
       return position >= items.length ? undefined : items[position]!.name;
     }
@@ -52,7 +52,7 @@ export var handler: ProxyHandler<CSSStyleDeclaration> = {
   },
   has: function (target: CSSStyleDeclaration, key: string | symbol) {
     if (typeof key === 'string' && /^(0|[1-9][0-9]*)$/.test(key)) {
-      return toUnsignedLong(key) < itemsOf(target).length;
+      return toUnsignedLong(key) < listingItemsOf(target as CSSStyleDeclaration).length;
     }
     if (typeof key === 'string' && SVG_DEFS[key] !== undefined) return true;
     return Reflect.has(target, key);
@@ -67,7 +67,7 @@ export var handler: ProxyHandler<CSSStyleDeclaration> = {
   },
   getOwnPropertyDescriptor: function (target: CSSStyleDeclaration, key: string | symbol) {
     if (typeof key === 'string' && /^(0|[1-9][0-9]*)$/.test(key)) {
-      var items = itemsOf(target);
+      var items = listingItemsOf(target as CSSStyleDeclaration);
       var position = toUnsignedLong(key);
       if (position >= items.length) {
         return undefined;

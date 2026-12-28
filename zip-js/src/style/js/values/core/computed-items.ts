@@ -47,4 +47,4 @@ export {
   systemLanguageMatches,
 } from './computed-items-helpers';
 export { attributesKey, computedCacheKey, nodeKey } from './computed-items-cache';
-export { commit, computedFallbackValue, itemsOf } from './computed-items-fallback';
+export { commit, computedFallbackValue, itemsOf, listingItemsOf } from './computed-items-fallback';

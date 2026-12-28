@@ -8,7 +8,7 @@ import { canonicalMathValue, mathValueKind } from './math-canonical';
 import { calcExpression, fmtComputedNumber, normalizeLength } from './normalize-length';
 import { namedColorToRgb, normalizeColor } from './normalize-color';
 import { computedColorOf } from './computed-values-color';
-import { find } from './properties';
+import { find, put } from './properties';
 import { containingBlockWidthForElement, inlineItemsFor, stylesheetItems } from './trees';
 import type { StyleCtx } from './state';
 import type { StyleItem } from './computed-values-types';
@@ -625,9 +625,7 @@ function logicalSizeValue(
       return '0px';
     }
     if (kind === 'max') return null;
-    if (axis === 'width') {
-      return fmtComputedNumber(containingBlockWidthForElement(element)) + 'px';
-    }
+    if (axis === 'width') return null;
     return fmtComputedNumber(logicalContentSize(element, 'height', ctx, 0)) + 'px';
   }
   if (lower === 'min-content' || lower === 'max-content') {
@@ -675,7 +673,9 @@ function finalizeLogicalSizes(items: StyleItem[], element: Element, ctx: StyleCt
     var computed = logicalSizeValue(raw, lower, spec[2], spec[3], element, ctx);
     if (computed !== null) {
       items[position]!.value = computed;
-      if (physicalPosition > position) {
+      if (physicalPosition === -1) {
+        put(items, physicalName, computed, items[position]!.important);
+      } else if (physicalPosition > position) {
         var physicalRaw = String(items[physicalPosition]!.value).trim();
         if (physicalRaw === raw || physicalRaw === computed) {
           items[physicalPosition]!.value = computed;
@@ -685,8 +685,78 @@ function finalizeLogicalSizes(items: StyleItem[], element: Element, ctx: StyleCt
   }
 }
 
+function finalizeLogicalPhysicalMapping(items: StyleItem[], element: Element): void {
+  var wmPosition = find(items, 'writing-mode');
+  var wm =
+    wmPosition === -1 ? 'horizontal-tb' : String(items[wmPosition]!.value).trim().toLowerCase();
+  var vertical =
+    wm === 'vertical-rl' || wm === 'vertical-lr' || wm === 'sideways-rl' || wm === 'sideways-lr';
+  var dirPosition = find(items, 'direction');
+  var rtl = dirPosition === -1 ? false : String(items[dirPosition]!.value).trim().toLowerCase() === 'rtl';
+  var blockStart: string;
+  var blockEnd: string;
+  var inlineStart: string;
+  var inlineEnd: string;
+  if (!vertical) {
+    blockStart = 'top';
+    blockEnd = 'bottom';
+    inlineStart = rtl ? 'right' : 'left';
+    inlineEnd = rtl ? 'left' : 'right';
+  } else {
+    var blockFlowLeft = wm === 'vertical-lr' || wm === 'sideways-lr';
+    blockStart = blockFlowLeft ? 'left' : 'right';
+    blockEnd = blockFlowLeft ? 'right' : 'left';
+    inlineStart = rtl ? 'bottom' : 'top';
+    inlineEnd = rtl ? 'top' : 'bottom';
+  }
+  var pairs: Array<[string, string]> = [];
+  var boxPrefixes = ['margin-', 'padding-'];
+  for (var boxIndex = 0; boxIndex < boxPrefixes.length; boxIndex++) {
+    var prefix = boxPrefixes[boxIndex]!;
+    pairs.push([prefix + 'block-start', prefix + blockStart]);
+    pairs.push([prefix + 'block-end', prefix + blockEnd]);
+    pairs.push([prefix + 'inline-start', prefix + inlineStart]);
+    pairs.push([prefix + 'inline-end', prefix + inlineEnd]);
+  }
+  pairs.push(['inset-block-start', blockStart]);
+  pairs.push(['inset-block-end', blockEnd]);
+  pairs.push(['inset-inline-start', inlineStart]);
+  pairs.push(['inset-inline-end', inlineEnd]);
+  var borderSuffixes = ['width', 'style', 'color'];
+  for (var sideIndex = 0; sideIndex < borderSuffixes.length; sideIndex++) {
+    var suffix = borderSuffixes[sideIndex]!;
+    pairs.push(['border-block-start-' + suffix, 'border-' + blockStart + '-' + suffix]);
+    pairs.push(['border-block-end-' + suffix, 'border-' + blockEnd + '-' + suffix]);
+    pairs.push(['border-inline-start-' + suffix, 'border-' + inlineStart + '-' + suffix]);
+    pairs.push(['border-inline-end-' + suffix, 'border-' + inlineEnd + '-' + suffix]);
+  }
+  if (!vertical) {
+    pairs.push(['border-start-start-radius', 'border-' + blockStart + '-' + inlineStart + '-radius']);
+    pairs.push(['border-start-end-radius', 'border-' + blockStart + '-' + inlineEnd + '-radius']);
+    pairs.push(['border-end-start-radius', 'border-' + blockEnd + '-' + inlineStart + '-radius']);
+    pairs.push(['border-end-end-radius', 'border-' + blockEnd + '-' + inlineEnd + '-radius']);
+  } else {
+    pairs.push(['border-start-start-radius', 'border-' + inlineStart + '-' + blockStart + '-radius']);
+    pairs.push(['border-start-end-radius', 'border-' + inlineEnd + '-' + blockStart + '-radius']);
+    pairs.push(['border-end-start-radius', 'border-' + inlineStart + '-' + blockEnd + '-radius']);
+    pairs.push(['border-end-end-radius', 'border-' + inlineEnd + '-' + blockEnd + '-radius']);
+  }
+  for (var pairIndex = 0; pairIndex < pairs.length; pairIndex++) {
+    var logicalName = pairs[pairIndex]![0]!;
+    var physicalName = pairs[pairIndex]![1]!;
+    var logicalPosition = find(items, logicalName);
+    if (logicalPosition === -1) continue;
+    if (find(items, physicalName) !== -1) continue;
+    var value = String(items[logicalPosition]!.value).trim();
+    if (LOGICAL_WIDE.test(value.toLowerCase())) continue;
+    put(items, physicalName, items[logicalPosition]!.value, items[logicalPosition]!.important);
+  }
+  void element;
+}
+
 export function finalizeLogicalValues(items: StyleItem[], ctx: StyleCtx, element: Element): void {
   finalizeLogicalBorderWidths(items, ctx, element);
   finalizeLogicalBorderColors(items, element);
   finalizeLogicalSizes(items, element, ctx);
+  finalizeLogicalPhysicalMapping(items, element);
 }

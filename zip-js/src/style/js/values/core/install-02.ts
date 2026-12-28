@@ -47,7 +47,7 @@ import {
 } from './sheet-loading';
 import type { StyleElement, StyleProcessingInstruction } from './sheet-loading';
 import { documentHasAnimations, previousAttributeSet, previousAttributeSetNS } from './trees';
-import { commit, computedFallbackValue, itemsOf } from './computed-items';
+import { commit, computedFallbackValue, itemsOf, listingItemsOf } from './computed-items';
 import {
   CSSStyleDeclaration,
   accessor,
@@ -654,13 +654,19 @@ export function installPart2(): void {
       return serialize(itemsOf(this));
     },
     function (text) {
-      declarationElement(this);
+      var element = declarationElement(this);
       if (COMPUTED.has(this)) return;
-      commit(this, parse(String(text)));
+      var parsed = parse(String(text));
+      var next: ReturnType<typeof parse> = [];
+      for (var parsedIndex = 0; parsedIndex < parsed.length; parsedIndex++) {
+        var parsedItem = parsed[parsedIndex]!;
+        assignDeclaration(next, parsedItem.name, parsedItem.value, parsedItem.important, element);
+      }
+      commit(this, next);
     },
   );
   accessor('length', function () {
-    return itemsOf(this).length;
+    return listingItemsOf(this).length;
   });
   accessor('parentRule', function () {
     declarationElement(this);
@@ -680,7 +686,7 @@ export function installPart2(): void {
   // The standard returns the property name here, not the serialized
   // declaration, and the empty string when the index is out of range.
   method('item', function (index) {
-    var items = itemsOf(this);
+    var items = listingItemsOf(this);
     var position = toUnsignedLong(index);
     return position >= items.length ? '' : items[position]!.name;
   });

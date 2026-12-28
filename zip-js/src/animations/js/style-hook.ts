@@ -32,17 +32,34 @@ var KEYFRAMES_DOC = new WeakMap<object, { revision: number; text: string; has: b
 // A CSS animation needs a `@keyframes` rule. The check is cached by the DOM
 // revision, so a property lookup does not walk the document for every
 // element. The style text is the fallback when no revision hook exists.
+export function documentStyleText(document_: StyleDocument): string {
+  var nodes = document_.querySelectorAll('style');
+  var text = '';
+  for (var s = 0; s < nodes.length; s++) {
+    var node = nodes[s]! as unknown as {
+      textContent?: string | null;
+      sheet?: { cssRules?: { length?: number; [index: number]: { cssText?: string } } } | null;
+    };
+    text += (node.textContent || '') + '\u0000';
+    if (node.sheet && node.sheet.cssRules) {
+      var sheetRules = node.sheet.cssRules;
+      var ruleCount = sheetRules.length || 0;
+      for (var ruleIndex = 0; ruleIndex < ruleCount; ruleIndex++) {
+        var rule = sheetRules[ruleIndex];
+        if (rule && typeof rule.cssText === 'string') text += rule.cssText + '\u0000';
+      }
+    }
+  }
+  return text;
+}
+
 export function hasKeyframes(document_: StyleDocument): boolean {
   var revisionHook = (zipHost as unknown as { __zipDocumentRevision?: () => number })
     .__zipDocumentRevision;
   var revision = typeof revisionHook === 'function' ? revisionHook() : -1;
   var cached = KEYFRAMES_DOC.get(document_ as object);
   if (revision !== -1 && cached !== undefined && cached.revision === revision) return cached.has;
-  var nodes = document_.querySelectorAll('style');
-  var text = '';
-  for (var s = 0; s < nodes.length; s++) {
-    text += (nodes[s]!.textContent || '') + '\u0000';
-  }
+  var text = documentStyleText(document_);
   if (cached !== undefined && cached.text === text) {
     cached.revision = revision;
     return cached.has;
