@@ -60,6 +60,7 @@ var KEYWORD_PROPERTIES: Record<string, string> = {
   resize: 'none both horizontal vertical',
   'ruby-align': 'start center space-between space-around',
   'scroll-behavior': 'auto smooth',
+  'scrollbar-width': 'auto thin none',
   'text-decoration-skip-ink': 'auto none all',
   'font-synthesis': 'none weight style small-caps position',
   'font-synthesis-small-caps': 'auto none',
@@ -96,6 +97,7 @@ var COLOR_PROPERTIES: Record<string, string> = {
   'border-inline-end-color': 'single',
   'caret-color': 'caret',
   'column-rule-color': 'single',
+  'scrollbar-color': 'scrollbar',
 };
 
 var MODERN_COLOR_FUNCTION = /^(?:lab|lch|oklab|oklch|color|color-mix|light-dark|device-cmyk)\(/i;
@@ -342,6 +344,15 @@ export function checkColor(name: string, text: string): string | null | undefine
   if (mode === 'single') return checkColorToken(text);
   var tokens = colorTokens(text);
   if (tokens.length === 0) return null;
+  if (mode === 'scrollbar') {
+    if (tokens.length === 1) return tokens[0]!.toLowerCase() === 'auto' ? 'auto' : null;
+    if (tokens.length !== 2) return null;
+    var track = checkColorToken(tokens[0]!);
+    if (track === null) return null;
+    var thumb = checkColorToken(tokens[1]!);
+    if (thumb === null) return null;
+    return track + ' ' + thumb;
+  }
   if (mode === 'caret') {
     if (tokens.length > 2) return null;
     if (tokens[0]!.toLowerCase() === 'auto') {

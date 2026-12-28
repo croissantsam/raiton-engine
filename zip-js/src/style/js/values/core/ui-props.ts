@@ -393,6 +393,18 @@ function computeCaretColor(raw: string, element: Element): string {
   return first + ' ' + second;
 }
 
+function computeScrollbarColor(raw: string, element: Element): string {
+  var lower = raw.trim().toLowerCase();
+  if (WIDE_KEYWORDS[lower] === true || lower === 'auto') return raw.trim();
+  var tokens = colorTokens(raw);
+  if (tokens.length !== 2) return raw;
+  var track = computedColor(tokens[0]!, element);
+  if (track === null) return raw;
+  var thumb = computedColor(tokens[1]!, element);
+  if (thumb === null) return raw;
+  return track + ' ' + thumb;
+}
+
 function computeOutlineColor(raw: string, items: StyleItem[], element: Element): string {
   var lower = raw.trim().toLowerCase();
   if (WIDE_KEYWORDS[lower] === true) return raw;
@@ -509,6 +521,7 @@ export function computeUiValue(
   items: StyleItem[],
 ): string | null {
   if (name === 'caret-color') return computeCaretColor(value, element);
+  if (name === 'scrollbar-color') return computeScrollbarColor(value, element);
   if (name === 'outline-color') return computeOutlineColor(value, items, element);
   if (name === 'outline-width') return computeOutlineWidth(value, ctx);
   if (name === 'outline-offset') return computeOutlineOffset(value, ctx);

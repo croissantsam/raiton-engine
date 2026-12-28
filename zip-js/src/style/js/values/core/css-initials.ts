@@ -365,6 +365,7 @@ export var INITIAL_VALUES: Record<string, string> = {
   'scroll-marker-group': 'none',
   'scroll-target-group': 'none',
   '-webkit-box-orient': 'horizontal',
+  'scrollbar-color': 'auto',
   'scrollbar-width': 'auto',
   'scroll-behavior': 'auto',
   'scroll-initial-target': 'none',
@@ -460,6 +461,7 @@ export var INITIAL_VALUES: Record<string, string> = {
 
 export var INHERITED_PROPERTIES: Record<string, boolean> = {
   'accent-color': true,
+  'scrollbar-color': true,
   'alignment-baseline': true,
   'border-collapse': true,
   'border-spacing': true,

@@ -12,9 +12,9 @@ From the recorded area results. Each scope runs alone with `tests/tools/run-subd
 
 | Scope | Test files | Pass | Fail | Skip |
 |---|---:|---:|---:|---:|
-| `service-workers/cache-storage` | 6 | 2 | 3 | 1 |
-| `service-workers/service-worker` | 281 | 67 | 205 | 9 |
-| **Total** | **287** | **69** | **208** | **10** |
+| `service-workers/cache-storage` | 6 | 1 | 4 | 1 |
+| `service-workers/service-worker` | 281 | 92 | 180 | 9 |
+| **Total** | **287** | **93** | **184** | **10** |
 
 ## Commands
 

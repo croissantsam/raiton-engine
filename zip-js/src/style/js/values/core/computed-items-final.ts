@@ -361,6 +361,7 @@ export function finalizeComputedItems(
   }
   var uiComputedNames = [
     'caret-color',
+    'scrollbar-color',
     'outline-color',
     'outline-width',
     'outline-offset',
