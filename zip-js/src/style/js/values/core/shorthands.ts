@@ -1321,6 +1321,8 @@ export function expandShorthand(name: string, text: string): Array<[string, stri
       ];
     }
     var boxTokens = splitValueTokens(trimmed);
+    var logicalBox = boxTokens.length > 0 && boxTokens[0]!.toLowerCase() === 'logical';
+    if (logicalBox) boxTokens = boxTokens.slice(1);
     if (boxTokens.length === 0 || boxTokens.length > 4) return null;
     var boxDef = {
       kind: 'length',
@@ -1340,6 +1342,14 @@ export function expandShorthand(name: string, text: string): Array<[string, stri
     var boxRightValue = boxValues.length > 1 ? boxValues[1]! : boxTopValue;
     var boxBottomValue = boxValues.length > 2 ? boxValues[2]! : boxTopValue;
     var boxLeftValue = boxValues.length > 3 ? boxValues[3]! : boxRightValue;
+    if (logicalBox) {
+      return [
+        [name + '-block-start', boxTopValue],
+        [name + '-inline-start', boxRightValue],
+        [name + '-block-end', boxBottomValue],
+        [name + '-inline-end', boxLeftValue],
+      ];
+    }
     return [
       [name + '-top', boxTopValue],
       [name + '-right', boxRightValue],

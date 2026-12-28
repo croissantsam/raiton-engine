@@ -1,6 +1,6 @@
 import { host as zipHost } from 'zip:host';
 import type { AttributeSetBridge, BasicElement, TransitionRecord } from './types';
-import { LAST, TRANSITIONS, now, parseDeclarations } from './state';
+import { LAST, TRANSITIONS, now, parseDeclarations, transitionPairs } from './state';
 import { parseEasing, parseTime } from './timing';
 import { interpolateValues } from './values';
 
@@ -35,6 +35,9 @@ export var DISCRETE_PROPERTIES: Record<string, boolean> = {
   'paint-order': true,
   interactivity: true,
   'link-parameters': true,
+  float: true,
+  clear: true,
+  'caption-side': true,
 };
 
 export function isDiscreteTransition(property: string, from: string, to: string): boolean {
@@ -46,6 +49,12 @@ export function isDiscreteTransition(property: string, from: string, to: string)
     );
   }
   return false;
+}
+
+function sampleTime(): number {
+  var sample = (zipHost as unknown as { __zipAnimationSampleTime?: unknown })
+    .__zipAnimationSampleTime;
+  return typeof sample === 'number' ? sample : now();
 }
 
 export function transitionValue(element: BasicElement, prop: string): string | null {
@@ -66,7 +75,7 @@ export function transitionValue(element: BasicElement, prop: string): string | n
     if (raw.cancelled === true || raw.removed === true) continue;
     var record = raw as unknown as TransitionRecord;
     if (record.property !== prop) continue;
-    var elapsed = now() - record.start;
+    var elapsed = sampleTime() - record.start;
     var fraction = record.duration > 0 ? (elapsed - record.delay) / record.duration : 1;
     if (fraction < 0) return record.from;
     if (fraction >= 1) return record.to;
@@ -122,15 +131,18 @@ export function installTransitionHook() {
               list = [];
               TRANSITIONS.set(element, list);
             }
-            list.push({
-              property: prop,
-              from: from,
-              to: newMap[prop]!,
-              start: now(),
-              duration: duration,
-              delay: delay,
-              easing: easing,
-            });
+            var pairs = transitionPairs(prop, from, newMap[prop]!);
+            for (var pairIndex = 0; pairIndex < pairs.length; pairIndex++) {
+              list.push({
+                property: pairs[pairIndex]![0],
+                from: pairs[pairIndex]![1],
+                to: pairs[pairIndex]![2],
+                start: now(),
+                duration: duration,
+                delay: delay,
+                easing: easing,
+              });
+            }
           }
         }
       } catch (error) {}

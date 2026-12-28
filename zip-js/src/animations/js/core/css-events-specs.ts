@@ -3,6 +3,7 @@ import type { AnimationSpec, AnimationState, CssElement, TransitionSpec } from '
 import { ANIMATION_DEFAULTS, TRANSITION_DEFAULTS } from './css-events-state';
 import { CSS_START } from './state';
 import { parseTime } from './timing';
+import { shorthandLonghands } from '../../../style/js/values/core/shorthands';
 
 export function elementOf(value: unknown): CssElement | null {
   if (value === null || value === undefined || typeof value !== 'object') return null;
@@ -360,13 +361,19 @@ export function readTransitionSpecs(element: CssElement): TransitionSpec[] {
   return filtered;
 }
 
+export function transitionPropertyMatches(specProperty: string, property: string): boolean {
+  if (specProperty === property || specProperty === 'all') return true;
+  var longhands = shorthandLonghands(specProperty);
+  return longhands !== null && longhands.indexOf(property) !== -1;
+}
+
 export function transitionSpecFor(
   specs: TransitionSpec[],
   property: string,
 ): TransitionSpec | null {
   for (var i = specs.length - 1; i >= 0; i--) {
     var spec = specs[i]!;
-    if (spec.property === property || spec.property === 'all') return spec;
+    if (transitionPropertyMatches(spec.property, property)) return spec;
   }
   return null;
 }

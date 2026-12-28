@@ -2,6 +2,7 @@
 
 import type { EvalFrame, KeyframeRecord } from './types';
 import { dashedName, bumpAnimationVersion, rememberAnimatedProperties } from './state';
+import { expandShorthand } from '../../../style/js/values/core/shorthands';
 import { parseEasing } from './timing';
 
 export interface EffectTiming {
@@ -166,10 +167,27 @@ function buildFrames(keyframes: unknown, timing: EffectTiming): ComputedKeyframe
   for (var i = 0; i < input.length; i++) {
     var entry = input[i]!;
     var props: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
+    var priorities: Record<string, number> = Object.create(null) as Record<string, number>;
     for (var key in entry) {
       if (key === 'offset' || key === 'easing' || key === 'composite' || key === 'computedOffset')
         continue;
-      props[key.indexOf('--') === 0 ? key : dashedName(key)] = entry[key];
+      var propValue = entry[key];
+      var cssName = key.indexOf('--') === 0 ? key : dashedName(key);
+      var value = typeof propValue === 'number' ? String(propValue) : propValue;
+      var expanded = typeof value === 'string' ? expandShorthand(cssName, value) : null;
+      if (expanded !== null && expanded.length > 1) {
+        for (var e = 0; e < expanded.length; e++) {
+          var longhand = expanded[e]![0];
+          var priority = expanded.length;
+          if (priorities[longhand] !== undefined && priorities[longhand]! < priority) continue;
+          props[longhand] = expanded[e]![1];
+          priorities[longhand] = priority;
+        }
+      } else {
+        if (priorities[cssName] !== undefined && priorities[cssName]! < 1) continue;
+        props[cssName] = value;
+        priorities[cssName] = 1;
+      }
     }
     frames.push({
       offset: frameOffset(entry.offset),

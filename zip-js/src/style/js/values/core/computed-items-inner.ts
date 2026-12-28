@@ -515,15 +515,22 @@ export function computedItemsInner(element: Element, pseudo: string): StyleItem[
   var appearance = applyAppearanceValues(element, items, base.dialogElement);
   applyMathmlTextValues(element, items, appearance.preFontSize, appearance.preRootFontSize);
   applyLogicalSizes(element, items, appearance.preFontSize, appearance.preRootFontSize);
-  applyAnimatedPropertyValues(element, items);
-  applySvgValues(
-    element,
-    items,
-    inline,
-    appearance.preFontSize,
-    appearance.preRootFontSize,
-    appearance.computedColor,
-  );
+  var sampleHost = zipHost as unknown as { __zipAnimationSampleTime?: number };
+  var previousSampleTime = sampleHost.__zipAnimationSampleTime;
+  sampleHost.__zipAnimationSampleTime = Date.now();
+  try {
+    applyAnimatedPropertyValues(element, items);
+    applySvgValues(
+      element,
+      items,
+      inline,
+      appearance.preFontSize,
+      appearance.preRootFontSize,
+      appearance.computedColor,
+    );
+  } finally {
+    sampleHost.__zipAnimationSampleTime = previousSampleTime;
+  }
   finalizeComputedItems(element, items, appearance.flexCtx);
   finalizeContentValues(items, appearance.flexCtx);
   finalizeListValues(items, appearance.flexCtx, element);

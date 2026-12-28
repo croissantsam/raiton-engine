@@ -22,9 +22,10 @@ import {
   readBase,
   readTransitionSpecs,
   setStartKey,
+  transitionPropertyMatches,
   transitionSpecFor,
 } from './css-events-specs';
-import { now } from './state';
+import { now, rememberAnimatedProperties, transitionPairs } from './state';
 
 var PREVIOUS_LIST_SCOPE = new WeakMap<object, string>();
 var LIST_STYLE_KEYWORDS: Record<string, boolean> = {
@@ -230,6 +231,24 @@ export function initializePrevious(element: CssElement): Record<string, string> 
     var prefName = TRANSITION_CANDIDATES[pref]!;
     previous[prefName] = readBase(element, prefName);
   }
+  var logical = [
+    'margin-block',
+    'margin-inline',
+    'padding-block',
+    'padding-inline',
+    'margin-block-start',
+    'margin-block-end',
+    'margin-inline-start',
+    'margin-inline-end',
+    'padding-block-start',
+    'padding-block-end',
+    'padding-inline-start',
+    'padding-inline-end',
+  ];
+  for (var lf = 0; lf < logical.length; lf++) {
+    var logicalName = logical[lf]!;
+    if (previous[logicalName] === undefined) previous[logicalName] = readBase(element, logicalName);
+  }
   return previous;
 }
 
@@ -309,39 +328,46 @@ function updateElementInner(rawElement: CssElement): void {
         continue;
       var spec = currentTransitionSpec(transitionSpecs, property);
       if (spec === null || spec.duration <= 0) continue;
-      if (spec.property !== 'all' && spec.property !== property) continue;
+      if (!transitionPropertyMatches(spec.property, property)) continue;
       if (isDiscreteTransition(property, before, current) && spec.allowDiscrete !== true) continue;
-      // A new transition on a property cancels the one still running.
-      var existing = CSS_TRANSITIONS.get(element);
-      if (existing !== undefined) {
-        for (var ei = existing.length - 1; ei >= 0; ei--) {
-          if (existing[ei]!.property === property) cancelTransition(element, existing[ei]!);
-        }
-      }
+      var pairs = transitionPairs(property, before, current);
       var start = now();
-      var record: TransitionState = {
-        property: property,
-        element: element,
-        from: before,
-        to: current,
-        start: start,
-        duration: spec.duration,
-        delay: spec.delay,
-        easing: spec.easing,
-        firedRun: false,
-        firedStart: false,
-        firedEnd: false,
-        cancelled: false,
-        removed: false,
-        allowDiscrete: spec.allowDiscrete,
-      };
       var list = CSS_TRANSITIONS.get(element);
       if (list === undefined) {
         list = [];
         CSS_TRANSITIONS.set(element, list);
       }
-      list.push(record);
-      ACTIVE_TRANSITIONS.add(record);
+      var animated: Record<string, boolean> = {};
+      for (var pairIndex = 0; pairIndex < pairs.length; pairIndex++) {
+        var targetProperty = pairs[pairIndex]![0];
+        // A new transition on a property cancels the one still running.
+        var existing = CSS_TRANSITIONS.get(element);
+        if (existing !== undefined) {
+          for (var ei = existing.length - 1; ei >= 0; ei--) {
+            if (existing[ei]!.property === targetProperty) cancelTransition(element, existing[ei]!);
+          }
+        }
+        var record: TransitionState = {
+          property: targetProperty,
+          element: element,
+          from: pairs[pairIndex]![1],
+          to: pairs[pairIndex]![2],
+          start: start,
+          duration: spec.duration,
+          delay: spec.delay,
+          easing: spec.easing,
+          firedRun: false,
+          firedStart: false,
+          firedEnd: false,
+          cancelled: false,
+          removed: false,
+          allowDiscrete: spec.allowDiscrete,
+        };
+        list.push(record);
+        ACTIVE_TRANSITIONS.add(record);
+        animated[targetProperty] = true;
+      }
+      rememberAnimatedProperties(element, animated);
     }
   }
   // Cancel transitions whose property is no longer listed.
@@ -358,7 +384,7 @@ function updateElementInner(rawElement: CssElement): void {
       var activeSpec = currentTransitionSpec(transitionSpecs, activeRecord.property);
       if (
         activeSpec === null ||
-        (activeSpec.property !== 'all' && activeSpec.property !== activeRecord.property) ||
+        !transitionPropertyMatches(activeSpec.property, activeRecord.property) ||
         activeSpec.duration !== activeRecord.duration ||
         activeSpec.delay !== activeRecord.delay ||
         activeSpec.easing !== activeRecord.easing

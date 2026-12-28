@@ -145,7 +145,8 @@ export function applyBaseComputedValues(
     var animatedNames = ['display', 'position', 'float'];
     for (var ai = 0; ai < animatedNames.length; ai++) {
       var animatedName = animatedNames[ai];
-      if (find(items, animatedName!) !== -1) continue;
+      var existingAnimated = find(items, animatedName!);
+      if (existingAnimated !== -1 && items[existingAnimated]!.important) continue;
       try {
         var animatedValue = zipHost.__zipSvgAnimatedValue(element, animatedName);
         if (
@@ -153,7 +154,11 @@ export function applyBaseComputedValues(
           animatedValue !== undefined &&
           String(animatedValue).trim() !== ''
         ) {
-          put(items, animatedName!, String(animatedValue).trim(), false);
+          if (existingAnimated === -1) {
+            put(items, animatedName!, String(animatedValue).trim(), false);
+          } else {
+            items[existingAnimated]!.value = String(animatedValue).trim();
+          }
         }
       } catch (error) {}
     }

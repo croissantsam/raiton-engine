@@ -1,4 +1,5 @@
 import type { AnimationInstance, BasicElement, TransitionRecord } from './types';
+import { expandShorthand } from '../../../style/js/values/core/shorthands';
 
 export var SVG_NS = 'http://www.w3.org/2000/svg';
 export var WA = new WeakMap<object, AnimationInstance[]>();
@@ -114,4 +115,32 @@ export function attributeOrInline(element: BasicElement | null | undefined, name
     if (raw !== null && raw !== undefined) return String(raw);
   }
   return '';
+}
+
+// Expands a transitioned shorthand into its longhands so the style code can
+// sample each longhand value.
+export function transitionPairs(
+  property: string,
+  from: string,
+  to: string,
+): Array<[string, string, string]> {
+  var fromParts = expandShorthand(property, from);
+  var toParts = expandShorthand(property, to);
+  if (
+    fromParts !== null &&
+    toParts !== null &&
+    fromParts.length > 1 &&
+    fromParts.length === toParts.length
+  ) {
+    var pairs: Array<[string, string, string]> = [];
+    for (var i = 0; i < fromParts.length; i++) {
+      if (fromParts[i]![0] !== toParts[i]![0]) {
+        pairs = [];
+        break;
+      }
+      pairs.push([fromParts[i]![0], fromParts[i]![1], toParts[i]![1]]);
+    }
+    if (pairs.length > 0) return pairs;
+  }
+  return [[property, from, to]];
 }

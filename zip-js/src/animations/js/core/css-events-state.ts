@@ -56,6 +56,8 @@ export var TRANSITION_CANDIDATES = [
   'visibility',
   'display',
   'interactivity',
+  'float',
+  'caption-side',
 ];
 
 export var ANIMATION_DEFAULTS: Record<string, string> = {
