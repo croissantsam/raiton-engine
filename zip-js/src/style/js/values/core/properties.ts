@@ -553,8 +553,8 @@ export function cascadePut(
   for (var index = 0; index < items.length; index++) {
     if (items[index]!.name === name) {
       if (items[index]!.important && !important) return;
-      items[index]!.value = value;
-      items[index]!.important = important;
+      items.splice(index, 1);
+      items.push({ name: name, value: value, important: important });
       return;
     }
   }

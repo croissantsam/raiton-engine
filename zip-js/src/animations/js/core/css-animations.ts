@@ -318,14 +318,14 @@ function cancelRecord(record: CssAnimationRecord): void {
 
 var CSS_SYNCING = new WeakSet<object>();
 
-export function syncCssAnimations(rawElement: unknown, pseudo?: string): void {
+export function syncCssAnimations(rawElement: unknown, pseudo?: string, force?: boolean): void {
   if (rawElement === null || rawElement === undefined || typeof rawElement !== 'object') return;
   var key = rawElement as object;
   if (CSS_SYNCING.has(key)) return;
   CSS_SYNCING.add(key);
   try {
     if (pseudo === undefined) {
-      syncCssAnimationsInner(rawElement, '');
+      syncCssAnimationsInner(rawElement, '', force === true);
       syncCssAnimationsInner(rawElement, '::before');
       syncCssAnimationsInner(rawElement, '::after');
     } else {
@@ -336,7 +336,7 @@ export function syncCssAnimations(rawElement: unknown, pseudo?: string): void {
   }
 }
 
-function syncCssAnimationsInner(rawElement: unknown, pseudo: string): void {
+function syncCssAnimationsInner(rawElement: unknown, pseudo: string, force?: boolean): void {
   if (rawElement === null || rawElement === undefined || typeof rawElement !== 'object') return;
   var element = rawElement as Element;
   if ((element as unknown as { nodeType?: number }).nodeType !== 1) return;
@@ -350,7 +350,7 @@ function syncCssAnimationsInner(rawElement: unknown, pseudo: string): void {
     }
     return;
   }
-  if (!needsWebAnimation(map)) return;
+  if (!needsWebAnimation(map) && force !== true) return;
 
   var durations = splitList(map['animation-duration']);
   var delays = splitList(map['animation-delay']);
@@ -456,6 +456,7 @@ function syncCssAnimationsInner(rawElement: unknown, pseudo: string): void {
       (effect as { _composite?: string })._composite = pick(compositions, index, 'replace');
       (effect as { _pseudoElement?: string | null })._pseudoElement =
         pseudo === '' ? null : pseudo;
+      (effect as { _cssReflection?: boolean })._cssReflection = true;
     } catch (error) {}
     var timeline = resolveTimeline(element, timelineText);
     var animation = new (Animation as unknown as new (

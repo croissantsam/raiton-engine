@@ -3,6 +3,7 @@ import type { AttributeSetBridge, BasicElement, TransitionRecord } from './types
 import { LAST, TRANSITIONS, now, parseDeclarations, transitionPairs } from './state';
 import { parseEasing, parseTime } from './timing';
 import { interpolateValues } from './values';
+import { physicalPropertyFor } from './logical';
 
 // ----- CSS transitions --------------------------------------------------
 
@@ -51,38 +52,94 @@ export function isDiscreteTransition(property: string, from: string, to: string)
   return false;
 }
 
+var TASK_SAMPLE_TIME: number | null = null;
+
 function sampleTime(): number {
-  var sample = (zipHost as unknown as { __zipAnimationSampleTime?: unknown })
-    .__zipAnimationSampleTime;
-  return typeof sample === 'number' ? sample : now();
+  if (TASK_SAMPLE_TIME === null) {
+    TASK_SAMPLE_TIME = now();
+    setTimeout(function () {
+      TASK_SAMPLE_TIME = null;
+    }, 0);
+  }
+  return TASK_SAMPLE_TIME;
+}
+
+export function sampleTransition(record: TransitionRecord, prop: string): string {
+  var elapsed = sampleTime() - record.start;
+  var fraction = record.duration > 0 ? (elapsed - record.delay) / record.duration : 1;
+  if (fraction < 0) return record.from;
+  if (fraction >= 1) return record.to;
+  var progress = parseEasing(record.easing)(fraction);
+  return interpolateValues(record.from, record.to, progress, prop);
 }
 
 export function transitionValue(element: BasicElement, prop: string): string | null {
   var list = TRANSITIONS.get(element);
-  if (list === undefined) return null;
-  for (var i = list.length - 1; i >= 0; i--) {
-    var raw = list[i]! as unknown as {
-      property: string;
-      from: string;
-      to: string;
-      start: number;
-      duration: number;
-      delay: number;
-      easing: string;
-      cancelled?: boolean;
-      removed?: boolean;
-    };
-    if (raw.cancelled === true || raw.removed === true) continue;
-    var record = raw as unknown as TransitionRecord;
-    if (record.property !== prop) continue;
-    var elapsed = sampleTime() - record.start;
-    var fraction = record.duration > 0 ? (elapsed - record.delay) / record.duration : 1;
-    if (fraction < 0) return record.from;
-    if (fraction >= 1) return record.to;
-    var progress = parseEasing(record.easing)(fraction);
-    return interpolateValues(record.from, record.to, progress, record.property);
+  if (list !== undefined) {
+    for (var i = list.length - 1; i >= 0; i--) {
+      var raw = list[i]! as unknown as {
+        property: string;
+        cancelled?: boolean;
+        removed?: boolean;
+      };
+      if (raw.cancelled === true || raw.removed === true) continue;
+      var record = raw as unknown as TransitionRecord;
+      if (
+        record.property !== prop &&
+        physicalPropertyFor(element, record.property) !== prop
+      )
+        continue;
+      return sampleTransition(record, prop);
+    }
+  }
+  var active = CSS_TRANSITIONS.get(element);
+  if (active !== undefined) {
+    var fallback: TransitionState | null = null;
+    for (var n = active.length - 1; n >= 0; n--) {
+      var activeRecord = active[n]!;
+      if (activeRecord.cancelled || activeRecord.removed) continue;
+      if (
+        activeRecord.property !== prop &&
+        physicalPropertyFor(element, activeRecord.property) !== prop
+      )
+        continue;
+      if (activeRecord.property !== prop) {
+        if (fallback === null) fallback = activeRecord;
+        continue;
+      }
+      return sampleActiveTransition(activeRecord, prop);
+    }
+    if (fallback !== null) return sampleActiveTransition(fallback, prop);
   }
   return null;
+}
+
+function sampleActiveTransition(activeRecord: TransitionState, prop: string): string {
+  var sampled = activeRecord as unknown as {
+    _valueSampled?: boolean;
+    _sampledProperty?: string;
+    _sampledDirection?: string;
+    _sampledWritingMode?: string;
+  };
+  if (sampled._valueSampled !== true || sampled._sampledProperty !== prop) {
+    sampled._valueSampled = true;
+    sampled._sampledProperty = prop;
+    activeRecord.start = sampleTime();
+  }
+  var context = (
+    zipHost as unknown as {
+      __zipAnimationLogicalContext?: { writingMode?: string; direction?: string };
+    }
+  ).__zipAnimationLogicalContext;
+  if (context !== undefined && context !== null) {
+    if (typeof context.direction === 'string') {
+      sampled._sampledDirection = context.direction.trim().toLowerCase();
+    }
+    if (typeof context.writingMode === 'string') {
+      sampled._sampledWritingMode = context.writingMode.trim().toLowerCase();
+    }
+  }
+  return sampleTransition(activeRecord, prop);
 }
 
 export function installTransitionHook() {

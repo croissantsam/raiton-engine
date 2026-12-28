@@ -57,7 +57,7 @@ var KEYWORD_PROPERTIES: Record<string, string> = {
   'overscroll-behavior-y': 'contain none auto chain',
   position: 'static relative absolute sticky fixed',
   'print-color-adjust': 'economy exact',
-  resize: 'none both horizontal vertical',
+  resize: 'none both horizontal vertical block inline',
   'ruby-align': 'start center space-between space-around',
   'scroll-behavior': 'auto smooth',
   'scrollbar-width': 'auto thin none',

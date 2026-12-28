@@ -765,8 +765,12 @@ function finalizeLogicalSizes(items: StyleItem[], element: Element, ctx: StyleCt
         logicalWins = false;
       }
       if (!logicalWins) {
+        var physicalRaw = String(physicalItem.value).trim();
+        if (physicalRaw !== String(logicalItem.value).trim()) {
+          logicalItem.value = physicalItem.value;
+          continue;
+        }
         logicalItem.value = physicalItem.value;
-        continue;
       }
       var bothRaw = String(logicalItem.value).trim();
       var bothLower = bothRaw.toLowerCase();

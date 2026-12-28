@@ -2,7 +2,10 @@ import { host as zipHost } from 'zip:host';
 import type { BasicElement, EvalFrame, KeyframeFrame, KeyframeOwner } from './types';
 import { CSS_START, attributeOrInline, inlineMap, now, parseDeclarations } from './state';
 import { parseEasing, parseTime } from './timing';
+import { documentFrameTime } from './timeline';
+import { CSS_ANIMATIONS } from './css-events-state';
 import { evaluateFrames } from './values';
+import { expandAnimationValue, framePropertyValue, resolveAnimationVariables } from './logical';
 import { animMap, animNames, animationsApply, documentStyleText } from '../style-hook';
 
 // ----- CSS @keyframes ---------------------------------------------------
@@ -45,6 +48,51 @@ export function parseKeyframes(text: unknown, wanted: string): KeyframeFrame[] |
   return last;
 }
 
+function parseOrderedDeclarations(text: string): Array<[string, string]> {
+  var parts: string[] = [];
+  var current = '';
+  var quote = '';
+  var depth = 0;
+  for (var index = 0; index < text.length; index++) {
+    var ch = text.charAt(index);
+    if (quote !== '') {
+      current += ch;
+      if (ch === '\\' && index + 1 < text.length) {
+        current += text.charAt(++index);
+      } else if (ch === quote) {
+        quote = '';
+      }
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+      current += ch;
+      continue;
+    }
+    if (ch === '(') depth++;
+    else if (ch === ')' && depth > 0) depth--;
+    if (ch === ';' && depth === 0) {
+      parts.push(current);
+      current = '';
+      continue;
+    }
+    current += ch;
+  }
+  if (current !== '') parts.push(current);
+  var result: Array<[string, string]> = [];
+  for (var p = 0; p < parts.length; p++) {
+    var part = parts[p]!;
+    var colon = part.indexOf(':');
+    if (colon === -1) continue;
+    var name = part.slice(0, colon).trim().toLowerCase();
+    if (name === '') continue;
+    var value = part.slice(colon + 1).trim();
+    value = value.replace(/!\s*important\s*$/i, '').trim();
+    result.push([name, value]);
+  }
+  return result;
+}
+
 export function parseKeyframeBody(body: string): KeyframeFrame[] {
   var frames: KeyframeFrame[] = [];
   var index = 0;
@@ -59,12 +107,30 @@ export function parseKeyframeBody(body: string): KeyframeFrame[] {
       else if (body.charAt(cursor) === '}') depth--;
       cursor++;
     }
-    var declarations = parseDeclarations(body.slice(open + 1, cursor - 1));
-    var composite = declarations['animation-composition'] || null;
+    var declarations = parseOrderedDeclarations(body.slice(open + 1, cursor - 1));
+    var composite: string | null = null;
     var props = Object.create(null) as Record<string, string>;
-    for (var name in declarations) {
-      if (name === 'animation-composition') continue;
-      props[name] = declarations[name]!;
+    for (var di = 0; di < declarations.length; di++) {
+      var name = declarations[di]![0];
+      var declarationValue = declarations[di]![1];
+      if (name === 'animation-composition') {
+        composite = declarationValue;
+        continue;
+      }
+      if (name === 'writing-mode' || name === 'direction') continue;
+      var expanded = expandAnimationValue(name, declarationValue);
+      if (expanded !== null && expanded.length > 1) {
+        for (var e = 0; e < expanded.length; e++) {
+          var longhand = expanded[e]![0];
+          Reflect.deleteProperty(props, longhand);
+          props[longhand] = expanded[e]![1];
+        }
+      } else {
+        var propName = expanded !== null && expanded.length === 1 ? expanded[0]![0] : name;
+        var propValue = expanded !== null && expanded.length === 1 ? expanded[0]![1] : declarationValue;
+        Reflect.deleteProperty(props, propName);
+        props[propName] = propValue;
+      }
     }
     var parts = selectors.split(',');
     for (var p = 0; p < parts.length; p++) {
@@ -321,19 +387,48 @@ export function cssAnimationValue(element: KeyframeOwner, prop: string): string 
   var fraction = duration > 0 ? (elapsed - delay) / duration : 0;
   if (fraction < 0) fraction = 0;
   if (fraction > 1) fraction = 1;
+  var fillMode = String(map['animation-fill-mode'] || 'none').toLowerCase();
+  if (
+    fraction < 1 &&
+    (fillMode.indexOf('forwards') !== -1 || fillMode.indexOf('both') !== -1)
+  ) {
+    var animationHolder = CSS_ANIMATIONS.get(element as object);
+    if (animationHolder !== undefined) {
+      for (var ar = 0; ar < animationHolder.records.length; ar++) {
+        var animationRecord = animationHolder.records[ar]!;
+        if (
+          animationRecord.finished &&
+          !animationRecord.cancelled &&
+          !animationRecord.removed &&
+          animationRecord.name === animationName
+        ) {
+          fraction = 1;
+          break;
+        }
+      }
+    }
+  }
   var progress = parseEasing(easing)(fraction);
   var propertyFrames: EvalFrame[] = [];
   var foundProperty = false;
   for (var f = 0; f < frames.length; f++) {
-    var value = frames[f]!.props[prop];
-    if (value !== undefined) foundProperty = true;
+    var frameValue = framePropertyValue(element, frames[f]!.props, prop);
+    if (frameValue !== undefined) foundProperty = true;
     propertyFrames.push({
       offset: frames[f]!.offset,
-      value: value === undefined ? null : value,
+      value:
+        frameValue === undefined
+          ? null
+          : resolveAnimationValue(
+              element,
+              prop,
+              resolveAnimationVariables(element, String(frameValue)),
+            ),
       composite: frames[f]!.composite || map['animation-composition'] || 'replace',
     });
   }
   if (!foundProperty) return null;
+  var underlying = resolveAnimationVariables(element, animationUnderlying(element, prop));
   return evaluateFrames(propertyFrames, progress, underlying, prop);
 }
 

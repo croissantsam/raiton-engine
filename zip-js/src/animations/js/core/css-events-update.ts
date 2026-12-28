@@ -1,5 +1,6 @@
 import { host as zipHost } from 'zip:host';
-import { isDiscreteTransition } from './transitions';
+import { isDiscreteTransition, sampleTransition } from './transitions';
+import { physicalPropertyFor } from './logical';
 import type {
   AnimationState,
   CssElement,
@@ -28,6 +29,45 @@ import {
 import { now, rememberAnimatedProperties, transitionPairs } from './state';
 
 var PREVIOUS_LIST_SCOPE = new WeakMap<object, string>();
+
+function rawComputedValue(element: CssElement, name: string): string {
+  var host = zipHost as unknown as {
+    __zipSkipAllAnimationLookup?: unknown;
+    __zipSkipCssAnimationLookup?: unknown;
+  };
+  var previousAll = host.__zipSkipAllAnimationLookup;
+  var previousCss = host.__zipSkipCssAnimationLookup;
+  host.__zipSkipAllAnimationLookup = true;
+  host.__zipSkipCssAnimationLookup = true;
+  try {
+    var scope = globalThis as unknown as {
+      getComputedStyle?: (target: unknown) => { getPropertyValue(property: string): string };
+    };
+    if (typeof scope.getComputedStyle !== 'function') return '';
+    var style = scope.getComputedStyle(element);
+    if (style === null || style === undefined) return '';
+    return String(style.getPropertyValue(name) || '').trim();
+  } catch (error) {
+    return '';
+  } finally {
+    host.__zipSkipAllAnimationLookup = previousAll;
+    host.__zipSkipCssAnimationLookup = previousCss;
+  }
+}
+var LOGICAL_TRANSITION_CANDIDATES = [
+  'margin-block',
+  'margin-inline',
+  'padding-block',
+  'padding-inline',
+  'margin-block-start',
+  'margin-block-end',
+  'margin-inline-start',
+  'margin-inline-end',
+  'padding-block-start',
+  'padding-block-end',
+  'padding-inline-start',
+  'padding-inline-end',
+];
 var LIST_STYLE_KEYWORDS: Record<string, boolean> = {
   disc: true,
   circle: true,
@@ -231,22 +271,8 @@ export function initializePrevious(element: CssElement): Record<string, string> 
     var prefName = TRANSITION_CANDIDATES[pref]!;
     previous[prefName] = readBase(element, prefName);
   }
-  var logical = [
-    'margin-block',
-    'margin-inline',
-    'padding-block',
-    'padding-inline',
-    'margin-block-start',
-    'margin-block-end',
-    'margin-inline-start',
-    'margin-inline-end',
-    'padding-block-start',
-    'padding-block-end',
-    'padding-inline-start',
-    'padding-inline-end',
-  ];
-  for (var lf = 0; lf < logical.length; lf++) {
-    var logicalName = logical[lf]!;
+  for (var lf = 0; lf < LOGICAL_TRANSITION_CANDIDATES.length; lf++) {
+    var logicalName = LOGICAL_TRANSITION_CANDIDATES[lf]!;
     if (previous[logicalName] === undefined) previous[logicalName] = readBase(element, logicalName);
   }
   return previous;
@@ -291,6 +317,70 @@ function updateElementInner(rawElement: CssElement): void {
     } else if (seen[specEntry.property] !== true) {
       seen[specEntry.property] = true;
       candidates.push(specEntry.property);
+    }
+  }
+  if (!hidden) {
+    var activeList = CSS_TRANSITIONS.get(element);
+    if (activeList !== undefined) {
+      var activeCopy = activeList.slice();
+      for (var ar = 0; ar < activeCopy.length; ar++) {
+        var recordCheck = activeCopy[ar]!;
+        if (recordCheck.cancelled || recordCheck.removed) continue;
+        var activeState = recordCheck as unknown as {
+          _mappedProperty?: string;
+          _valueSampled?: boolean;
+          _sampledProperty?: string;
+          _sampledDirection?: string;
+          _sampledWritingMode?: string;
+        };
+        var mappedNew = physicalPropertyFor(element, recordCheck.property);
+        var mappedOld = activeState._mappedProperty;
+        if (mappedOld === undefined) {
+          activeState._mappedProperty = mappedNew;
+          continue;
+        }
+        if (mappedNew !== mappedOld) {
+          var remapBefore = previous[mappedNew];
+          var currentDirection = rawComputedValue(element, 'direction').toLowerCase();
+          var currentWritingMode = rawComputedValue(element, 'writing-mode').toLowerCase();
+          var directionOnly =
+            activeState._sampledDirection !== undefined &&
+            activeState._sampledDirection !== '' &&
+            currentDirection !== '' &&
+            activeState._sampledDirection !== currentDirection &&
+            (activeState._sampledWritingMode === undefined ||
+              currentWritingMode === '' ||
+              activeState._sampledWritingMode === currentWritingMode);
+          var remapAfter = directionOnly ? '' : rawComputedValue(element, mappedNew);
+          if (remapBefore !== undefined && remapBefore !== '') recordCheck.from = remapBefore;
+          if (remapAfter !== '') recordCheck.to = remapAfter;
+          activeState._mappedProperty = mappedNew;
+          activeState._valueSampled = false;
+          activeState._sampledProperty = undefined;
+          if (currentDirection !== '') activeState._sampledDirection = currentDirection;
+          if (currentWritingMode !== '') activeState._sampledWritingMode = currentWritingMode;
+        } else {
+          var underlyingNow = rawComputedValue(element, mappedNew);
+          if (
+            underlyingNow !== '' &&
+            underlyingNow !== recordCheck.to &&
+            underlyingNow !== recordCheck.from
+          ) {
+            recordCheck.from = sampleTransition(recordCheck, mappedNew);
+            recordCheck.to = underlyingNow;
+            activeState._valueSampled = false;
+            activeState._sampledProperty = undefined;
+          }
+        }
+      }
+    }
+    for (var uc = 0; uc < TRANSITION_CANDIDATES.length; uc++) {
+      var unnamed = TRANSITION_CANDIDATES[uc]!;
+      if (seen[unnamed] !== true) previous[unnamed] = readBase(element, unnamed);
+    }
+    for (var ul = 0; ul < LOGICAL_TRANSITION_CANDIDATES.length; ul++) {
+      var logicalUnnamed = LOGICAL_TRANSITION_CANDIDATES[ul]!;
+      if (seen[logicalUnnamed] !== true) previous[logicalUnnamed] = readBase(element, logicalUnnamed);
     }
   }
   if (hidden) {
@@ -340,31 +430,41 @@ function updateElementInner(rawElement: CssElement): void {
       var animated: Record<string, boolean> = {};
       for (var pairIndex = 0; pairIndex < pairs.length; pairIndex++) {
         var targetProperty = pairs[pairIndex]![0];
-        // A new transition on a property cancels the one still running.
+        var hasActive = false;
         var existing = CSS_TRANSITIONS.get(element);
         if (existing !== undefined) {
           for (var ei = existing.length - 1; ei >= 0; ei--) {
-            if (existing[ei]!.property === targetProperty) cancelTransition(element, existing[ei]!);
+            if (
+              existing[ei]!.property === targetProperty &&
+              !existing[ei]!.cancelled &&
+              !existing[ei]!.removed
+            ) {
+              hasActive = true;
+              break;
+            }
           }
         }
-        var record: TransitionState = {
-          property: targetProperty,
-          element: element,
-          from: pairs[pairIndex]![1],
-          to: pairs[pairIndex]![2],
-          start: start,
-          duration: spec.duration,
-          delay: spec.delay,
-          easing: spec.easing,
-          firedRun: false,
-          firedStart: false,
-          firedEnd: false,
-          cancelled: false,
-          removed: false,
-          allowDiscrete: spec.allowDiscrete,
-        };
-        list.push(record);
-        ACTIVE_TRANSITIONS.add(record);
+        if (!hasActive) {
+          var record: TransitionState & { _mappedProperty?: string } = {
+            property: targetProperty,
+            element: element,
+            from: pairs[pairIndex]![1],
+            to: pairs[pairIndex]![2],
+            start: start,
+            duration: spec.duration,
+            delay: spec.delay,
+            easing: spec.easing,
+            firedRun: false,
+            firedStart: false,
+            firedEnd: false,
+            cancelled: false,
+            removed: false,
+            allowDiscrete: spec.allowDiscrete,
+          };
+          record._mappedProperty = physicalPropertyFor(element, targetProperty);
+          list.push(record);
+          ACTIVE_TRANSITIONS.add(record);
+        }
         animated[targetProperty] = true;
       }
       rememberAnimatedProperties(element, animated);

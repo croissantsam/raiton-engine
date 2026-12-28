@@ -9,7 +9,10 @@ import {
 } from './css-events-state';
 import { elementOf } from './css-events-specs';
 import { flush } from './css-events-runtime';
+import { WA } from './state';
 import { initializePrevious } from './css-events-update';
+
+var ELEMENT_STYLE_EPOCH = new WeakMap<CssElement, number>();
 
 function markDirty(value: unknown): void {
   var element = elementOf(value);
@@ -76,7 +79,8 @@ export function wrapAttributeHook(name: string): void {
           } else if (
             PREVIOUS.has(target) ||
             CSS_ANIMATIONS.has(target) ||
-            CSS_TRANSITIONS.has(target)
+            CSS_TRANSITIONS.has(target) ||
+            (typeof args[2] === 'string' && /animation|transition/i.test(args[2]))
           ) {
             markDirty(target);
           }
@@ -115,6 +119,16 @@ export function installCssEvents(): void {
     function (element: unknown) {
       var record = elementOf(element);
       if (record === null) return;
+      var skipHost = zipHost as unknown as {
+        __zipSkipAllAnimationLookup?: unknown;
+        __zipInReadBase?: unknown;
+      };
+      if (
+        skipHost.__zipSkipAllAnimationLookup === true ||
+        skipHost.__zipInReadBase === true
+      ) {
+        return;
+      }
       if (CSS_EVENTS_CLOCK.flushing) {
         // A promise callback can run inside an event dispatch during a flush.
         // Keep its baseline before its style changes are detected later.
@@ -122,19 +136,25 @@ export function installCssEvents(): void {
         return;
       }
       var needsBaseline = PREVIOUS.get(record) === undefined;
+      var epochHook = (zipHost as unknown as { __zipStyleEpoch?: () => number }).__zipStyleEpoch;
+      var styleEpoch = typeof epochHook === 'function' ? Number(epochHook()) : -1;
+      var epochChanged = styleEpoch !== -1 && ELEMENT_STYLE_EPOCH.get(record) !== styleEpoch;
       if (
         DIRTY.size > 0 ||
         needsBaseline ||
+        epochChanged ||
         CSS_ANIMATIONS.has(record) ||
         CSS_TRANSITIONS.has(record)
       ) {
-        if (needsBaseline && !DIRTY.has(record)) flush(record);
-        else flush();
+        flush(DIRTY.has(record) ? undefined : record);
       }
+      if (styleEpoch !== -1) ELEMENT_STYLE_EPOCH.set(record, styleEpoch);
     };
   (zipHost as unknown as { __zipElementHasAnimations: unknown }).__zipElementHasAnimations =
     function (element: object) {
       var value = element as unknown as CssElement;
+      var waRecords = WA.get(element);
+      if (waRecords !== undefined && waRecords.length > 0) return true;
       if (looksAnimated(value)) return true;
       if (CSS_ANIMATIONS.get(element) !== undefined) return true;
       if (CSS_TRANSITIONS.get(element) !== undefined) return true;

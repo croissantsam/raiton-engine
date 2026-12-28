@@ -5,7 +5,6 @@ import { find, put } from './properties';
 import { normalizeLength } from './normalize-length';
 import { computedSvgValue, specifiedSvgValue, svgViewportSize } from './computed-values';
 import { elementHasAnimations } from './trees';
-import { initialAnimatedValue } from './computed-items-cache';
 import type { StyleItem } from './computed-values-types';
 
 export function applyAnimatedPropertyValues(element: Element, items: StyleItem[]): void {
@@ -18,22 +17,52 @@ export function applyAnimatedPropertyValues(element: Element, items: StyleItem[]
     var animatedNames = (
       zipHost as unknown as { __zipAnimatedPropertyNames: (target: Element) => string[] }
     ).__zipAnimatedPropertyNames(element);
-    if (animatedNames && animatedNames.length > 0) {
+    var animatedRecord: Record<string, boolean> | null = null;
+    if (
+      elementHasAnimations(element) &&
+      typeof (zipHost as unknown as { __zipElementAnimatedProperties?: unknown })
+        .__zipElementAnimatedProperties === 'function'
+    ) {
+      try {
+        animatedRecord = (
+          zipHost as unknown as {
+            __zipElementAnimatedProperties: (
+              target: Element,
+              names: string[] | null,
+            ) => Record<string, boolean> | null;
+          }
+        ).__zipElementAnimatedProperties(element, null);
+      } catch (error) {}
+    }
+    var seenAnimated: Record<string, boolean> = Object.create(null) as Record<string, boolean>;
+    var candidateNames: string[] = [];
+    if (animatedNames) {
       for (var an = 0; an < animatedNames.length; an++) {
-        var animLoopName = animatedNames[an]!;
+        var named = animatedNames[an]!;
+        if (seenAnimated[named] === true) continue;
+        seenAnimated[named] = true;
+        candidateNames.push(named);
+      }
+    }
+    if (animatedRecord !== null) {
+      for (var recordName in animatedRecord) {
+        if (animatedRecord[recordName] !== true || seenAnimated[recordName] === true) continue;
+        seenAnimated[recordName] = true;
+        candidateNames.push(recordName);
+      }
+    }
+    if (candidateNames.length > 0) {
+      for (var an = 0; an < candidateNames.length; an++) {
+        var animLoopName = candidateNames[an]!;
         if (
-          SVG_DEFS[animLoopName] !== undefined ||
+          (SVG_DEFS[animLoopName] !== undefined &&
+            animLoopName !== 'width' &&
+            animLoopName !== 'height') ||
           animLoopName === 'display' ||
           animLoopName === 'position' ||
           animLoopName === 'float'
         ) {
           continue;
-        }
-        var animExisting = find(items, animLoopName);
-        if (animExisting === -1) {
-          var animInitial = initialAnimatedValue(animLoopName);
-          if (animInitial !== null) put(items, animLoopName, animInitial, false);
-          animExisting = find(items, animLoopName);
         }
         try {
           var animLoopRaw = zipHost.__zipSvgAnimatedValue(element, animLoopName);
@@ -42,11 +71,40 @@ export function applyAnimatedPropertyValues(element: Element, items: StyleItem[]
             animLoopRaw !== undefined &&
             String(animLoopRaw).trim() !== ''
           ) {
-            if (animExisting === -1 || !items[animExisting]!.important) {
-              put(items, animLoopName, String(animLoopRaw).trim(), false);
-            }
+            var animExisting = find(items, animLoopName);
+            if (animExisting !== -1 && items[animExisting]!.important) continue;
+            if (animExisting !== -1) items.splice(animExisting, 1);
+            items.push({
+              name: animLoopName,
+              value: String(animLoopRaw).trim(),
+              important: false,
+            });
           }
         } catch (error) {}
+      }
+      var logicalContext = (
+        zipHost as unknown as {
+          __zipAnimationLogicalContext?: { writingMode?: string };
+        }
+      ).__zipAnimationLogicalContext;
+      var logicalMode = logicalContext ? String(logicalContext.writingMode || '') : '';
+      if (
+        logicalMode === 'vertical-rl' ||
+        logicalMode === 'vertical-lr' ||
+        logicalMode === 'sideways-rl' ||
+        logicalMode === 'sideways-lr'
+      ) {
+        var widthPosition = find(items, 'width');
+        var heightPosition = find(items, 'height');
+        var heightValue =
+          heightPosition === -1 ? 'auto' : String(items[heightPosition]!.value).trim().toLowerCase();
+        if (
+          widthPosition !== -1 &&
+          String(items[widthPosition]!.value).trim().toLowerCase() !== 'auto' &&
+          (heightPosition === -1 || heightValue === 'auto')
+        ) {
+          put(items, 'height', '0px', false);
+        }
       }
     }
   }
@@ -80,6 +138,7 @@ export function applySvgValues(
     for (var svgIndex = 0; svgIndex < svgNames.length; svgIndex++) {
       var propertyName = svgNames[svgIndex];
       if (propertyName === 'marker') continue;
+      var animatedRaw = null;
       if (!isSvgElement) {
         if (
           propertyName === 'width' ||
@@ -89,25 +148,24 @@ export function applySvgValues(
           propertyName === 'inline-size'
         )
           continue;
-        var inlinePosition = find(items, propertyName!);
-        if (inlinePosition === -1) {
-          if (!animatedMayApply(propertyName!, animatedPropertiesKnown, animatedProperties)) {
-            continue;
-          }
-          var animatedRaw = null;
+        if (animatedMayApply(propertyName!, animatedPropertiesKnown, animatedProperties)) {
           try {
             animatedRaw = zipHost.__zipSvgAnimatedValue(element, propertyName);
           } catch (error) {}
-          if (animatedRaw === null || animatedRaw === undefined) {
-            continue;
-          }
         }
+        if (
+          find(items, propertyName!) === -1 &&
+          (animatedRaw === null || animatedRaw === undefined)
+        )
+          continue;
       }
       var currentPosition = find(items, propertyName!);
       var specified =
-        !isSvgElement && currentPosition !== -1
-          ? String(items[currentPosition]!.value)
-          : specifiedSvgValue(element, propertyName!, 0);
+        !isSvgElement && animatedRaw !== null && animatedRaw !== undefined
+          ? String(animatedRaw)
+          : !isSvgElement && currentPosition !== -1
+            ? String(items[currentPosition]!.value)
+            : specifiedSvgValue(element, propertyName!, 0);
       var value = computedSvgValue(propertyName!, specified, element, ctx, computedColor);
       put(items, propertyName!, value, false);
     }

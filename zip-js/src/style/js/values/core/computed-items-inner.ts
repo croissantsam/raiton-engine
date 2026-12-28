@@ -515,9 +515,25 @@ export function computedItemsInner(element: Element, pseudo: string): StyleItem[
   var appearance = applyAppearanceValues(element, items, base.dialogElement);
   applyMathmlTextValues(element, items, appearance.preFontSize, appearance.preRootFontSize);
   applyLogicalSizes(element, items, appearance.preFontSize, appearance.preRootFontSize);
-  var sampleHost = zipHost as unknown as { __zipAnimationSampleTime?: number };
+  var sampleHost = zipHost as unknown as {
+    __zipAnimationSampleTime?: number;
+    __zipAnimationLogicalContext?: { writingMode: string; direction: string };
+  };
   var previousSampleTime = sampleHost.__zipAnimationSampleTime;
+  var previousLogicalContext = sampleHost.__zipAnimationLogicalContext;
+  var writingPosition = find(items, 'writing-mode');
+  var directionPosition = find(items, 'direction');
   sampleHost.__zipAnimationSampleTime = Date.now();
+  sampleHost.__zipAnimationLogicalContext = {
+    writingMode:
+      writingPosition === -1
+        ? 'horizontal-tb'
+        : String(items[writingPosition]!.value).trim().toLowerCase(),
+    direction:
+      directionPosition === -1
+        ? 'ltr'
+        : String(items[directionPosition]!.value).trim().toLowerCase(),
+  };
   try {
     applyAnimatedPropertyValues(element, items);
     applySvgValues(
@@ -530,6 +546,7 @@ export function computedItemsInner(element: Element, pseudo: string): StyleItem[
     );
   } finally {
     sampleHost.__zipAnimationSampleTime = previousSampleTime;
+    sampleHost.__zipAnimationLogicalContext = previousLogicalContext;
   }
   finalizeComputedItems(element, items, appearance.flexCtx);
   finalizeContentValues(items, appearance.flexCtx);

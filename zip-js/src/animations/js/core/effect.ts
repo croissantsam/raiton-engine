@@ -2,7 +2,11 @@
 
 import type { EvalFrame, KeyframeRecord } from './types';
 import { dashedName, bumpAnimationVersion, rememberAnimatedProperties } from './state';
-import { expandShorthand } from '../../../style/js/values/core/shorthands';
+import {
+  expandAnimationValue,
+  isLogicalAnimationProperty,
+  physicalPropertyFor,
+} from './logical';
 import { parseEasing } from './timing';
 
 export interface EffectTiming {
@@ -18,6 +22,7 @@ export interface EffectTiming {
 
 export interface EffectInstance {
   _target: unknown;
+  _cssReflection?: boolean;
   _pseudoElement: string | null;
   _timing: EffectTiming;
   _frames: ComputedKeyframe[];
@@ -33,6 +38,7 @@ export interface ComputedKeyframe {
   easing: string;
   composite: string;
   props: Record<string, unknown>;
+  priorities?: Record<string, number>;
 }
 
 interface TimingInput {
@@ -173,20 +179,32 @@ function buildFrames(keyframes: unknown, timing: EffectTiming): ComputedKeyframe
         continue;
       var propValue = entry[key];
       var cssName = key.indexOf('--') === 0 ? key : dashedName(key);
+      if (cssName === 'writing-mode' || cssName === 'direction') continue;
       var value = typeof propValue === 'number' ? String(propValue) : propValue;
-      var expanded = typeof value === 'string' ? expandShorthand(cssName, value) : null;
+      var expanded = typeof value === 'string' ? expandAnimationValue(cssName, value) : null;
+      var logicalShorthand =
+        typeof value === 'string' && /^\s*logical(?:\s|$)/i.test(value);
       if (expanded !== null && expanded.length > 1) {
         for (var e = 0; e < expanded.length; e++) {
           var longhand = expanded[e]![0];
-          var priority = expanded.length;
-          if (priorities[longhand] !== undefined && priorities[longhand]! < priority) continue;
+          var logicalKind = logicalShorthand || isLogicalAnimationProperty(longhand);
+          var shorthandPriority =
+            expanded.length === 1
+              ? logicalKind
+                ? 2000
+                : 2010
+              : (logicalKind ? 0 : 1000) + 400 - expanded.length * 100;
+          if (priorities[longhand] !== undefined && priorities[longhand]! > shorthandPriority) continue;
           props[longhand] = expanded[e]![1];
-          priorities[longhand] = priority;
+          priorities[longhand] = shorthandPriority;
         }
       } else {
-        if (priorities[cssName] !== undefined && priorities[cssName]! < 1) continue;
-        props[cssName] = value;
-        priorities[cssName] = 1;
+        var directName = expanded !== null && expanded.length === 1 ? expanded[0]![0] : cssName;
+        var directValue = expanded !== null && expanded.length === 1 ? expanded[0]![1] : value;
+        var directPriority = isLogicalAnimationProperty(directName) ? 2000 : 2010;
+        if (priorities[directName] !== undefined && priorities[directName]! > directPriority) continue;
+        props[directName] = directValue;
+        priorities[directName] = directPriority;
       }
     }
     frames.push({
@@ -195,9 +213,18 @@ function buildFrames(keyframes: unknown, timing: EffectTiming): ComputedKeyframe
       easing: entry.easing === undefined ? 'linear' : String(entry.easing),
       composite: entry.composite === undefined ? 'replace' : String(entry.composite),
       props: props,
+      priorities: priorities,
     });
   }
   if (frames.length === 0) return frames;
+  if (
+    frames.every(function (frame): boolean {
+      for (var propName in frame.props) return false;
+      return true;
+    })
+  ) {
+    return [];
+  }
   var explicit: Array<number | null> = frames.map(function (frame) {
     return frame.offset;
   });
@@ -306,12 +333,21 @@ export function KeyframeEffect(
     this._frames = source._frames.map(function (frame) {
       var props: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
       for (var name in frame.props) props[name] = frame.props[name];
+      var priorities: Record<string, number> | undefined =
+        frame.priorities === undefined ? undefined : Object.create(null) as Record<string, number>;
+      if (priorities !== undefined && frame.priorities !== undefined) {
+        for (var priorityName in frame.priorities) {
+          priorities[priorityName] = frame.priorities[priorityName]!;
+        }
+      }
       return {
         offset: frame.offset,
+        timelineOffset: frame.timelineOffset,
         computedOffset: frame.computedOffset,
         easing: frame.easing,
         composite: frame.composite,
         props: props,
+        priorities: priorities,
       };
     });
     this._byProperty = byProperty(this._frames);
@@ -431,10 +467,11 @@ KeyframeEffect.prototype.getKeyframes = function (this: EffectInstance) {
       composite: frame.composite,
     };
     for (var name in frame.props) {
+      var sourceName = effect._cssReflection ? physicalPropertyFor(effect._target, name) : name;
       var key =
-        name.indexOf('--') === 0
-          ? name
-          : name.replace(/-([a-z])/g, function (_match: string, letter: string) {
+        sourceName.indexOf('--') === 0
+          ? sourceName
+          : sourceName.replace(/-([a-z])/g, function (_match: string, letter: string) {
               return letter.toUpperCase();
             });
       result[key] = frame.props[name];

@@ -1376,6 +1376,11 @@ function styleQueryCustomValue(node: Element, name: string, depth: number): stri
   return styleQueryCustomValue(parent, name, depth + 1);
 }
 
+export function customPropertyValue(node: Element, name: string): string | null {
+  var value = styleQueryCustomValue(node, name, 0);
+  return value === INVALID_CUSTOM_QUERY_VALUE ? null : value;
+}
+
 function parentStyleQueryCustomValue(node: Element, name: string): string {
   var parent = flatTreeParent(node);
   if (parent === null) return INVALID_CUSTOM_QUERY_VALUE;
@@ -2589,7 +2594,45 @@ export function documentHasAnimations(document_: Document): boolean {
           ? node!.textContent
           : ''
         : linkCssText(node!);
-    if (text && /@keyframes|animation\s*:|transition\s*:/i.test(String(text))) {
+    if (node!.localName === 'style') {
+      try {
+        var rules = sheetRulesForNode(node!);
+        for (var ruleIndex = 0; ruleIndex < rules.length; ruleIndex++) {
+          var rule = rules[ruleIndex] as {
+            cssText?: string;
+            style?: { cssText?: string; getPropertyValue?: (name: string) => string };
+          } | null;
+          if (rule === null || rule === undefined) continue;
+          try {
+            var cssText =
+              typeof rule.cssText === 'string'
+                ? rule.cssText
+                : rule.style && typeof rule.style.cssText === 'string'
+                  ? rule.style.cssText
+                  : '';
+            if (cssText === '' && rule.style && typeof rule.style.getPropertyValue === 'function') {
+              var names = [
+                'transition-property',
+                'transition-duration',
+                'animation-name',
+                'animation-duration',
+              ];
+              for (var nameIndex = 0; nameIndex < names.length; nameIndex++) {
+                if (String(rule.style.getPropertyValue(names[nameIndex]!) || '') !== '') {
+                  cssText = 'transition: 1s';
+                  break;
+                }
+              }
+            }
+            text += cssText;
+          } catch (error) {}
+        }
+      } catch (error) {}
+    }
+    if (
+      text &&
+      /@keyframes|(?:^|[;{\s])(?:animation|transition)(?:-[a-z-]+)?\s*:/i.test(String(text))
+    ) {
       value = true;
       break;
     }

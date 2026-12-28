@@ -2,6 +2,7 @@
 // document has keyframes, and which properties an element animates.
 
 import { host as zipHost } from 'zip:host';
+import { physicalPropertyFor } from './core/logical';
 interface StyleDocument {
   querySelectorAll(selectors: string): NodeListOf<Element>;
 }
@@ -222,8 +223,9 @@ export function installAnimHook(
     var props = Object.create(null) as Record<string, boolean>;
     var any = false;
     function add(name: string): void {
-      if (wanted !== null && wanted[name] !== true) return;
-      props[name] = true;
+      var physical = physicalPropertyFor(target, name);
+      if (wanted !== null && wanted[name] !== true && wanted[physical] !== true) return;
+      props[physical] = true;
       any = true;
     }
     var records = animations.get(target);
