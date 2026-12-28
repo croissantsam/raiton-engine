@@ -50,7 +50,7 @@ import {
   prepareDeclaration,
   setMarkerShorthand,
 } from './declaration';
-import { canonicalProperty, expandShorthand, isShorthand, shorthandFromValues } from './shorthands';
+import { canonicalProperty, expandShorthand, isShorthand, shorthandFromValues, shorthandLonghands } from './shorthands';
 import { expandGridShorthand, isGridLonghand, isGridShorthand, prepareGridValue } from './grid';
 import {
   CSSKeywordValue,
@@ -97,6 +97,22 @@ export function installPart3(): void {
           if (!COMPUTED.has(this) && removedMargin) commit(this, items);
           return '';
         }
+      }
+    }
+    if (isShorthand(key)) {
+      var longhands = shorthandLonghands(key);
+      if (longhands !== null) {
+        var removedValue = '';
+        var removedAny = false;
+        for (var longhandIndex = 0; longhandIndex < longhands.length; longhandIndex++) {
+          var longhandPosition = find(items, longhands[longhandIndex]!);
+          if (longhandPosition === -1) continue;
+          if (removedValue === '') removedValue = items[longhandPosition]!.value;
+          items.splice(longhandPosition, 1);
+          removedAny = true;
+        }
+        if (!COMPUTED.has(this) && removedAny) commit(this, items);
+        if (removedAny) return removedValue;
       }
     }
     var position = find(items, key);
@@ -441,6 +457,17 @@ export function installPart3(): void {
     }
     if (name === 'mask') return prepareDeclaration('mask', text, null) !== null;
     if (name === 'border-spacing') return prepareDeclaration('border-spacing', text, null) !== null;
+    if (
+      name === 'overflow' ||
+      name === 'overflow-x' ||
+      name === 'overflow-y' ||
+      name === 'overflow-block' ||
+      name === 'overflow-inline' ||
+      name === 'overflow-clip-margin' ||
+      name === 'text-overflow'
+    ) {
+      return prepareDeclaration(name, text, null) !== null;
+    }
     if (name === 'white-space' || name === 'text-wrap') {
       return expandShorthand(name, text) !== null;
     }

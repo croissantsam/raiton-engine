@@ -2607,6 +2607,11 @@ export function elementHasAnimations(element: Element | null | undefined): boole
   return document_ ? documentHasAnimations(document_) : false;
 }
 
+import {
+  scrollButtonArgument,
+  scrollButtonDirection,
+} from './overflow-props';
+
 export function stylesheetItems(element: Element, pseudo?: string): StyleItem[] {
   var pseudoText = pseudo === undefined ? '' : pseudo;
   if (pseudoText === '') {
@@ -2635,6 +2640,32 @@ export function stylesheetItems(element: Element, pseudo?: string): StyleItem[] 
     layer: number;
   }
   var matchedRules: MatchedRule[] = [];
+  var scrollButtonPseudo = pseudoText.indexOf('::scroll-button(') === 0;
+  var scrollButtonInvalid = false;
+  var scrollButtonQueryDirection: string | null = null;
+  var scrollButtonWritingMode = 'horizontal-tb';
+  var scrollButtonWritingDirection = 'ltr';
+  if (scrollButtonPseudo) {
+    var queryArgument = scrollButtonArgument(pseudoText);
+    if (queryArgument === null) {
+      scrollButtonInvalid = true;
+    } else {
+      try {
+        if (typeof globalThis.getComputedStyle === 'function') {
+          var hostStyle = globalThis.getComputedStyle(element);
+          scrollButtonWritingMode =
+            hostStyle.getPropertyValue('writing-mode') || scrollButtonWritingMode;
+          scrollButtonWritingDirection =
+            hostStyle.getPropertyValue('direction') || scrollButtonWritingDirection;
+        }
+      } catch (error) {}
+      scrollButtonQueryDirection = scrollButtonDirection(
+        queryArgument,
+        scrollButtonWritingMode,
+        scrollButtonWritingDirection,
+      );
+    }
+  }
   var order = 0;
   for (var sourceIndex = 0; sourceIndex < sources.length; sourceIndex++) {
     var source = sources[sourceIndex]!;
@@ -2652,7 +2683,30 @@ export function stylesheetItems(element: Element, pseudo?: string): StyleItem[] 
         var selector = selectors[at]!.trim();
         if (selector === '') continue;
         var matchSelector = selector;
-        if (pseudoText !== '') {
+        if (scrollButtonPseudo) {
+          if (scrollButtonInvalid || scrollButtonQueryDirection === null) continue;
+          var scrollButtonAt = selector.lastIndexOf('::scroll-button(');
+          if (scrollButtonAt === -1) continue;
+          if (selector.charAt(selector.length - 1) !== ')') continue;
+          var ruleArgument = scrollButtonArgument(selector.slice(scrollButtonAt));
+          if (ruleArgument === null) continue;
+          var ruleDirection = scrollButtonDirection(
+            ruleArgument,
+            scrollButtonWritingMode,
+            scrollButtonWritingDirection,
+          );
+          if (ruleDirection === null) continue;
+          if (
+            scrollButtonQueryDirection !== '*' &&
+            ruleDirection !== '*' &&
+            scrollButtonQueryDirection !== ruleDirection
+          ) {
+            continue;
+          }
+          matchSelector = selector.slice(0, scrollButtonAt).trim();
+          if (matchSelector === '') matchSelector = '*';
+          if (matchSelector.endsWith('::before') || matchSelector.endsWith('::after')) continue;
+        } else if (pseudoText !== '') {
           if (!selector.endsWith(pseudoText)) continue;
           matchSelector = selector.slice(0, selector.length - pseudoText.length).trim();
           if (matchSelector === '') matchSelector = '*';

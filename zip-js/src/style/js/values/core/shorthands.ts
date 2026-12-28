@@ -54,6 +54,10 @@ import {
   fontVariantShorthandValue,
 } from './font-props';
 import { expandScrollSnapShorthand, scrollSnapShorthandValue } from './scroll-snap-values';
+import {
+  expandOverflowShorthand,
+  lineClampShorthandValue,
+} from './overflow-props';
 import { expandTextBoxShorthand, textBoxShorthandValue } from './text-box';
 import {
   expandTextDecoration,
@@ -139,6 +143,8 @@ export function isShorthand(name: string): boolean {
     name === 'scroll-timeline' ||
     name === 'view-timeline' ||
     name === 'overflow' ||
+    name === 'line-clamp' ||
+    name === '-webkit-line-clamp' ||
     name === 'overscroll-behavior' ||
     name === 'animation-range' ||
     name === 'animation' ||
@@ -306,6 +312,9 @@ export function shorthandLonghands(name: string): string[] | null {
     return ['view-timeline-name', 'view-timeline-axis', 'view-timeline-inset'];
   }
   if (name === 'overflow') return ['overflow-x', 'overflow-y'];
+  if (name === 'line-clamp' || name === '-webkit-line-clamp') {
+    return ['max-lines', 'block-ellipsis', 'continue'];
+  }
   if (name === 'overscroll-behavior') {
     return ['overscroll-behavior-x', 'overscroll-behavior-y'];
   }
@@ -600,6 +609,9 @@ export function shorthandFromValues(
   if (name === 'outline') return outlineShorthandValue(get);
   if (name === 'container') return containerShorthandValue(get);
   if (name === 'text-box') return textBoxShorthandValue(get);
+  if (name === 'line-clamp' || name === '-webkit-line-clamp') {
+    return lineClampShorthandValue(name, get);
+  }
   if (isGridShorthand(name)) return gridShorthandValue(name, get);
   if (name === 'scroll-timeline') return scrollTimelineShorthand(get);
   if (name === 'view-timeline') return viewTimelineShorthand(get);
@@ -1233,6 +1245,9 @@ export function expandShorthand(name: string, text: string): Array<[string, stri
   if (name === 'text-emphasis') return expandTextEmphasis(trimmed);
   if (name === 'position-try') return expandPositionTryShorthand(trimmed);
   if (name === 'outline') return expandOutline(trimmed);
+  if (name === 'line-clamp' || name === '-webkit-line-clamp') {
+    return expandOverflowShorthand(name, trimmed);
+  }
   if (name === 'container') return expandContainerShorthand(trimmed);
   if (name === 'text-box') return expandTextBoxShorthand(trimmed);
   if (name === 'flex') return expandFlexValue(trimmed, lower);

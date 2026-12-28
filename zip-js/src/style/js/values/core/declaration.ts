@@ -24,6 +24,7 @@ import { textCombineUprightValue, textOrientationValue, writingModeValue } from 
 import { prepareBlockStepDeclaration } from './block-step';
 import { prepareTextProperty } from './text-props';
 import { prepareFontProperty } from './font-props';
+import { prepareOverflowProperty } from './overflow-props';
 import { prepareDynamicRangeLimit } from './dynamic-range';
 import { preparePageProperty } from './page';
 import { prepareContainValue } from './contain-values';
@@ -511,6 +512,8 @@ export function prepareDeclaration(
   if (textPropertyValue !== undefined) return textPropertyValue;
   var fontPropertyValue = prepareFontProperty(name, text);
   if (fontPropertyValue !== undefined) return fontPropertyValue;
+  var overflowPropertyValue = prepareOverflowProperty(name, text);
+  if (overflowPropertyValue !== undefined) return overflowPropertyValue;
   var blockStepValue = prepareBlockStepDeclaration(name, text);
   if (blockStepValue !== undefined) return blockStepValue;
   if (name === 'dynamic-range-limit') return prepareDynamicRangeLimit(text);

@@ -13,8 +13,8 @@ use crate::tokenize;
 
 use arguments::{
     decode_ident, parse_an_plus_b, parse_arguments, parse_dir, parse_has, parse_has_slotted,
-    parse_heading, parse_language, parse_nth, parse_part, parse_picker, parse_slotted, parse_state,
-    validate_host,
+    parse_heading, parse_language, parse_nth, parse_part, parse_picker, parse_scroll_button,
+    parse_slotted, parse_state, validate_host,
 };
 
 /// A namespace prefix that nobody declares, a pseudo-element the matcher does
@@ -148,6 +148,7 @@ impl<'t, 'a> Parser<'t, 'a> {
         let mut pseudo_element = false;
         let mut after_part = false;
         let mut after_file_selector_button = false;
+        let mut after_scroll_button = false;
         let mut after_highlight = false;
         let mut after_tree_abiding = false;
         let mut after_column = false;
@@ -222,14 +223,23 @@ impl<'t, 'a> Parser<'t, 'a> {
                             let column_marker = after_column
                                 && is_named_pseudo_element_value(&pseudo, "scroll-marker");
                             let allowed = after_part || tree_follow || column_marker;
-                            if !allowed || after_file_selector_button || after_highlight {
+                            if !allowed
+                                || after_file_selector_button
+                                || after_scroll_button
+                                || after_highlight
+                            {
                                 return Err(SelectorError::UnexpectedToken);
                             }
                             after_part = false;
                             after_file_selector_button = is_file_selector_button_element(&pseudo);
+                            after_scroll_button = is_scroll_button_element(&pseudo);
                             after_highlight = is_search_text_element(&pseudo);
                             after_tree_abiding = false;
                             after_column = is_named_pseudo_element_value(&pseudo, "column");
+                        } else if after_scroll_button {
+                            if !is_scroll_button_pseudo(&pseudo) {
+                                return Err(SelectorError::UnexpectedToken);
+                            }
                         } else if after_file_selector_button {
                             if !is_file_selector_button_pseudo(&pseudo) {
                                 return Err(SelectorError::UnexpectedToken);
@@ -251,6 +261,7 @@ impl<'t, 'a> Parser<'t, 'a> {
                             || is_slotted_pseudo(&pseudo)
                             || is_picker_pseudo(&pseudo);
                         after_file_selector_button = is_file_selector_button_element(&pseudo);
+                        after_scroll_button = is_scroll_button_element(&pseudo);
                         after_highlight = is_search_text_element(&pseudo);
                         after_tree_abiding = is_tree_abiding_element(&pseudo);
                         after_column = is_named_pseudo_element_value(&pseudo, "column");
@@ -363,8 +374,12 @@ impl<'t, 'a> Parser<'t, 'a> {
                         Ok((start, closing)) => (start, closing),
                         Err(_) => return Err(SelectorError::UnexpectedEnd),
                     };
+                    if function == "scroll-button" && closing >= self.items.len() {
+                        return Err(SelectorError::UnexpectedEnd);
+                    }
                     let arguments = &self.items[start..closing];
                     let canonical = match function.as_str() {
+                        "scroll-button" => parse_scroll_button(arguments)?,
                         "part" => parse_part(arguments)?,
                         "slotted" => parse_slotted(arguments, self.in_has, self.strict)?,
                         "picker" => parse_picker(arguments)?,
@@ -609,7 +624,6 @@ fn is_named_pseudo_element(name: &str) -> bool {
             | "column"
             | "scroll-marker"
             | "scroll-marker-group"
-            | "scroll-button"
     )
 }
 
@@ -617,7 +631,7 @@ fn is_named_pseudo_element(name: &str) -> bool {
 fn is_function_pseudo_element(name: &str) -> bool {
     matches!(
         name,
-        "slotted" | "part" | "picker" | "highlight" | "cue" | "cue-region"
+        "slotted" | "part" | "picker" | "highlight" | "cue" | "cue-region" | "scroll-button"
     )
 }
 
@@ -738,6 +752,37 @@ fn is_named_pseudo_element_value(pseudo: &PseudoClass, wanted: &str) -> bool {
 /// Reports whether a pseudo-element is `::file-selector-button`.
 fn is_file_selector_button_element(pseudo: &PseudoClass) -> bool {
     is_named_pseudo_element_value(pseudo, "file-selector-button")
+}
+
+/// Reports whether a pseudo-element is `::scroll-button(...)`.
+fn is_scroll_button_element(pseudo: &PseudoClass) -> bool {
+    matches!(
+        pseudo,
+        PseudoClass::PseudoElementNamed { name, arguments } if name == "scroll-button" && arguments.is_some()
+    )
+}
+
+/// Reports whether a pseudo-class is allowed after `::scroll-button(...)`.
+fn is_scroll_button_pseudo(pseudo: &PseudoClass) -> bool {
+    match pseudo {
+        PseudoClass::Named {
+            name,
+            arguments: None,
+        } => matches!(name.as_str(), "focus" | "disabled" | "enabled"),
+        PseudoClass::Disabled | PseudoClass::Enabled => true,
+        PseudoClass::Is(list) => list.selectors().iter().all(|selector| {
+            selector.compounds().len() == 1
+                && selector.compounds()[0].simples().len() == 1
+                && selector.compounds()[0]
+                    .simples()
+                    .iter()
+                    .all(|simple| match simple {
+                        SimpleSelector::Pseudo(inner) => is_scroll_button_pseudo(inner),
+                        _ => false,
+                    })
+        }),
+        _ => false,
+    }
 }
 
 /// Reports whether a pseudo-element is `::search-text`.

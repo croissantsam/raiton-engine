@@ -59,6 +59,35 @@ pub(super) fn parse_nth(
     Ok((an_plus_b, Some(list)))
 }
 
+/// Parses the argument of `::scroll-button()`: one direction or `*`.
+pub(super) fn parse_scroll_button(items: &[Token<'_>]) -> Result<String, SelectorError> {
+    let mut value = None;
+    for token in items {
+        match token.kind {
+            TokenKind::Whitespace | TokenKind::Comment => {}
+            TokenKind::Ident if value.is_none() => {
+                let word = decode_ident(token.text).to_ascii_lowercase();
+                if !matches!(
+                    word.as_str(),
+                    "up" | "down"
+                        | "left"
+                        | "right"
+                        | "block-start"
+                        | "inline-start"
+                        | "inline-end"
+                        | "block-end"
+                ) {
+                    return Err(SelectorError::UnexpectedToken);
+                }
+                value = Some(word);
+            }
+            TokenKind::Delim('*') if value.is_none() => value = Some("*".to_owned()),
+            _ => return Err(SelectorError::UnexpectedToken),
+        }
+    }
+    value.ok_or(SelectorError::EmptySelector)
+}
+
 /// Parses the argument of `:state()`: exactly one identifier.
 pub(super) fn parse_state(items: &[Token<'_>]) -> Result<String, SelectorError> {
     let mut value = None;

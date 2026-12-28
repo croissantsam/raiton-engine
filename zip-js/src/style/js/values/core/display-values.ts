@@ -29,6 +29,10 @@ export function prepareDisplayValue(text: string): string | null {
   if (trimmed === '') return null;
   var lower = trimmed.toLowerCase();
   if (WIDE.test(lower)) return lower;
+  if (lower === '-webkit-box') return '-webkit-box';
+  if (lower === '-webkit-inline-box') return '-webkit-inline-box';
+  if (lower === '-webkit-flex') return 'flex';
+  if (lower === '-webkit-inline-flex') return 'inline-flex';
   var rawTokens = lower.split(/\s+/);
   var tokens: string[] = [];
   for (var index = 0; index < rawTokens.length; index++) {

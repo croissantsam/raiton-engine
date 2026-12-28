@@ -13,6 +13,7 @@ import { applyTimelineComputedValues } from './timeline-props';
 import { computedColorOf, computedFontSizeFor } from './computed-values';
 import { namedColorToRgb, normalizeColor } from './normalize-color';
 import { finalizeContentValues } from './content-values';
+import { scrollButtonArgument } from './overflow-props';
 import { finalizeListValues } from './list-values';
 import { stylesheetItems } from './trees';
 import { expandShorthandItems } from './shorthands';
@@ -22,6 +23,12 @@ import { cascadePut, find } from './properties';
 
 export function computedItemsInner(element: Element, pseudo: string): StyleItem[] {
   if (pseudo !== '') {
+    if (pseudo.indexOf('::scroll-button(') === 0) {
+      if (scrollButtonArgument(pseudo) === null) {
+        return [{ name: 'width', value: '', important: false }];
+      }
+      return stylesheetItems(element, pseudo).slice();
+    }
     if (pseudo === '::backdrop') {
       return [{ name: 'overlay', value: 'none', important: false }];
     }

@@ -5,6 +5,7 @@ import { find } from './properties';
 import { containingBlockWidthForElement } from './trees';
 import { computeContainValue } from './contain-values';
 import { computeDisplayValue } from './display-values';
+import { finalizeOverflowProperties } from './overflow-props';
 import {
   computeBorderShapeValue,
   computeClipPathValue,
@@ -177,6 +178,7 @@ export function finalizeComputedItems(
   finalizeGapRuleValues(items, flexCtx, element);
   finalizeTextProperties(items, flexCtx, element);
   finalizeFontProperties(items, flexCtx, element);
+  finalizeOverflowProperties(items, flexCtx, element);
   finalizeLogicalValues(items, flexCtx, element);
   finalizeBorderValues(items, flexCtx, element);
   finalizeBackgroundValues(items, flexCtx, element);
