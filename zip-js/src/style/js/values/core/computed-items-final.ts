@@ -25,6 +25,12 @@ import { computeSizeValue, isSizingComputedProperty } from './sizing-values';
 import { calcExpression } from './normalize-length';
 import { splitValueTokens } from './env';
 import { parseTransformList } from './normalize-svg';
+import {
+  computeOrigin,
+  computePerspective,
+  computeRotate,
+  computeScale,
+} from './transform-props';
 import { fmtComputedNumber, fmtNum, normalizeLength, numericToken } from './normalize-length';
 import { normalizeEasing } from './easing';
 import { canonicalMathValue, mathValueKind } from './math-canonical';
@@ -466,14 +472,12 @@ export function finalizeComputedItems(
   }
   var rotatePosition = find(items, 'rotate');
   if (rotatePosition !== -1) {
-    var rotateRaw = String(items[rotatePosition]!.value).trim();
-    var rotateLower = rotateRaw.toLowerCase();
-    if (rotateLower !== 'none' && WIDE_COMPUTED_LOWER[rotateLower] !== true) {
-      var rotateDegrees = evaluateAngleDegrees(rotateRaw, flexCtx, element);
-      if (rotateDegrees !== null) {
-        items[rotatePosition]!.value = fmtNum(rotateDegrees) + 'deg';
-      }
-    }
+    var rotateComputed = computeRotate(
+      String(items[rotatePosition]!.value),
+      flexCtx,
+      element,
+    );
+    if (rotateComputed !== null) items[rotatePosition]!.value = rotateComputed;
   }
   var delayPosition = find(items, 'transition-delay');
   if (delayPosition !== -1) {
@@ -650,15 +654,45 @@ export function finalizeComputedItems(
   }
   var scalePosition = find(items, 'scale');
   if (scalePosition !== -1) {
-    var scaleRaw = String(items[scalePosition]!.value).trim();
-    var scaleLower = scaleRaw.toLowerCase();
-    if (scaleLower !== 'none') {
-      var scaleNumber = evaluateMathNumberText(scaleRaw, flexCtx, element, true);
-      if (scaleNumber !== null) {
-        items[scalePosition]!.value = !isFinite(scaleNumber)
-          ? fmtComputedNumber(scaleNumber)
-          : fmtNum(scaleNumber);
-      }
+    var scaleComputed = computeScale(
+      String(items[scalePosition]!.value),
+      flexCtx,
+      element,
+    );
+    if (scaleComputed !== null) items[scalePosition]!.value = scaleComputed;
+  }
+  var perspectivePosition = find(items, 'perspective');
+  if (perspectivePosition !== -1) {
+    var perspectiveComputed = computePerspective(
+      String(items[perspectivePosition]!.value),
+      flexCtx,
+      element,
+      false,
+    );
+    if (perspectiveComputed !== null) items[perspectivePosition]!.value = perspectiveComputed;
+  }
+  var perspectiveOriginPosition = find(items, 'perspective-origin');
+  if (perspectiveOriginPosition !== -1) {
+    var perspectiveOriginComputed = computeOrigin(
+      String(items[perspectiveOriginPosition]!.value),
+      flexCtx,
+      element,
+      false,
+    );
+    if (perspectiveOriginComputed !== null) {
+      items[perspectiveOriginPosition]!.value = perspectiveOriginComputed;
+    }
+  }
+  var transformOriginPosition = find(items, 'transform-origin');
+  if (transformOriginPosition !== -1) {
+    var transformOriginComputed = computeOrigin(
+      String(items[transformOriginPosition]!.value),
+      flexCtx,
+      element,
+      true,
+    );
+    if (transformOriginComputed !== null) {
+      items[transformOriginPosition]!.value = transformOriginComputed;
     }
   }
   var translatePosition = find(items, 'translate');
@@ -733,6 +767,17 @@ export function finalizeComputedItems(
   if (transformPosition !== -1 && element.namespaceURI !== SVG_NS) {
     var computedTransform = parseTransformList(items[transformPosition]!.value, 'computed');
     if (computedTransform !== null) items[transformPosition]!.value = computedTransform;
+  }
+  var webkitTransformPosition = find(items, '-webkit-transform');
+  if (webkitTransformPosition !== -1 && element.namespaceURI !== SVG_NS) {
+    var webkitComputedTransform = parseTransformList(
+      items[webkitTransformPosition]!.value,
+      'computed',
+      true,
+    );
+    if (webkitComputedTransform !== null) {
+      items[webkitTransformPosition]!.value = webkitComputedTransform;
+    }
   }
   var resolvedBgImage = find(items, 'background-image');
   if (resolvedBgImage !== -1) {

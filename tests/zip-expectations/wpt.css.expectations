@@ -4458,25 +4458,6 @@ fail css/css-transforms/hittest-preserve-3d.html @wpt.css 1 tests, 0 passed, 0 f
 fail css/css-transforms/inheritance.html @wpt.css 20 tests, 0 passed, 20 failed, 0 timed out, 0.2s
 fail css/css-transforms/inline-with-filter-and-hidden-backface.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
 fail css/css-transforms/overflow-perspective-negative-rate-001.html @wpt.css 2 tests, 0 passed, 2 failed, 0 timed out, 0.1s
-fail css/css-transforms/parsing/backface-visibility-computed.html @wpt.css 2 tests, 0 passed, 2 failed, 0 timed out, 0.1s
-fail css/css-transforms/parsing/backface-visibility-valid.html @wpt.css 2 tests, 0 passed, 2 failed, 0 timed out, 0.1s
-fail css/css-transforms/parsing/perspective-computed.html @wpt.css 8 tests, 0 passed, 8 failed, 0 timed out, 0.1s
-fail css/css-transforms/parsing/perspective-invalid.html @wpt.css 4 tests, 0 passed, 4 failed, 0 timed out, 0.1s
-fail css/css-transforms/parsing/perspective-origin-computed.html @wpt.css 21 tests, 0 passed, 21 failed, 0 timed out, 0.2s
-fail css/css-transforms/parsing/perspective-origin-valid.html @wpt.css 18 tests, 0 passed, 18 failed, 0 timed out, 0.2s
-fail css/css-transforms/parsing/rotate-parsing-computed.html @wpt.css 23 tests, 0 passed, 23 failed, 0 timed out, 0.2s
-fail css/css-transforms/parsing/rotate-parsing-valid.html @wpt.css 23 tests, 0 passed, 23 failed, 0 timed out, 0.2s
-fail css/css-transforms/parsing/scale-parsing-computed.html @wpt.css 38 tests, 0 passed, 38 failed, 0 timed out, 0.3s
-fail css/css-transforms/parsing/scale-parsing-invalid.html @wpt.css not triaged
-fail css/css-transforms/parsing/scale-parsing-valid.html @wpt.css 32 tests, 0 passed, 32 failed, 0 timed out, 0.3s
-fail css/css-transforms/parsing/transform-computed.html @wpt.css 3 tests, 0 passed, 3 failed, 0 timed out, 0.2s
-fail css/css-transforms/parsing/transform-invalid.html @wpt.css 20 tests, 0 passed, 20 failed, 0 timed out, 0.2s
-fail css/css-transforms/parsing/transform-origin-computed.html @wpt.css 23 tests, 0 passed, 23 failed, 0 timed out, 0.2s
-fail css/css-transforms/parsing/transform-origin-invalid.html @wpt.css not triaged
-fail css/css-transforms/parsing/transform-origin-valid.html @wpt.css 16 tests, 0 passed, 16 failed, 0 timed out, 0.1s
-fail css/css-transforms/parsing/transform-valid.html @wpt.css 42 tests, 20 passed, 22 failed, 0 timed out, 0.2s
-fail css/css-transforms/parsing/webkit-perspective-valid.tentative.html @wpt.css 10 tests, 0 passed, 10 failed, 0 timed out, 0.1s
-fail css/css-transforms/parsing/webkit-transform-valid.tentative.html @wpt.css 9 tests, 0 passed, 9 failed, 0 timed out, 0.1s
 fail css/css-transforms/preserve-3d-flat-grouping-properties-containing-block.html @wpt.css 2 tests, 0 passed, 2 failed, 0 timed out, 0.1s
 fail css/css-transforms/preserve-3d-flat-grouping-properties.html @wpt.css 10 tests, 2 passed, 8 failed, 0 timed out, 0.2s
 fail css/css-transforms/preserve3d-backface-hit-test-1.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.1s

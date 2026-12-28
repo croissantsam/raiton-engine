@@ -731,6 +731,14 @@ function specifiedBorderEdge(element: Element, side: number): number {
   return specifiedShorthandEdge(element, 'border', side);
 }
 
+export function specifiedBoxSizeForElement(
+  element: Element | null | undefined,
+  axis: 'width' | 'height',
+): number {
+  if (element === null || element === undefined) return 0;
+  return specifiedBoxSize(element, axis);
+}
+
 function specifiedBoxSize(element: Element, axis: 'width' | 'height', depth = 0): number {
   if (depth > 20) return 0;
   var raw = specifiedRuleValue(element, axis).trim();

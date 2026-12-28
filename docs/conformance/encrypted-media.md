@@ -2,7 +2,7 @@
 
 [Back to the conformance index](README.md)
 
-99 test files: 0 pass, 99 fail, 0 skip, 0 not run. Remaining: 99 (0.3 % of all remaining).
+99 test files: 0 pass, 99 fail, 0 skip, 0 not run. Remaining: 99 (0.4 % of all remaining).
 
 Run of 2026-12-22 at WPT `3d7a5a5`. The scope and rules are in the [conformance index](README.md).
 

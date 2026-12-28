@@ -446,7 +446,20 @@ export function installPart3(): void {
     }
     if (isSizeProperty(name)) return prepareDeclaration(name, text, null) !== null;
     if (name === 'translate') return prepareDeclaration('translate', text, null) !== null;
-    if (name === 'transform') return prepareDeclaration('transform', text, null) !== null;
+    if (name === 'transform' || name === '-webkit-transform') {
+      return prepareDeclaration(name, text, null) !== null;
+    }
+    if (
+      name === 'backface-visibility' ||
+      name === 'perspective' ||
+      name === '-webkit-perspective' ||
+      name === 'perspective-origin' ||
+      name === 'transform-origin' ||
+      name === 'rotate' ||
+      name === 'scale'
+    ) {
+      return prepareDeclaration(name, text, null) !== null;
+    }
     if (name === 'filter' && text !== 'none') return /^[a-z-]+\(/i.test(text);
     if (
       name === 'clip-path' &&

@@ -1,5 +1,13 @@
 import { DECLS, ELEMENTS, RULE_DECLS, RULE_DECL_RULES, SVG_DEFS, SVG_NS } from './state';
-import { normalizeSvgSpecified } from './normalize-svg';
+import { normalizeSvgSpecified, parseTransformList } from './normalize-svg';
+import {
+  prepareBackfaceVisibility,
+  preparePerspective,
+  preparePerspectiveOrigin,
+  prepareRotate,
+  prepareScale,
+  prepareTransformOrigin,
+} from './transform-props';
 import { canonicalMathValue, mathValueKind } from './math-canonical';
 import {
   canonicalProperty,
@@ -618,7 +626,18 @@ export function prepareDeclaration(
   if (name === 'animation-delay') return prepareTimeList(text, true, false, true);
   if (name === 'transition-duration') return prepareTimeList(text, false, false, true);
   if (name === 'transition-delay') return prepareTimeList(text, true, false, true);
-  if (name === 'transform' && /\d+\.(?![0-9])/.test(text)) return null;
+  if (name === 'transform' || name === '-webkit-transform') {
+    var transformWide = text.toLowerCase();
+    if (WIDE_KEYWORDS[transformWide] === true) return transformWide;
+    return parseTransformList(text, 'specified', name === '-webkit-transform');
+  }
+  if (name === 'backface-visibility') return prepareBackfaceVisibility(text);
+  if (name === 'perspective') return preparePerspective(text, false);
+  if (name === '-webkit-perspective') return preparePerspective(text, true);
+  if (name === 'perspective-origin') return preparePerspectiveOrigin(text);
+  if (name === 'transform-origin') return prepareTransformOrigin(text);
+  if (name === 'rotate') return prepareRotate(text);
+  if (name === 'scale') return prepareScale(text);
   if (name === 'background-image') return prepareBackgroundImage(text);
   if (name === 'border') {
     var borderTokens = colorTokens(text);
@@ -654,7 +673,6 @@ export function prepareDeclaration(
   }
   if (name === 'translate') return checkTranslate(text);
   if (name === 'outline-offset') return checkOutlineOffset(text);
-  if (name === 'scale') return checkScale(text);
   if (name === 'zoom') return checkZoom(text);
   if (name === 'opacity') return checkOpacity(text);
   if (name === 'text-size-adjust') return checkTextSizeAdjust(text);
