@@ -534,7 +534,87 @@ function logicalEffectiveBorderStyle(items: StyleItem[], side: string): string {
   return tokens[index] || tokens[0]!;
 }
 
+type LogicalSideMap = {
+  blockStart: string;
+  blockEnd: string;
+  inlineStart: string;
+  inlineEnd: string;
+};
+
+function logicalSideMap(items: StyleItem[]): LogicalSideMap {
+  var wmPosition = find(items, 'writing-mode');
+  var wm =
+    wmPosition === -1 ? 'horizontal-tb' : String(items[wmPosition]!.value).trim().toLowerCase();
+  var vertical =
+    wm === 'vertical-rl' || wm === 'vertical-lr' || wm === 'sideways-rl' || wm === 'sideways-lr';
+  var dirPosition = find(items, 'direction');
+  var rtl =
+    dirPosition === -1 ? false : String(items[dirPosition]!.value).trim().toLowerCase() === 'rtl';
+  var blockStart: string;
+  var blockEnd: string;
+  var inlineStart: string;
+  var inlineEnd: string;
+  if (!vertical) {
+    var blockBottom = wm === 'horizontal-bt';
+    blockStart = blockBottom ? 'bottom' : 'top';
+    blockEnd = blockBottom ? 'top' : 'bottom';
+    inlineStart = rtl ? 'right' : 'left';
+    inlineEnd = rtl ? 'left' : 'right';
+  } else {
+    var blockFlowLeft = wm === 'vertical-lr' || wm === 'sideways-lr';
+    blockStart = blockFlowLeft ? 'left' : 'right';
+    blockEnd = blockFlowLeft ? 'right' : 'left';
+    if (wm === 'sideways-lr') {
+      inlineStart = rtl ? 'top' : 'bottom';
+    } else {
+      inlineStart = rtl ? 'bottom' : 'top';
+    }
+    inlineEnd = inlineStart === 'top' ? 'bottom' : 'top';
+  }
+  return {
+    blockStart: blockStart,
+    blockEnd: blockEnd,
+    inlineStart: inlineStart,
+    inlineEnd: inlineEnd,
+  };
+}
+
+function logicalCascadeStyle(
+  items: StyleItem[],
+  logicalStyleName: string,
+  physicalStyleName: string,
+  physicalSide: string,
+): string {
+  var logicalPosition = find(items, logicalStyleName);
+  var physicalPosition = find(items, physicalStyleName);
+  if (logicalPosition !== -1 && physicalPosition !== -1) {
+    var logicalItem = items[logicalPosition]!;
+    var physicalItem = items[physicalPosition]!;
+    var useLogical = physicalItem.value === '';
+    if (logicalItem.important && !physicalItem.important) useLogical = true;
+    else if (logicalItem.important === physicalItem.important && logicalPosition > physicalPosition)
+      useLogical = true;
+    return String(useLogical ? logicalItem.value : physicalItem.value)
+      .trim()
+      .toLowerCase();
+  }
+  if (physicalPosition !== -1) {
+    return String(items[physicalPosition]!.value).trim().toLowerCase();
+  }
+  if (logicalPosition !== -1) {
+    return String(items[logicalPosition]!.value).trim().toLowerCase();
+  }
+  return logicalEffectiveBorderStyle(items, physicalSide);
+}
+
 function finalizeLogicalBorderWidths(items: StyleItem[], ctx: StyleCtx, element: Element): void {
+  var sides = logicalSideMap(items);
+  var logicalNames: Array<[string, string, string]> = [
+    ['border-block-start', 'blockStart', 'block-start'],
+    ['border-block-end', 'blockEnd', 'block-end'],
+    ['border-inline-start', 'inlineStart', 'inline-start'],
+    ['border-inline-end', 'inlineEnd', 'inline-end'],
+  ];
   var physical = [
     'border-top-width',
     'border-right-width',
@@ -547,28 +627,37 @@ function finalizeLogicalBorderWidths(items: StyleItem[], ctx: StyleCtx, element:
     if (position === -1) continue;
     var raw = String(items[position]!.value).trim();
     if (LOGICAL_WIDE.test(raw.toLowerCase())) continue;
-    var style = logicalEffectiveBorderStyle(items, physicalSides[index]!);
+    var physicalSide = physicalSides[index]!;
+    var logicalStyleName = 'border-inline-end-style';
+    if (sides.blockStart === physicalSide) logicalStyleName = 'border-block-start-style';
+    else if (sides.blockEnd === physicalSide) logicalStyleName = 'border-block-end-style';
+    else if (sides.inlineStart === physicalSide) logicalStyleName = 'border-inline-start-style';
+    var style = logicalCascadeStyle(
+      items,
+      logicalStyleName,
+      'border-' + physicalSide + '-style',
+      physicalSide,
+    );
     if (style === 'none' || style === 'hidden') {
       items[position]!.value = '0px';
       continue;
     }
     items[position]!.value = logicalResolveBorderWidth(raw, ctx);
   }
-  var logical = [
-    'border-block-start-width',
-    'border-block-end-width',
-    'border-inline-start-width',
-    'border-inline-end-width',
-  ];
-  for (var logicalIndex = 0; logicalIndex < logical.length; logicalIndex++) {
-    var logicalName = logical[logicalIndex]!;
+  for (var logicalIndex = 0; logicalIndex < logicalNames.length; logicalIndex++) {
+    var entry = logicalNames[logicalIndex]!;
+    var logicalName = entry[0] + '-width';
     var logicalPosition = find(items, logicalName);
     if (logicalPosition === -1) continue;
     var logicalRaw = String(items[logicalPosition]!.value).trim();
     if (LOGICAL_WIDE.test(logicalRaw.toLowerCase())) continue;
-    var stylePosition = find(items, logicalName.slice(0, -6) + '-style');
-    var logicalStyle =
-      stylePosition === -1 ? 'none' : String(items[stylePosition]!.value).trim().toLowerCase();
+    var mappedSide = String((sides as unknown as Record<string, string>)[entry[1]!]!);
+    var logicalStyle = logicalCascadeStyle(
+      items,
+      entry[0] + '-style',
+      'border-' + mappedSide + '-style',
+      mappedSide,
+    );
     if (logicalStyle === 'none' || logicalStyle === 'hidden') {
       items[logicalPosition]!.value = '0px';
       continue;
@@ -652,35 +741,55 @@ function finalizeLogicalSizes(items: StyleItem[], element: Element, ctx: StyleCt
     wm === 'vertical-rl' || wm === 'vertical-lr' || wm === 'sideways-rl' || wm === 'sideways-lr';
   var inlineAxis: 'width' | 'height' = vertical ? 'height' : 'width';
   var blockAxis: 'width' | 'height' = vertical ? 'width' : 'height';
-  var specs: Array<[string, string, 'width' | 'height', LogicalSizeKind]> = [
-    ['inline-size', 'width', inlineAxis, 'size'],
-    ['block-size', 'height', blockAxis, 'size'],
-    ['min-inline-size', 'min-width', inlineAxis, 'min'],
-    ['min-block-size', 'min-height', blockAxis, 'min'],
-    ['max-inline-size', 'max-width', inlineAxis, 'max'],
-    ['max-block-size', 'max-height', blockAxis, 'max'],
+  var specs: Array<[string, 'width' | 'height', LogicalSizeKind]> = [
+    ['inline-size', inlineAxis, 'size'],
+    ['block-size', blockAxis, 'size'],
+    ['min-inline-size', inlineAxis, 'min'],
+    ['min-block-size', blockAxis, 'min'],
+    ['max-inline-size', inlineAxis, 'max'],
+    ['max-block-size', blockAxis, 'max'],
   ];
   for (var index = 0; index < specs.length; index++) {
     var spec = specs[index]!;
     var logicalName = spec[0];
-    var physicalName = spec[1];
+    var physicalPrefix = spec[2] === 'min' ? 'min-' : spec[2] === 'max' ? 'max-' : '';
+    var physicalName = physicalPrefix + spec[1];
     var position = find(items, logicalName);
-    if (position === -1) continue;
     var physicalPosition = find(items, physicalName);
+    if (position === -1 && physicalPosition === -1) continue;
+    if (position !== -1 && physicalPosition !== -1) {
+      var logicalItem = items[position]!;
+      var physicalItem = items[physicalPosition]!;
+      var logicalWins = physicalItem.important ? logicalItem.important : true;
+      if (logicalItem.important === physicalItem.important && physicalPosition > position) {
+        logicalWins = false;
+      }
+      if (!logicalWins) {
+        logicalItem.value = physicalItem.value;
+        continue;
+      }
+      var bothRaw = String(logicalItem.value).trim();
+      var bothLower = bothRaw.toLowerCase();
+      if (LOGICAL_WIDE.test(bothLower)) continue;
+      var bothComputed = logicalSizeValue(bothRaw, bothLower, spec[1], spec[2], element, ctx);
+      if (bothComputed !== null) {
+        logicalItem.value = bothComputed;
+        physicalItem.value = bothComputed;
+      }
+      continue;
+    }
+    if (position === -1) {
+      var onlyPhysical = items[physicalPosition]!;
+      put(items, logicalName, onlyPhysical.value, onlyPhysical.important);
+      continue;
+    }
     var raw = String(items[position]!.value).trim();
     var lower = raw.toLowerCase();
     if (LOGICAL_WIDE.test(lower)) continue;
-    var computed = logicalSizeValue(raw, lower, spec[2], spec[3], element, ctx);
+    var computed = logicalSizeValue(raw, lower, spec[1], spec[2], element, ctx);
     if (computed !== null) {
       items[position]!.value = computed;
-      if (physicalPosition === -1) {
-        put(items, physicalName, computed, items[position]!.important);
-      } else if (physicalPosition > position) {
-        var physicalRaw = String(items[physicalPosition]!.value).trim();
-        if (physicalRaw === raw || physicalRaw === computed) {
-          items[physicalPosition]!.value = computed;
-        }
-      }
+      put(items, physicalName, computed, items[position]!.important);
     }
   }
 }
@@ -691,24 +800,11 @@ function finalizeLogicalPhysicalMapping(items: StyleItem[], element: Element): v
     wmPosition === -1 ? 'horizontal-tb' : String(items[wmPosition]!.value).trim().toLowerCase();
   var vertical =
     wm === 'vertical-rl' || wm === 'vertical-lr' || wm === 'sideways-rl' || wm === 'sideways-lr';
-  var dirPosition = find(items, 'direction');
-  var rtl = dirPosition === -1 ? false : String(items[dirPosition]!.value).trim().toLowerCase() === 'rtl';
-  var blockStart: string;
-  var blockEnd: string;
-  var inlineStart: string;
-  var inlineEnd: string;
-  if (!vertical) {
-    blockStart = 'top';
-    blockEnd = 'bottom';
-    inlineStart = rtl ? 'right' : 'left';
-    inlineEnd = rtl ? 'left' : 'right';
-  } else {
-    var blockFlowLeft = wm === 'vertical-lr' || wm === 'sideways-lr';
-    blockStart = blockFlowLeft ? 'left' : 'right';
-    blockEnd = blockFlowLeft ? 'right' : 'left';
-    inlineStart = rtl ? 'bottom' : 'top';
-    inlineEnd = rtl ? 'top' : 'bottom';
-  }
+  var sides = logicalSideMap(items);
+  var blockStart = sides.blockStart;
+  var blockEnd = sides.blockEnd;
+  var inlineStart = sides.inlineStart;
+  var inlineEnd = sides.inlineEnd;
   var pairs: Array<[string, string]> = [];
   var boxPrefixes = ['margin-', 'padding-'];
   for (var boxIndex = 0; boxIndex < boxPrefixes.length; boxIndex++) {
@@ -731,12 +827,18 @@ function finalizeLogicalPhysicalMapping(items: StyleItem[], element: Element): v
     pairs.push(['border-inline-end-' + suffix, 'border-' + inlineEnd + '-' + suffix]);
   }
   if (!vertical) {
-    pairs.push(['border-start-start-radius', 'border-' + blockStart + '-' + inlineStart + '-radius']);
+    pairs.push([
+      'border-start-start-radius',
+      'border-' + blockStart + '-' + inlineStart + '-radius',
+    ]);
     pairs.push(['border-start-end-radius', 'border-' + blockStart + '-' + inlineEnd + '-radius']);
     pairs.push(['border-end-start-radius', 'border-' + blockEnd + '-' + inlineStart + '-radius']);
     pairs.push(['border-end-end-radius', 'border-' + blockEnd + '-' + inlineEnd + '-radius']);
   } else {
-    pairs.push(['border-start-start-radius', 'border-' + inlineStart + '-' + blockStart + '-radius']);
+    pairs.push([
+      'border-start-start-radius',
+      'border-' + inlineStart + '-' + blockStart + '-radius',
+    ]);
     pairs.push(['border-start-end-radius', 'border-' + inlineEnd + '-' + blockStart + '-radius']);
     pairs.push(['border-end-start-radius', 'border-' + inlineStart + '-' + blockEnd + '-radius']);
     pairs.push(['border-end-end-radius', 'border-' + inlineEnd + '-' + blockEnd + '-radius']);
@@ -745,11 +847,33 @@ function finalizeLogicalPhysicalMapping(items: StyleItem[], element: Element): v
     var logicalName = pairs[pairIndex]![0]!;
     var physicalName = pairs[pairIndex]![1]!;
     var logicalPosition = find(items, logicalName);
-    if (logicalPosition === -1) continue;
-    if (find(items, physicalName) !== -1) continue;
-    var value = String(items[logicalPosition]!.value).trim();
-    if (LOGICAL_WIDE.test(value.toLowerCase())) continue;
-    put(items, physicalName, items[logicalPosition]!.value, items[logicalPosition]!.important);
+    var physicalPosition = find(items, physicalName);
+    if (logicalPosition === -1 && physicalPosition === -1) continue;
+    if (logicalPosition !== -1 && physicalPosition !== -1) {
+      var logicalItem = items[logicalPosition]!;
+      var physicalItem = items[physicalPosition]!;
+      var winner = physicalItem;
+      if (logicalItem.important && !physicalItem.important) {
+        winner = logicalItem;
+      } else if (
+        logicalItem.important === physicalItem.important &&
+        logicalPosition > physicalPosition
+      ) {
+        winner = logicalItem;
+      }
+      var winnerValue = String(winner.value).trim();
+      if (LOGICAL_WIDE.test(winnerValue.toLowerCase())) continue;
+      logicalItem.value = winner.value;
+      physicalItem.value = winner.value;
+      continue;
+    }
+    var sourceName = logicalPosition !== -1 ? logicalName : physicalName;
+    var targetName = logicalPosition !== -1 ? physicalName : logicalName;
+    var sourcePosition = logicalPosition !== -1 ? logicalPosition : physicalPosition;
+    var sourceItem = items[sourcePosition]!;
+    var sourceValue = String(sourceItem.value).trim();
+    if (LOGICAL_WIDE.test(sourceValue.toLowerCase())) continue;
+    put(items, targetName, sourceItem.value, sourceItem.important);
   }
   void element;
 }

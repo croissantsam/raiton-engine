@@ -2639,7 +2639,6 @@ fail css/css-link-params/link-parameters-typed.html @wpt.css 15 tests, 4 passed,
 fail css/css-link-params/url-modifier-param-typed.html @wpt.css 3 tests, 1 passed, 2 failed, 0 timed out, 0.1s
 fail css/css-lists/animations/list-style-image-interpolation.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
 fail css/css-lists/css-lists-no-interpolation.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.1s
-fail css/css-lists/list-style-type-transition-tree-scope-custom-ident.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
 fail css/css-logical/animation-001.html @wpt.css 24 tests, 0 passed, 24 failed, 0 timed out, 0.2s
 fail css/css-logical/animation-002.html @wpt.css 15 tests, 0 passed, 15 failed, 0 timed out, 0.2s
 fail css/css-logical/animation-003.tentative.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
@@ -2651,15 +2650,6 @@ fail css/css-logical/animations/margin-block-interpolation.html @wpt.css 0 tests
 fail css/css-logical/animations/margin-inline-interpolation.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
 fail css/css-logical/animations/padding-block-interpolation.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.1s
 fail css/css-logical/animations/padding-inline-interpolation.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.1s
-fail css/css-logical/logical-box-border-color.html @wpt.css not triaged
-fail css/css-logical/logical-box-border-radius.html @wpt.css not triaged
-fail css/css-logical/logical-box-border-shorthands.html @wpt.css not triaged
-fail css/css-logical/logical-box-border-style.html @wpt.css not triaged
-fail css/css-logical/logical-box-border-width.html @wpt.css not triaged
-fail css/css-logical/logical-box-inset.html @wpt.css not triaged
-fail css/css-logical/logical-box-margin.html @wpt.css not triaged
-fail css/css-logical/logical-box-padding.html @wpt.css not triaged
-fail css/css-logical/logical-box-size.html @wpt.css not triaged
 fail css/css-logical/logicalprops-block-size-vlr.html @wpt.css 8 tests, 0 passed, 8 failed, 0 timed out, 0.3s
 fail css/css-logical/logicalprops-block-size.html @wpt.css 8 tests, 0 passed, 8 failed, 0 timed out, 0.2s
 fail css/css-logical/logicalprops-inline-size-vlr.html @wpt.css 8 tests, 0 passed, 8 failed, 0 timed out, 0.2s

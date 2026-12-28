@@ -22,6 +22,7 @@ import {
 } from './lifecycle';
 import { animationRangeValue } from './timeline-scroll';
 import { syncCssAnimations, syncCssAnimationsInTree } from './css-animations';
+import { CSS_TRANSITIONS } from './css-events-state';
 
 function relevant(animation: AnimationInternal, document_: Document): boolean {
   var state = animation.playState;
@@ -264,6 +265,17 @@ export function installAnimations(): void {
               typeof (this as { contains?: (node: unknown) => boolean }).contains === 'function' &&
               (this as { contains: (node: unknown) => boolean }).contains(target));
           if (inside && target.isConnected === true) out.push(animation);
+        }
+        var transitionList = CSS_TRANSITIONS.get(this);
+        if (transitionList !== undefined) {
+          for (var ti = 0; ti < transitionList.length; ti++) {
+            var transitionRecord = transitionList[ti]!;
+            if (transitionRecord.cancelled || transitionRecord.removed) continue;
+            out.push({
+              transitionProperty: transitionRecord.property,
+              playState: 'running',
+            } as unknown as AnimationInternal);
+          }
         }
         return out;
       },

@@ -22,6 +22,37 @@ function markDirty(value: unknown): void {
   }, 0);
 }
 
+function markSubtreeDirty(value: unknown, depth: number): void {
+  if (depth > 32) return;
+  var element = elementOf(value);
+  if (element !== null) {
+    if (PREVIOUS.has(element) || CSS_ANIMATIONS.has(element) || CSS_TRANSITIONS.has(element)) {
+      markDirty(element);
+    }
+    var children = (element as unknown as { children?: ArrayLike<unknown> }).children;
+    if (children) {
+      for (var childIndex = 0; childIndex < children.length; childIndex++) {
+        markSubtreeDirty(children[childIndex], depth + 1);
+      }
+    }
+    var shadow = (element as unknown as { shadowRoot?: unknown }).shadowRoot;
+    if (shadow) markSubtreeDirty(shadow, depth + 1);
+    return;
+  }
+  var container = value as { querySelectorAll?: (selector: string) => ArrayLike<unknown> } | null;
+  if (
+    container === null ||
+    container === undefined ||
+    typeof container.querySelectorAll !== 'function'
+  ) {
+    return;
+  }
+  var nodes = container.querySelectorAll('*');
+  for (var nodeIndex = 0; nodeIndex < nodes.length; nodeIndex++) {
+    markSubtreeDirty(nodes[nodeIndex], depth + 1);
+  }
+}
+
 interface AttributeBridge {
   apply: (this: unknown, args: unknown[]) => unknown;
   __zipCssEventsHook?: boolean;
@@ -39,14 +70,16 @@ export function wrapAttributeHook(name: string): void {
       var lower = attrName.toLowerCase();
       if (lower === 'style' || lower === 'class' || lower === 'id') {
         var target = elementOf(args[0]);
-        if (
-          target !== null &&
-          (lower === 'style' ||
+        if (target !== null) {
+          if (lower === 'class' || lower === 'id') {
+            markSubtreeDirty(target, 0);
+          } else if (
             PREVIOUS.has(target) ||
             CSS_ANIMATIONS.has(target) ||
-            CSS_TRANSITIONS.has(target))
-        ) {
-          markDirty(target);
+            CSS_TRANSITIONS.has(target)
+          ) {
+            markDirty(target);
+          }
         }
       }
     }

@@ -25,6 +25,197 @@ import {
 } from './css-events-specs';
 import { now } from './state';
 
+var PREVIOUS_LIST_SCOPE = new WeakMap<object, string>();
+var LIST_STYLE_KEYWORDS: Record<string, boolean> = {
+  disc: true,
+  circle: true,
+  square: true,
+  decimal: true,
+  'decimal-leading-zero': true,
+  'lower-roman': true,
+  'upper-roman': true,
+  'lower-alpha': true,
+  'upper-alpha': true,
+  'lower-latin': true,
+  'upper-latin': true,
+  'lower-greek': true,
+  'lower-armenian': true,
+  'upper-armenian': true,
+  georgian: true,
+  armenian: true,
+  hebrew: true,
+  'cjk-ideographic': true,
+  hiragana: true,
+  katakana: true,
+  'hiragana-iroha': true,
+  'katakana-iroha': true,
+  'disclosure-open': true,
+  'disclosure-closed': true,
+  none: true,
+};
+
+type StyleRuleLike = {
+  selectorText?: string;
+  cssRules?: ArrayLike<StyleRuleLike>;
+  style?: { getPropertyValue?: (name: string) => string };
+};
+
+function listStyleIsCustomIdent(value: string): boolean {
+  if (!/^-?[_A-Za-z][-_A-Za-z0-9]*$/.test(value)) return false;
+  return LIST_STYLE_KEYWORDS[value.toLowerCase()] !== true;
+}
+
+function safeMatches(element: CssElement, selector: string): boolean {
+  try {
+    var target = element as unknown as { matches?: (value: string) => boolean };
+    return typeof target.matches === 'function' && target.matches(selector);
+  } catch (error) {
+    return false;
+  }
+}
+
+function selectorPartNames(callText: string): string[] {
+  return callText
+    .split(/[\s,]+/)
+    .map(function (name) {
+      return name.trim();
+    })
+    .filter(function (name) {
+      return name !== '';
+    });
+}
+
+function shadowSelectorMatchesElement(
+  element: CssElement,
+  host: CssElement | null,
+  selector: string,
+): boolean {
+  var trimmed = selector.trim();
+  var hostMatch = /^:host(?:\(([^)]*)\))?/i.exec(trimmed);
+  if (hostMatch !== null) {
+    var condition = (hostMatch[1] || '').trim();
+    if (condition !== '' && (host === null || !safeMatches(host, condition))) return false;
+    var rest = trimmed.slice(hostMatch[0].length).trim();
+    if (rest === '') return false;
+    var descendant = rest.replace(/^>\s*/, '').trim();
+    return descendant !== '' && safeMatches(element, descendant);
+  }
+  return safeMatches(element, trimmed);
+}
+
+function documentPartSelectorMatchesElement(element: CssElement, selector: string): boolean {
+  var partIndex = selector.indexOf('::part');
+  if (partIndex === -1) return false;
+  var hostSelector = selector.slice(0, partIndex).trim();
+  var call = /^::part\s*\(([^)]*)\)/i.exec(selector.slice(partIndex));
+  if (call === null) return false;
+  var names = selectorPartNames(call[1] || '');
+  if (names.length === 0) return false;
+  var target = element as unknown as { getAttribute?: (name: string) => string | null };
+  var partAttribute =
+    typeof target.getAttribute === 'function' ? target.getAttribute('part') || '' : '';
+  var ownParts = selectorPartNames(partAttribute);
+  var hasPart = false;
+  for (var nameIndex = 0; nameIndex < names.length; nameIndex++) {
+    if (ownParts.indexOf(names[nameIndex]!) !== -1) hasPart = true;
+  }
+  if (!hasPart) return false;
+  var root = (element as unknown as { getRootNode?: () => unknown }).getRootNode?.() as
+    | { host?: CssElement }
+    | null
+    | undefined;
+  var host = root && root.host ? root.host : null;
+  var guard = 0;
+  while (host !== null && host !== undefined && guard < 32) {
+    if (hostSelector === '' || safeMatches(host, hostSelector)) return true;
+    var hostRoot = (host as unknown as { getRootNode?: () => unknown }).getRootNode?.() as
+      | { host?: CssElement }
+      | null
+      | undefined;
+    host = hostRoot && hostRoot.host ? hostRoot.host : null;
+    guard++;
+  }
+  return false;
+}
+
+function ruleSetsListStyle(rule: StyleRuleLike, value: string): boolean {
+  try {
+    var style = rule.style;
+    if (style === undefined || typeof style.getPropertyValue !== 'function') return false;
+    return String(style.getPropertyValue('list-style-type') || '').trim() === value;
+  } catch (error) {
+    return false;
+  }
+}
+
+function styleRulesOf(styleElement: unknown): StyleRuleLike[] {
+  var node = styleElement as { sheet?: { cssRules?: ArrayLike<StyleRuleLike> } | null } | null;
+  var rules: StyleRuleLike[] = [];
+  try {
+    var cssRules = node && node.sheet ? node.sheet.cssRules : null;
+    if (cssRules && cssRules.length) {
+      for (var index = 0; index < cssRules.length; index++) rules.push(cssRules[index]!);
+    }
+  } catch (error) {}
+  return rules;
+}
+
+function scopeDeclaresListStyle(
+  element: CssElement,
+  scopeRoot: unknown,
+  kind: 'shadow' | 'document',
+  value: string,
+): boolean {
+  var scope = scopeRoot as
+    | { querySelectorAll?: (selector: string) => ArrayLike<unknown>; host?: CssElement }
+    | null
+    | undefined;
+  if (scope === null || scope === undefined || typeof scope.querySelectorAll !== 'function') {
+    return false;
+  }
+  var host = scope.host ? scope.host : null;
+  var styles: ArrayLike<unknown>;
+  try {
+    styles = scope.querySelectorAll('style');
+  } catch (error) {
+    return false;
+  }
+  for (var styleIndex = 0; styleIndex < styles.length; styleIndex++) {
+    var rules = styleRulesOf(styles[styleIndex]);
+    for (var ruleIndex = 0; ruleIndex < rules.length; ruleIndex++) {
+      var rule = rules[ruleIndex]!;
+      if (!ruleSetsListStyle(rule, value)) continue;
+      var selector = String(rule.selectorText || '');
+      if (selector === '') continue;
+      var matches =
+        kind === 'shadow'
+          ? shadowSelectorMatchesElement(element, host, selector)
+          : selector.indexOf('::part') !== -1
+            ? documentPartSelectorMatchesElement(element, selector)
+            : safeMatches(element, selector);
+      if (matches) return true;
+    }
+  }
+  return false;
+}
+
+function listStyleScopeOf(element: CssElement, value: string): string {
+  if (!listStyleIsCustomIdent(value)) return '';
+  var root = (element as unknown as { getRootNode?: () => unknown }).getRootNode?.() as
+    | { host?: CssElement; querySelectorAll?: (selector: string) => ArrayLike<unknown> }
+    | null
+    | undefined;
+  if (root && root.host) {
+    if (scopeDeclaresListStyle(element, root, 'shadow', value)) return 'shadow';
+    if (scopeDeclaresListStyle(element, element.ownerDocument, 'document', value))
+      return 'document';
+    return '';
+  }
+  var document_ = element.ownerDocument || root;
+  if (scopeDeclaresListStyle(element, document_, 'document', value)) return 'document';
+  return '';
+}
+
 function currentTransitionSpec(specs: TransitionSpec[], property: string): TransitionSpec | null {
   return transitionSpecFor(specs, property);
 }
@@ -84,7 +275,24 @@ export function updateElement(rawElement: CssElement): void {
       var current = readBase(element, property);
       var before = previous[property];
       previous[property] = current;
-      if (before === undefined || before === '' || current === '' || before === current) continue;
+      var scopeChanged = false;
+      if (property === 'list-style-type') {
+        var currentScope = listStyleScopeOf(element, current);
+        var beforeScope = PREVIOUS_LIST_SCOPE.get(element) || '';
+        PREVIOUS_LIST_SCOPE.set(element, currentScope);
+        scopeChanged =
+          before === current &&
+          beforeScope !== '' &&
+          currentScope !== '' &&
+          beforeScope !== currentScope;
+      }
+      if (
+        before === undefined ||
+        before === '' ||
+        current === '' ||
+        (before === current && !scopeChanged)
+      )
+        continue;
       var spec = currentTransitionSpec(transitionSpecs, property);
       if (spec === null || spec.duration <= 0) continue;
       if (spec.property !== 'all' && spec.property !== property) continue;

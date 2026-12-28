@@ -48,6 +48,12 @@ export function getComputedStyle(element: Element, pseudo?: string | null): CSSS
         var document_ = element.ownerDocument || globalThis.document;
         shouldFlush = document_ ? documentHasAnimations(document_) : false;
       }
+      if (!shouldFlush && typeof element.getRootNode === 'function') {
+        var rootNode = element.getRootNode();
+        if (rootNode && rootNode !== (element.ownerDocument || globalThis.document)) {
+          shouldFlush = documentHasAnimations(rootNode as unknown as Document);
+        }
+      }
       if (!shouldFlush && typeof element.getAnimations === 'function') {
         try {
           shouldFlush = element.getAnimations().length > 0;
