@@ -1,5 +1,6 @@
 import { S, SHEETS } from './state';
-import { parse, toUnsignedLong } from './properties';
+import { parse, put, toUnsignedLong } from './properties';
+import { prepareDeclaration } from './declaration';
 import type { StyleItem } from './computed-values';
 import { canonicalNestedSelector, canonicalSelector } from './selector-text';
 import { validLocationPrelude, validNavigationPrelude } from './navigation-rules';
@@ -799,9 +800,21 @@ export function parseStyleBlock(source: string, implicit = true): StyleBlockResu
 
   function flushDeclarations(): void {
     if (declarationTexts.length === 0) return;
-    var parsed = parse(declarationTexts.join(';')).filter(function (item) {
-      return item.name !== 'page-orientation';
-    });
+    var parsed: StyleItem[] = [];
+    for (var textIndex = 0; textIndex < declarationTexts.length; textIndex++) {
+      var parsedOne = parse(declarationTexts[textIndex]!);
+      for (var oneIndex = 0; oneIndex < parsedOne.length; oneIndex++) {
+        var parsedItem = parsedOne[oneIndex]!;
+        if (parsedItem.name === 'page-orientation') continue;
+        if (
+          parsedItem.name.slice(0, 2) !== '--' &&
+          prepareDeclaration(parsedItem.name, parsedItem.value, null) === null
+        ) {
+          continue;
+        }
+        put(parsed, parsedItem.name, parsedItem.value, parsedItem.important);
+      }
+    }
     declarationTexts = [];
     if (parsed.length === 0) return;
     if (!seenChild) {
@@ -815,7 +828,9 @@ export function parseStyleBlock(source: string, implicit = true): StyleBlockResu
     index = skipStyleTrivia(source, index);
     if (index >= source.length) break;
     var start = index;
-    var nameMatch = /^(--[A-Za-z0-9_-]+|-?[A-Za-z][A-Za-z0-9-]*)/.exec(source.slice(start));
+    var nameMatch = /^(--[A-Za-z0-9_\u0080-\uFFFF-]+|-?[A-Za-z][A-Za-z0-9-]*)/.exec(
+      source.slice(start),
+    );
     var isDeclaration = false;
     var isCustom = false;
     var afterName = -1;

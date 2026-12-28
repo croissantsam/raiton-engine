@@ -4,7 +4,7 @@ import { parseRules } from './counter-rules';
 import { makeRule } from './cssom-rules';
 import { toUnsignedLong } from './properties';
 import { CSSStyleDeclaration } from './declaration';
-import { itemsOf } from './computed-items';
+import { listingItemsOf } from './computed-items';
 import {
   CSSRuleList,
   MediaList,
@@ -19,7 +19,7 @@ import { CSSStyleSheet } from './stylesheets';
 export function installListsAndSheets(): void {
   Object.defineProperty(CSSStyleDeclaration.prototype, Symbol.iterator, {
     value: function (this: CSSStyleDeclaration): Iterator<string> {
-      var items = itemsOf(this);
+      var items = listingItemsOf(this);
       var names: string[] = [];
       for (var index = 0; index < items.length; index++) names.push(items[index]!.name);
       return names[Symbol.iterator]();

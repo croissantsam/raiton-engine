@@ -99,7 +99,7 @@ for (var initialName in INITIAL_VALUES) {
   if (PROPERTIES.indexOf(initialName) === -1) PROPERTIES.push(initialName);
 }
 
-export var NAME = /^(--[A-Za-z0-9_-]+|-?-?[a-z][a-z0-9-]*)$/;
+export var NAME = /^(--[A-Za-z0-9_\u0080-\uFFFF-]+|-?-?[a-z][a-z0-9-]*)$/;
 
 export function isName(name: string): boolean {
   return NAME.test(name);

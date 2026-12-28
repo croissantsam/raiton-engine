@@ -26,7 +26,7 @@ import {
   cssTrim,
 } from './properties';
 import { styleSheetFor } from './stylesheets';
-import { documentHasAnimations, stylesheetItems } from './trees';
+import { containingBlockWidthForElement, documentHasAnimations, stylesheetItems } from './trees';
 import { presentationalHints } from './mathml';
 import {
   computedColorOf,
@@ -37,7 +37,13 @@ import {
   svgViewportSize,
 } from './computed-values';
 import type { StyleItem } from './computed-values';
-import { commit, computedFallbackValue, computedItems, itemsOf } from './computed-items';
+import {
+  commit,
+  computedFallbackValue,
+  computedItems,
+  itemsOf,
+  listingItemsOf,
+} from './computed-items';
 import {
   CSSStyleDeclaration,
   accessor,
@@ -197,7 +203,20 @@ function styleMapValuesOf(declaration: CSSStyleDeclaration, property: string): u
   var name = String(property);
   var lookup = name.startsWith('--') ? name : name.toLowerCase();
   var raw = declaration.getPropertyValue(lookup);
-  if (raw === '') return [];
+  if (raw === '') {
+    if (COMPUTED.has(declaration) && find(listingItemsOf(declaration), lookup) !== -1) {
+      var emptyGeneric = Object.create(CSSStyleValue.prototype) as {
+        toString: () => string;
+        _styleMapProperty?: string;
+      };
+      emptyGeneric.toString = function () {
+        return '';
+      };
+      emptyGeneric._styleMapProperty = lookup;
+      return [emptyGeneric];
+    }
+    return [];
+  }
   if (lookup.startsWith('--')) {
     var tokens = raw.match(/\S+|\s+/g) || [raw];
     return [new (CSSUnparsedValue as unknown as new (members: unknown) => unknown)(tokens)];
@@ -245,6 +264,44 @@ function styleMapValueText(value: unknown): string {
     return String(value);
   }
   return String(value);
+}
+
+function styleMapComputedEmpty(map: StyleMap): boolean {
+  if (map._computed !== true || map._element === undefined) return false;
+  return !(map._element as Element).isConnected;
+}
+
+function styleMapComparePropertyNames(a: string, b: string): number {
+  var aPrefixed = a.charAt(0) === '-';
+  var bPrefixed = b.charAt(0) === '-';
+  if (aPrefixed !== bPrefixed) return aPrefixed ? 1 : -1;
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+function styleMapKeysOf(map: StyleMap): string[] {
+  if (styleMapComputedEmpty(map)) return [];
+  var declaration = styleMapDeclaration(map);
+  if (map._computed === true) {
+    var computed = listingItemsOf(declaration);
+    var regular: string[] = [];
+    var custom: string[] = [];
+    for (var index = 0; index < computed.length; index++) {
+      var name = computed[index]!.name;
+      if (name.slice(0, 2) === '--') custom.push(name);
+      else regular.push(name);
+    }
+    regular.sort(styleMapComparePropertyNames);
+    custom.sort(function (a, b) {
+      return a < b ? -1 : a > b ? 1 : 0;
+    });
+    return regular.concat(custom);
+  }
+  var names: string[] = [];
+  var items = itemsOf(declaration);
+  for (var itemIndex = 0; itemIndex < items.length; itemIndex++) {
+    names.push(items[itemIndex]!.name);
+  }
+  return names;
 }
 
 export function installPart3(): void {
@@ -366,7 +423,29 @@ export function installPart3(): void {
             if (key === 'marker') return markerFromItems(items);
             return '';
           }
-          return normalizeDeclarationValue(key, items[position]!.value);
+          var accessorValue = normalizeDeclarationValue(key, items[position]!.value);
+          if (COMPUTED.has(this) && key === 'width') {
+            var widthPercent =
+              /^([+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?)%$/.exec(
+                accessorValue.trim(),
+              );
+            var widthDisplayPosition = find(items, 'display');
+            var widthDisplay =
+              widthDisplayPosition === -1
+                ? ''
+                : String(items[widthDisplayPosition]!.value).trim().toLowerCase();
+            if (
+              widthPercent !== null &&
+              widthDisplay !== 'inline' &&
+              widthDisplay !== 'none' &&
+              widthDisplay !== 'contents'
+            ) {
+              var widthElement = declarationElement(this);
+              var blockWidth = containingBlockWidthForElement(widthElement);
+              return fmtNum((blockWidth * Number(widthPercent[1]!)) / 100) + 'px';
+            }
+          }
+          return accessorValue;
         },
         function (value) {
           if (COMPUTED.has(this)) return;
@@ -917,7 +996,7 @@ export function installPart3(): void {
   Object.defineProperties(StylePropertyMap.prototype, {
     size: {
       get: function (this: StyleMap) {
-        return styleMapDeclaration(this).length;
+        return styleMapKeysOf(this).length;
       },
       configurable: true,
     },
@@ -1031,6 +1110,7 @@ export function installPart3(): void {
     },
     get: {
       value: function (this: StyleMap, property: unknown) {
+        if (styleMapComputedEmpty(this)) return undefined;
         var values = styleMapValuesOf(styleMapDeclaration(this), styleMapPropertyName(property));
         return values.length === 0 ? undefined : values[0];
       },
@@ -1039,6 +1119,7 @@ export function installPart3(): void {
     },
     getAll: {
       value: function (this: StyleMap, property: unknown) {
+        if (styleMapComputedEmpty(this)) return [];
         return styleMapValuesOf(styleMapDeclaration(this), styleMapPropertyName(property));
       },
       writable: true,
@@ -1046,7 +1127,14 @@ export function installPart3(): void {
     },
     has: {
       value: function (this: StyleMap, property: unknown) {
+        if (styleMapComputedEmpty(this)) return false;
         var name = styleMapPropertyName(property);
+        if ((this as StyleMap)._computed === true) {
+          return (
+            styleMapKeysOf(this).indexOf(name) !== -1 ||
+            styleMapDeclaration(this).getPropertyValue(name) !== ''
+          );
+        }
         return styleMapDeclaration(this).getPropertyValue(name) !== '';
       },
       writable: true,
@@ -1072,22 +1160,19 @@ export function installPart3(): void {
     },
     keys: {
       value: function (this: StyleMap) {
-        var declaration = styleMapDeclaration(this);
-        var names: string[] = [];
-        for (var index = 0; index < declaration.length; index++) {
-          names.push(declaration[index]!);
-        }
-        return names[Symbol.iterator]();
+        return styleMapKeysOf(this)[Symbol.iterator]();
       },
       writable: true,
       configurable: true,
     },
     values: {
       value: function (this: StyleMap) {
+        if (styleMapComputedEmpty(this)) return [][Symbol.iterator]();
         var declaration = styleMapDeclaration(this);
+        var keys = styleMapKeysOf(this);
         var lists: unknown[][] = [];
-        for (var index = 0; index < declaration.length; index++) {
-          lists.push(styleMapValuesOf(declaration, declaration[index]!));
+        for (var index = 0; index < keys.length; index++) {
+          lists.push(styleMapValuesOf(declaration, keys[index]!));
         }
         return lists[Symbol.iterator]();
       },
@@ -1096,10 +1181,12 @@ export function installPart3(): void {
     },
     entries: {
       value: function (this: StyleMap) {
+        if (styleMapComputedEmpty(this)) return [][Symbol.iterator]();
         var declaration = styleMapDeclaration(this);
+        var keys = styleMapKeysOf(this);
         var pairs: [string, unknown[]][] = [];
-        for (var index = 0; index < declaration.length; index++) {
-          var key = declaration[index]!;
+        for (var index = 0; index < keys.length; index++) {
+          var key = keys[index]!;
           pairs.push([key, styleMapValuesOf(declaration, key)]);
         }
         return pairs[Symbol.iterator]();
@@ -1112,9 +1199,11 @@ export function installPart3(): void {
         if (typeof callback !== 'function') {
           throw new TypeError('The callback is not a function.');
         }
+        if (styleMapComputedEmpty(this)) return;
         var declaration = styleMapDeclaration(this);
-        for (var index = 0; index < declaration.length; index++) {
-          var key = declaration[index]!;
+        var keys = styleMapKeysOf(this);
+        for (var index = 0; index < keys.length; index++) {
+          var key = keys[index]!;
           (callback as (value: unknown, key: string, map: StyleMap) => void).call(
             thisArg,
             styleMapValuesOf(declaration, key),

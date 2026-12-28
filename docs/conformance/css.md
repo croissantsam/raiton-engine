@@ -2,7 +2,7 @@
 
 [Back to the conformance index](README.md)
 
-34,954 test files: 20,826 pass, 12,355 fail, 1,623 skip, 150 not run. Remaining: 14,128 (50.6 % of all remaining).
+34,954 test files: 20,856 pass, 12,325 fail, 1,623 skip, 150 not run. Remaining: 14,098 (50.5 % of all remaining).
 
 Run of 2026-12-28 at WPT `3d7a5a5`. The scope and rules are in the [conformance index](README.md).
 
@@ -85,7 +85,7 @@ From the recorded area results. Each scope runs alone with `tests/tools/run-subd
 | `css/css-text-decor` | 144 / 182 / 13 | 13 / 35 / 0 |
 | `css/css-transforms` | 545 / 230 / 23 | 10 / 102 / 0 |
 | `css/css-transitions` | 3 / 0 / 3 | 8 / 122 / 0 |
-| `css/css-typed-om` | 1 / 4 / 0 | 77 / 275 / 0 |
+| `css/css-typed-om` | 1 / 4 / 0 | 107 / 245 / 0 |
 | `css/css-ui` | 927 / 33 / 5 | 21 / 101 / 0 |
 | `css/css-values` | 66 / 143 / 22 | 21 / 269 / 42 |
 | `css/css-variables` | 166 / 8 / 9 | 8 / 57 / 0 |
@@ -103,7 +103,7 @@ From the recorded area results. Each scope runs alone with `tests/tools/run-subd
 | `css/motion` | 61 / 46 / 0 | 6 / 41 / 0 |
 | `css/printing` | 25 / 9 / 8 | — |
 | `css/selectors` | 154 / 58 / 17 | 27 / 284 / 4 |
-| **Total** | **15250 / 9800 / 1547** | **1276 / 6809 / 463** |
+| **Total** | **15250 / 9800 / 1547** | **1306 / 6779 / 463** |
 
 </details>
 

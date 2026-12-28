@@ -291,9 +291,9 @@ expectation file, not here.
 2. **Typed OM.** `css/css-typed-om/the-stylepropertymap`,
    `css/css-typed-om/stylevalue-subclasses`: value objects,
    `attributeStyleMap`, `computedStyleMap` over the existing parser and
-   computed values. The inline and declared `StylePropertyMap` folders now
-   pass except `declared.tentative.html`, and `stylevalue-subclasses` passes
-   whole; computed and properties folders remain.
+   computed values. The `inline`, `declared`, and `computed` StylePropertyMap
+   folders now pass all runnable files, and `stylevalue-subclasses` passes
+   whole; the `properties` folder remains.
 3. **Container queries and conditional.**
    `css/css-conditional/container-queries` and the rest of
    `css/css-conditional`: style and size queries, `@supports` and `@media`
