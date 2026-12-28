@@ -201,6 +201,115 @@ export function flipAt(fromText: string, toText: string, progress: number): stri
   return progress < 0.5 ? fromText : toText;
 }
 
+var FONT_STRETCH_PERCENT: Record<string, number> = {
+  'ultra-condensed': 50,
+  'extra-condensed': 62.5,
+  condensed: 75,
+  'semi-condensed': 87.5,
+  normal: 100,
+  'semi-expanded': 112.5,
+  expanded: 125,
+  'extra-expanded': 150,
+  'ultra-expanded': 200,
+};
+
+function fontStretchPercent(text: string): number | null {
+  var lower = text.trim().toLowerCase();
+  if (FONT_STRETCH_PERCENT[lower] !== undefined) return FONT_STRETCH_PERCENT[lower]!;
+  var match = /^([+-]?(?:\d+(?:\.\d+)?|\.\d+))%$/.exec(lower);
+  if (match === null) return null;
+  var value = Number(match[1]);
+  return isFinite(value) ? value : null;
+}
+
+function shadowTokens(text: string): string[] {
+  var tokens: string[] = [];
+  var current = '';
+  var depth = 0;
+  var quote = '';
+  for (var index = 0; index < text.length; index++) {
+    var ch = text.charAt(index);
+    if (quote !== '') {
+      current += ch;
+      if (ch === quote) quote = '';
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+      current += ch;
+      continue;
+    }
+    if (ch === '(') depth++;
+    else if (ch === ')' && depth > 0) depth--;
+    if (/\s/.test(ch) && depth === 0) {
+      if (current !== '') tokens.push(current);
+      current = '';
+      continue;
+    }
+    current += ch;
+  }
+  if (current !== '') tokens.push(current);
+  return tokens;
+}
+
+function interpolateShadow(fromText: string, toText: string, progress: number): string | null {
+  var fromTokens = shadowTokens(fromText.trim());
+  var toTokens = shadowTokens(toText.trim());
+  if (fromTokens.length !== toTokens.length) return null;
+  var fromColor: ColorValue | null = null;
+  var toColor: ColorValue | null = null;
+  var fromColorIndex = -1;
+  var toColorIndex = -1;
+  for (var i = 0; i < fromTokens.length; i++) {
+    var parsedFrom = parseColorValue(fromTokens[i]);
+    if (parsedFrom !== null) {
+      fromColor = parsedFrom;
+      fromColorIndex = i;
+      break;
+    }
+  }
+  for (var j = 0; j < toTokens.length; j++) {
+    var parsedTo = parseColorValue(toTokens[j]);
+    if (parsedTo !== null) {
+      toColor = parsedTo;
+      toColorIndex = j;
+      break;
+    }
+  }
+  if (fromColor === null && toColor !== null) fromColor = toColor;
+  if (toColor === null && fromColor !== null) toColor = fromColor;
+  var result: string[] = [];
+  if (fromColor !== null && toColor !== null) {
+    result.push(
+      formatColorValue({
+        r: fromColor.r + (toColor.r - fromColor.r) * progress,
+        g: fromColor.g + (toColor.g - fromColor.g) * progress,
+        b: fromColor.b + (toColor.b - fromColor.b) * progress,
+        a: fromColor.a + (toColor.a - fromColor.a) * progress,
+      }),
+    );
+  }
+  for (var k = 0; k < fromTokens.length; k++) {
+    if (k === fromColorIndex || k === toColorIndex) continue;
+    var fromNumber = parseNumericValue(fromTokens[k]);
+    var toNumber = parseNumericValue(toTokens[k]);
+    if (fromNumber === null || toNumber === null) return null;
+    var a = toPxToken(fromNumber);
+    var b = toPxToken(toNumber);
+    if (a.unit !== b.unit) return null;
+    result.push(formatNumber(a.value + (b.value - a.value) * progress) + a.unit);
+  }
+  return result.join(' ');
+}
+
+function serializeContentString(text: string): string {
+  var trimmed = text.trim();
+  var match = /^'([\s\S]*)'$/.exec(trimmed);
+  if (match === null) return text;
+  var inner = match[1]!.replace(/\\'/g, "'");
+  return JSON.stringify(inner);
+}
+
 export function pathDataOf(text: unknown): string | null {
   var match = /^path\(\s*(['"])([\s\S]*)\1\s*\)$/i.exec(String(text).trim());
   if (match === null) return null;
@@ -213,6 +322,20 @@ export function interpolateValues(
   prop: string,
 ): string {
   if (fromText === toText) return toText;
+  if (prop === 'font-stretch' || prop === 'font-width') {
+    var fromStretch = fontStretchPercent(fromText);
+    var toStretch = fontStretchPercent(toText);
+    if (fromStretch !== null && toStretch !== null) {
+      return formatNumber(fromStretch + (toStretch - fromStretch) * progress) + '%';
+    }
+  }
+  if (prop === 'text-shadow' || prop === 'box-shadow') {
+    var shadowResult = interpolateShadow(fromText, toText, progress);
+    if (shadowResult !== null) return shadowResult;
+  }
+  if (prop === 'content') {
+    return serializeContentString(flipAt(fromText, toText, progress));
+  }
   if (prop === 'd') {
     var fromPath = pathDataOf(fromText);
     var toPath = pathDataOf(toText);

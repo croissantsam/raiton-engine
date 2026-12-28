@@ -3356,7 +3356,6 @@ fail css/css-pseudo/marker-hit-testing.html @wpt.css 20 tests, 0 passed, 20 fail
 fail css/css-pseudo/marker-intrinsic-contribution-001.html @wpt.css 8 tests, 0 passed, 8 failed, 0 timed out, 0.2s
 fail css/css-pseudo/marker-not-matched-by-other-pseudo-selectors.html @wpt.css 5 tests, 0 passed, 5 failed, 0 timed out, 0.2s
 fail css/css-pseudo/marker-variable-computed-style.html @wpt.css 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
-fail css/css-pseudo/parsing/marker-supported-properties-in-animation.html @wpt.css 98 tests, 43 passed, 55 failed, 0 timed out, 0.2s
 fail css/css-pseudo/placeholder-inherit.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
 fail css/css-pseudo/scroll-button-pseudo-element-click.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
 fail css/css-pseudo/selection-underline-position.html @wpt.css 6 tests, 0 passed, 6 failed, 0 timed out, 0.2s

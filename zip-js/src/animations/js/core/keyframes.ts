@@ -12,6 +12,7 @@ export var KEYFRAMES_CACHE = new WeakMap<object, Record<string, KeyframeFrame[] 
 export function parseKeyframes(text: unknown, wanted: string): KeyframeFrame[] | null {
   var source = String(text || '');
   var index = 0;
+  var last: KeyframeFrame[] | null = null;
   while (index < source.length) {
     var at = source.indexOf('@keyframes', index);
     if (at === -1) break;
@@ -37,11 +38,11 @@ export function parseKeyframes(text: unknown, wanted: string): KeyframeFrame[] |
     }
     var body = source.slice(bodyStart, cursor - 1);
     if (name === wanted) {
-      return parseKeyframeBody(body);
+      last = parseKeyframeBody(body);
     }
     index = cursor;
   }
-  return null;
+  return last;
 }
 
 export function parseKeyframeBody(body: string): KeyframeFrame[] {

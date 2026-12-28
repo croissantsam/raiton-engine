@@ -32,13 +32,45 @@ var KEYFRAMES_DOC = new WeakMap<object, { revision: number; text: string; has: b
 // A CSS animation needs a `@keyframes` rule. The check is cached by the DOM
 // revision, so a property lookup does not walk the document for every
 // element. The style text is the fallback when no revision hook exists.
+var STYLE_TEXT_CACHE = new WeakMap<object, { revision: number; epoch: number; text: string }>();
+
 export function documentStyleText(document_: StyleDocument): string {
+  var host = zipHost as unknown as {
+    __zipDocumentRevision?: () => number;
+    __zipStyleEpoch?: () => number;
+  };
+  var revision =
+    typeof host.__zipDocumentRevision === 'function' ? host.__zipDocumentRevision() : -1;
+  var epoch = typeof host.__zipStyleEpoch === 'function' ? host.__zipStyleEpoch() : -1;
+  if (revision !== -1) {
+    var cacheKey = document_ as unknown as object;
+    var cachedText = STYLE_TEXT_CACHE.get(cacheKey);
+    if (
+      cachedText !== undefined &&
+      cachedText.revision === revision &&
+      cachedText.epoch === epoch
+    ) {
+      return cachedText.text;
+    }
+  }
   var nodes = document_.querySelectorAll('style');
   var text = '';
   for (var s = 0; s < nodes.length; s++) {
     var node = nodes[s]! as unknown as {
       textContent?: string | null;
-      sheet?: { cssRules?: { length?: number; [index: number]: { cssText?: string } } } | null;
+      sheet?: {
+        cssRules?: {
+          length?: number;
+          [index: number]: {
+            cssText?: string;
+            name?: string;
+            cssRules?: {
+              length?: number;
+              [index: number]: { keyText?: string; style?: { cssText?: string } };
+            };
+          };
+        };
+      } | null;
     };
     text += (node.textContent || '') + '\u0000';
     if (node.sheet && node.sheet.cssRules) {
@@ -46,9 +78,24 @@ export function documentStyleText(document_: StyleDocument): string {
       var ruleCount = sheetRules.length || 0;
       for (var ruleIndex = 0; ruleIndex < ruleCount; ruleIndex++) {
         var rule = sheetRules[ruleIndex];
-        if (rule && typeof rule.cssText === 'string') text += rule.cssText + '\u0000';
+        if (!rule) continue;
+        if (rule.cssRules && typeof rule.name === 'string') {
+          var keyframeParts: string[] = [];
+          for (var keyIndex = 0; keyIndex < (rule.cssRules.length || 0); keyIndex++) {
+            var keyRule = rule.cssRules[keyIndex];
+            if (!keyRule) continue;
+            var keyBody = keyRule.style ? keyRule.style.cssText || '' : '';
+            keyframeParts.push((keyRule.keyText || '') + ' { ' + keyBody + ' }');
+          }
+          text += '@keyframes ' + rule.name + ' { ' + keyframeParts.join(' ') + ' }\u0000';
+          continue;
+        }
+        if (typeof rule.cssText === 'string') text += rule.cssText + '\u0000';
       }
     }
+  }
+  if (revision !== -1) {
+    STYLE_TEXT_CACHE.set(document_ as unknown as object, { revision, epoch, text });
   }
   return text;
 }
@@ -182,9 +229,16 @@ export function installAnimHook(
     var records = animations.get(target);
     if (records !== undefined) {
       for (var i = 0; i < records.length; i++) {
-        var record = records[i]!;
-        if (record._cancelled === true || !record._byProperty) continue;
-        for (var key in record._byProperty) add(key);
+        var record = records[i]! as unknown as {
+          _cancelled?: boolean;
+          _byProperty?: Record<string, unknown>;
+          _effect?: { _byProperty?: Record<string, unknown> } | null;
+        };
+        if (record._cancelled === true) continue;
+        var byProperty =
+          record._byProperty || (record._effect ? record._effect._byProperty : undefined);
+        if (!byProperty) continue;
+        for (var key in byProperty) add(key);
       }
     }
     var activeTransitions = transitions.get(target);
