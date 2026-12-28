@@ -694,8 +694,10 @@ export function installPart2(): void {
   method('getPropertyValue', function (name) {
     var items = itemsOf(this);
     var key = String(name);
-    if (/[A-Z]/.test(key)) key = dashedName(key);
-    key = canonicalProperty(key.toLowerCase());
+    if (!key.startsWith('--')) {
+      if (/[A-Z]/.test(key)) key = dashedName(key);
+      key = canonicalProperty(key.toLowerCase());
+    }
     if (isShorthand(key)) {
       var pendingPosition = find(items, key);
       if (pendingPosition !== -1) return items[pendingPosition]!.value;
@@ -757,12 +759,15 @@ export function installPart2(): void {
 
   method('getPropertyPriority', function (name) {
     var items = itemsOf(this);
-    var position = find(items, canonicalProperty(String(name).toLowerCase()));
+    var rawName = String(name);
+    var lookup = rawName.startsWith('--') ? rawName : canonicalProperty(rawName.toLowerCase());
+    var position = find(items, lookup);
     return position !== -1 && items[position]!.important ? 'important' : '';
   });
 
   method('setProperty', function (name, value, priority) {
-    var property = String(name).toLowerCase();
+    var rawProperty = String(name);
+    var property = rawProperty.startsWith('--') ? rawProperty : rawProperty.toLowerCase();
     if (!isName(property)) {
       return;
     }
@@ -787,9 +792,7 @@ export function installPart2(): void {
           return;
         }
         if (wanted !== '' && wanted !== 'important') return;
-        var marginTemp = [
-          { name: 'margin', value: rawText, important: wanted === 'important' },
-        ];
+        var marginTemp = [{ name: 'margin', value: rawText, important: wanted === 'important' }];
         expandPageMargin(marginTemp);
         if (marginTemp.length !== 4) return;
         var replaceNames = ['margin-top', 'margin-right', 'margin-bottom', 'margin-left'];

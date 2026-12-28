@@ -4688,34 +4688,7 @@ fail css/css-typed-om/the-stylepropertymap/computed/getAll-shorthand.html @wpt.c
 fail css/css-typed-om/the-stylepropertymap/computed/getAll.tentative.html @wpt.css 6 tests, 0 passed, 6 failed, 0 timed out, 0.2s
 fail css/css-typed-om/the-stylepropertymap/computed/has.tentative.html @wpt.css 7 tests, 0 passed, 7 failed, 0 timed out, 0.2s
 fail css/css-typed-om/the-stylepropertymap/computed/iterable.tentative.html @wpt.css 5 tests, 0 passed, 5 failed, 0 timed out, 0.2s
-fail css/css-typed-om/the-stylepropertymap/declared/append.tentative.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
-fail css/css-typed-om/the-stylepropertymap/declared/clear.html @wpt.css 3 tests, 0 passed, 3 failed, 0 timed out, 0.2s
 fail css/css-typed-om/the-stylepropertymap/declared/declared.tentative.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
-fail css/css-typed-om/the-stylepropertymap/declared/delete-shorthand.html @wpt.css 3 tests, 0 passed, 3 failed, 0 timed out, 0.2s
-fail css/css-typed-om/the-stylepropertymap/declared/delete.html @wpt.css 5 tests, 0 passed, 5 failed, 0 timed out, 0.2s
-fail css/css-typed-om/the-stylepropertymap/declared/get-shorthand.html @wpt.css 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
-fail css/css-typed-om/the-stylepropertymap/declared/get.html @wpt.css 7 tests, 0 passed, 7 failed, 0 timed out, 0.2s
-fail css/css-typed-om/the-stylepropertymap/declared/getAll-shorthand.html @wpt.css 2 tests, 0 passed, 2 failed, 0 timed out, 0.2s
-fail css/css-typed-om/the-stylepropertymap/declared/getAll.tentative.html @wpt.css 7 tests, 0 passed, 7 failed, 0 timed out, 0.2s
-fail css/css-typed-om/the-stylepropertymap/declared/has.tentative.html @wpt.css 9 tests, 0 passed, 9 failed, 0 timed out, 0.2s
-fail css/css-typed-om/the-stylepropertymap/declared/iterable.tentative.html @wpt.css 5 tests, 0 passed, 5 failed, 0 timed out, 0.2s
-fail css/css-typed-om/the-stylepropertymap/declared/set-shorthand.html @wpt.css 4 tests, 2 passed, 2 failed, 0 timed out, 0.2s
-fail css/css-typed-om/the-stylepropertymap/declared/set.tentative.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
-fail css/css-typed-om/the-stylepropertymap/inline/append.tentative.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
-fail css/css-typed-om/the-stylepropertymap/inline/attribute-changed-callback.html @wpt.css 11 tests, 0 passed, 11 failed, 0 timed out, 0.2s
-fail css/css-typed-om/the-stylepropertymap/inline/clear.html @wpt.css 3 tests, 0 passed, 3 failed, 0 timed out, 0.2s
-fail css/css-typed-om/the-stylepropertymap/inline/delete-invalid.html @wpt.css not triaged
-fail css/css-typed-om/the-stylepropertymap/inline/delete-shorthand.html @wpt.css 3 tests, 0 passed, 3 failed, 0 timed out, 0.2s
-fail css/css-typed-om/the-stylepropertymap/inline/delete.html @wpt.css 5 tests, 0 passed, 5 failed, 0 timed out, 0.2s
-fail css/css-typed-om/the-stylepropertymap/inline/get-invalid.html @wpt.css not triaged
-fail css/css-typed-om/the-stylepropertymap/inline/get-shorthand.html @wpt.css 3 tests, 0 passed, 3 failed, 0 timed out, 0.1s
-fail css/css-typed-om/the-stylepropertymap/inline/get.html @wpt.css 7 tests, 0 passed, 7 failed, 0 timed out, 0.1s
-fail css/css-typed-om/the-stylepropertymap/inline/getAll-shorthand.html @wpt.css 2 tests, 0 passed, 2 failed, 0 timed out, 0.1s
-fail css/css-typed-om/the-stylepropertymap/inline/getAll.tentative.html @wpt.css 7 tests, 1 passed, 6 failed, 0 timed out, 0.1s
-fail css/css-typed-om/the-stylepropertymap/inline/has.tentative.html @wpt.css 8 tests, 1 passed, 7 failed, 0 timed out, 0.2s
-fail css/css-typed-om/the-stylepropertymap/inline/iterable.tentative.html @wpt.css 5 tests, 0 passed, 5 failed, 0 timed out, 0.3s
-fail css/css-typed-om/the-stylepropertymap/inline/set-shorthand.html @wpt.css 4 tests, 2 passed, 2 failed, 0 timed out, 0.2s
-fail css/css-typed-om/the-stylepropertymap/inline/set.tentative.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
 fail css/css-typed-om/the-stylepropertymap/invalidation.html @wpt.css 1 tests, 0 passed, 1 failed, 0 timed out, 0.2s
 fail css/css-typed-om/the-stylepropertymap/properties/accent-color.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s
 fail css/css-typed-om/the-stylepropertymap/properties/alignment-baseline.html @wpt.css 0 tests, 0 passed, 0 failed, 0 timed out, 0.2s

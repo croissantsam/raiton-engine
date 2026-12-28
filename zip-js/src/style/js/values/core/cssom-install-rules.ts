@@ -7,6 +7,7 @@ import { PROPERTIES, parse, toUnsignedLong } from './properties';
 import { S, SVG_DEFS } from './state';
 import { RULE_STATE, ruleState } from './cssom-state';
 import { CSSImportRule, mediaQueryMatches } from './stylesheets';
+import { styleMapForDeclaration } from './computed-style';
 import { cssSupports } from '../../../../shared/css-supports';
 import { supportsCondition } from '../../../../shared/supports-condition';
 import {
@@ -207,6 +208,9 @@ export function installRulePrototypesAndAccessors(): void {
   defineAccessor(CSSStyleRule.prototype, 'declarations', function () {
     var parts = ownDeclaration(this);
     return parts.state.items!;
+  });
+  defineAccessor(CSSStyleRule.prototype, 'styleMap', function () {
+    return styleMapForDeclaration(ownDeclaration(this).decl);
   });
   defineAccessor(CSSStyleRule.prototype, 'cssRules', function () {
     var state = ruleState(this);

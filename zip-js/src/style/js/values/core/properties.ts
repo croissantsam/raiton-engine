@@ -99,7 +99,7 @@ for (var initialName in INITIAL_VALUES) {
   if (PROPERTIES.indexOf(initialName) === -1) PROPERTIES.push(initialName);
 }
 
-export var NAME = /^(--[a-z0-9_-]+|-?-?[a-z][a-z0-9-]*)$/;
+export var NAME = /^(--[A-Za-z0-9_-]+|-?-?[a-z][a-z0-9-]*)$/;
 
 export function isName(name: string): boolean {
   return NAME.test(name);
@@ -498,7 +498,8 @@ export function parse(text: unknown, keepPageSize?: boolean): StyleItem[] {
     if (colon < 1) {
       continue;
     }
-    var name = cssTrim(part.slice(0, colon).replace(/\/\*[\s\S]*?\*\//g, '')).toLowerCase();
+    var rawName = cssTrim(part.slice(0, colon).replace(/\/\*[\s\S]*?\*\//g, ''));
+    var name = rawName.startsWith('--') ? rawName : rawName.toLowerCase();
     if (!isName(name)) {
       continue;
     }

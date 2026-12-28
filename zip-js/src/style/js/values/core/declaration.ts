@@ -860,6 +860,9 @@ export function prepareDeclaration(
   var numeric = checkNumber(name, text);
   if (numeric !== undefined) return numeric;
   var color = checkColor(name, text);
+  // Keep the authored color syntax so computed values can preserve precision
+  // and relative-color origin spaces. CSSOM serialization normalizes on read.
+  if (name === 'color' && typeof color === 'string') return text;
   if (color !== undefined) return color;
   var size = checkSize(name, text);
   if (size !== undefined) return size;
@@ -885,7 +888,10 @@ export function assignDeclaration(
   important: boolean,
   element: Element | null,
 ): boolean {
-  var property = canonicalProperty(String(rawName).toLowerCase());
+  var rawProperty = String(rawName);
+  var property = rawProperty.startsWith('--')
+    ? rawProperty
+    : canonicalProperty(rawProperty.toLowerCase());
   var text = cssTrim(String(rawText));
   if (isShorthand(property)) {
     return setShorthand(items, property, text, important);

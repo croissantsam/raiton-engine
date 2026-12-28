@@ -50,23 +50,205 @@ import {
   prepareDeclaration,
   setMarkerShorthand,
 } from './declaration';
-import { canonicalProperty, expandShorthand, isShorthand, shorthandFromValues, shorthandLonghands } from './shorthands';
+import {
+  canonicalProperty,
+  expandShorthand,
+  isShorthand,
+  shorthandFromValues,
+  shorthandLonghands,
+} from './shorthands';
 import { expandGridShorthand, isGridLonghand, isGridShorthand, prepareGridValue } from './grid';
 import {
   CSSKeywordValue,
   CSSNumericValue,
+  CSSStyleValue,
   CSSUnitValue,
+  CSSUnparsedValue,
+  CSSVariableReferenceValue,
   StylePropertyMap,
   getComputedStyle,
-  styleMapElement,
   styleMapFor,
+  styleMapForComputed,
+  styleMapDeclaration,
 } from './computed-style';
 import type { KeywordCtor, KeywordValue, StyleMap, UnitCtor, UnitValue } from './computed-style';
+
+function styleMapSplitList(text: string): string[] {
+  var parts: string[] = [];
+  var current = '';
+  var depth = 0;
+  var quote = '';
+  for (var index = 0; index < text.length; index++) {
+    var ch = text.charAt(index);
+    if (quote !== '') {
+      current += ch;
+      if (ch === quote) quote = '';
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+      current += ch;
+      continue;
+    }
+    if (ch === '(') depth++;
+    else if (ch === ')' && depth > 0) depth--;
+    if (ch === ',' && depth === 0) {
+      parts.push(current);
+      current = '';
+      continue;
+    }
+    current += ch;
+  }
+  parts.push(current);
+  return parts;
+}
+
+function styleMapValueForToken(text: string): unknown {
+  var value = text.trim();
+  var dimension = /^([+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?)(%|[a-zA-Z]+)$/.exec(
+    value,
+  );
+  if (dimension !== null) {
+    var unit = dimension[2] === '%' ? 'percent' : dimension[2]!;
+    return new (CSSUnitValue as unknown as UnitCtor)(Number(dimension[1]), unit);
+  }
+  if (/^[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?$/.test(value)) {
+    return new (CSSUnitValue as unknown as UnitCtor)(Number(value), 'number');
+  }
+  return new (CSSKeywordValue as unknown as KeywordCtor)(value);
+}
+
+var STYLE_MAP_LIST_PROPERTIES: Record<string, boolean> = {
+  'transition-duration': true,
+  'transition-delay': true,
+  'transition-property': true,
+  'transition-timing-function': true,
+  'transition-behavior': true,
+  'animation-duration': true,
+  'animation-delay': true,
+  'animation-name': true,
+  'animation-timing-function': true,
+  'animation-iteration-count': true,
+  'animation-direction': true,
+  'animation-fill-mode': true,
+  'animation-play-state': true,
+  'animation-composition': true,
+  'background-image': true,
+  'background-size': true,
+  'background-position': true,
+  'background-repeat': true,
+  'background-attachment': true,
+  'background-origin': true,
+  'background-clip': true,
+  'font-family': true,
+};
+
+function styleMapBalanced(text: string): boolean {
+  var depth = 0;
+  var quote = '';
+  for (var index = 0; index < text.length; index++) {
+    var ch = text.charAt(index);
+    if (quote !== '') {
+      if (ch === quote && text.charAt(index - 1) !== '\\') quote = '';
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+      continue;
+    }
+    if (ch === '(') depth++;
+    else if (ch === ')') {
+      depth--;
+      if (depth < 0) return false;
+    }
+  }
+  return quote === '' && depth === 0;
+}
+
+function styleMapIsListProperty(name: string): boolean {
+  return STYLE_MAP_LIST_PROPERTIES[name] === true;
+}
+
+function styleMapIsUnparsed(value: unknown): boolean {
+  if (value === null || typeof value !== 'object') return false;
+  var record = value as { length?: unknown; variable?: unknown; constructor?: { name?: string } };
+  if (typeof record.variable === 'string') return true;
+  return typeof record.length === 'number' && record.constructor?.name === 'CSSUnparsedValue';
+}
+
+function styleMapIsVarText(value: unknown): boolean {
+  return typeof value === 'string' && /(?:^|[^a-z-])var\s*\(/i.test(value);
+}
+
+function styleMapPropertyName(property: unknown): string {
+  var name = String(property);
+  if (name.startsWith('--')) return name;
+  var lower = name.toLowerCase();
+  if (PROPERTIES.indexOf(lower) === -1 && SVG_DEFS[lower] === undefined) {
+    throw new TypeError("'" + name + "' is not a valid property name.");
+  }
+  return lower;
+}
+
+function styleMapValuesOf(declaration: CSSStyleDeclaration, property: string): unknown[] {
+  var name = String(property);
+  var lookup = name.startsWith('--') ? name : name.toLowerCase();
+  var raw = declaration.getPropertyValue(lookup);
+  if (raw === '') return [];
+  if (lookup.startsWith('--')) {
+    var tokens = raw.match(/\S+|\s+/g) || [raw];
+    return [new (CSSUnparsedValue as unknown as new (members: unknown) => unknown)(tokens)];
+  }
+  if (isShorthand(lookup)) {
+    var generic = Object.create(CSSStyleValue.prototype) as {
+      toString: () => string;
+      _styleMapProperty?: string;
+    };
+    generic.toString = function () {
+      return raw;
+    };
+    generic._styleMapProperty = lookup;
+    return [generic];
+  }
+  var parsed = styleMapSplitList(raw).map(styleMapValueForToken);
+  for (var parsedIndex = 0; parsedIndex < parsed.length; parsedIndex++) {
+    var entry = parsed[parsedIndex];
+    if (entry !== null && typeof entry === 'object') {
+      Object.defineProperty(entry, '_styleMapProperty', {
+        value: lookup,
+        configurable: true,
+      });
+    }
+  }
+  return parsed;
+}
+
+function styleMapValueText(value: unknown): string {
+  if (value !== null && typeof value === 'object') {
+    var record = value as { value?: unknown; unit?: unknown; length?: unknown };
+    if (record.value !== undefined && record.unit !== undefined && record.unit !== null) {
+      return record.unit === 'percent'
+        ? String(record.value) + '%'
+        : String(record.value) + String(record.unit);
+    }
+    if (record.value !== undefined) return String(record.value);
+    if (typeof record.length === 'number') {
+      var parts: string[] = [];
+      for (var index = 0; index < record.length; index++) {
+        parts.push(String((record as { [index: number]: unknown })[index]));
+      }
+      return parts.join('');
+    }
+    return String(value);
+  }
+  return String(value);
+}
 
 export function installPart3(): void {
   method('removeProperty', function (name) {
     var items = itemsOf(this);
-    var key = String(name).toLowerCase();
+    var rawKey = String(name);
+    var key = rawKey.startsWith('--') ? rawKey : rawKey.toLowerCase();
     if (key === 'marker') {
       var combined = markerFromItems(items);
       if (combined === '' && !COMPUTED.has(this)) {
@@ -189,11 +371,7 @@ export function installPart3(): void {
           var rawText = value === null || value === undefined ? '' : String(value).trim();
           var items = itemsOf(this);
           var ownerRule = RULE_DECL_RULES.get(this);
-          if (
-            key === 'size' &&
-            ownerRule !== undefined &&
-            ruleState(ownerRule).kind === 'page'
-          ) {
+          if (key === 'size' && ownerRule !== undefined && ruleState(ownerRule).kind === 'page') {
             var sizePosition = find(items, 'size');
             if (rawText === '') {
               if (sizePosition !== -1) items.splice(sizePosition, 1);
@@ -445,6 +623,7 @@ export function installPart3(): void {
       return expandShorthand(name, text) !== null;
     }
     if (isSizeProperty(name)) return prepareDeclaration(name, text, null) !== null;
+    if (name === 'opacity') return prepareDeclaration(name, text, null) !== null;
     if (name === 'translate') return prepareDeclaration('translate', text, null) !== null;
     if (name === 'transform' || name === '-webkit-transform') {
       return prepareDeclaration(name, text, null) !== null;
@@ -646,6 +825,53 @@ export function installPart3(): void {
     };
   }
 
+  (globalThis as unknown as { CSSStyleValue: unknown }).CSSStyleValue = CSSStyleValue;
+  Object.defineProperty(CSSStyleValue.prototype, Symbol.toStringTag, {
+    value: 'CSSStyleValue',
+    configurable: true,
+  });
+  CSSUnparsedValue.prototype.toString = function (this: {
+    length?: number;
+    [index: number]: unknown;
+  }) {
+    var parts: string[] = [];
+    for (var index = 0; index < (this.length || 0); index++) {
+      var token = this[index];
+      parts.push(token !== null && typeof token === 'object' ? String(token) : String(token));
+    }
+    return parts.join('');
+  };
+  Object.defineProperty(CSSUnparsedValue.prototype, Symbol.toStringTag, {
+    value: 'CSSUnparsedValue',
+    configurable: true,
+  });
+  Object.defineProperty(CSSUnparsedValue.prototype, Symbol.iterator, {
+    configurable: true,
+    writable: true,
+    value: function (this: { length?: number; [index: number]: unknown }) {
+      var tokens: unknown[] = [];
+      for (var index = 0; index < (this.length || 0); index++) tokens.push(this[index]);
+      return tokens[Symbol.iterator]();
+    },
+  });
+  Object.defineProperty(CSSUnparsedValue, Symbol.hasInstance, {
+    configurable: true,
+    value: function (instance: unknown) {
+      return (
+        instance !== null &&
+        typeof instance === 'object' &&
+        Object.prototype.toString.call(instance) === '[object CSSUnparsedValue]'
+      );
+    },
+  });
+  Object.defineProperty(CSSVariableReferenceValue.prototype, Symbol.toStringTag, {
+    value: 'CSSVariableReferenceValue',
+    configurable: true,
+  });
+  (globalThis as unknown as { CSSUnparsedValue: unknown }).CSSUnparsedValue = CSSUnparsedValue;
+  (globalThis as unknown as { CSSVariableReferenceValue: unknown }).CSSVariableReferenceValue =
+    CSSVariableReferenceValue;
+
   Object.defineProperty(StylePropertyMap.prototype, Symbol.toStringTag, {
     value: 'StylePropertyMap',
     configurable: true,
@@ -653,54 +879,147 @@ export function installPart3(): void {
   Object.defineProperties(StylePropertyMap.prototype, {
     size: {
       get: function (this: StyleMap) {
-        return styleMapElement(this).style.length;
+        return styleMapDeclaration(this).length;
       },
       configurable: true,
     },
     set: {
-      value: function (this: StyleMap, property: unknown, value: unknown) {
-        var element = styleMapElement(this);
-        var text =
-          value !== null &&
-          typeof value === 'object' &&
-          (value as { value?: unknown }).value !== undefined
-            ? (value as { unit?: unknown }).unit !== undefined &&
-              (value as { unit?: unknown }).unit !== null
-              ? String((value as { value?: unknown }).value) +
-                String((value as { unit?: unknown }).unit)
-              : String((value as { value?: unknown }).value)
-            : String(value);
-        element.style.setProperty(String(property), text);
+      value: function (this: StyleMap, property: unknown, value: unknown, ...extra: unknown[]) {
+        var declaration = styleMapDeclaration(this);
+        var name = styleMapPropertyName(property);
+        var values: unknown[] = [value];
+        for (var index = 0; index < extra.length; index++) values.push(extra[index]);
+        if (values.length === 0) {
+          throw new TypeError('At least one value is required.');
+        }
+        var listValued = styleMapIsListProperty(name);
+        if (!listValued) {
+          if (values.length > 1) {
+            throw new TypeError("'" + name + "' does not accept multiple values.");
+          }
+          if (typeof values[0] === 'string' && styleMapSplitList(values[0]).length > 1) {
+            throw new TypeError("'" + name + "' does not accept a list of values.");
+          }
+        }
+        if (values.length > 1) {
+          for (var check = 0; check < values.length; check++) {
+            if (styleMapIsUnparsed(values[check]) || styleMapIsVarText(values[check])) {
+              throw new TypeError('A variable reference cannot be part of a value list.');
+            }
+          }
+        }
+        if (values.length === 1 && styleMapIsUnparsed(values[0]) && !name.startsWith('--')) {
+          throw new TypeError('A CSSUnparsedValue is only valid for a custom property.');
+        }
+        var texts: string[] = [];
+        for (var item = 0; item < values.length; item++) {
+          var current = values[item];
+          if (current !== null && typeof current === 'object') {
+            var associated = (current as { _styleMapProperty?: string })._styleMapProperty;
+            if (associated !== undefined && associated !== name) {
+              throw new TypeError('The CSSStyleValue belongs to another property.');
+            }
+          }
+          texts.push(styleMapValueText(current));
+        }
+        var before = declaration.getPropertyValue(name);
+        declaration.setProperty(name, texts.join(', '));
+        if (
+          declaration.getPropertyValue(name) === '' &&
+          before === '' &&
+          texts.join(', ').trim() !== ''
+        ) {
+          throw new TypeError(
+            "'" + texts.join(', ') + "' is not a valid value for '" + name + "'.",
+          );
+        }
+      },
+      writable: true,
+      configurable: true,
+    },
+    append: {
+      value: function (this: StyleMap, property: unknown, ...values: unknown[]) {
+        var declaration = styleMapDeclaration(this);
+        var name = styleMapPropertyName(property);
+        if (!styleMapIsListProperty(name)) {
+          throw new TypeError("'" + name + "' is not a list-valued property.");
+        }
+        if (values.length === 0) return;
+        var wide = /^(?:inherit|initial|unset|revert|revert-layer)$/i;
+        var existing = declaration.getPropertyValue(name);
+        var shorthandParent = '';
+        if (name.indexOf('transition-') === 0) shorthandParent = 'transition';
+        else if (name.indexOf('animation-') === 0) shorthandParent = 'animation';
+        var shorthandValue =
+          shorthandParent === '' ? '' : declaration.getPropertyValue(shorthandParent);
+        if (
+          wide.test(existing.trim()) ||
+          /(?:^|[^a-z-])var\s*\(/i.test(existing) ||
+          /(?:^|[^a-z-])var\s*\(/i.test(shorthandValue)
+        ) {
+          throw new TypeError('Cannot append to a CSS-wide or variable value.');
+        }
+        var texts: string[] = [];
+        for (var index = 0; index < values.length; index++) {
+          var value = values[index];
+          if (styleMapIsUnparsed(value) || styleMapIsVarText(value)) {
+            throw new TypeError('A variable reference cannot be appended.');
+          }
+          var text = styleMapValueText(value);
+          if (wide.test(text.trim())) {
+            throw new TypeError('A CSS-wide keyword cannot be appended.');
+          }
+          if (!styleMapBalanced(text)) {
+            throw new TypeError("'" + text + "' is not a complete CSS value.");
+          }
+          if (value !== null && typeof value === 'object') {
+            var associated = (value as { _styleMapProperty?: string })._styleMapProperty;
+            if (associated !== undefined && associated !== name) {
+              throw new TypeError('The CSSStyleValue belongs to another property.');
+            }
+          }
+          texts.push(text);
+        }
+        var addition = texts.join(', ');
+        declaration.setProperty(name, existing === '' ? addition : existing + ', ' + addition);
+        var after = declaration.getPropertyValue(name);
+        if (after === '' || (existing !== '' && after === existing)) {
+          if (existing !== '') declaration.setProperty(name, existing);
+          throw new TypeError("'" + addition + "' is not a valid value for '" + name + "'.");
+        }
       },
       writable: true,
       configurable: true,
     },
     get: {
       value: function (this: StyleMap, property: unknown) {
-        var element = styleMapElement(this);
-        var value = element.style.getPropertyValue(String(property));
-        if (value === '') return undefined;
-        var dimension = /^(-?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+))([a-zA-Z%]+)$/.exec(value.trim());
-        if (dimension !== null) {
-          return new (CSSUnitValue as unknown as UnitCtor)(Number(dimension[1]), dimension[2]);
-        }
-        return new (CSSKeywordValue as unknown as KeywordCtor)(value);
+        var values = styleMapValuesOf(styleMapDeclaration(this), styleMapPropertyName(property));
+        return values.length === 0 ? undefined : values[0];
+      },
+      writable: true,
+      configurable: true,
+    },
+    getAll: {
+      value: function (this: StyleMap, property: unknown) {
+        return styleMapValuesOf(styleMapDeclaration(this), styleMapPropertyName(property));
       },
       writable: true,
       configurable: true,
     },
     has: {
       value: function (this: StyleMap, property: unknown) {
-        return styleMapElement(this).style.getPropertyValue(String(property)) !== '';
+        var name = styleMapPropertyName(property);
+        return styleMapDeclaration(this).getPropertyValue(name) !== '';
       },
       writable: true,
       configurable: true,
     },
     delete: {
       value: function (this: StyleMap, property: unknown) {
-        var element = styleMapElement(this);
-        var had = element.style.getPropertyValue(String(property)) !== '';
-        element.style.removeProperty(String(property));
+        var declaration = styleMapDeclaration(this);
+        var name = styleMapPropertyName(property);
+        var had = declaration.getPropertyValue(name) !== '';
+        declaration.removeProperty(name);
         return had;
       },
       writable: true,
@@ -708,17 +1027,75 @@ export function installPart3(): void {
     },
     clear: {
       value: function (this: StyleMap) {
-        var element = styleMapElement(this);
+        styleMapDeclaration(this).cssText = '';
+      },
+      writable: true,
+      configurable: true,
+    },
+    keys: {
+      value: function (this: StyleMap) {
+        var declaration = styleMapDeclaration(this);
         var names: string[] = [];
-        for (var index = 0; index < element.style.length; index++) {
-          names.push(element.style[index]!);
+        for (var index = 0; index < declaration.length; index++) {
+          names.push(declaration[index]!);
         }
-        for (var at = 0; at < names.length; at++) {
-          element.style.removeProperty(names[at]!);
+        return names[Symbol.iterator]();
+      },
+      writable: true,
+      configurable: true,
+    },
+    values: {
+      value: function (this: StyleMap) {
+        var declaration = styleMapDeclaration(this);
+        var lists: unknown[][] = [];
+        for (var index = 0; index < declaration.length; index++) {
+          lists.push(styleMapValuesOf(declaration, declaration[index]!));
+        }
+        return lists[Symbol.iterator]();
+      },
+      writable: true,
+      configurable: true,
+    },
+    entries: {
+      value: function (this: StyleMap) {
+        var declaration = styleMapDeclaration(this);
+        var pairs: [string, unknown[]][] = [];
+        for (var index = 0; index < declaration.length; index++) {
+          var key = declaration[index]!;
+          pairs.push([key, styleMapValuesOf(declaration, key)]);
+        }
+        return pairs[Symbol.iterator]();
+      },
+      writable: true,
+      configurable: true,
+    },
+    forEach: {
+      value: function (this: StyleMap, callback: unknown, thisArg?: unknown) {
+        if (typeof callback !== 'function') {
+          throw new TypeError('The callback is not a function.');
+        }
+        var declaration = styleMapDeclaration(this);
+        for (var index = 0; index < declaration.length; index++) {
+          var key = declaration[index]!;
+          (callback as (value: unknown, key: string, map: StyleMap) => void).call(
+            thisArg,
+            styleMapValuesOf(declaration, key),
+            key,
+            this,
+          );
         }
       },
       writable: true,
       configurable: true,
+    },
+  });
+  Object.defineProperty(StylePropertyMap.prototype, Symbol.iterator, {
+    configurable: true,
+    writable: true,
+    value: function (this: StyleMap) {
+      var entries = Object.getOwnPropertyDescriptor(StylePropertyMap.prototype, 'entries')!
+        .value as (this: StyleMap) => Iterator<[string, unknown[]]>;
+      return entries.call(this);
     },
   });
   (globalThis as unknown as { StylePropertyMap: unknown }).StylePropertyMap = StylePropertyMap;
@@ -726,6 +1103,14 @@ export function installPart3(): void {
     get: function (this: Element) {
       return styleMapFor(requireElement(this));
     },
+    enumerable: true,
+    configurable: true,
+  });
+  Object.defineProperty(Element.prototype, 'computedStyleMap', {
+    value: function (this: Element) {
+      return styleMapForComputed(requireElement(this));
+    },
+    writable: true,
     enumerable: true,
     configurable: true,
   });

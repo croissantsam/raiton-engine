@@ -83,6 +83,57 @@ export function CSSNumericValue() {
 
 export interface StyleMap {
   _element?: Element;
+  _style?: CSSStyleDeclaration;
+  _computed?: boolean;
+}
+
+export interface UnparsedValue {
+  length: number;
+  [index: number]: unknown;
+}
+
+export interface VariableReference {
+  variable: string;
+  fallback: UnparsedValue | null;
+}
+
+export function CSSStyleValue() {
+  throw new TypeError('Illegal constructor');
+}
+
+export function CSSUnparsedValue(this: UnparsedValue, members: unknown) {
+  if (!(this instanceof CSSUnparsedValue)) {
+    throw new TypeError("Failed to construct 'CSSUnparsedValue': Please use the 'new' operator.");
+  }
+  var tokens: unknown[] = [];
+  if (members !== null && members !== undefined && typeof members === 'object') {
+    var iterable = members as { length?: number; [index: number]: unknown };
+    var count = typeof iterable.length === 'number' ? iterable.length : 0;
+    for (var index = 0; index < count; index++) {
+      var token = iterable[index];
+      tokens.push(typeof token === 'string' ? token : String(token));
+    }
+  }
+  for (var at = 0; at < tokens.length; at++) this[at] = tokens[at];
+  this.length = tokens.length;
+}
+
+export function CSSVariableReferenceValue(
+  this: VariableReference,
+  variable: unknown,
+  fallback?: unknown,
+) {
+  if (!(this instanceof CSSVariableReferenceValue)) {
+    throw new TypeError(
+      "Failed to construct 'CSSVariableReferenceValue': Please use the 'new' operator.",
+    );
+  }
+  var name = String(variable);
+  if (!name.startsWith('--')) {
+    throw new TypeError("The variable name must start with '--'.");
+  }
+  this.variable = name;
+  this.fallback = fallback === null || fallback === undefined ? null : (fallback as UnparsedValue);
 }
 
 export interface StylableElement extends Element {
@@ -113,6 +164,7 @@ export function StylePropertyMap() {
 }
 
 export var STYLE_MAPS = new WeakMap();
+var DECLARATION_MAPS = new WeakMap<object, StyleMap>();
 
 export function styleMapFor(element: Element): StyleMap {
   var existing = STYLE_MAPS.get(element);
@@ -121,6 +173,38 @@ export function styleMapFor(element: Element): StyleMap {
   Object.defineProperty(map, '_element', { value: element, configurable: true });
   STYLE_MAPS.set(element, map);
   return map;
+}
+
+export function styleMapForDeclaration(declaration: CSSStyleDeclaration): StyleMap {
+  var key = declaration as unknown as object;
+  var existing = DECLARATION_MAPS.get(key);
+  if (existing !== undefined) return existing;
+  var map = Object.create(StylePropertyMap.prototype);
+  Object.defineProperty(map, '_style', { value: declaration, configurable: true });
+  DECLARATION_MAPS.set(key, map);
+  return map;
+}
+
+export function styleMapForComputed(element: Element): StyleMap {
+  var key = element as unknown as object;
+  var existing = DECLARATION_MAPS.get(key);
+  if (existing !== undefined && existing._computed === true) return existing;
+  var map = Object.create(StylePropertyMap.prototype);
+  Object.defineProperty(map, '_element', { value: element, configurable: true });
+  Object.defineProperty(map, '_computed', { value: true, configurable: true });
+  DECLARATION_MAPS.set(key, map);
+  return map;
+}
+
+export function styleMapDeclaration(map: unknown): CSSStyleDeclaration {
+  if (!map || typeof map !== 'object') {
+    throw new TypeError('Illegal invocation');
+  }
+  var record = map as StyleMap;
+  if (record._style !== undefined) return record._style;
+  if (record._element === undefined) throw new TypeError('Illegal invocation');
+  if (record._computed === true) return computedFor(record._element, null);
+  return (record._element as StylableElement).style;
 }
 
 export function styleMapElement(map: unknown): StylableElement {
