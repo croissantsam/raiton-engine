@@ -4,6 +4,7 @@ import { fmtComputedNumber, normalizeLength } from './normalize-length';
 import { evaluateLengthText } from './zoom-value';
 import { find } from './properties';
 import { clampSize, resolveLogicalSizes } from './computed-items-logical';
+import { computedFallbackValue } from './computed-items-fallback';
 import type { StyleItem } from './computed-values-types';
 
 export function applyLogicalSizes(
@@ -52,7 +53,31 @@ export function applyLogicalSizes(
     }
   }
   if (logicalSizesMapped) {
-    clampSize(items, 'width', 'min-width', 'max-width');
-    clampSize(items, 'height', 'min-height', 'max-height');
+    var displayPosition = find(items, 'display');
+    var display = (
+      displayPosition === -1
+        ? computedFallbackValue(element, 'display')
+        : String(items[displayPosition]!.value)
+    )
+      .trim()
+      .toLowerCase();
+    var writingPosition = find(items, 'writing-mode');
+    var writing = (
+      writingPosition === -1
+        ? computedFallbackValue(element, 'writing-mode')
+        : String(items[writingPosition]!.value)
+    )
+      .trim()
+      .toLowerCase();
+    var vertical =
+      writing === 'vertical-rl' ||
+      writing === 'vertical-lr' ||
+      writing === 'sideways-rl' ||
+      writing === 'sideways-lr';
+    var tableCell = display === 'table-cell';
+    // Table cells ignore min/max constraints on their block size, but keep
+    // them on their inline size.
+    if (!tableCell || !vertical) clampSize(items, 'width', 'min-width', 'max-width');
+    if (!tableCell || vertical) clampSize(items, 'height', 'min-height', 'max-height');
   }
 }

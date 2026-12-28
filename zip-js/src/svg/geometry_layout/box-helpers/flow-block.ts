@@ -92,6 +92,16 @@ export function objectSizing(
   }
   return { width: Math.max(0, usedWidth), height: Math.max(0, usedHeight) };
 }
+function isVerticalWritingMode(element: TreeNode): boolean {
+  var mode = styleValue(element, 'writing-mode').toLowerCase();
+  return (
+    mode === 'vertical-rl' ||
+    mode === 'vertical-lr' ||
+    mode === 'sideways-rl' ||
+    mode === 'sideways-lr'
+  );
+}
+
 export function layoutBlock(
   element: TreeNode,
   parentBox: FlowBox,
@@ -165,29 +175,59 @@ export function layoutBlock(
   } else {
     borderX = parentBox.contentX + margin.left;
     borderY = flowY + margin.top;
+    var vertical = isVerticalWritingMode(element);
     if (width === null) {
-      contentWidth = Math.max(
-        0,
-        parentBox.contentWidth -
-          margin.left -
-          margin.right -
-          padding.left -
-          padding.right -
-          border.left -
-          border.right,
-      );
+      var hasRenderedChild = false;
+      var blockChildren = flatElementChildren(element);
+      for (var bc = 0; bc < blockChildren.length; bc++) {
+        if (isRendered(blockChildren[bc]!)) {
+          hasRenderedChild = true;
+          break;
+        }
+      }
+      if (vertical && !hasRenderedChild) {
+        var verticalText =
+          String(element.textContent || '').trim() !== ''
+            ? Math.max(0, htmlTextSize(element).height || 0)
+            : 0;
+        contentWidth = verticalText;
+      } else {
+        contentWidth = Math.max(
+          0,
+          parentBox.contentWidth -
+            margin.left -
+            margin.right -
+            padding.left -
+            padding.right -
+            border.left -
+            border.right,
+        );
+      }
     } else {
       contentWidth = Math.max(0, width);
     }
   }
   if (element.namespaceURI === HTML_NS) {
+    var display = styleValue(element, 'display').toLowerCase();
+    var tableCell = display === 'table-cell';
+    var verticalWriting = isVerticalWritingMode(element);
     var maxWidthLimit = parseLength(styleValue(element, 'max-width'), basis);
-    if (maxWidthLimit !== null && maxWidthLimit >= 0 && contentWidth > maxWidthLimit) {
+    if (
+      maxWidthLimit !== null &&
+      maxWidthLimit >= 0 &&
+      contentWidth > maxWidthLimit &&
+      (!tableCell || !verticalWriting)
+    ) {
       contentWidth = maxWidthLimit;
     }
     if (height !== null) {
       var maxHeightLimit = parseLength(styleValue(element, 'max-height'), heightBasis);
-      if (maxHeightLimit !== null && maxHeightLimit >= 0 && height > maxHeightLimit) {
+      if (
+        maxHeightLimit !== null &&
+        maxHeightLimit >= 0 &&
+        height > maxHeightLimit &&
+        (!tableCell || verticalWriting)
+      ) {
         height = maxHeightLimit;
       }
     }
