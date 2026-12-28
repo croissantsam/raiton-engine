@@ -361,6 +361,39 @@ export function computedItemsInner(element: Element, pseudo: string): StyleItem[
       }
       return markerFiltered;
     }
+    if (pseudo === '::checkmark') {
+      var checkmarkItems = stylesheetItems(element, pseudo).slice();
+      expandShorthandItems(checkmarkItems);
+      for (var checkmarkAllIndex = checkmarkItems.length - 1; checkmarkAllIndex >= 0; checkmarkAllIndex--) {
+        if (checkmarkItems[checkmarkAllIndex]!.name === 'all') {
+          checkmarkItems.splice(checkmarkAllIndex, 1);
+        }
+      }
+      if (typeof zipHost.__zipSvgAnimatedValue === 'function') {
+        try {
+          var checkmarkAnimatedColor = (
+            zipHost.__zipSvgAnimatedValue as unknown as (
+              target: Element,
+              property: string,
+              pseudo: string,
+            ) => string | null
+          )(element, 'color', pseudo);
+          if (
+            checkmarkAnimatedColor !== null &&
+            checkmarkAnimatedColor !== undefined &&
+            String(checkmarkAnimatedColor).trim() !== ''
+          ) {
+            var checkmarkColorPosition = find(checkmarkItems, 'color');
+            if (checkmarkColorPosition === -1) {
+              put(checkmarkItems, 'color', String(checkmarkAnimatedColor).trim(), false);
+            } else if (!checkmarkItems[checkmarkColorPosition]!.important) {
+              checkmarkItems[checkmarkColorPosition]!.value = String(checkmarkAnimatedColor).trim();
+            }
+          }
+        } catch (error) {}
+      }
+      return checkmarkItems;
+    }
     if (pseudo === '::file-selector-button' || pseudo === '::picker(select)') {
       var controlItems = stylesheetItems(element, pseudo).slice();
       expandShorthandItems(controlItems);

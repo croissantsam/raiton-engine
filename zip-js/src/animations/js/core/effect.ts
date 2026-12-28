@@ -48,6 +48,7 @@ interface TimingInput {
 interface EffectOptionsInput extends TimingInput {
   composite?: unknown;
   iterationComposite?: unknown;
+  pseudoElement?: unknown;
 }
 
 interface KeyframeEntry {
@@ -258,6 +259,9 @@ export function KeyframeEffect(
     if (optionInput.composite !== undefined) this._composite = String(optionInput.composite);
     if (optionInput.iterationComposite !== undefined) {
       this._iterationComposite = String(optionInput.iterationComposite);
+    }
+    if (optionInput.pseudoElement !== undefined) {
+      this._pseudoElement = String(optionInput.pseudoElement);
     }
   }
   if (
